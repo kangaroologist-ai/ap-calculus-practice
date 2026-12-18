@@ -11,6 +11,19 @@ commits:
 
 # Practice strands: limits, derivatives, integrals, abstract functions, and the first-move roadmap
 
+## State after the Opus session (2026-12-18, evening)
+
+- Done: Astra code review A3 (rulings in `reviews/rulings-code.md`; 9 of 10 fixed, item 6 left for 1.5.1);
+  G20 move (T10); end-to-end tests in Chromium, Firefox and WebKit 247 passed, 0 failed, 65 skipped
+  (Chromium-only visual tests); `npm run design:capture` 57 captures, routine review of the touched
+  states passed (T11); both branches pushed (`main` untouched at 7b971bf); X1 experiment on
+  `exp/astra-roadmap` (commit 69032e1, local only); G26: 1.5.0 keeps the current chart.
+- Preview for T9: https://preview-1-5-0.ap-calculus-practice.pages.dev (deployment e4fb47ad, commit
+  a3ecf1b). It uses the production D1 database (`wrangler.toml` binds `DB` at the top level, so
+  preview deployments share it); 1.5.0 changes no stored format (S7), but signing in there writes to
+  the real account.
+- Next: the owner's iPhone check (T9), then T8, the Acceptance walk, P1 and P2.
+
 ## Handover (2026-12-18, from the Fable lead to an Opus session; owner: "任务记下来，让opus xhigh接手。你的工作到这里。新的opus先让astra看一眼改动。")
 
 State
@@ -140,6 +153,7 @@ Size class: large - four strands, new question and answer types, a progress form
 | G23 | The GitHub repository `kangaroologist-ai/ap-calculus-practice` is PUBLIC (`gh repo view`; the README says private). The documents branch holds `inventory/*.json` with expressions and short descriptions of AP Classroom items. Push? | Move the inventory files out of the repository, then push / push as it is / do not push | "原样推送" | 2026-12-18 |
 | G24 | Way to the release (AGENTS.md: an iPhone check comes before a release that touches touch handling) | A Cloudflare preview deployment for the owner's iPhone check, then release / release now / wait | "先发预览版给我在 iPhone 上检查" | 2026-12-18 |
 | G25 | (owner's own request, to the Opus lead) | - | "让astra试着把flow chart做的更好懂更直观，我看看实力如何。" - an experiment: Astra (high) reworks the chart's presentation on its own branch; the decisions and their order stay as approved (G17, G18); wording changes come back as proposals | 2026-12-18 |
+| G26 | Does Astra's reworked chart (X1: route highlight, Yes/No walk) go into 1.5.0? The preview uses the chosen version. | Into 1.5.0 (merge, design review, retest, then preview) / 1.5.0 keeps the current chart, Astra's later as 1.5.1 / do not use it | "1.5.0 用现在的图" - Astra's version stays on `exp/astra-roadmap` for a later 1.5.1 | 2026-12-18 |
 
 Lead's reading of G15 (2026-12-18): v1.2 is a classification tree (one decision fans out into up to six
 classes). The owner wants a procedure: a loop of small yes-or-no decisions, each followed by one step
@@ -317,13 +331,15 @@ Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktre
 - [x] **T7** (S6) `docs/design/DESIGN.md`, `scripts/design-capture.ts`, `reviews/context.md`: the design rules, the new captures, then a full design review. *Verify:* `visual-checker` (Sonnet, high) on the captures (more than four images); `design-reviewer` (Sonnet, high) report; the lead grades the findings and fixes P0 and P1. *Owner:* lead for the documents and the grading; agents as named. *Prompt:* prompts/T7-visual.md, reviews/context.md. *Par:* lane lead; after T6
   Result: DESIGN.md 5.5a and 5.5b; `scripts/design-capture.ts` gains states 17 to 19 (not run: it needs WebKit); full review by `design-reviewer` (Sonnet, high): 12 findings, no P0, 3 P1 fixed, 4 marked as Spec conflicts; `visual-checker` (Sonnet, high): 5 of 8 criteria pass, 1 real defect fixed for 390 px, 2 were the criteria's own error. Record: `reviews/release-review.md`; key frames in `evidence/`. Commit 3851c87. Open: on a phone with the keyboard closed the Roadmap icon pushes Skip to a second row (measured at 390, 360 and 320 px after the overlap fix of commit 822e91b); see G20. The review ran degraded: three lens skills and the impeccable detector were not available to the reviewer.
 - [x] **A3** (S1-S7) `reviews/astra-code-review.md`, `reviews/rulings-code.md`: Astra reviews the code change, read-only, as the owner asked in the handover. *Verify:* the lead checks each finding in the code or the browser before acting. *Owner:* Codex `gpt-6.3-astra` (high), read-only sandbox. *Prompt:* prompts/A3.md. *Par:* lane lead; after T7
-  Result: 10 findings (4 P1, 5 P2, 1 P3 as given); lead: 1 accepted as P1, 8 accepted or in part at P2/P3, 1 not checked yet; 6 fixed in commit 0f02bc0; items 5, 6, 7, 10 (chart component) wait for the X1 decision (`reviews/rulings-code.md`).
+  Result: 10 findings (4 P1, 5 P2, 1 P3 as given); lead: 1 accepted as P1, 8 accepted or in part at P2/P3, 1 not checked yet; 6 fixed in commit 0f02bc0; after G26, items 5, 7 and 10 fixed in commit a3ecf1b (2 new end-to-end tests); item 6 (focus after auto-scroll, P3) left for 1.5.1, where the X1 version changes that behaviour (`reviews/rulings-code.md`).
 - [x] **T10** (S3, S4, S5) `src/main.ts`, `src/style.css`, `src/formula.ts`, `tests/strands.spec.ts`, `tests/formula-speech.test.ts`, `tests/roadmap-data.test.ts`, `src/roadmap/charts.json` (by `roadmap/build_site_data.py`), `roadmap/v2/text-en.yaml`, `roadmap/v2/integrals.yaml`, `README.md`, `help.html`, `roadmap.html`, `src/whats-new.ts`, `docs/design/DESIGN.md`: the G20 move and the A3 fixes. *Verify:* `npx tsc --noEmit`; `npx vitest run`; `tests/strands.spec.ts` in Chromium; screenshots at 1280, 390 (keyboard open) and 320 px. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after A3
   Result: commit 0f02bc0. tsc passes; 656 unit tests pass in 44 files (3 new); `tests/strands.spec.ts` 4 of 4 pass in Chromium; the lead viewed the three screenshots (`evidence/g20-*.png`).
 - [x] **X1** (S2) experiment for G25, worktree `../ap-calculus-practice-astra-chart`, branch `exp/astra-roadmap` cut from `feat/strands-roadmaps` at 8afd9d7: Astra makes the flowchart easier to read (`src/roadmap/layout.ts`, `chart.ts`, `roadmap.css`, `src/roadmap-page.ts`, `roadmap.html`, the roadmap tests); `charts.json` and the decision logic stay; wording only as a proposal table. *Verify:* `npx tsc --noEmit`, `npx vitest run`, `npm run build`, `tests/roadmap.spec.ts`; the lead captures before and after at 1280 and 390 px, light and dark, and shows them to the owner, who decides whether it goes into 1.5.0. *Owner:* Codex `gpt-6.3-astra` (high) as the writer, by the owner's request (not the default writer role). *Prompt:* scratchpad `astra-chart/common.md`, `X1.md` (copied to `prompts/X1.md` at the end). *Par:* own worktree, parallel to the G20 move (no shared files except the roadmap tests); after G25
   Result: commit 69032e1 on `exp/astra-roadmap` (not pushed, not merged). Astra ran 10 min; it reports tsc, 657 unit tests and the build pass; its sandbox blocked the browser. Astra changed: a guided walk (Yes / No / Continue buttons in the detail panel), the route from Start to the chosen box drawn in the accent colour with its line back to the start, a Start icon, dashed return lines for the other steps, one-line labels on wide screens, a "Show on chart" button in the panel, no node wording changes. Outside the brief: it bumped the version to 1.5.1 and edited README, `help.html`, DESIGN.md and its copy of this plan. Lead: `tests/roadmap.spec.ts` and `tests/strands.spec.ts` 27 of 27 pass in Chromium, Firefox and WebKit against that worktree's dev server; before and after captures of the integrals chart with A4 selected at 1280 px light and 390 px light and dark (`evidence/x1-*.png`), no sideways scroll in any. Not done: a design review of the new version; A3 items 5 and 7 are still open in it. The owner decides whether it goes into 1.5.0.
+- [x] **T11** (S2, S3, S6) `src/roadmap/chart.ts`, `src/roadmap/roadmap.css`, `tests/roadmap.spec.ts`: A3 items 5, 7, 10 after G26; then the three-browser run, the design captures and the preview deployment. *Verify:* `npx vitest run`; `npx playwright test` (all three projects); `npm run design:capture` with a routine review of the touched states; the preview checked in WebKit (iPhone 13 profile). *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T10, G26
+  Result: commit a3ecf1b. Full end-to-end run on 0f02bc0: 247 passed, 0 failed, 65 skipped (tests marked Chromium-only); the 9 strands and roadmap tests ran and passed in each browser. After a3ecf1b: `tests/roadmap.spec.ts` and `tests/strands.spec.ts` 33 of 33 in three browsers; 656 unit tests pass. Design captures: 57 in `artifacts/design/1.5.0` (states 17 to 19 included); the lead viewed the question card light and dark, keyboard open, correct feedback, first hint, the dialog and What's new: the route icon sits right of the title, the button row is Check, hint, Skip. The full design review of T7 stays valid (no new component). Preview: `npx wrangler pages deploy dist --project-name ap-calculus-practice --branch preview-1-5-0` gave https://preview-1-5-0.ap-calculus-practice.pages.dev; in WebKit (iPhone 13 profile) the footer shows v1.5.0, the Integrals link lands on `/roadmap#integrals` with the chart in view, the Roadmap button opens the dialog; production still shows no "Topics and roadmaps" in `/help`.
 - [ ] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
-- [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; BEFORE T8, on a preview build (corrected 2026-12-18: AGENTS.md puts the iPhone check before the release)
+- [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; BEFORE T8, on a preview build (corrected 2026-12-18: AGENTS.md puts the iPhone check before the release). Preview: https://preview-1-5-0.ap-calculus-practice.pages.dev (commit a3ecf1b); the check list went to the owner on 2026-12-18
 
 Project obligations for phase 1:
 - [ ] **P1** Merge S1 to S7 into the standing Spec at acceptance: applies
@@ -343,12 +359,12 @@ Site phase 1, state on 2026-12-18 (not released; the walk is not closed):
 
 | Spec | To Do | Evidence | Result |
 |---|---|---|---|
-| S1 | T4 | `tests/strands.spec.ts` "the welcome card lists four strands…" passes in Chrome; `evidence/t7-welcome-390-light.png` | pass in Chrome; Firefox and WebKit not run |
+| S1 | T4, T11 | `tests/strands.spec.ts` "the welcome card lists four strands…"; `evidence/t7-welcome-390-light.png` | pass in Chromium, Firefox and WebKit |
 | S2 | T3, T7 | `tests/roadmap.spec.ts` (5 tests) pass in Chrome; captures at 1280 and 390 px, light and dark; no sideways scroll at 320, 390, 1280 px (reviewer's measurement); `rg -n mermaid package.json src` finds nothing | pass in Chrome; S2.2 position on a phone is open (G21) |
-| S3 | T4, T7 | `tests/strands.spec.ts` "the Roadmap dialog opens and closes, and is not a hint" passes | pass at 390 px and wider; open: G20 (keyboard open; widths under 390 px) |
+| S3 | T4, T10, T11 | `tests/strands.spec.ts` (dialog and not a hint; 390 px with the keyboard open; 320 px one row); `evidence/g20-*.png` | pass in Chromium, Firefox and WebKit; iPhone check open (T9) |
 | S4 | T2, T3 | `tests/roadmap-data.test.ts` passes; regenerating `charts.json` gives no diff | pass |
 | S5 | T6 | `tests/version-sync.test.ts` passes; documents written | not accepted yet: the live `/help` check needs the deploy (T8) |
-| S6 | T7 | `reviews/release-review.md`: no P0, no P1 open | pass for the review; `design:capture` not run (G22) |
+| S6 | T7, T11 | `reviews/release-review.md`: no P0, no P1 open; `npm run design:capture` 57 captures | pass |
 | S7 | T4 | no change under `src/progress.ts`, `src/storage.ts`, `src/sync.ts`, `src/compact-progress.ts`, `src/teacher*.ts` (`git diff --stat 7b971bf..3851c87 -- src`) | pass |
 
 
