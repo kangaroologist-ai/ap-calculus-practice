@@ -82,7 +82,8 @@
      "examples": [
       "\\lim_{x\\to2}\\frac{x^2-4}{x^2+x-6}=\\frac45",
       "\\lim_{x\\to9}\\frac{x-9}{\\sqrt{x}-3}=6",
-      "\\lim_{x\\to0}\\frac{\\sin 3x}{6x}=\\frac12"
+      "\\lim_{x\\to0}\\frac{\\sin 3x}{6x}=\\frac12",
+      "\\lim_{x\\to\\infty}\\frac{5x^2-1}{2x^2+3x}=\\frac52"
      ]
     },
     {
