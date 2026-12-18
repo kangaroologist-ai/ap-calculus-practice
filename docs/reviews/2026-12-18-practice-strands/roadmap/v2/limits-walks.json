@@ -1,0 +1,1000 @@
+{
+ "walks": {
+  "infinity#1": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#2": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#3": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#4": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#5": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#6": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#7": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#8": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#9": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#10": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#11": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#12": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#13": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#14": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#15": {
+   "side": [],
+   "walk": "Q1 Q2 E2 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#16": {
+   "side": [],
+   "walk": "Q1 Q2 E2 | Q1 E",
+   "ok": true
+  },
+  "infinity#17": {
+   "side": [],
+   "walk": "Q1 Q2 E2 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#18": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#19": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#20": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#21": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#22": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#23": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#24": {
+   "side": [],
+   "walk": "Q1 Q2 E2 | Q1 E",
+   "ok": false
+  },
+  "infinity#25": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#26": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#27": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#28": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#29": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#30": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#31": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#32": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#33": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#34": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#35": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#36": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#37": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#38": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#39": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#40": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#41": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#42": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#43": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#44": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#45": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#46": {
+   "skip": "∞ − ∞ form: not assessed on the AP exam (CED LIM-4.A.1); the leaf was removed by the owner (G6)"
+  },
+  "infinity#47": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "infinity#48": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#49": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#50": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#51": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#52": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#53": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#54": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#55": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#56": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#57": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#58": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#59": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#60": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "infinity#61": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 E2",
+   "ok": true
+  },
+  "infinity#62": {
+   "skip": "∞ − ∞ form: not assessed on the AP exam (CED LIM-4.A.1); the leaf was removed by the owner (G6)"
+  },
+  "infinity#63": {
+   "skip": "∞ − ∞ form: not assessed on the AP exam (CED LIM-4.A.1); the leaf was removed by the owner (G6)"
+  },
+  "infinity#64": {
+   "skip": "∞ − ∞ form: not assessed on the AP exam (CED LIM-4.A.1); the leaf was removed by the owner (G6)"
+  },
+  "infinity#65": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#66": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#67": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": true
+  },
+  "infinity#68": {
+   "side": [
+    "side3"
+   ],
+   "walk": "side3",
+   "ok": false
+  },
+  "limit-hw2#1": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#2": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#3": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#4": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#5": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#6": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#7": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#8": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#9": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#10": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#11": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "limit-hw2#12": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "limit-hw2#13": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#14": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#15": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#16": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw2#17": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#1": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-inclass2#2": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#3": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#4": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#5": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#6": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#7": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#8": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#9": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#10": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#11-I": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#11-II": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-inclass2#11-III": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-quiz#1": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-quiz#2": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-quiz#3": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-quiz#4": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-quiz#5": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "limit-quiz#6": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-quiz#7": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "limit-quiz#8": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-quiz#9": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-quiz#10": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-quiz#11": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "limit-quiz#12": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-quiz#13": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-quiz#14": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-quiz#15": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-hw3#1-I": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#1-II": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#1-III": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#2": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#3": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#4": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-hw3#5": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-hw3#6": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#7": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#8": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#9-I": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "limit-hw3#9-II": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#9-III": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "limit-hw3#10": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "continuity-inclass1#1": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#2": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#3": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "continuity-inclass1#4": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#5": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#6": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#7": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A4 | Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#8": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#9": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#10": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#11": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#12": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "continuity-inclass1#13": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-inclass1#14": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#1": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "continuity-hw1#2": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "continuity-hw1#3": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#4": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#5": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#6": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#7": {
+   "side": [],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "continuity-hw1#8": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#9": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#10": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "continuity-hw1#11": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 E2",
+   "ok": true
+  },
+  "continuity-hw1#12": {
+   "side": [
+    "side1"
+   ],
+   "walk": "side1",
+   "ok": true
+  },
+  "continuity-hw1#13": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#14": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#15": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A4 | Q1 E",
+   "ok": true
+  },
+  "continuity-hw1#16": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "continuity-inclass3#1": {
+   "skip": "IVT: existence argument, not a limit computation (out of scope)"
+  },
+  "continuity-inclass3#2": {
+   "skip": "IVT: existence argument, not a limit computation (out of scope)"
+  },
+  "continuity-inclass3#3": {
+   "skip": "IVT: existence argument, not a limit computation (out of scope)"
+  },
+  "continuity-inclass3#4": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#5": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#6": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#7": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#8": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#9": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#10": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#11": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#12": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#13": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#14": {
+   "skip": "belongs to the derivatives chart"
+  },
+  "continuity-inclass3#15": {
+   "skip": "continuity reasoning: which condition guarantees f(0) exists; no computation (out of scope)"
+  },
+  "continuity-inclass3#16": {
+   "side": [
+    "side4"
+   ],
+   "walk": "side4",
+   "ok": true
+  }
+ },
+ "problems": [
+  {
+   "id": "infinity#24",
+   "expr": "\\lim_{x\\to0}\\frac{1}{1+e^{1/x}}",
+   "at": "E2",
+   "what": "Each side gives a different number (1 and 0) after E2's note; no node says 'two sides give different numbers: no limit' outside side2, and E2's own wording is about signs of ±∞.",
+   "fix": "Add to E2's note: 'if the outer function then gives different numbers on the two sides, the limit does not exist'."
+  },
+  {
+   "id": "infinity#68",
+   "expr": "\\lim_{x\\to-\\infty}\\frac{3e^x+\\sin x}{2e^x}",
+   "at": "side3",
+   "what": "At −∞ the largest-absolute-value term of (3e^x+sin x)/(2e^x) is sin x, which cannot be divided by; the student must divide by the bottom's e^x, which the wording does not say.",
+   "fix": "Word it 'divide by the largest term of the bottom (e^x → 0 at −∞ is allowed)'."
+  }
+ ],
+ "counts": {
+  "items": 154,
+  "skipped": 19,
+  "ok": 152,
+  "problems": 2,
+  "by_end": {
+   "E2": 28,
+   "E": 75,
+   "side-only": 51
+  },
+  "by_action": {
+   "A3": 53,
+   "A4": 3
+  }
+ }
+}

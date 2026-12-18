@@ -19,6 +19,7 @@ HERE = Path(__file__).parent
 LANG = sys.argv[1] if len(sys.argv) > 1 else "zh"
 YES, NO = ("是", "否") if LANG == "zh" else ("yes", "no")
 CHARTS = ["limits", "derivatives", "integrals"]
+EN = yaml.safe_load((HERE / "v2" / "text-en.yaml").read_text()) if LANG == "en" else {}
 CLASSES = """  classDef start fill:#ffffff,stroke:#1c1c1a,color:#1c1c1a,stroke-width:1.5px;
   classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
   classDef act fill:#fdf3e3,stroke:#b9770e,color:#1c1c1a;
@@ -128,22 +129,36 @@ def main() -> int:
         (HERE / "v2" / f"{chart}.{LANG}.mmd").write_text(src)
         decisions = sum(n["kind"] == "decision" for n in data["nodes"])
         rows = []
-        if data["start"].get("more_zh"):
-            rows.append(f'<tr><td>{data["start"][LANG].replace("<br>", "；")}</td><td>{esc(data["start"]["more_zh"])}</td><td class="n"></td></tr>')
+        en = EN.get(chart, {})
+
+        def note(n: dict) -> str:
+            if LANG == "en":
+                return en.get("notes", {}).get(n["id"], "")
+            return n.get("more_zh") or n.get("detail_zh") or ""
+
+        if LANG == "en":
+            for n in [data["start"], *data["nodes"]]:
+                if (n.get("more_zh") or n.get("detail_zh")) and not note(n):
+                    all_errors.append(f"{chart}: no English note for {n['id']}")
+            if len(en.get("side", [])) != len(data.get("side", [])):
+                all_errors.append(f"{chart}: the English side list does not match")
+        if note(data["start"]):
+            rows.append(f'<tr><td>{data["start"][LANG].replace("<br>", "; ")}</td><td>{esc(note(data["start"]))}</td><td class="n"></td></tr>')
         for n in data["nodes"]:
             if n["kind"] == "decision":
-                rows.append(f'<tr><td>{n[LANG].replace("<br>", "")}</td><td>{esc(n.get("more_zh", ""))}</td><td class="n"></td></tr>')
+                rows.append(f'<tr><td>{n[LANG].replace("<br>", " ")}</td><td>{esc(note(n))}</td><td class="n"></td></tr>')
             if n["kind"] in ("action", "end", "stop"):
-                rows.append(f'<tr><td>{n[LANG].replace("<br>", " ")}</td><td>{esc(n.get("detail_zh", ""))}</td>'
+                rows.append(f'<tr><td>{n[LANG].replace("<br>", " ")}</td><td>{esc(note(n))}</td>'
                             f'<td class="n">{used[n["id"]]}</td></tr>')
         side = []
         for i, s in enumerate(data.get("side", []), 1):
-            side.append(f'<tr><td>{esc(s["zh"])}</td><td>{esc(s["do_zh"])}</td><td class="n">{used[f"side{i}"]}</td></tr>')
+            see, do = (s["zh"], s["do_zh"]) if LANG == "zh" else (en["side"][i - 1]["see"], en["side"][i - 1]["do"])
+            side.append(f'<tr><td>{esc(see)}</td><td>{esc(do)}</td><td class="n">{used[f"side{i}"]}</td></tr>')
         parts.append(
             f'<section id="{chart}"><h2>{esc(data["title"][LANG])}</h2><p class="motto">{esc(data["motto"][LANG])}</p>'
             f'<div class="flow" id="flow-{chart}"><pre class="mermaid">{esc(src)}</pre></div>'
             f'<p class="lede">主循环有 {decisions} 个判断，每个判断只有「是」和「否」。</p>'
-            f'<h3>{esc(data["side_title"]["zh"])}</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr>{"".join(side)}</table>'
+            f'<h3>{esc(data["side_title"]["zh"] if LANG == "zh" else en["side_title"])}</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr>{"".join(side)}</table>'
             f'<h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr>{"".join(rows)}</table></section>')
     page = f"""<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第一步路线图 v2</title>

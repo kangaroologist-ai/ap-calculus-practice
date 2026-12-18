@@ -4,11 +4,11 @@ flowchart TD
   E(["Integrate with the table (+ C)"]):::done
   Q2{"A sum<br>of terms?"}:::q
   A2["Split; one term at a time"]:::act
-  Q3{"Does substitution fit?"}:::q
+  Q3{"A polynomial<br>fraction?"}:::q
+  A6["Rewrite the fraction: divide if the top is not lower<br>split if it factors; else complete the square"]:::act
+  Q4{"Can a factor<br>go into d(□)?"}:::q
+  Q5{"Is the rest a table<br>function of □?"}:::q
   A4["Substitution: treat □ as the variable"]:::act
-  Q4{"Is it a fraction?"}:::q
-  A6["Rewrite the fraction:<br>divide if the top is not lower; split if it factors; else complete the square"]:::act
-  Q5{"A product of two kinds?"}:::q
   A5["By parts: swap<br>∫A d(B) = AB − ∫B d(A)"]:::act
   X(["None of these works (e.g. e^(x²))<br>definite: a known area, or the calculator"]):::stop
   L(["A simpler integral: back to the top"]):::loop
@@ -22,20 +22,20 @@ flowchart TD
   Q2 ~~~ A2
   Q2 ~~~ Q3
   A2 --> L
-  Q3 -->|yes| A4
+  Q3 -->|yes| A6
   Q3 -->|no| Q4
-  Q3 ~~~ A4
+  Q3 ~~~ A6
   Q3 ~~~ Q4
-  A4 --> L
-  Q4 -->|yes| A6
-  Q4 -->|no| Q5
-  Q4 ~~~ A6
-  Q4 ~~~ Q5
   A6 --> L
-  Q5 -->|yes| A5
-  Q5 -->|no| X
+  Q4 -->|yes| Q5
+  Q4 -->|no| X
+  Q4 ~~~ Q5
+  Q4 ~~~ X
+  Q5 -->|yes| A4
+  Q5 -->|no| A5
+  Q5 ~~~ A4
   Q5 ~~~ A5
-  Q5 ~~~ X
+  A4 --> L
   A5 --> L
   L --> S
   classDef start fill:#ffffff,stroke:#1c1c1a,color:#1c1c1a,stroke-width:1.5px;

@@ -157,3 +157,14 @@ settings gain a per-strand switch (off, open from level n).
   that loads the formula renderer.
 - [F] The Mermaid pages of this task (`roadmap/roadmap.html`, `roadmap-en.html`) stay as the
   teacher's review copies; `roadmap/labels-en.yaml` holds the short English labels for the site.
+
+### Added 2026-12-18: the loop form changes the drawing, not the route
+
+- [F] The owner's charts are loops (plan G15, G17): a spine of at most 5 yes/no decisions, one step
+  beside each, one line back to the start. The three charts share this skeleton.
+- [I] The site's own drawing becomes simpler than a tree layout: a fixed grid (decisions in one
+  column, steps in the next, a rail for the way back), which also fits a phone width. Mermaid stays
+  out for the same reasons as before (size, theme, focus).
+- [U] The notes and the side lists of v2 are Chinese only; the site needs English text for them. The
+  lead writes it after the walks (W1 to W3) settle the wording, and the owner sees it at the Spec
+  talk-through.

@@ -6,8 +6,11 @@ integral, and how the teacher's practice sets test them. Entries are marked [F] 
 
 ## Current conclusions (2026-12-18)
 
-- The owner rejected the tree form of v1.2 on 2026-12-18 (G15); v2 in `roadmap/v2/` is the
-  decision-and-loop form and waits for the owner's word. v1.2 stays as the content inventory.
+- The charts are v2 (`roadmap/v2/`): loops of yes/no questions that end at the table formula; the
+  owner approved the form on 2026-12-18 (G17) and set the order of the integrals loop (G18). Every
+  item of the teacher's sets and of the site was walked through them: limits 152 of 154 pass,
+  derivatives 284 of 285, integrals 111 of 113 (`reviews/rulings-v2.md`). v1.2 (the tree) stays as
+  the content inventory only.
 - Version 1.2 of the three charts (v1.1 plus the owner's answers G2 to G9 of 2026-12-18) exists as data in
   `docs/reviews/2026-12-18-practice-strands/roadmap/` (`limits.yaml`, `derivatives.yaml`,
   `integrals.yaml`, each with `-routes.json`). The owner answered the eight open questions; `roadmap/roadmap.html` shows

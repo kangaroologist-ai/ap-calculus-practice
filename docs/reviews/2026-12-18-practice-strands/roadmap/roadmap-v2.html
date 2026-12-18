@@ -22,8 +22,8 @@ th{font-weight:600}.n{color:#1d8a63;white-space:nowrap}
   S([&quot;代入 x = a&lt;br&gt;x → ±∞：让 x 变大&quot;]):::start
   Q1{&quot;得到&lt;br&gt;一个数吗？&quot;}:::q
   E([&quot;这个数就是极限&quot;]):::done
-  Q2{&quot;是 非零数 / 0&lt;br&gt;吗？&quot;}:::q
-  E2([&quot;极限是 ±∞：看两侧的符号&lt;br&gt;两侧不同则不存在&quot;]):::done
+  Q2{&quot;得到 ±∞ 吗？&lt;br&gt;非零数 / 0 也算&quot;}:::q
+  E2([&quot;极限是 ±∞&lt;br&gt;两侧符号不同则不存在&quot;]):::done
   Q3{&quot;0/0 或 ∞/∞：&lt;br&gt;看得出怎么化简吗？&quot;}:::q
   A3[&quot;化简：约掉出问题的部分&quot;]:::act
   A4[&quot;洛必达：分子、分母各自求导&quot;]:::act
@@ -50,7 +50,7 @@ th{font-weight:600}.n{color:#1d8a63;white-space:nowrap}
   classDef done fill:#e3f4ea,stroke:#1d8a63,color:#1c1c1a,stroke-width:2px;
   classDef stop fill:#f1efe9,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
   classDef loop fill:#ffffff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
-</pre></div><p class="lede">主循环有 3 个判断，每个判断只有「是」和「否」。</p><h3>这几种情况先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>没有表达式（图、表、给定的极限值）</td><td>从左右两侧读趋势，实心点只是 f(a)；组合用极限运算法则</td><td class="n">33</td></tr><tr><td>表达式在 a 处换了（分段、|x−a|）</td><td>左右两侧各用自己那一段走循环；两侧相等才有极限。只问单侧时只做那一侧</td><td class="n">20</td></tr><tr><td>有一部分一直振荡（sin ∞、sin(1/0)）</td><td>分式先同除增长最快的项；振荡的部分被趋于 0 的因子压住：夹逼，得 0；压不住：极限不存在</td><td class="n">16</td></tr><tr><td>差商形式</td><td>这个极限就是 f′(a)，去导数图</td><td class="n">1</td></tr><tr><td>n 项求和，n → ∞</td><td>黎曼和的极限是定积分，去积分图</td><td class="n">0</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>代入 x = a；x → ±∞：让 x 变大</td><td>tan、cot、sec、csc 先写成 sin、cos 再代入。复合函数从里到外代入。</td><td class="n"></td></tr><tr><td>得到一个数吗？</td><td>k/∞ = 0、e^(−∞) = 0 也算；增长快慢 ln x &lt; xⁿ &lt; bˣ 可以直接用（如 x⁵/eˣ → 0）</td><td class="n"></td></tr><tr><td>这个数就是极限</td><td>问连续或求常数：再让极限等于 f(a)。</td><td class="n">35</td></tr><tr><td>是 非零数 / 0吗？</td><td></td><td class="n"></td></tr><tr><td>极限是 ±∞：看两侧的符号 两侧不同则不存在</td><td>外面还套着函数时（如 e^(1/x)），把 ±∞ 继续代进外层，回到开头。</td><td class="n">21</td></tr><tr><td>0/0 或 ∞/∞：看得出怎么化简吗？</td><td>多项式→分解约分；根号→乘共轭；sin u→凑 sin u/u；x→∞→同除增长最快的项</td><td class="n"></td></tr><tr><td>化简：约掉出问题的部分</td><td>多项式→分解约分；根号→乘共轭；sin u→凑 sin u/u（u→0 才行）；x→∞→同除增长最快的项。x→−∞ 时 √(x²) = −x。</td><td class="n">53</td></tr><tr><td>洛必达：分子、分母各自求导</td><td></td><td class="n">5</td></tr></table></section><section id="derivatives"><h2>导数</h2><p class="motto">一层一层剥，最后都是公式表</p><div class="flow" id="flow-derivatives"><pre class="mermaid">flowchart TD
+</pre></div><p class="lede">主循环有 3 个判断，每个判断只有「是」和「否」。</p><h3>这几种情况先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>没有表达式（图、表、给定的极限值）</td><td>从左右两侧读趋势，实心点只是 f(a)；组合用极限运算法则；复合函数先读内层；给了 g ≤ f ≤ h 且两边极限相等：夹逼</td><td class="n">33</td></tr><tr><td>表达式在 a 处换了（分段、|x−a|）</td><td>左右两侧各用自己那一段走循环；两侧相等才有极限。只问单侧时只做那一侧</td><td class="n">20</td></tr><tr><td>有一部分一直振荡（sin ∞、sin(1/0)）</td><td>分式先同除分母里最大的项；振荡的部分被趋于 0 的因子压住：夹逼，得 0；压不住：极限不存在</td><td class="n">16</td></tr><tr><td>差商形式</td><td>这个极限就是 f′(a)，去导数图</td><td class="n">1</td></tr><tr><td>n 项求和，n → ∞</td><td>黎曼和的极限是定积分，去积分图</td><td class="n">0</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>代入 x = a; x → ±∞：让 x 变大</td><td>tan、cot、sec、csc 先写成 sin、cos 再代入。复合函数从里到外代入。</td><td class="n"></td></tr><tr><td>得到 一个数吗？</td><td>k/∞ = 0、e^(−∞) = 0 也算；增长快慢 ln x &lt; xⁿ &lt; bˣ 可以直接用（如 x⁵/eˣ → 0）</td><td class="n"></td></tr><tr><td>这个数就是极限</td><td>问连续或求常数：再让极限等于 f(a)。</td><td class="n">35</td></tr><tr><td>得到 ±∞ 吗？ 非零数 / 0 也算</td><td>ln 0⁺ = −∞、ln ∞ = ∞、e^∞ = ∞ 这类直接得到无穷；非零数 / 0 要看这一侧分母的符号</td><td class="n"></td></tr><tr><td>极限是 ±∞ 两侧符号不同则不存在</td><td>外面还套着函数时（如 e^(1/x)），把 ±∞ 继续代进外层，回到开头。两侧得到不同的结果：极限不存在。</td><td class="n">21</td></tr><tr><td>0/0 或 ∞/∞： 看得出怎么化简吗？</td><td>多项式→分解约分；繁分式→通分；根号相减→乘共轭；sin u→凑 sin u/u；x→±∞→同除分母里最大的项</td><td class="n"></td></tr><tr><td>化简：约掉出问题的部分</td><td>多项式→分解约分；繁分式→先通分；根号相减→乘共轭；sin u→凑 sin u/u（u→0 才行）；x→±∞→同除分母里最大的项（根号里提出 x²；x→−∞ 时 √(x²) = −x，eˣ → 0）。非零角度的三角函数：用恒等式再约分，或走洛必达。</td><td class="n">53</td></tr><tr><td>洛必达：分子、分母各自求导</td><td></td><td class="n">5</td></tr></table></section><section id="derivatives"><h2>导数</h2><p class="motto">一层一层剥，最后都是公式表</p><div class="flow" id="flow-derivatives"><pre class="mermaid">flowchart TD
   S([&quot;看当前这一块&quot;]):::start
   Q1{&quot;是公式表里的&lt;br&gt;函数吗？&quot;}:::q
   E([&quot;写出公式的导数&quot;]):::done
@@ -97,17 +97,17 @@ th{font-weight:600}.n{color:#1d8a63;white-space:nowrap}
   classDef done fill:#e3f4ea,stroke:#1d8a63,color:#1c1c1a,stroke-width:2px;
   classDef stop fill:#f1efe9,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
   classDef loop fill:#ffffff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
-</pre></div><p class="lede">主循环有 5 个判断，每个判断只有「是」和「否」。</p><h3>这几种形式先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>x、y 混在一个方程里（隐函数）</td><td>把 y 当作 x 的函数，两边对 x 求导，每一项进循环；对 y 的函数求导时多乘 dy/dx（链式法则）；最后解出 dy/dx</td><td class="n">7</td></tr><tr><td>求二阶或更高阶导数</td><td>走完循环得到一阶导；把结果当新函数再走一遍</td><td class="n">8</td></tr><tr><td>反函数在一点的导数</td><td>先找 a 使 f(a) = 给定值，答案是 1/f′(a)；f′ 用循环求</td><td class="n">15</td></tr><tr><td>差商形式的极限</td><td>它就是 f′(a)：认出 f 和 a，f′ 用循环求</td><td class="n">3</td></tr><tr><td>只有 f 的数值表，要估计 f′</td><td>用最近两点的斜率（不能跨过间断点）</td><td class="n">2</td></tr><tr><td>对变限积分求导</td><td>FTC：f(上限)·上限′ − f(下限)·下限′，不用先积分</td><td class="n">0</td></tr><tr><td>参数方程、向量、极坐标（BC）</td><td>dy/dx = (dy/dt)/(dx/dt)；极坐标先写 x = r cos θ、y = r sin θ；每个分量进循环</td><td class="n">0</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>是公式表里的函数吗？</td><td>xⁿ、sin x、eˣ、ln x、常数…；字母 f(x) 也算。变限积分 ∫ₐˣ f(t)dt 也是一块：导数是 f(x)</td><td class="n"></td></tr><tr><td>写出公式的导数</td><td>抽象函数 f：写 f′，题目给了表、图或 f′ 的式子就代入点查值。</td><td class="n">171</td></tr><tr><td>能先改写得更简单吗？</td><td>根号、1/xⁿ、分母是单项式能逐项除；只含 x 的幂的小乘积才展开。有 sin、eˣ 的乘积不展开，(…)ⁿ 不展开</td><td class="n"></td></tr><tr><td>改写</td><td>根号写成分数幂，c/(…)ⁿ 写成负幂，小的乘积展开，分母是单项式时逐项除，ln 的积商幂用对数法则拆开。</td><td class="n">17</td></tr><tr><td>最后一步是加减或乘常数？</td><td>「最后一步」= 代入一个数计算时最后做的运算</td><td class="n"></td></tr><tr><td>逐项求导，常数留着</td><td></td><td class="n">92</td></tr><tr><td>最后一步是两块相乘？</td><td>两块都含 x</td><td class="n"></td></tr><tr><td>乘积法则 u′v + uv′</td><td>三个因子相乘：先把两个看成一块。</td><td class="n">42</td></tr><tr><td>最后一步是相除？</td><td>分母含 x</td><td class="n"></td></tr><tr><td>商法则 (u′v − uv′)/v²</td><td></td><td class="n">31</td></tr><tr><td>只剩：函数套着内层 链式法则：外层的导数 × 内层的导数</td><td></td><td class="n">101</td></tr></table></section><section id="integrals"><h2>积分</h2><p class="motto">先积会积的部分，最后都是公式积分</p><div class="flow" id="flow-integrals"><pre class="mermaid">flowchart TD
+</pre></div><p class="lede">主循环有 5 个判断，每个判断只有「是」和「否」。</p><h3>这几种形式先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>式子里有 y，y 是 x 的函数（隐函数）</td><td>把 y 当作 x 的函数，每一项进循环；对 y 的函数求导时多乘 dy/dx（链式法则）；是方程就两边求导，最后解出 dy/dx</td><td class="n">7</td></tr><tr><td>求二阶或更高阶导数</td><td>走完循环得到一阶导；把结果当新函数再走一遍</td><td class="n">8</td></tr><tr><td>反函数在一点的导数</td><td>先找 a 使 f(a) = 给定值，答案是 1/f′(a)；f′ 用循环求</td><td class="n">15</td></tr><tr><td>差商形式的极限</td><td>它就是 f′(a)：认出 f 和 a，f′ 用循环求；单侧的差商只算那一侧的斜率；两侧的斜率相等才可导</td><td class="n">3</td></tr><tr><td>只有 f 的数值表，要估计 f′</td><td>用最近两点的斜率（不能跨过间断点）</td><td class="n">2</td></tr><tr><td>对变限积分求导</td><td>FTC：f(上限)·上限′ − f(下限)·下限′，不用先积分</td><td class="n">0</td></tr><tr><td>参数方程、向量、极坐标（BC）</td><td>dy/dx = (dy/dt)/(dx/dt)；二阶：d²y/dx² = (d/dt)(dy/dx) ÷ (dx/dt)；极坐标先写 x = r cos θ、y = r sin θ；每个分量进循环</td><td class="n">0</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>是公式表里的 函数吗？</td><td>常数、xⁿ、sin x、cos x、tan x、sec x、eˣ、aˣ、ln x、logₐx、arcsin x、arctan x…括号里必须恰好是 x；字母 f(x) 也算。反函数 f⁻¹ 也是一块：导数是 1/f′(a)。变限积分 ∫ₐˣ f(t)dt 也是一块：导数是 f(x)</td><td class="n"></td></tr><tr><td>写出公式的导数</td><td>抽象函数 f：写 f′，题目给了表、图或 f′ 的式子就代入点查值。</td><td class="n">171</td></tr><tr><td>能先改写 得更简单吗？</td><td>根号写成分数幂；常数/xⁿ 写成负幂；多项式 ÷ 单项式逐项除；能约分先约分；两个多项式相乘、展开后不超过 4 项才展开。有 sin、eˣ、ln 的乘积和商不改写，(…)ⁿ 不展开</td><td class="n"></td></tr><tr><td>改写</td><td>根号写成分数幂，c/(…)ⁿ 写成负幂，小的乘积展开，分母是单项式时逐项除，ln 的积商幂用对数法则拆开。</td><td class="n">17</td></tr><tr><td>最后一步是 加减或乘常数？</td><td>「最后一步」= 代入一个数计算时最后做的运算。除以常数也是乘常数。3cos x·sin x：先把 3 留着，再看乘积</td><td class="n"></td></tr><tr><td>逐项求导，常数留着</td><td></td><td class="n">92</td></tr><tr><td>最后一步是 两块相乘？</td><td>两块都含 x</td><td class="n"></td></tr><tr><td>乘积法则 u′v + uv′</td><td>三个因子相乘：先把两个看成一块。</td><td class="n">42</td></tr><tr><td>最后一步是 相除？</td><td>分母含 x</td><td class="n"></td></tr><tr><td>商法则 (u′v − uv′)/v²</td><td></td><td class="n">31</td></tr><tr><td>只剩：函数套着内层 链式法则：外层的导数 × 内层的导数</td><td></td><td class="n">101</td></tr></table></section><section id="integrals"><h2>积分</h2><p class="motto">先积会积的部分，最后都是公式积分</p><div class="flow" id="flow-integrals"><pre class="mermaid">flowchart TD
   S([&quot;看被积函数&quot;]):::start
   Q1{&quot;每一项都在&lt;br&gt;公式表里吗？&quot;}:::q
   E([&quot;用公式逐项积分（+ C）&quot;]):::done
   Q2{&quot;是几项&lt;br&gt;相加减吗？&quot;}:::q
   A2[&quot;拆开，一项一项来&quot;]:::act
-  Q3{&quot;换元行得通吗？&quot;}:::q
+  Q3{&quot;是多项式分式吗？&quot;}:::q
+  A6[&quot;改写分式：次数高先除&lt;br&gt;能分解就拆项；不能分解就配方&quot;]:::act
+  Q4{&quot;有会积的因子&lt;br&gt;能进 d(□) 吗？&quot;}:::q
+  Q5{&quot;剩下的是 □ 的&lt;br&gt;公式表函数吗？&quot;}:::q
   A4[&quot;换元（凑微分）：把 □ 当作变量&quot;]:::act
-  Q4{&quot;是分式吗？&quot;}:::q
-  A6[&quot;改写分式：&lt;br&gt;次数高先除；能分解就拆项；不能分解就配方&quot;]:::act
-  Q5{&quot;是两种函数相乘吗？&quot;}:::q
   A5[&quot;分部：交换&lt;br&gt;∫A d(B) = AB − ∫B d(A)&quot;]:::act
   X([&quot;这些方法都不行（如 e^(x²)）&lt;br&gt;定积分：已知面积，或计算器&quot;]):::stop
   L([&quot;得到更简单的积分，回到开头&quot;]):::loop
@@ -121,20 +121,20 @@ th{font-weight:600}.n{color:#1d8a63;white-space:nowrap}
   Q2 ~~~ A2
   Q2 ~~~ Q3
   A2 --&gt; L
-  Q3 --&gt;|是| A4
+  Q3 --&gt;|是| A6
   Q3 --&gt;|否| Q4
-  Q3 ~~~ A4
+  Q3 ~~~ A6
   Q3 ~~~ Q4
-  A4 --&gt; L
-  Q4 --&gt;|是| A6
-  Q4 --&gt;|否| Q5
-  Q4 ~~~ A6
-  Q4 ~~~ Q5
   A6 --&gt; L
-  Q5 --&gt;|是| A5
-  Q5 --&gt;|否| X
+  Q4 --&gt;|是| Q5
+  Q4 --&gt;|否| X
+  Q4 ~~~ Q5
+  Q4 ~~~ X
+  Q5 --&gt;|是| A4
+  Q5 --&gt;|否| A5
+  Q5 ~~~ A4
   Q5 ~~~ A5
-  Q5 ~~~ X
+  A4 --&gt; L
   A5 --&gt; L
   L --&gt; S
   classDef start fill:#ffffff,stroke:#1c1c1a,color:#1c1c1a,stroke-width:1.5px;
@@ -143,5 +143,5 @@ th{font-weight:600}.n{color:#1d8a63;white-space:nowrap}
   classDef done fill:#e3f4ea,stroke:#1d8a63,color:#1c1c1a,stroke-width:2px;
   classDef stop fill:#f1efe9,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
   classDef loop fill:#ffffff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
-</pre></div><p class="lede">主循环有 5 个判断，每个判断只有「是」和「否」。</p><h3>这几种积分先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>反常积分（上下限有 ∞，或区间里有无定义的点；BC）</td><td>先看这一条。在无定义的点拆开，坏的端点换成极限；用循环求原函数，再取极限</td><td class="n">13</td></tr><tr><td>定积分（上下限都是数，区间里处处有定义）</td><td>用循环求出原函数 F，再算 F(b) − F(a)；不设 u 就不换限</td><td class="n">12</td></tr><tr><td>对变限积分求导</td><td>FTC：f(上限)·上限′ − f(下限)·下限′，不用积分</td><td class="n">0</td></tr><tr><td>f 没有公式（图、表、给定值）</td><td>判断和循环一样，最后查值：∫f′ = f(b) − f(a)；x·f′ 用分部；f(内层)·内层′ 用换元并换限；由图求带符号的面积；拆区间、换限、线性、对称</td><td class="n">4</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>每一项都在公式表里吗？</td><td>可以先展开，或逐项除以单项式</td><td class="n"></td></tr><tr><td>用公式逐项积分（+ C）</td><td></td><td class="n">31</td></tr><tr><td>是几项相加减吗？</td><td></td><td class="n"></td></tr><tr><td>拆开，一项一项来</td><td></td><td class="n">5</td></tr><tr><td>换元行得通吗？</td><td>把会积的因子放进 d(□)，剩下的正好是 □ 的公式表函数（1/□ 也算，得 ln|□|）。内层是 ax+b 时，dx 进 d(ax+b)，除以 a；只多出一个 x 时设 u = ax+b、反解 x 也行。tan x 先写成 sin x / cos x。</td><td class="n"></td></tr><tr><td>换元（凑微分）：把 □ 当作变量</td><td>不设 u 就不换限。□ = ax+b 的幂多出一个 x 时，也可以设 u = ax+b、反解 x（考试有时要求写 u）。</td><td class="n">72</td></tr><tr><td>是分式吗？</td><td>多项式/多项式，或 常数/√二次式</td><td class="n"></td></tr><tr><td>改写分式： 次数高先除；能分解就拆项；不能分解就配方</td><td>老师三问卡的末句。拆项 = 部分分式（BC，只有互不相同的一次因式）；分母是完全平方时写成 (x+c)⁻²；分子有 x 项时拆成「分母导数的倍数 + 常数」；不能分解（或在根号下）就配方，得到 arctan / arcsin 的形式。</td><td class="n">23</td></tr><tr><td>是两种函数相乘吗？</td><td>x·eˣ、x·sin x、xⁿ·ln x 这一类：换元不行的乘积</td><td class="n"></td></tr><tr><td>分部：交换 ∫A d(B) = AB − ∫B d(A)</td><td>会积的因子进 d；两个都会积时，x、ln x 留在外面。同一个积分绕回来时移项。</td><td class="n">26</td></tr><tr><td>这些方法都不行（如 e^(x²)） 定积分：已知面积，或计算器</td><td>★ ∫ln x dx：把 dx 当作 d(x) 分部（题库没有要求）。</td><td class="n">1</td></tr></table></section>
+</pre></div><p class="lede">主循环有 5 个判断，每个判断只有「是」和「否」。</p><h3>这几种积分先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>反常积分（上下限有 ∞，或区间里有无定义的点；BC）</td><td>先看这一条。在无定义的点拆开，坏的端点换成极限；用循环求原函数，再取极限</td><td class="n">13</td></tr><tr><td>定积分（上下限都是数，区间里处处有定义）</td><td>用循环求出原函数 F，再算 F(b) − F(a)；不设 u 就不换限</td><td class="n">12</td></tr><tr><td>对变限积分求导</td><td>FTC：f(上限)·上限′ − f(下限)·下限′，不用积分</td><td class="n">0</td></tr><tr><td>f 没有公式（图、表、给定值）</td><td>判断和循环一样，最后查值：∫f′ = f(b) − f(a)；x·f′ 用分部；f(内层)·内层′ 用换元并换限；由图求带符号的面积；拆区间、换限、线性、对称</td><td class="n">4</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>每一项都在 公式表里吗？</td><td>内层是 ax+b 也算（除以 a）；arctan、arcsin 带系数 a 的形式也在表里。小的乘积可以先展开，分母是单项式可以逐项除；(…)ⁿ 不展开。</td><td class="n"></td></tr><tr><td>用公式逐项积分（+ C）</td><td></td><td class="n">31</td></tr><tr><td>是几项 相加减吗？</td><td></td><td class="n"></td></tr><tr><td>拆开，一项一项来</td><td></td><td class="n">5</td></tr><tr><td>是多项式分式吗？</td><td>分子、分母都是多项式；常数/√二次式 也算（分子必须是常数）。两种情况不算，往下走：分子是分母的导数（或它的常数倍），分子进 d(分母) 得 ln；ln x / x、cos x / (1 + sin²x) 这类不是多项式的分式。</td><td class="n"></td></tr><tr><td>改写分式：次数高先除 能分解就拆项；不能分解就配方</td><td>按这个顺序看（老师三问卡的末句）。拆项 = 部分分式（BC，只有互不相同的一次因式）；分母是完全平方时写成 (x+c)⁻²；分子有 x 项时先拆成「分母导数的倍数 + 常数」；不能分解就配方，根号下只配方；配方后是 arctan / arcsin 的形式，回到开头就是公式。</td><td class="n">23</td></tr><tr><td>有会积的因子 能进 d(□) 吗？</td><td>先积会积的部分：把它放进 d(□)。tan x 先写成 sin x / cos x。</td><td class="n"></td></tr><tr><td>剩下的是 □ 的 公式表函数吗？</td><td>1/□ 也算，得 ln|□|。□ = ax+b 时剩下的 x 可以写成 (□ − b)/a，展开后是 □ 的幂，也算（这就是设 u = ax+b、反解 x）。</td><td class="n"></td></tr><tr><td>换元（凑微分）：把 □ 当作变量</td><td>不设 u 就不换限。□ = ax+b 的幂多出一个 x 时，也可以设 u = ax+b、反解 x（考试有时要求写 u）。</td><td class="n">72</td></tr><tr><td>分部：交换 ∫A d(B) = AB − ∫B d(A)</td><td>两个因子都会积时，x、ln x 留在外面。★ 绕回原来的积分（eˣ sin x）：移项解出。</td><td class="n">26</td></tr><tr><td>这些方法都不行（如 e^(x²)） 定积分：已知面积，或计算器</td><td>★ ∫ln x dx：把 dx 当作 d(x) 分部（题库没有要求）。</td><td class="n">1</td></tr></table></section>
 </main></body></html>

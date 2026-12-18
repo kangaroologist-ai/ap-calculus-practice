@@ -1,0 +1,1633 @@
+{
+ "walks": {
+  "diff97-tex#1": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff97-tex#2": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff97-tex#3": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#4": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#5": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff97-tex#6": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff97-tex#7": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff97-tex#8": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff97-tex#9": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#10": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#11": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#12": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#13": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#14": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#15": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#16": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff97-tex#17": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#18": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#19": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#20": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#21": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#22": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#23": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#24": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#25": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#26": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#27": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#28": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#29": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#30": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#31": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#32": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#33": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#34": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#35": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#36": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#37": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#38": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#39": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#40": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#41": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#42": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#43": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#44": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#45": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#46": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#47": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#48": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#49": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#50": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#51": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#52": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#53": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#54": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#55": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#56": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#57": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#58": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#59": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#60": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#61": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#62": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#63": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#64": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#65": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#66": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#67": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#68": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#69": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#70": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#71": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#72": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#73": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#74": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#75": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#76": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#77": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#78": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#79": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#80": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#81": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#82": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#83": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#84": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#85": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#86": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#87": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#88": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#89": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#90": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#91": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#92": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#93": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#94": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#95": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#96": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff97-tex#97": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#1": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#2": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#3": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#4": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#5": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#6": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#7": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#8": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#9": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#10": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#11": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#12": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#13": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#14": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 A2 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#15": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#16": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "diff-inclass3#17": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "quiz1019#1a": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "quiz1019#1b": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E | Q1 E",
+   "ok": true
+  },
+  "quiz1019#1c": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 A2 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "quiz1019#1d": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "quiz1019#2a": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "quiz1019#2b": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "quiz1019#2c": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 A2 | Q1 E",
+   "ok": true
+  },
+  "quiz1019#3a": {
+   "skip": "interpretation of F'(4) in context; no derivative computation"
+  },
+  "quiz1019#3b": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "quiz1019#3c": {
+   "skip": "asks the sign of a given second derivative; no derivative is computed (lead, 2026-12-18)"
+  },
+  "quiz1019#3d": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1a": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1b": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1c": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1d": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1e": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1f": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1g": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1h": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1i": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1j": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1k": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1l": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1m": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#1n": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 A2 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#2a": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#2b": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#2c": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#2d": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#2e": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#2f": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#2g": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#2h": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#2i": {
+   "skip": "asks only a value read from the table; no derivative"
+  },
+  "abstract1020#3a": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3b": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3c": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3d": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3e": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3f": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3g": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3h": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3i": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#3j": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 A2 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#4a": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "abstract1020#4b": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "abstract1020#4c": {
+   "skip": "error analysis (explain the error); no derivative computation"
+  },
+  "abstract1020#4d": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#5a": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#5b": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#5c": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#5d": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "abstract1020#6a": {
+   "skip": "h' is given; asks only its value at 0"
+  },
+  "abstract1020#6b": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#6c": {
+   "skip": "error analysis (h vs h'); no derivative computation"
+  },
+  "abstract1020#7a": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "abstract1020#7b": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 A2 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#7c": {
+   "skip": "evaluates two given results at x=0; no derivative computation"
+  },
+  "abstract1020#8a": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#8b": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#8c": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "abstract1020#9a": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 A2 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#9b": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#9c": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "abstract1020#9d": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "frq-practice#1a": {
+   "skip": "belongs to the limits chart"
+  },
+  "frq-practice#1b": {
+   "skip": "belongs to the limits chart (continuity)"
+  },
+  "frq-practice#1c": {
+   "skip": "IVT justification; out of scope"
+  },
+  "frq-practice#2a": {
+   "side": [
+    "side5"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "frq-practice#2b": {
+   "skip": "existence argument (MVT/Rolle) is justification; first move would be D16"
+  },
+  "frq-practice#2c-i": {
+   "side": [
+    "side4"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "frq-practice#2c-ii": {
+   "side": [
+    "side4"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "frq-practice#2c-iii": {
+   "side": [
+    "side4"
+   ],
+   "walk": "Q1 E",
+   "ok": false
+  },
+  "frq-practice#3a": {
+   "skip": "average rate of change, not a derivative"
+  },
+  "frq-practice#3b": {
+   "side": [
+    "side5"
+   ],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "frq-practice#3c": {
+   "skip": "belongs to the limits chart (continuity justification)"
+  },
+  "frq-practice#3d": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "frq-practice#4a": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "frq-practice#4b": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "frq-practice#4c": {
+   "skip": "dy/dx is given; asks where the tangent is horizontal; no derivative computation"
+  },
+  "frq-practice#4d": {
+   "side": [
+    "side2",
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#constant:constant.basic.forms": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "site#constant:constant.basic.rational": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "site#constant:constant.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#power:power.basic.positive": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#power:power.basic.negative": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#power:power.mix.polynomial_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#power:power.mix.negative_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sum:sum.basic.polynomial_linear": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sum:sum.mix.square_root": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sum:sum.mix.fractional_root": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#root:root.basic.square_root": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#root:root.basic.fractional_power": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#root:root.mix.square_root_power": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#exp:exp.basic.natural": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#exp:exp.basic.base": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#exp:exp.mix.polynomial": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#exp:exp.mix.square_root": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#log:log.basic.natural": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#log:log.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#log:log.mix.polynomial": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#log:log.mix.exponential": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sin:sin.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sin:sin.basic.divided": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sin:sin.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sin:sin.mix.function_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#cos:cos.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#cos:cos.basic.divided": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#cos:cos.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#cos:cos.mix.function_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#product:product.basic.power_function": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#product:product.basic.function_pair": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#product:product.mix.quadratic_function": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#product:product.mix.tangent_secant": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#quotient:quotient.basic.polynomial_linear": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#quotient:quotient.basic.reciprocal_power": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#quotient:quotient.mix.function_quadratic": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#quotient:quotient.mix.product_linear": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#tan:tan.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#tan:tan.basic.divided": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#tan:tan.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#tan:tan.mix.function_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#cot:cot.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#cot:cot.basic.divided": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#cot:cot.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#cot:cot.mix.function_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sec:sec.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sec:sec.basic.divided": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sec:sec.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#sec:sec.mix.function_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#csc:csc.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#csc:csc.basic.divided": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#csc:csc.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#csc:csc.mix.function_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#combine:combine.basic.product_quotient": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#combine:combine.basic.sum_of_rules": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "site#combine:combine.mix.trig_product": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#combine:combine.mix.trig_quotient": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#chain:chain.basic.power_linear": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#chain:chain.basic.function_linear": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#chain:chain.mix.function_power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#chain:chain.mix.square_root_quadratic": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#mixed:mixed.basic.product_chain": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#mixed:mixed.basic.power_times_composite": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#mixed:mixed.mix.log_product": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#mixed:mixed.mix.sum_with_composite": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#implicit:implicit.basic.ellipse": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#implicit:implicit.basic.hyperbola": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#implicit:implicit.mix.sine_curve": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#implicit:implicit.mix.exponential_curve": {
+   "side": [
+    "side1"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#inverse:inverse.basic.linear": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#inverse:inverse.basic.cubic": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#inverse:inverse.mix.linear_exponential": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#inverse:inverse.mix.cubic_sine": {
+   "side": [
+    "side3"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#asin:asin.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#asin:asin.basic.divided_value": {
+   "side": [],
+   "walk": "Q1 E",
+   "ok": true
+  },
+  "site#asin:asin.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#asin:asin.mix.square_root": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#acos:acos.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#acos:acos.basic.divided_value": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#acos:acos.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#acos:acos.mix.square_root": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#atan:atan.basic.scaled": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#atan:atan.basic.divided_value": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#atan:atan.mix.power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#atan:atan.mix.square_root": {
+   "side": [],
+   "walk": "Q1 Q2 A2 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#higher:higher.basic.second_polynomial": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#higher:higher.basic.third_power": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#higher:higher.mix.third_chain": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#higher:higher.mix.second_product": {
+   "side": [
+    "side2"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 E | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#nested:nested.basic.function_quadratic": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#nested:nested.basic.quotient_chain": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#nested:nested.basic.function_pair": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#nested:nested.mix.function_power_sum": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#nested:nested.mix.quotient_power": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#nested:nested.mix.inverse_trig_chain": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#abstract:abstract.basic.inner": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "site#abstract:abstract.basic.outer": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 E",
+   "ok": true
+  },
+  "site#abstract:abstract.mix.product": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#abstract:abstract.mix.quotient": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A5 | Q1 E",
+   "ok": true
+  },
+  "site#abstract:abstract.mix.composition": {
+   "side": [],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#parametric:parametric.basic.linear_slope": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#parametric:parametric.basic.power_second": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#parametric:parametric.mix.exponential_product": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#parametric:parametric.mix.linear_chain": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#vector:vector.basic.power_function": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#vector:vector.basic.polynomial_exponential": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 A3 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#vector:vector.mix.product_chain": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#vector:vector.mix.log_product": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 A4 | Q1 E",
+   "ok": true
+  },
+  "site#polar:polar.basic.sine_radius": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#polar:polar.basic.cosine_radius": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#polar:polar.mix.sine_frequency": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  },
+  "site#polar:polar.mix.cosine_frequency": {
+   "side": [
+    "side7"
+   ],
+   "walk": "Q1 Q2 Q3 Q4 A4 | Q1 Q2 Q3 A3 | Q1 Q2 Q3 Q4 Q5 A6 | Q1 Q2 Q3 A3 | Q1 E",
+   "ok": true
+  }
+ },
+ "problems": [
+  {
+   "id": "frq-practice#2c-iii",
+   "expr": "\\lim_{h\\to0}\\frac{f(6+h)-f(6)}{h}",
+   "at": "side4",
+   "what": "Side4 now gives one-sided slopes, but for a two-sided limit with piecewise f it does not say to compare both sides (exists only if equal).",
+   "fix": "Add to side4: \"两侧都算，相等才有极限（可导）\"."
+  }
+ ],
+ "counts": {
+  "items": 307,
+  "ok": 284,
+  "problems": 2,
+  "skipped": 21,
+  "by_end": {
+   "E": 286
+  },
+  "by_action": {
+   "A2": 27,
+   "A3": 276,
+   "A4": 67,
+   "A5": 41,
+   "A6": 147
+  }
+ }
+}

@@ -2,8 +2,8 @@ flowchart TD
   S(["Substitute x = a<br>x → ±∞: let x grow"]):::start
   Q1{"A number?"}:::q
   E(["That number is the limit"]):::done
-  Q2{"Nonzero<br>over 0?"}:::q
-  E2(["The limit is ±∞: check the sign on each side<br>different signs: no limit"]):::done
+  Q2{"Do you get ±∞?<br>nonzero over 0 counts"}:::q
+  E2(["The limit is ±∞<br>different signs on the two sides: no limit"]):::done
   Q3{"0/0 or ∞/∞:<br>see a way to simplify?"}:::q
   A3["Simplify: cancel the trouble"]:::act
   A4["L'Hôpital: differentiate top and bottom"]:::act

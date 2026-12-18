@@ -32,3 +32,34 @@ Checks after the changes: every v1.2 leaf has exactly one place in v2 (`render_v
 the v1.2 routes map to v2 places with no empty route (limits 154, derivatives 174 unique, integrals
 113). The lead walked 10 items per chart through v2 by its yes/no questions. Not verified: a full
 walk of every item through the yes/no questions.
+
+## After the owner's word on the form (G17, G18): the full walks, 2026-12-18
+
+- G18 changed the integrals loop to: table, sum, polynomial fraction (rewrite), then "can a factor go
+  into d(□)", then "is the rest a table function of □" (substitution), else swap (parts).
+- Three Sonnet subagents walked every item by the yes/no questions (`roadmap/v2/<chart>-walks.json`,
+  briefs `prompts/walk-common.md`, `W1.md` to `W3.md`): limits 154 items (19 skipped as not a limit
+  computation), derivatives 286 (the teacher's 174 unique rows and the site's 112 templates),
+  integrals 113 (16 skipped: the d( ) drills).
+- First pass: limits 133 of 154 passed, derivatives 280 of 286, integrals 97 of 113. The failures
+  pointed at wording and order, and the lead changed the charts:
+  - Limits: Q2 is now "do you get ±∞ (nonzero over 0 counts)", so ln 0⁺, ln ∞ and e^∞ have an exit;
+    the simplify note names a common denominator and "the largest term of the bottom", and keeps the
+    conjugate for a difference of roots; the side list covers a composition read from a graph and a
+    squeeze given as g ≤ f ≤ h.
+  - Derivatives: the table list is written out (the bracket must hold exactly x; an inverse and a
+    variable-limit integral are single pieces); the rewrite question has limits (polynomial ÷
+    monomial, cancel, expand only up to 4 terms, never with sin, eˣ, ln); dividing by a constant is a
+    constant multiple.
+  - Integrals: a fraction whose top is the bottom's derivative does not count as "a polynomial
+    fraction" (otherwise the fraction step returned the same fraction); when □ = ax + b a leftover x
+    written as (□ − b)/a counts as a table function of □; "(…)ⁿ is never expanded"; under a root,
+    only complete the square.
+- Second pass (the same subagents, problem items only): limits 152 of 154, derivatives 284 of 285
+  (one item is now a skip: it asks the sign of a given second derivative), integrals 111 of 113.
+- Still open: limits `infinity#24` and `infinity#68` and derivatives `frq-practice#2c-iii` - the lead
+  changed the wording for each after the second pass and did not have them walked again; integrals
+  `C★-1` (∫ln x dx ends at "none of these works" on purpose; the teacher's list stars it), `B5-5` and
+  `B5-6` (abstract f: the side list handles them, the loop's wording does not).
+- English notes and side lists for the site: `roadmap/v2/text-en.yaml` (written by the lead; the
+  owner has not approved the wording).

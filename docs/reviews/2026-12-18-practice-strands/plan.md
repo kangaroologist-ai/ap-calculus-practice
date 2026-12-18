@@ -1,6 +1,6 @@
 ---
 task: 2026-12-18-practice-strands
-phase: grill          # v2 charts (decision-and-loop form) drawn and discussed with Astra; shown to the owner for the form; phase 1 Spec not approved
+phase: spec           # v2 charts approved in form (G17), walked with every item; phase 1 Spec (S2, S4 rewritten for the loop form) waits for the owner's go-ahead
 # phase values: grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (whole site: curriculum, question types, progress) + the teaching roadmap
 branch: docs/practice-strands (documents only so far; cut from main at 7b971bf)
@@ -87,6 +87,8 @@ Size class: large - four strands, new question and answer types, a progress form
 | G14 | Commit the documents of this task now? | A new branch `docs/practice-strands`, local commit, `main` untouched, no push / not yet | "提交到新分支" | 2026-12-18 |
 | G15 | May the phase 1 Spec (S1 to S7) be implemented? | Agree and start / change the Spec first / pause the site work | Not approved. The owner rejected the form of the charts: "然后这也不是我想象中那种流程图，不是流程图应该是判断加循环吗？现在直接就是一下分出这么多类别，就很难说呀。我的比如说积分最后一定是变成公式积分，对不对？幂函数什么那几个，对吧？最后一定是公式积分，只不过前面是怎么拆过来的。然后比如说如果是相乘的几项，我们应该每一项去看看，然后该 substitution 做 substitution， 该 integration by parts 做 integration by parts， 对吧？然后求导也是这样，就是最后一定是公式求导，然后 sin cosine 这样的东西，只不过是怎么变成这些东西，是吧？就上来我们先要判断的是什么什么什么东西，所以它应该是一个相互联系的一张图，然后最后我们的结果都是一样的，就是那个公式。然后前几步也不要一上来就是7、8个判断分支，那谁做得出来呢？对吧？一定是一点一点去把它拆开，然后最后发现要做的就是那么几个 rules 和那个公式，对吧？这个你也好好想一下，然后和 Astra 讨论一下。" | 2026-12-18 |
 | G16 | Did the lead read G11 correctly (typed-answer items in every strand, no choice item)? | Yes, no choice items / typed items first, ask again at the integrals phase | "对，不要选择题" | 2026-12-18 |
+| G17 | Are the v2 charts (one yes/no at a time, one step, back to the top, every path ends at the formula) the flowchart the owner meant? | Yes, finish in this form / right direction, details to change / not yet | "是，按这个形式定稿" | 2026-12-18 |
+| G18 | Order of the questions in the integrals loop? | Substitution fits, then fraction, then parts / the three-question card as taught | "先是先看分式情况，然后能积分的因子部分积分" - lead's reading: after "table" and "sum", ask "a polynomial fraction" first (rewrite it); then put the factor you can integrate into d(□), and ask whether the rest is a table function of □ (substitution), else swap (parts) | 2026-12-18 |
 
 Lead's reading of G15 (2026-12-18): v1.2 is a classification tree (one decision fans out into up to six
 classes). The owner wants a procedure: a loop of small yes-or-no decisions, each followed by one step
@@ -132,31 +134,29 @@ Grill round and its own change list in this document.
   graph branches of the three roadmaps. *Accept:* an end-to-end test finds four strand rows, one start
   control (in Derivatives), three roadmap links with the targets `#limits`, `#derivatives`,
   `#integrals`; the existing start and continue tests pass unchanged. *From:* G7, G13
-- **S2 → new feature "Roadmap page"** A static English page "Roadmaps" (`/roadmap.html`) with the
-  site header, a link back to practice, and three sections that `#limits`, `#derivatives` and
-  `#integrals` open.
-  1. Each section draws one chart as a flowchart from the chart data (S4): a decision and an action
-     have different shapes; each branch carries its condition; the branches of a decision are in
-     checking order from top to bottom; an action that several branches reach is drawn once per
-     branch, so no line crosses.
-  2. An action for a table or a graph carries a mark that is not colour alone. An action after which
-     the student goes back to the first decision carries a "back to the start" mark with a spoken name.
-  3. Integrals: the three-question card is the main chart; the kinds of integral (a derivative of an
-     integral, no formula, improper, definite) are a side group "First check the kind".
-  4. Choosing a node (click, tap, or Enter or Space when it has focus) shows its full student text and
-     its example, with the formula rendered, in a detail panel, and marks the node; every node can
-     take keyboard focus in reading order.
-  5. The chart is real text in the page: a screen reader reads each chart as a nested list of
-     decisions, branches and actions.
-  6. The page follows the system light or dark setting with the tokens of `docs/design/DESIGN.md`
+- **S2 → new feature "Roadmap page"** (rewritten 2026-12-18 after G15 and G17: the charts are loops,
+  not trees) A static English page "Roadmaps" (`/roadmap.html`) with the site header, a link back to
+  practice, and three sections that `#limits`, `#derivatives` and `#integrals` open.
+  1. Each section draws one chart from the chart data (S4) as a flowchart with a loop: a start; the
+     yes-or-no decisions one under the other; beside each decision the one step that its "yes" leads
+     to; the last "no" leads to the last step; from every step a line goes back to the start; the one
+     end is where the first decision says yes. A decision, a step and an end have different shapes,
+     and every decision shows the words "yes" and "no" on its two lines.
+  2. Beside the chart (under it on a phone) is the side list of that chart, "Handle these first, then
+     enter the loop": what you see, and what to do.
+  3. Choosing a node (click, tap, or Enter or Space when it has focus) shows its note and the worked
+     examples of that step, with the formulas rendered, in a detail panel, and marks the node; every
+     node can take keyboard focus in the order of the loop.
+  4. The chart is real text in the page: a screen reader reads each chart as an ordered list
+     ("Start", then each decision with its yes step and its no step, then "back to the start").
+  5. The page follows the system light or dark setting with the tokens of `docs/design/DESIGN.md`
      and moves nothing when reduced motion is on.
-  7. At 700 px and narrower the chart scrolls sideways inside its own frame with the browser's own
-     scrolling, the page itself does not scroll sideways, and the detail panel is under the chart.
-  8. The page loads no third-party diagram library; formulas use the renderer the site already has.
+  6. At 390 px the whole chart fits the width of the screen; the page does not scroll sideways.
+  7. The page loads no third-party diagram library; formulas use the renderer the site already has.
   *Accept:* a new end-to-end test file: each section shows every node of its chart (counts from the
-  data), a click and a keyboard choice both fill the detail panel, the three anchors work, the page
-  has no sideways scroll at 390 px; design captures of the page in light and dark at 1280 px and
-  390 px; `rg -n "mermaid" package.json src` finds nothing. *From:* G10, G13;
+  data) and its side list, a click and a keyboard choice both fill the detail panel, the three
+  anchors work, no sideways scroll at 390 px; design captures of the page in light and dark at
+  1280 px and 390 px; `rg -n "mermaid" package.json src` finds nothing. *From:* G10, G13, G15, G17;
   `docs/research/practice-strands-site.md` (2,571,900 bytes for the Mermaid library)
 - **S3 → F12 (new)** While a question is shown, a quiet "Roadmap" button beside the hint button opens
   the Derivatives chart in a dialog: the same chart and detail panel as on the page, with a link
@@ -167,13 +167,14 @@ Grill round and its own change list in this document.
   keyboard open the button is hidden with the rest of that button row. *Accept:* end-to-end tests:
   the dialog opens and closes by button and by Esc; after opening it, a correct first answer adds one
   to the streak; the hint button still reads "Need a hint?". *From:* G12
-- **S4 → new feature "Roadmap page" (data)** The three charts (decisions, ordered branches, the
-  student text and example of each node, the marks) and the short English labels are data in the
-  repository, made by a script from `roadmap/*.yaml` and `roadmap/labels-en.yaml` of this task (v1.2),
-  not typed again. The site shows English only. A unit test fails when a link names a missing node, a
-  node cannot be reached, a decision has fewer than two branches, or a node or branch has no label.
-  *Accept:* the unit test; the node counts equal v1.2 (limits 22, derivatives 20, integrals 21).
-  *From:* G2 to G6, G10
+- **S4 → new feature "Roadmap page" (data)** (rewritten 2026-12-18) The three charts are data in
+  the repository, made by a script from `roadmap/v2/*.yaml` of this task (the start, the decisions
+  with their yes and no targets, the steps, the end, the side list, the notes) and from the examples
+  of the v1.2 leaves that each step absorbs; nothing is typed again. The site shows English only.
+  A unit test fails when a decision lacks a yes or a no target, a target names a missing node, a
+  node cannot be reached from the start, a step does not lead back to the start, no end can be
+  reached, a chart has more than 6 decisions, or a node has no English text. *Accept:* the unit
+  test; the decision counts equal v2 (limits 3, derivatives 5, integrals 5). *From:* G15, G17, G18
 - **S5 → F21 (change of F21.1 and F21.2)** The help page gains a section "Roadmaps": the four
   strands, the roadmap page, the Roadmap button, and that opening a roadmap is not a hint. `README.md`
   says the same in Chinese (and no longer says the site is derivatives only). The version is 1.5.0
@@ -239,15 +240,19 @@ Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktre
   Result: limits 3 decisions, derivatives 5, integrals 5; 0 mapping errors; renders viewed.
 - [x] **A2** (-) `reviews/astra-discussion-v2.md`, `reviews/rulings-v2.md`: the discussion with Astra that the owner asked for. *Verify:* the lead walks the named items before accepting a point. *Owner:* Codex `gpt-6.3-astra` (high). *Prompt:* prompts/A2.md. *Par:* lane lead; after V1
   Result: 14 points accepted (one a real error in the implicit side note), 2 rejected, Astra's own charts not adopted (`reviews/rulings-v2.md`).
+- [x] **W1-W3** (-) `roadmap/v2/limits-walks.json`, `derivatives-walks.json`, `integrals-walks.json`: walk every item of the teacher's sets and of the site through the v2 charts by the yes/no questions; the lead fixes the charts from the problem lists; a second pass on the problem items. *Verify:* counts of passes; the lead reads every problem entry. *Owner:* three general-purpose subagents (Sonnet, medium). *Prompt:* prompts/walk-common.md, W1.md, W2.md, W3.md. *Par:* lane inv; after G17, G18
+  Result: first pass 133/154, 280/286, 97/113; after the lead's changes 152/154, 284/285, 111/113 (`reviews/rulings-v2.md`). About 410k worker tokens.
+- [x] **V2** (-) `roadmap/v2/integrals.yaml` (G18 order), `roadmap/v2/text-en.yaml`, `roadmap/render_v2.py`, `roadmap/roadmap-v2.html`, `roadmap-v2-en.html`: the final v2 data, the English notes and side lists, both renders. *Verify:* `render_v2.py` reports 0 errors for zh and en; the lead looks at the renders. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after W1-W3
+  Result: 0 errors; decisions 3 / 5 / 5; renders viewed.
 - [ ] **T1** (S1-S7) worktree `../ap-calculus-practice-strands`, branch `feat/strands-roadmaps` cut from `docs/practice-strands`: set up (symlink `node_modules`). *Verify:* `npm run build` and the unit tests pass before any change. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after the go-ahead
-- [ ] **T2** (S4) `scripts/build-roadmap-data.py` (task folder), `src/roadmap/charts.json`, `src/roadmap/data.ts`, `tests/roadmap-data.test.ts`: make the chart data by script from v1.2 and write the types and the integrity test. *Verify:* the unit test; node counts 22, 20, 21. *Owner:* lead for the script and the JSON (a copy by code), then role `implementer` through `code-loop` (Opus, medium) for the types and the test, reviewer role `codex-review`. *Prompt:* prompts/T2.md, prompts/T2-checks.txt. *Par:* lane code; after T1
-- [ ] **T3** (S2) `src/roadmap/chart.ts`, `src/roadmap/roadmap.css`, `src/roadmap-page.ts`, `roadmap.html`, `vite.config.ts`, `tests/roadmap-layout.test.ts`, `tests/roadmap.spec.ts`: the flowchart component (tree layout, connectors, marks, detail panel, keyboard) and the page. *Verify:* checks file (type check, unit tests, build); the lead runs the end-to-end tests and looks at the page. *Owner:* role `implementer` through `code-loop` (Opus, medium) - a new component with layout logic; reviewer role `codex-review`. *Prompt:* prompts/T3.md, prompts/T3-checks.txt. *Par:* lane code; after T2
+- [ ] **T2** (S4) `scripts/build-roadmap-data.py` (task folder), `src/roadmap/charts.json`, `src/roadmap/data.ts`, `tests/roadmap-data.test.ts`: make the chart data by script from v2 (with the examples of v1.2) and write the types and the integrity test. *Verify:* the unit test; decision counts 3, 5, 5. *Owner:* lead for the script and the JSON (a copy by code), then role `implementer` through `code-loop` (Opus, medium) for the types and the test, reviewer role `codex-review`. *Prompt:* prompts/T2.md, prompts/T2-checks.txt. *Par:* lane code; after T1
+- [ ] **T3** (S2) `src/roadmap/chart.ts`, `src/roadmap/roadmap.css`, `src/roadmap-page.ts`, `roadmap.html`, `vite.config.ts`, `tests/roadmap-layout.test.ts`, `tests/roadmap.spec.ts`: the flowchart component (the loop layout: a spine of decisions, a step beside each, the line back to the start; the side list; the detail panel; keyboard) and the page. *Verify:* checks file (type check, unit tests, build); the lead runs the end-to-end tests and looks at the page. *Owner:* role `implementer` through `code-loop` (Opus, medium) - a new component with layout logic; reviewer role `codex-review`. *Prompt:* prompts/T3.md, prompts/T3-checks.txt. *Par:* lane code; after T2
 - [ ] **T4** (S1, S3) `src/main.ts`, `src/style.css`, `tests/app.spec.ts` (or a new spec file): the strand rows on the welcome card, the Roadmap button and the dialog. *Verify:* checks file; the lead runs the end-to-end tests. *Owner:* role `implementer` through `code-loop` (Opus, medium); reviewer role `codex-review`. *Prompt:* prompts/T4.md, prompts/T4-checks.txt. *Par:* lane code; after T3
 - [ ] **T5** (S1-S4) the lead's review of T2 to T4: read each last diff, run the full unit and end-to-end suites and the build, apply the `~/.claude/codex.md` checklist, commit. *Verify:* test counts in the commit record. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T4
 - [ ] **T6** (S5) `README.md`, `help.html`, `src/whats-new.ts`, `package.json`, `package-lock.json`: documents, What's new and version 1.5.0 (`npm version 1.5.0 --no-git-tag-version`). *Verify:* `tests/version-sync.test.ts`; the lead reads both documents against the running page. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5
 - [ ] **T7** (S6) `docs/design/DESIGN.md`, `scripts/design-capture.ts`, `reviews/context.md`: the design rules, the new captures, then a full design review. *Verify:* `visual-checker` (Sonnet, high) on the captures (more than four images); `design-reviewer` (Sonnet, high) report; the lead grades the findings and fixes P0 and P1. *Owner:* lead for the documents and the grading; agents as named. *Prompt:* prompts/T7-visual.md, reviews/context.md. *Par:* lane lead; after T6
 - [ ] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
-- [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (sideways scroll of the chart frame, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T8 or on a preview build
+- [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T8 or on a preview build
 
 Project obligations for phase 1:
 - [ ] **P1** Merge S1 to S7 into the standing Spec at acceptance: applies
@@ -256,7 +261,7 @@ Project obligations for phase 1:
 - [ ] **P4** Version bump and What's new (C2): applies - T6
 - [ ] **P5** DESIGN.md and the design review (C3): applies, full review - T7
 - [ ] **P6** Deploy and live `/help` check (C6): applies - T8
-- [ ] **P7** iPhone check (C4): applies (touch scrolling of the chart, a dialog over the keyboard) - T9
+- [ ] **P7** iPhone check (C4): applies (a dialog over the keyboard; the chart at phone width) - T9
 
 Project obligations of the documents-only part (done above): standing Spec bootstrap and merge; README and
 none applied: no file that a user sees changed.

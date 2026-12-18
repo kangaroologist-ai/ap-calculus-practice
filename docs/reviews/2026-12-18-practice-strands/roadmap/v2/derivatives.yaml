@@ -4,13 +4,13 @@ title: {zh: "导数", en: "Derivatives"}
 motto: {zh: "一层一层剥，最后都是公式表", en: "Peel one layer at a time; every piece ends at the table"}
 start: {id: S, zh: "看当前这一块", en: "Look at one piece"}
 nodes:
-  - {id: Q1, kind: decision, zh: "是公式表里的<br>函数吗？", en: "In the table?", more_zh: "xⁿ、sin x、eˣ、ln x、常数…；字母 f(x) 也算。变限积分 ∫ₐˣ f(t)dt 也是一块：导数是 f(x)", if_yes: E, if_no: Q2}
+  - {id: Q1, kind: decision, zh: "是公式表里的<br>函数吗？", en: "In the table?", more_zh: "常数、xⁿ、sin x、cos x、tan x、sec x、eˣ、aˣ、ln x、logₐx、arcsin x、arctan x…括号里必须恰好是 x；字母 f(x) 也算。反函数 f⁻¹ 也是一块：导数是 1/f′(a)。变限积分 ∫ₐˣ f(t)dt 也是一块：导数是 f(x)", if_yes: E, if_no: Q2}
   - {id: E, kind: end, zh: "写出公式的导数", en: "Write the table derivative", from_v1: [D14, D15],
      detail_zh: "抽象函数 f：写 f′，题目给了表、图或 f′ 的式子就代入点查值。"}
-  - {id: Q2, kind: decision, zh: "能先改写<br>得更简单吗？", en: "Can you rewrite<br>it simpler?", more_zh: "根号、1/xⁿ、分母是单项式能逐项除；只含 x 的幂的小乘积才展开。有 sin、eˣ 的乘积不展开，(…)ⁿ 不展开", if_yes: A2, if_no: Q3}
+  - {id: Q2, kind: decision, zh: "能先改写<br>得更简单吗？", en: "Can you rewrite<br>it simpler?", more_zh: "根号写成分数幂；常数/xⁿ 写成负幂；多项式 ÷ 单项式逐项除；能约分先约分；两个多项式相乘、展开后不超过 4 项才展开。有 sin、eˣ、ln 的乘积和商不改写，(…)ⁿ 不展开", if_yes: A2, if_no: Q3}
   - {id: A2, kind: action, zh: "改写", en: "Rewrite", next: L, from_v1: [D9],
      detail_zh: "根号写成分数幂，c/(…)ⁿ 写成负幂，小的乘积展开，分母是单项式时逐项除，ln 的积商幂用对数法则拆开。"}
-  - {id: Q3, kind: decision, zh: "最后一步是<br>加减或乘常数？", en: "Last step: + or −,<br>or × a constant?", more_zh: "「最后一步」= 代入一个数计算时最后做的运算", if_yes: A3, if_no: Q4}
+  - {id: Q3, kind: decision, zh: "最后一步是<br>加减或乘常数？", en: "Last step: + or −,<br>or × a constant?", more_zh: "「最后一步」= 代入一个数计算时最后做的运算。除以常数也是乘常数。3cos x·sin x：先把 3 留着，再看乘积", if_yes: A3, if_no: Q4}
   - {id: A3, kind: action, zh: "逐项求导，常数留着", en: "Term by term; keep constants", next: L, from_v1: [D10]}
   - {id: Q4, kind: decision, zh: "最后一步是<br>两块相乘？", en: "Last step:<br>a product?", more_zh: "两块都含 x", if_yes: A4, if_no: Q5}
   - {id: A4, kind: action, zh: "乘积法则 u′v + uv′", en: "Product rule u′v + uv′", next: L, from_v1: [D11],
@@ -21,10 +21,10 @@ nodes:
   - {id: L, kind: loop, zh: "每一小块回到开头", en: "Each new piece goes back to the top", next: S}
 side_title: {zh: "这几种形式先处理，再进上面的循环", en: "Handle these forms first, then enter the loop"}
 side:
-  - {zh: "x、y 混在一个方程里（隐函数）", do_zh: "把 y 当作 x 的函数，两边对 x 求导，每一项进循环；对 y 的函数求导时多乘 dy/dx（链式法则）；最后解出 dy/dx", from_v1: [D6]}
+  - {zh: "式子里有 y，y 是 x 的函数（隐函数）", do_zh: "把 y 当作 x 的函数，每一项进循环；对 y 的函数求导时多乘 dy/dx（链式法则）；是方程就两边求导，最后解出 dy/dx", from_v1: [D6]}
   - {zh: "求二阶或更高阶导数", do_zh: "走完循环得到一阶导；把结果当新函数再走一遍", from_v1: [D8]}
   - {zh: "反函数在一点的导数", do_zh: "先找 a 使 f(a) = 给定值，答案是 1/f′(a)；f′ 用循环求", from_v1: [D7]}
-  - {zh: "差商形式的极限", do_zh: "它就是 f′(a)：认出 f 和 a，f′ 用循环求", from_v1: [D16]}
+  - {zh: "差商形式的极限", do_zh: "它就是 f′(a)：认出 f 和 a，f′ 用循环求；单侧的差商只算那一侧的斜率；两侧的斜率相等才可导", from_v1: [D16]}
   - {zh: "只有 f 的数值表，要估计 f′", do_zh: "用最近两点的斜率（不能跨过间断点）", from_v1: [D18]}
   - {zh: "对变限积分求导", do_zh: "FTC：f(上限)·上限′ − f(下限)·下限′，不用先积分", from_v1: [D17]}
-  - {zh: "参数方程、向量、极坐标（BC）", do_zh: "dy/dx = (dy/dt)/(dx/dt)；极坐标先写 x = r cos θ、y = r sin θ；每个分量进循环", from_v1: [D19, D20]}
+  - {zh: "参数方程、向量、极坐标（BC）", do_zh: "dy/dx = (dy/dt)/(dx/dt)；二阶：d²y/dx² = (d/dt)(dy/dx) ÷ (dx/dt)；极坐标先写 x = r cos θ、y = r sin θ；每个分量进循环", from_v1: [D19, D20]}
