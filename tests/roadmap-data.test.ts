@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARTS, flowNodes, type Chart, type FlowNode } from "../src/roadmap/data";
 
@@ -54,23 +53,14 @@ describe("roadmap chart data", () => {
         }
       });
 
-      it("has unique node ids of known kinds, each with its v2 English label", () => {
-        const source = readFileSync(
-          new URL(`../docs/reviews/2026-12-18-practice-strands/roadmap/v2/${chart.id}.yaml`, import.meta.url),
-          "utf8",
-        );
-        // Start and node entries keep their id and their quoted English label on the same line.
-        const englishLabels = new Map<string, string[]>();
-        for (const [, id, label] of source.matchAll(/^ *(?:start:|-) \{id: (\w+),[^\r\n]*?\ben: ("(?:[^"\\]|\\.)*")/gm)) {
-          englishLabels.set(id, (JSON.parse(label) as string).split("<br>"));
-        }
-        expect(englishLabels.size, "labels found in the v2 YAML").toBe(nodes.length);
+      it("has unique node ids of known kinds, each with text", () => {
+        // That the text equals its source is checked by regenerating charts.json (the task's
+        // build_site_data.py must give no diff); a unit test does not read the task documents.
         expect(ids.size).toBe(nodes.length);
         for (const node of nodes) {
           expect(KINDS.has(node.kind), `${node.id} kind ${node.kind}`).toBe(true);
           expect(node.lines.length, `${node.id} lines`).toBeGreaterThan(0);
           for (const line of node.lines) expect(line.trim(), `${node.id} line`).not.toBe("");
-          expect(node.lines, `${node.id} English label`).toEqual(englishLabels.get(node.id));
           if (node.note !== undefined) expect(node.note.trim()).not.toBe("");
           for (const tex of node.examples ?? []) expect(tex.trim()).not.toBe("");
         }

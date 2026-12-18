@@ -75,8 +75,8 @@
      "id": "A3",
      "kind": "action",
      "lines": [
-      "Simplify: factor, cancel,",
-      "or use the conjugate"
+      "Simplify: factor, cancel, conjugate,",
+      "or divide by the largest term"
      ],
      "note": "Polynomials: factor and cancel. A fraction inside a fraction: common denominator first. A difference of roots: multiply by the conjugate. sin u: build sin u/u (only when u → 0). x → ±∞: divide by the largest term of the bottom (take x² out of a root; at −∞, √(x²) = −x and eˣ → 0). Trig at a non-zero angle: use an identity and cancel, or use L'Hôpital.",
      "next": "L",

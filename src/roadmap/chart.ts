@@ -66,14 +66,14 @@ export function renderChart(chart: Chart, options: ChartOptions = {}): string {
       : `<div class="rm-side"><h3 class="rm-side-title">${esc(chart.sideTitle)}</h3><table class="rm-side-table"><thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead><tbody>${chart.side
           .map((item) => `<tr><td>${esc(item.see)}</td><td>${esc(item.do)}</td></tr>`)
           .join("")}</tbody></table></div>`;
-  return `<div class="rm" data-chart="${esc(chart.id)}"><div class="rm-body"><div class="rm-diagram"><svg class="rm-lines" aria-hidden="true" focusable="false"></svg><ol class="rm-flow" role="list" aria-label="${esc(chart.title)} loop">${items}</ol></div><div class="rm-aside"><div class="rm-detail" id="${panelId}">${EMPTY_DETAIL}</div>${side}</div></div></div>`;
+  return `<div class="rm" data-chart="${esc(chart.id)}"><div class="rm-body"><div class="rm-diagram"><svg class="rm-lines" aria-hidden="true" focusable="false"></svg><ol class="rm-flow" role="list" aria-label="${esc(chart.title)} loop">${items}</ol></div><div class="rm-aside"><p class="rm-sr rm-announce" aria-live="polite"></p><div class="rm-detail" id="${panelId}">${EMPTY_DETAIL}</div>${side}</div></div></div>`;
 }
 
 function detailHtml(node: FlowNode): string {
   const examples = node.examples ?? [];
   return [
     `<p class="eyebrow rm-kind">${KIND_NAME[node.kind]}</p>`,
-    `<h3 class="rm-detail-title" aria-live="polite">${node.lines.map(esc).join("<br>")}</h3>`,
+    `<h3 class="rm-detail-title">${node.lines.map(esc).join("<br>")}</h3>`,
     node.note ? `<p class="rm-note">${esc(node.note)}</p>` : "",
     examples.length
       ? `<div class="rm-examples"><p class="rm-examples-title">Examples</p>${examples.map(math).join("")}</div>`
@@ -109,6 +109,10 @@ export function wireChart(root: HTMLElement, chart: Chart): () => void {
     if (!node) return;
     for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.node === id));
     panel.innerHTML = detailHtml(node);
+    // One live element that stays in the page says which node is shown; the panel itself is
+    // replaced on every selection, and a live region that arrives with its text is not announced.
+    const announce = root.querySelector<HTMLElement>(".rm-announce");
+    if (announce) announce.textContent = `${KIND_NAME[node.kind]}: ${textOf(node)}`;
     // Scroll the panel into view inside its nearest scrolling ancestor (a dialog or the page), so
     // the roadmap page and the dialog behave the same.
     const box = panel.getBoundingClientRect();
