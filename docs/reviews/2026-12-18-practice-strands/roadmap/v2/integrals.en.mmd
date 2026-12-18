@@ -5,12 +5,12 @@ flowchart TD
   Q2{"A sum<br>of terms?"}:::q
   A2["Split; one term at a time"]:::act
   Q3{"A polynomial<br>fraction?"}:::q
-  A6["Rewrite the fraction: divide if the top is not lower<br>split if it factors; else complete the square"]:::act
+  A6["Rewrite the fraction:<br>divide if the top's degree is not lower;<br>split if it factors; else complete the square"]:::act
   Q4{"Can a factor<br>go into d(□)?"}:::q
   Q5{"Is the rest a table<br>function of □?"}:::q
   A4["Substitution: treat □ as the variable"]:::act
   A5["By parts: swap<br>∫A d(B) = AB − ∫B d(A)"]:::act
-  X(["None of these works (e.g. e^(x²))<br>definite: a known area, or the calculator"]):::stop
+  X(["None of these works, for example e^(x²)<br>(definite: a known area, or the calculator)"]):::stop
   L(["A simpler integral: back to the top"]):::loop
   S --> Q1
   Q1 -->|yes| E
