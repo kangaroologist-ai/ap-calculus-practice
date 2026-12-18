@@ -1,0 +1,438 @@
+{
+ "routes": {
+  "u6list#B1-1": [
+   "I14"
+  ],
+  "u6list#B1-2": [
+   "I14"
+  ],
+  "u6list#B1-3": [
+   "I14"
+  ],
+  "u6list#B1-4": [
+   "I14"
+  ],
+  "u6list#B1-5": [
+   "I14"
+  ],
+  "u6list#B1-6": [
+   "I14"
+  ],
+  "u6list#B2-1": [
+   "I14"
+  ],
+  "u6list#B2-2": [
+   "I14"
+  ],
+  "u6list#B2-3": [
+   "I14"
+  ],
+  "u6list#B2-4": [
+   "I14"
+  ],
+  "u6list#B2-5": [
+   "I14"
+  ],
+  "u6list#B2-6": [
+   "I14"
+  ],
+  "u6list#B3-1": [
+   "I14"
+  ],
+  "u6list#B3-2": [
+   "I14"
+  ],
+  "u6list#B3-3": [
+   "I14"
+  ],
+  "u6list#B3-4": [
+   "I14"
+  ],
+  "u6list#B3-5": [
+   "I14"
+  ],
+  "u6list#B3-6": [
+   "I14"
+  ],
+  "u6list#B4-1": [
+   "I14"
+  ],
+  "u6list#B4-2": [
+   "I14"
+  ],
+  "u6list#B4-3": [
+   "I14"
+  ],
+  "u6list#B4-4": [
+   "I14"
+  ],
+  "u6list#B4-5": [
+   "I14"
+  ],
+  "u6list#B4-6": [
+   "I14"
+  ],
+  "u6list#B5-1": [
+   "I8",
+   "I14"
+  ],
+  "u6list#B5-2": [
+   "I8",
+   "I14"
+  ],
+  "u6list#B5-3": [
+   "I8",
+   "I14"
+  ],
+  "u6list#B5-4": [
+   "I8",
+   "I14"
+  ],
+  "u6list#B5-5": [
+   "I21"
+  ],
+  "u6list#B5-6": [
+   "I21"
+  ],
+  "u6list#B6-1": [
+   "I15"
+  ],
+  "u6list#B6-2": [
+   "I15"
+  ],
+  "u6list#B6-3": [
+   "I8",
+   "I15"
+  ],
+  "u6list#C1-1": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C1-2": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C1-3": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C1-4": [
+   "I16",
+   "I14"
+  ],
+  "u6list#C1-5": [
+   "I16",
+   "I14"
+  ],
+  "u6list#C1-6": [
+   "I16",
+   "I14"
+  ],
+  "u6list#C2-1": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C2-2": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C2-3": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C2-4": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C2-5": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C2-6": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C3-1": [
+   "I8",
+   "I16",
+   "I14"
+  ],
+  "u6list#C3-2": [
+   "I8",
+   "I16",
+   "I9"
+  ],
+  "u6list#C3-3": [
+   "I8",
+   "I16",
+   "I9"
+  ],
+  "u6list#C4-1": [
+   "I20"
+  ],
+  "u6list#C4-2": [
+   "I20"
+  ],
+  "u6list#C★-1": [
+   "I16",
+   "I9"
+  ],
+  "u6list#C★-2": [
+   "I16",
+   "I16",
+   "I9"
+  ],
+  "u6list#C★-3": [
+   "I16",
+   "I16"
+  ],
+  "u6list#D1-1": [
+   "I17",
+   "I10",
+   "I9",
+   "I14"
+  ],
+  "u6list#D1-2": [
+   "I17",
+   "I10",
+   "I9",
+   "I14"
+  ],
+  "u6list#D1-3": [
+   "I8",
+   "I17",
+   "I9"
+  ],
+  "u6list#D2-1": [
+   "I19"
+  ],
+  "u6list#D2-2": [
+   "I19"
+  ],
+  "u6list#D3-1": [
+   "I19"
+  ],
+  "u6list#D3-2": [
+   "I19"
+  ],
+  "u6list#D3-3": [
+   "I19"
+  ],
+  "u6list#D2-3": [
+   "I8",
+   "I19"
+  ],
+  "u6list#D4-1": [
+   "I18",
+   "I14"
+  ],
+  "u6list#D4-2": [
+   "I18",
+   "I14"
+  ],
+  "u6list#D4-3": [
+   "I18",
+   "I14"
+  ],
+  "u6list#D5-1": [
+   "I18",
+   "I14"
+  ],
+  "u6list#D5-2": [
+   "I18",
+   "I14"
+  ],
+  "u6list#D5-3": [
+   "I18",
+   "I9",
+   "I14"
+  ],
+  "u6list#E2-1": [
+   "I14"
+  ],
+  "u6list#E2-2": [
+   "I16",
+   "I9"
+  ],
+  "u6list#E2-3": [
+   "I11"
+  ],
+  "u6list#E2-4": [
+   "I14"
+  ],
+  "u6list#E2-5": [
+   "I16",
+   "I9"
+  ],
+  "u6list#E2-6": [
+   "I14"
+  ],
+  "u6list#E2-7": [
+   "I14"
+  ],
+  "u6list#E2-8": [
+   "I16",
+   "I9"
+  ],
+  "u6list#E2-9": [
+   "I14"
+  ],
+  "u6list#E2-10": [
+   "I14"
+  ],
+  "u6list#E2-11": [
+   "I19"
+  ],
+  "u6list#E2-12": [
+   "I18",
+   "I14"
+  ],
+  "u6list#E2-13": [
+   "I17",
+   "I10",
+   "I9",
+   "I19"
+  ],
+  "u6list#E2-14": [
+   "I19"
+  ],
+  "u6list#E2-15": [
+   "I18",
+   "I14"
+  ],
+  "u6list#E2-16": [
+   "I14"
+  ],
+  "u6list#E2-17": [
+   "I14"
+  ],
+  "u6list#E2-18": [
+   "I14"
+  ],
+  "u6list#E2-19": [
+   "I15"
+  ],
+  "u6list#E2-20": [
+   "I9"
+  ],
+  "u6list#E3-1": [
+   "I16",
+   "I14"
+  ],
+  "u6list#E3-2": [
+   "I16",
+   "I14"
+  ],
+  "u6list#E3-3": [
+   "I8",
+   "I14"
+  ],
+  "u6list#E3-4": [
+   "I17",
+   "I10",
+   "I9",
+   "I14"
+  ],
+  "u6list#E3-5": [
+   "I19"
+  ],
+  "u6list#E3-6": [
+   "I18",
+   "I14"
+  ],
+  "u6list#E3-7": [
+   "I14"
+  ],
+  "u6list#E3-8": [
+   "I16",
+   "I9"
+  ],
+  "u6list#E3-9": [
+   "I8",
+   "I16",
+   "I14"
+  ],
+  "u6list#E3-10": [
+   "I14"
+  ],
+  "u6list#E3-11": [
+   "I15"
+  ],
+  "u6list#E3-12": [
+   "I10",
+   "I14",
+   "I9"
+  ],
+  "u6list#F1-1": [
+   "I7",
+   "I9"
+  ],
+  "u6list#F1-2": [
+   "I7",
+   "I9"
+  ],
+  "u6list#F1-3": [
+   "I7",
+   "I14"
+  ],
+  "u6list#F2-1": [
+   "I7",
+   "I14"
+  ],
+  "u6list#F2-2": [
+   "I7",
+   "I14"
+  ],
+  "u6list#F2-3": [
+   "I7",
+   "I16",
+   "I14"
+  ],
+  "u6list#F2-4": [
+   "I7",
+   "I14"
+  ],
+  "u6list#F3-1": [
+   "I7",
+   "I9"
+  ],
+  "u6list#F3-2": [
+   "I7",
+   "I9"
+  ],
+  "u6list#F3-3": [
+   "I7",
+   "I14"
+  ],
+  "u6list#F4-1": [
+   "I7",
+   "I9"
+  ],
+  "u6list#F4-2": [
+   "I7",
+   "I9"
+  ],
+  "u6list#F4-3": [
+   "I7",
+   "I14"
+  ]
+ },
+ "unrouted": {
+  "u6list#0.1-1": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.1-2": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.1-3": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.1-4": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.2-1": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.2-2": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.2-3": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.2-4": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.2-5": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.2-6": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.3-1": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.3-2": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.3-3": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.3-4": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.3-5": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3.",
+  "u6list#0.3-6": "Part 0 drill on moving a factor into or out of d( ); not an integral to solve. It trains the move used at I3."
+ }
+}

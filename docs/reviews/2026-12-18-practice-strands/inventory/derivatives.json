@@ -1,0 +1,5799 @@
+{
+ "sets": [
+  {
+   "set": "diff97-tex",
+   "path": "worksheets/differentiation-practice-source/Differentiation_Practice_97_Questions.tex",
+   "source_kind": "self-written",
+   "n_items": 97
+  },
+  {
+   "set": "diff100v4-md",
+   "path": "worksheets/differentiation_100_v4_questions.md",
+   "source_kind": "self-written",
+   "n_items": 97,
+   "note": "identical 97 items to diff97-tex despite 100_v4 name"
+  },
+  {
+   "set": "diff-inclass3",
+   "path": "worksheets/Differentiation In-Class 3 - Scoring Guidelines.pdf",
+   "source_kind": "ap-classroom",
+   "n_items": 17
+  },
+  {
+   "set": "quiz1019",
+   "path": "20261019 Differentiation Quiz/SG_20261019Quiz-...pdf",
+   "source_kind": "ap-classroom",
+   "n_items": 11
+  },
+  {
+   "set": "abstract1020",
+   "path": "20261020 Abstract Function Practice/中间文件/source/questions.tex",
+   "source_kind": "self-written",
+   "n_items": 54
+  },
+  {
+   "set": "frq-practice",
+   "path": "worksheets/FRQ practice - Scoring Guidelines.pdf",
+   "source_kind": "ap-classroom",
+   "n_items": 16
+  },
+  {
+   "set": "a3-strips",
+   "path": "worksheets/A3_15_Question_Answer_Strips.pdf",
+   "source_kind": "ap-classroom",
+   "n_items": 0,
+   "note": "blank 15-question answer strips (A3 print sheet), no items"
+  }
+ ],
+ "conventions": "layers counts sum/constant-multiple/product/quotient/chain applications; a linear inside ax+b counts 0; approximate. diff100v4-md rows duplicate diff97-tex rows; counts_excluding_duplicate set drops them.",
+ "rows": [
+  {
+   "id": "diff97-tex#1",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^5",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#2",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^{-1}",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "x^-1 is a power form",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#3",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sqrt{x}",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "root to power first",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#4",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sqrt[3]{x}",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "root to power first",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#5",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#6",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cos x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#7",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#8",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#9",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "3x^4+2x^2",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#10",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "5x^3-4x+7",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#11",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "5x^3-2\\sqrt{x}",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "root to power in 2 sqrt x",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#12",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "3\\sin x-2\\cos x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#13",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "2e^x-4\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "exp",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#14",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^2+3\\sin x-e^x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "outer": "sum",
+   "layers": 2,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#15",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "2x^3-\\sqrt{x}+3\\sin x-2\\cos x+e^x-4\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "root to power in -sqrt x",
+   "outer": "sum",
+   "layers": 5,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power",
+    "trig",
+    "exp",
+    "ln"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#16",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\log_2 x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "formula for log_a x is printed on the sheet",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "log-base-a"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#17",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^2(x^3+1)",
+   "asks": "derivative of the function",
+   "first_move": "Expand first, or name two factors and use product rule",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "expanding is shorter; sheet places it under product rule: unsure which leaf",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#18",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)(x^3-2x)",
+   "asks": "derivative of the function",
+   "first_move": "Expand first, or name two factors and use product rule",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "expanding is feasible; sheet places it under product rule: unsure which leaf",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#19",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^3\\sin x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 1,
+   "rules": [
+    "product",
+    "trig",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#20",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 1,
+   "rules": [
+    "product",
+    "ln",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#21",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^x\\sin x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 1,
+   "rules": [
+    "product",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#22",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)(\\sin x+\\cos x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#23",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+e^x)(\\ln x-\\sin x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "exp",
+    "ln",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#24",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{e^x}{x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "could be read as product with x^-1",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "exp",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#25",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x\\ln x-x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "outer": "sum",
+   "layers": 2,
+   "rules": [
+    "sum",
+    "product",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#26",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{x^3+2x}{x}",
+   "asks": "derivative of the function",
+   "first_move": "Divide each term by x first, then differentiate",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "cancel x gives x^2+2; sheet is in quotient-rule section",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#27",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{x^2-1}{x-1}",
+   "asks": "derivative of the function",
+   "first_move": "Factor numerator and cancel x-1 first",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "factor x^2-1=(x-1)(x+1) leaves x+1",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "sum"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#28",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{e^x}{x^2}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "exp",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#29",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{\\ln x}{\\sqrt{x}}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "ln",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#30",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac1{x^2+1}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "numerator 1; could also be (x^2+1)^-1 by chain",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#31",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{x^2+1}{x^3-2x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#32",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\tan x=\\frac{\\sin x}{\\cos x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "sheet derives tan from sin/cos; also a table form",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#33",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cot x=\\frac{\\cos x}{\\sin x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "sheet derives cot from cos/sin; also a table form",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#34",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sec x=\\frac1{\\cos x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "sheet derives sec as 1/cos; also a table form",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#35",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\csc x=\\frac1{\\sin x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "sheet derives csc as 1/sin; also a table form",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#36",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{e^x}{1+e^x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "exp",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#37",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{x\\sin x}{\\ln x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "product",
+    "trig",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#38",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{(x^2+1)\\sin x}{(x-1)e^x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 5,
+   "rules": [
+    "quotient",
+    "product",
+    "sum",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#39",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{\\tan x+\\sec x}{1+\\ln x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "sum",
+    "trig",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#40",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(3x-2)^5",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "linear inside counts 0 layers",
+   "outer": "power-of-function",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#41",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin(4x+1)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#42",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cos(2-3x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#43",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{5x-2}",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#44",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln(7-2x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#45",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "2^{3x-1}",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "exp-base-a"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#46",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\log_3(2x+5)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "log-base-a"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#47",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)e^{2x-1}",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#48",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^3(x^2+1)",
+   "asks": "derivative of the function",
+   "first_move": "Expand first, or name two factors and use product rule",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "expand feasible; sheet section is mixed structures",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff97-tex#49",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)^3",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#50",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^3-x)\\sin x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#51",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin(x^3-x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "trig",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#52",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+2x)\\cos x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "constant-multiple",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#53",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cos(x^2+2x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "trig",
+    "sum",
+    "constant-multiple"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#54",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)e^x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#55",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{x^2+1}",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#56",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#57",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln(x^2+1)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "ln",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#58",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(2+\\sin x)^4",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "sum",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#59",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(1+e^x)^{-2}",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "sum",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#60",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(1+\\ln x)^3",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "sum",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#61",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin(1+e^x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "trig",
+    "sum",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#62",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cos(2+\\ln x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "trig",
+    "sum",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#63",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{1+\\sin x}",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "sum",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#64",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln(2+\\cos x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "ln",
+    "sum",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#65",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin\\left((x^2+1)^3\\right)",
+   "asks": "derivative of the function",
+   "first_move": "Name outer function, differentiate, keep inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "trig",
+    "chain",
+    "power",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#66",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{(2x+1)^4}",
+   "asks": "derivative of the function",
+   "first_move": "Name outer function, differentiate, keep inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "chain",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#67",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln(2+\\sin 3x)",
+   "asks": "derivative of the function",
+   "first_move": "Name outer function, differentiate, keep inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "ln",
+    "sum",
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#68",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(x)g(x)h(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name three factors; apply product rule to three factors",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "f,g,h given as named formulas",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "power",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#69",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(g(x))h(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "f(g(x)) is (e^x)^5; given named functions",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "power",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#70",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(h(x))g(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "f(h(x)) is (sin x)^5",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "power",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#71",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(f(x))h(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "g(f(x)) is e^(x^5)",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "exp",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#72",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(h(x))f(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "g(h(x)) is e^(sin x)",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "exp",
+    "trig",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#73",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(f(x))g(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "h(f(x)) is sin(x^5)",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "trig",
+    "power",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#74",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(g(x))f(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "h(g(x)) is sin(e^x)",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "trig",
+    "exp",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#75",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(g(x)h(x))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "f of product g*h: chain outside, product inside",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "product",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#76",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(f(x)h(x))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "g of product f*h",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "product",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#77",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(f(x)g(x))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "h of product f*g",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "trig",
+    "product",
+    "power",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#78",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(g(h(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "three named composites, linear insides",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "power",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#79",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(h(g(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "power",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#80",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(f(h(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "exp",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#81",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(h(f(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "exp",
+    "trig",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#82",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(f(g(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "trig",
+    "power",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#83",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(g(f(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "trig",
+    "exp",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#84",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)e^{3x+2}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#85",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(2x+1)^4\\sin x",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#86",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^x\\sin(5x+3)",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "exp",
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#87",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)\\ln(3x+2)",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "chain",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#88",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{\\sin x}{(2x+1)^3}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "trig",
+    "chain",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#89",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{e^{2x+1}}{x^2+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "chain",
+    "exp",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#90",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{\\ln(x^2+1)}{x+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "chain",
+    "ln",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#91",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{x\\sin(3x+2)}{x+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "trig",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#92",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{(x^2+1)e^{2x}}{x+2}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 5,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "exp",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#93",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{(2x+1)^3}{1+e^x}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "chain",
+    "power",
+    "sum",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#94",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{\\sin(x^2+1)}{x+2}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "chain",
+    "trig",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#95",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{(x+1)\\ln(2x+3)}{x^2+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 5,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "ln",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#96",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{e^{3x+1}\\sin x}{x+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "exp",
+    "trig",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff97-tex#97",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{(x^2+1)\\sin(2x+1)}{1+e^x}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 5,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "sum",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#1",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^5",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#1",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#2",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^{-1}",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "x^-1 is a power form; same item as diff97-tex#2",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#3",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sqrt{x}",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "root to power first; same item as diff97-tex#3",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#4",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sqrt[3]{x}",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "root to power first; same item as diff97-tex#4",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#5",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#5",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#6",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cos x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#6",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#7",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#7",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#8",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#8",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#9",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "3x^4+2x^2",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#9",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#10",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "5x^3-4x+7",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#10",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#11",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "5x^3-2\\sqrt{x}",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "root to power in 2 sqrt x; same item as diff97-tex#11",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#12",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "3\\sin x-2\\cos x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#12",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#13",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "2e^x-4\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#13",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "exp",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#14",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^2+3\\sin x-e^x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#14",
+   "outer": "sum",
+   "layers": 2,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#15",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "2x^3-\\sqrt{x}+3\\sin x-2\\cos x+e^x-4\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "root to power in -sqrt x; same item as diff97-tex#15",
+   "outer": "sum",
+   "layers": 5,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power",
+    "trig",
+    "exp",
+    "ln"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#16",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\log_2 x",
+   "asks": "derivative of the function",
+   "first_move": "Recall the table-of-derivatives form and write it down",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "formula for log_a x is printed on the sheet; same item as diff97-tex#16",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "log-base-a"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#17",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^2(x^3+1)",
+   "asks": "derivative of the function",
+   "first_move": "Expand first, or name two factors and use product rule",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "expanding is shorter; sheet places it under product rule: unsure which leaf; same item as diff97-tex#17",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#18",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)(x^3-2x)",
+   "asks": "derivative of the function",
+   "first_move": "Expand first, or name two factors and use product rule",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "expanding is feasible; sheet places it under product rule: unsure which leaf; same item as diff97-tex#18",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#19",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^3\\sin x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#19",
+   "outer": "product",
+   "layers": 1,
+   "rules": [
+    "product",
+    "trig",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#20",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#20",
+   "outer": "product",
+   "layers": 1,
+   "rules": [
+    "product",
+    "ln",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#21",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^x\\sin x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#21",
+   "outer": "product",
+   "layers": 1,
+   "rules": [
+    "product",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#22",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)(\\sin x+\\cos x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#22",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#23",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+e^x)(\\ln x-\\sin x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#23",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "exp",
+    "ln",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#24",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{e^x}{x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "could be read as product with x^-1; same item as diff97-tex#24",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "exp",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#25",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x\\ln x-x",
+   "asks": "derivative of the function",
+   "first_move": "Split at each + or -; differentiate term by term",
+   "technique": "sum",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#25",
+   "outer": "sum",
+   "layers": 2,
+   "rules": [
+    "sum",
+    "product",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#26",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{x^3+2x}{x}",
+   "asks": "derivative of the function",
+   "first_move": "Divide each term by x first, then differentiate",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "cancel x gives x^2+2; sheet is in quotient-rule section; same item as diff97-tex#26",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#27",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{x^2-1}{x-1}",
+   "asks": "derivative of the function",
+   "first_move": "Factor numerator and cancel x-1 first",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "factor x^2-1=(x-1)(x+1) leaves x+1; same item as diff97-tex#27",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "sum"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#28",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{e^x}{x^2}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#28",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "exp",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#29",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{\\ln x}{\\sqrt{x}}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#29",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "ln",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#30",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac1{x^2+1}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "numerator 1; could also be (x^2+1)^-1 by chain; same item as diff97-tex#30",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#31",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{x^2+1}{x^3-2x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#31",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#32",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\tan x=\\frac{\\sin x}{\\cos x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "sheet derives tan from sin/cos; also a table form; same item as diff97-tex#32",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#33",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cot x=\\frac{\\cos x}{\\sin x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "sheet derives cot from cos/sin; also a table form; same item as diff97-tex#33",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#34",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sec x=\\frac1{\\cos x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "sheet derives sec as 1/cos; also a table form; same item as diff97-tex#34",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#35",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\csc x=\\frac1{\\sin x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "sheet derives csc as 1/sin; also a table form; same item as diff97-tex#35",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#36",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{e^x}{1+e^x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#36",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "exp",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#37",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{x\\sin x}{\\ln x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#37",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "product",
+    "trig",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#38",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{(x^2+1)\\sin x}{(x-1)e^x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#38",
+   "outer": "quotient",
+   "layers": 5,
+   "rules": [
+    "quotient",
+    "product",
+    "sum",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#39",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{\\tan x+\\sec x}{1+\\ln x}",
+   "asks": "derivative of the function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#39",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "sum",
+    "trig",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#40",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(3x-2)^5",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "linear inside counts 0 layers; same item as diff97-tex#40",
+   "outer": "power-of-function",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#41",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin(4x+1)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#41",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#42",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cos(2-3x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#42",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#43",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{5x-2}",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#43",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#44",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln(7-2x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#44",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#45",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "2^{3x-1}",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#45",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "exp-base-a"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#46",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\log_3(2x+5)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#46",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "log-base-a"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#47",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)e^{2x-1}",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#47",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#48",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "x^3(x^2+1)",
+   "asks": "derivative of the function",
+   "first_move": "Expand first, or name two factors and use product rule",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "expand feasible; sheet section is mixed structures; same item as diff97-tex#48",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff100v4-md#49",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)^3",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#49",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#50",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^3-x)\\sin x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#50",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#51",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin(x^3-x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#51",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "trig",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#52",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+2x)\\cos x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#52",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "constant-multiple",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#53",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cos(x^2+2x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#53",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "trig",
+    "sum",
+    "constant-multiple"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#54",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)e^x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#54",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#55",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{x^2+1}",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#55",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#56",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)\\ln x",
+   "asks": "derivative of the function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#56",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "sum",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#57",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln(x^2+1)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#57",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "ln",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#58",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(2+\\sin x)^4",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#58",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "sum",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#59",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(1+e^x)^{-2}",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#59",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "sum",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#60",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(1+\\ln x)^3",
+   "asks": "derivative of the function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#60",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "sum",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#61",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin(1+e^x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#61",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "trig",
+    "sum",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#62",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\cos(2+\\ln x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#62",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "trig",
+    "sum",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#63",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{1+\\sin x}",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#63",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "sum",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#64",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln(2+\\cos x)",
+   "asks": "derivative of the function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#64",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "ln",
+    "sum",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#65",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin\\left((x^2+1)^3\\right)",
+   "asks": "derivative of the function",
+   "first_move": "Name outer function, differentiate, keep inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#65",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "trig",
+    "chain",
+    "power",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#66",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{(2x+1)^4}",
+   "asks": "derivative of the function",
+   "first_move": "Name outer function, differentiate, keep inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#66",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "chain",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#67",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\ln(2+\\sin 3x)",
+   "asks": "derivative of the function",
+   "first_move": "Name outer function, differentiate, keep inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#67",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "ln",
+    "sum",
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#68",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(x)g(x)h(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name three factors; apply product rule to three factors",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "f,g,h given as named formulas; same item as diff97-tex#68",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "power",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#69",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(g(x))h(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "f(g(x)) is (e^x)^5; given named functions; same item as diff97-tex#69",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "power",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#70",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(h(x))g(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "f(h(x)) is (sin x)^5; same item as diff97-tex#70",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "power",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#71",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(f(x))h(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "g(f(x)) is e^(x^5); same item as diff97-tex#71",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "exp",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#72",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(h(x))f(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "g(h(x)) is e^(sin x); same item as diff97-tex#72",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "exp",
+    "trig",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#73",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(f(x))g(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "h(f(x)) is sin(x^5); same item as diff97-tex#73",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "trig",
+    "power",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#74",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(g(x))f(x)\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "h(g(x)) is sin(e^x); same item as diff97-tex#74",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "trig",
+    "exp",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#75",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(g(x)h(x))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "f of product g*h: chain outside, product inside; same item as diff97-tex#75",
+   "outer": "power-of-function",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "power",
+    "product",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#76",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(f(x)h(x))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "g of product f*h; same item as diff97-tex#76",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "product",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#77",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(f(x)g(x))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "h of product f*g; same item as diff97-tex#77",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "trig",
+    "product",
+    "power",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#78",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(g(h(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "three named composites, linear insides; same item as diff97-tex#78",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "power",
+    "exp",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#79",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[f(h(g(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#79",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "power",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#80",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(f(h(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#80",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "exp",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#81",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[g(h(f(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#81",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "exp",
+    "trig",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#82",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(f(g(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#82",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "trig",
+    "power",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#83",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\left[h(g(f(x)))\\right]'",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the outer function; differentiate it, keep the inside, repeat inward",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#83",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "trig",
+    "exp",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#84",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)e^{3x+2}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#84",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#85",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(2x+1)^4\\sin x",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#85",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "power",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#86",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^x\\sin(5x+3)",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#86",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "exp",
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#87",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(x^2+1)\\ln(3x+2)",
+   "asks": "derivative of the combined function",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#87",
+   "outer": "product",
+   "layers": 3,
+   "rules": [
+    "product",
+    "sum",
+    "chain",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#88",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{\\sin x}{(2x+1)^3}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#88",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "trig",
+    "chain",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#89",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{e^{2x+1}}{x^2+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#89",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "chain",
+    "exp",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#90",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{\\ln(x^2+1)}{x+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#90",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "chain",
+    "ln",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#91",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{x\\sin(3x+2)}{x+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#91",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "trig",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#92",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{(x^2+1)e^{2x}}{x+2}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#92",
+   "outer": "quotient",
+   "layers": 5,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "exp",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#93",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{(2x+1)^3}{1+e^x}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#93",
+   "outer": "quotient",
+   "layers": 3,
+   "rules": [
+    "quotient",
+    "chain",
+    "power",
+    "sum",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#94",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{\\sin(x^2+1)}{x+2}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#94",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "chain",
+    "trig",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#95",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{(x+1)\\ln(2x+3)}{x^2+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#95",
+   "outer": "quotient",
+   "layers": 5,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "ln",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#96",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{e^{3x+1}\\sin x}{x+1}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#96",
+   "outer": "quotient",
+   "layers": 4,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "exp",
+    "trig",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff100v4-md#97",
+   "source_kind": "self-written",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\dfrac{(x^2+1)\\sin(2x+1)}{1+e^x}",
+   "asks": "derivative of the combined function",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "note": "same item as diff97-tex#97",
+   "outer": "quotient",
+   "layers": 5,
+   "rules": [
+    "quotient",
+    "product",
+    "chain",
+    "sum",
+    "trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#1",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "2xy^2-3x^2y=6x",
+   "asks": "dy/dx",
+   "first_move": "Differentiate both sides in x; attach dy/dx to each y term",
+   "technique": "implicit",
+   "answer_type": "expression",
+   "note": "MCQ",
+   "outer": "implicit-equation",
+   "layers": 3,
+   "rules": [
+    "implicit",
+    "product",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#2",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "e^{2y}-e^{y^2-y}=x^4-x^2",
+   "asks": "dy/dx at (1,0)",
+   "first_move": "Differentiate both sides in x with dy/dx on y terms; then substitute point",
+   "technique": "implicit",
+   "answer_type": "number",
+   "note": "MCQ; sub point after solving",
+   "outer": "implicit-equation",
+   "layers": 3,
+   "rules": [
+    "implicit",
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#3",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "y=\\ln(3x+4y)",
+   "asks": "dy/dx",
+   "first_move": "Differentiate both sides in x; chain on ln, dy/dx on y",
+   "technique": "implicit",
+   "answer_type": "expression",
+   "note": "MCQ; y appears on both sides",
+   "outer": "implicit-equation",
+   "layers": 2,
+   "rules": [
+    "implicit",
+    "chain",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#4",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "g(4)=6,\\ g\\'(4)=-2,\\ (g^{-1})\\'(6)",
+   "asks": "(g^-1)'(6)",
+   "first_move": "Swap roles: g(4)=6 so g^-1(6)=4; take 1/g'(4)",
+   "technique": "inverse-function",
+   "answer_type": "choice-only",
+   "note": "MCQ; which statement must be true",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#5",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f(10)=5,\\ f\\'(10)=8,\\ (f^{-1})\\'(5)",
+   "asks": "(f^-1)'(5)",
+   "first_move": "Swap roles: f(10)=5 so f^-1(5)=10; take 1/f'(10)",
+   "technique": "inverse-function",
+   "answer_type": "choice-only",
+   "note": "MCQ",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#6",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "(f^{-1})\\'(20)=\\tfrac15;\\ f=x^3+5x+20,\\ldots",
+   "asks": "which f gives the value",
+   "first_move": "Find x with f(x)=20 by inspection; then 1/f'(x)",
+   "technique": "inverse-function",
+   "answer_type": "choice-only",
+   "note": "MCQ; test four formulas",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#7",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f,g\\ \\text{inverses},\\ f(3)=-2,\\ g\\'(-2)=-4",
+   "asks": "which statements must be false",
+   "first_move": "Use f'(a)=1/g'(f(a)); check sign of g' everywhere",
+   "technique": "inverse-function",
+   "answer_type": "choice-only",
+   "note": "MCQ; I/II/III statements; needs sign reasoning",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#8",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f,g\\ \\text{inverses},\\ f(-5)=7,\\ g\\'(7)=3",
+   "asks": "which statements must be false",
+   "first_move": "Use f'(a)=1/g'(f(a)); check sign of g' everywhere",
+   "technique": "inverse-function",
+   "answer_type": "choice-only",
+   "note": "MCQ; same as #7",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#9",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{d}{dx}\\sec^{-1}x",
+   "asks": "derivative of inverse trig",
+   "first_move": "Recall the inverse-trig derivative formula",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "MCQ; sec^-1 likely outside AP BC list: unsure",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "inverse-trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#10",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\tan^{-1}(3x)",
+   "asks": "derivative",
+   "first_move": "Recall d/dx arctan u; multiply by inside derivative 3",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "MCQ",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "inverse-trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#11",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\csc^{-1}(e^x)",
+   "asks": "derivative",
+   "first_move": "Recall d/dx arccsc u; multiply by inside derivative e^x",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "MCQ; arccsc likely outside AP BC list: unsure",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "inverse-trig",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#12",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "10\\sqrt{x}-4/x^3+x^5\\ \\text{vs three others}",
+   "asks": "which needs no chain rule",
+   "first_move": "Scan each choice for an inner function or a y inside",
+   "technique": "recognise-structure",
+   "answer_type": "choice-only",
+   "note": "MCQ; asks about structure, not a value",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#13",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "table",
+   "expr": "g(x)=f(4x)-f(2x),\\ (g^{-1})\\'(-5)",
+   "asks": "process for (g^-1)'(-5)",
+   "first_move": "Use 1/g'(g^-1(-5)); get g'(x) by chain rule",
+   "technique": "inverse-function",
+   "answer_type": "choice-only",
+   "note": "MCQ; table of f and f'; g'(2)=4f'(8)-2f'(4)",
+   "outer": "inverse",
+   "layers": 3,
+   "rules": [
+    "inverse",
+    "chain",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#14",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\sin^{-1}(2x^2+y^2)=\\tfrac{2}{x}+y^2",
+   "asks": "setup for slope of tangent",
+   "first_move": "Differentiate both sides in x; chain on arcsin; dy/dx on y terms",
+   "technique": "implicit",
+   "answer_type": "choice-only",
+   "note": "MCQ; choose correct differentiated equation",
+   "outer": "implicit-equation",
+   "layers": 3,
+   "rules": [
+    "implicit",
+    "chain",
+    "inverse-trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#15",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "y=e^{2\\sin x}",
+   "asks": "d^2y/dx^2",
+   "first_move": "Differentiate once by chain rule; then differentiate again by product rule",
+   "technique": "higher-order",
+   "answer_type": "expression",
+   "note": "MCQ",
+   "outer": "composite",
+   "layers": 4,
+   "rules": [
+    "chain",
+    "exp",
+    "higher-order",
+    "product"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "diff-inclass3#16",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "f(x)=-32/x+x^3",
+   "asks": "rate of change of f' at x=2",
+   "first_move": "Rewrite -32/x as -32x^-1; differentiate twice",
+   "technique": "higher-order",
+   "answer_type": "number",
+   "note": "MCQ; \"rate of change of f'\" means f''",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "power",
+    "higher-order"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "diff-inclass3#17",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "f(x)=\\sin x+e^{-x}+3x",
+   "asks": "which statement about derivatives is true",
+   "first_move": "Differentiate repeatedly; spot the cycle in sin and e^-x",
+   "technique": "higher-order",
+   "answer_type": "choice-only",
+   "note": "MCQ; fourth derivative",
+   "outer": "sum",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "chain",
+    "higher-order"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#1a",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f'(x)=\\sin(\\pi x)+x^2+3,\\ f(0)=2",
+   "asks": "f''(-2)",
+   "first_move": "Differentiate the given f' once; then substitute -2",
+   "technique": "higher-order",
+   "answer_type": "number",
+   "note": "f' given by formula, f itself not",
+   "outer": "sum",
+   "layers": 2,
+   "rules": [
+    "sum",
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#1b",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "y=\\frac1{f(x)}\\ \\text{at}\\ x=0",
+   "asks": "tangent line at x=0",
+   "first_move": "Rewrite 1/f as f^-1; differentiate; get f(0), f'(0) from the given",
+   "technique": "tangent-line",
+   "answer_type": "expression",
+   "note": "needs f(0)=2 and f'(0)=3 from the given formula",
+   "outer": "power-of-function",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "quiz1019#1c",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "g(x)=f\\left(\\sqrt{3x^2+4}\\right)",
+   "asks": "g'(2)",
+   "first_move": "Chain rule: f' of inside times derivative of the root",
+   "technique": "nested-chain",
+   "answer_type": "number",
+   "note": "then evaluate f'(4) from the given f' formula",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "chain",
+    "power",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#1d",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "h=f^{-1},\\ f(0)=2",
+   "asks": "h'(2)",
+   "first_move": "Find h(2) from f(0)=2; then 1/f'(h(2))",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#2a",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "table",
+   "expr": "g(x)=\\frac{f(x^2)}{e^x}",
+   "asks": "g'(-1)",
+   "first_move": "Quotient rule with chain on f(x^2); read values from table",
+   "technique": "quotient",
+   "answer_type": "number",
+   "note": "could rewrite as f(x^2)e^-x and use product",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#2b",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h(x)=f(f(-2x))",
+   "asks": "h'(1)",
+   "first_move": "Outer f' at inside f(-2x); times f'(-2x); times -2",
+   "technique": "nested-chain",
+   "answer_type": "number",
+   "note": "table lookup after the derivative formula",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#2c",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "table",
+   "expr": "k(x)=f(x)\\arcsin(x/2)",
+   "asks": "k'(-1)",
+   "first_move": "Product rule; chain on arcsin(x/2)",
+   "technique": "product",
+   "answer_type": "number",
+   "note": "exact values with pi/6 needed",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "inverse-trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#3a",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "verbal",
+   "expr": "F'(4)=-30\\ \\text{(fish per day)}",
+   "asks": "interpret F'(4)=-30",
+   "first_move": "State time, rate and units in context",
+   "technique": "interpretation",
+   "answer_type": "justification"
+  },
+  {
+   "id": "quiz1019#3b",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "F(t)=10(t^3-12t^2+45t+100),\\ [0,8]",
+   "asks": "absolute minimum on [0,8]",
+   "first_move": "Differentiate F; set F'=0; compare F at critical points and ends",
+   "technique": "basic-rule",
+   "answer_type": "justification",
+   "note": "application: candidates test; derivative itself is a basic polynomial",
+   "outer": "constant-multiple",
+   "layers": 3,
+   "rules": [
+    "constant-multiple",
+    "sum",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#3c",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "F''(t)=60(t-4)<0",
+   "asks": "where is rate decreasing",
+   "first_move": "Differentiate twice; find where F''<0",
+   "technique": "higher-order",
+   "answer_type": "interval",
+   "outer": "constant-multiple",
+   "layers": 3,
+   "rules": [
+    "constant-multiple",
+    "sum",
+    "higher-order"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "quiz1019#3d",
+   "source_kind": "ap-classroom",
+   "block": "abstract",
+   "given": "verbal",
+   "expr": "P(F(t))\\ \\text{at}\\ t=c",
+   "asks": "rate of change of pelicans",
+   "first_move": "Write pelicans as P(F(c)); chain rule",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "abstract composite in context",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f(x^3)",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "[f(x)]^3",
+   "asks": "h'(x) with no numbers",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "power-of-function",
+   "layers": 1,
+   "rules": [
+    "power",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "e^{f(x^2)}",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "nested-chain",
+   "answer_type": "expression",
+   "note": "two layers",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1d",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "\\sqrt{f(x)}",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "root to power first",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "power"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "abstract1020#1e",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "\\frac{1}{[f(\\sin x)]^2}",
+   "asks": "h'(x) with no numbers",
+   "first_move": "See (inner)^n; bring down n, lower power, times inner derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "quotient to negative power first",
+   "outer": "power-of-function",
+   "layers": 3,
+   "rules": [
+    "power",
+    "chain",
+    "chain"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "abstract1020#1f",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "e^{f(x)}",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1g",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f(e^x)",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1h",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f(\\sin x)",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1i",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f(g(x))",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "two unknown functions",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1j",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f(f(x))",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "same function twice",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1k",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "x^2f(3x)",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1l",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "\\frac{f(x^2)}{g(x)}",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name numerator and denominator; apply low d-high minus high d-low",
+   "technique": "quotient",
+   "answer_type": "expression",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1m",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "\\ln g(x)",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the outer function; differentiate it, keep the inside, times inside derivative",
+   "technique": "chain",
+   "answer_type": "expression",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain",
+    "ln"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#1n",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f(x)\\arcsin(2x)",
+   "asks": "h'(x) with no numbers",
+   "first_move": "Name the two factors; apply f'g + fg'",
+   "technique": "product",
+   "answer_type": "expression",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "inverse-trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "f(x^2)\\text{ at }x=-1",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "value only; no differentiation",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "[f(x)]^2\\text{ at }x=-1",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "value only; no differentiation",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "f(2x)\\text{ at }x=-1",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "value only; no differentiation",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2d",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "2f(x)\\text{ at }x=-1",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "value only; no differentiation",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2e",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "f(g(x))\\text{ at }x=0",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "value only; no differentiation",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2f",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "f'(g(x))\\text{ at }x=1",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "value of f' at inner value; no differentiation",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2g",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "f^{-1}(x)\\text{ at }x=3",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "reverse lookup: find x with f(x)=3",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2h",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "1/f(x)\\text{ at }x=3",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "value only; no differentiation",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#2i",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "[f(x)]^{-1}\\text{ at }x=3",
+   "asks": "value read from table",
+   "first_move": "Substitute inner value first, then read the table row",
+   "technique": "table-lookup",
+   "answer_type": "number",
+   "note": "value only; no differentiation",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=e^{f(x^2)},\\ h'(-1)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "nested-chain",
+   "answer_type": "number",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "exp",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=f(g(x)),\\ h'(1)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "chain",
+   "answer_type": "number",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=g(f(x)),\\ h'(1)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "chain",
+   "answer_type": "number",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3d",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=f(f(x)),\\ h'(0)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "chain",
+   "answer_type": "number",
+   "outer": "composite",
+   "layers": 1,
+   "rules": [
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3e",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=[g(x)]^3,\\ h'(2)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "chain",
+   "answer_type": "number",
+   "outer": "power-of-function",
+   "layers": 1,
+   "rules": [
+    "power",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3f",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=1/f(x),\\ h'(2)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "quotient",
+   "answer_type": "number",
+   "note": "1/f as quotient or as f^-1 with chain",
+   "outer": "quotient",
+   "layers": 1,
+   "rules": [
+    "quotient"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "abstract1020#3g",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=f(g(2x)),\\ h'(1)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "nested-chain",
+   "answer_type": "number",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3h",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=e^{g(x)}/f(x),\\ h'(-1)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "quotient",
+   "answer_type": "number",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3i",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=xf(x^2),\\ h'(1)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "product",
+   "answer_type": "number",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#3j",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=g(x)\\arcsin(x/2),\\ h'(1)",
+   "asks": "h' at a point",
+   "first_move": "Write the general derivative first; then substitute table values",
+   "technique": "product",
+   "answer_type": "number",
+   "note": "exact value with pi/6",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain",
+    "inverse-trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#4a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=f^{-1};\\ h(3),h'(3)",
+   "asks": "h(3) and h'(3)",
+   "first_move": "Find x with f(x)=3 in the table; then 1/f'(that x)",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#4b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h=f^{-1};\\ h'(-1)",
+   "asks": "h'(-1)",
+   "first_move": "Find x with f(x)=-1 in the table; then 1/f'(that x)",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#4c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "h'(3)=1/f'(3)",
+   "asks": "explain the error",
+   "first_move": "Check which input the inverse formula needs: f'(h(3)), not f'(3)",
+   "technique": "inverse-function",
+   "answer_type": "justification",
+   "note": "error analysis",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#4d",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "k(x)=h(2x+1),\\ k'(1)",
+   "asks": "k'(1)",
+   "first_move": "Chain rule: h' at inside value times 2; use inverse for h'",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#5a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "p=f(x)g(x^2)",
+   "asks": "p'(1)",
+   "first_move": "Product rule; chain on g(x^2); then table",
+   "technique": "product",
+   "answer_type": "number",
+   "outer": "product",
+   "layers": 2,
+   "rules": [
+    "product",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#5b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "q=\\frac{g(x)}{e^{f(x)}}",
+   "asks": "q'(0)",
+   "first_move": "Quotient rule; chain on e^f; then table",
+   "technique": "quotient",
+   "answer_type": "number",
+   "note": "could rewrite as g e^-f and use product",
+   "outer": "quotient",
+   "layers": 2,
+   "rules": [
+    "quotient",
+    "chain",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#5c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "r=f(g(f(x)))",
+   "asks": "r'(0)",
+   "first_move": "Chain rule three layers outside in; then table",
+   "technique": "nested-chain",
+   "answer_type": "number",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "chain",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#5d",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "table",
+   "expr": "s=f^{-1};\\ s'(-3)",
+   "asks": "s'(-3)",
+   "first_move": "Find x with f(x)=-3; then 1/f'(x)",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#6a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "h'(x)=\\sin(\\pi x)+x^2+3",
+   "asks": "h'(0)",
+   "first_move": "Substitute into the given h'",
+   "technique": "evaluate-given-derivative",
+   "answer_type": "number",
+   "note": "h' formula given",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#6b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "h'(x)=\\sin(\\pi x)+x^2+3",
+   "asks": "h''(0)",
+   "first_move": "Differentiate the given h' once; then substitute",
+   "technique": "higher-order",
+   "answer_type": "number",
+   "outer": "sum",
+   "layers": 2,
+   "rules": [
+    "sum",
+    "chain",
+    "trig"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#6c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "h(0)=2\\ \\text{vs}\\ h'(0)",
+   "asks": "explain the error",
+   "first_move": "Check which function the substitution used: h' not h",
+   "technique": "evaluate-given-derivative",
+   "answer_type": "justification",
+   "note": "error analysis: h vs h'",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#7a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "formula",
+   "expr": "f(x)=x^4;\\ f'(\\sqrt{x^2+1})",
+   "asks": "f' evaluated at an expression",
+   "first_move": "Find f'(u) first, then replace u by the expression",
+   "technique": "basic-rule",
+   "answer_type": "expression",
+   "note": "tests f'(g) versus (f of g)'",
+   "outer": "basic",
+   "layers": 0,
+   "rules": [
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#7b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "formula",
+   "expr": "\\frac{d}{dx}f(\\sqrt{x^2+1}),\\ f=x^4",
+   "asks": "derivative of the composite",
+   "first_move": "Rewrite f(sqrt) as (x^2+1)^2 first, then power rule; or chain twice",
+   "technique": "chain",
+   "answer_type": "expression",
+   "note": "rewrite to (x^2+1)^2 is shorter than chain",
+   "outer": "composite",
+   "layers": 3,
+   "rules": [
+    "chain",
+    "chain",
+    "sum"
+   ],
+   "rewrite_first": true
+  },
+  {
+   "id": "abstract1020#7c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "formula",
+   "expr": "\\text{values at }x=0",
+   "asks": "evaluate both at x=0",
+   "first_move": "Substitute 0 into both answers",
+   "technique": "evaluate-given-derivative",
+   "answer_type": "number",
+   "outer": "not-a-computation",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#8a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "formula",
+   "expr": "f=x^3+2x+1;\\ h=f^{-1},\\ h'(4)",
+   "asks": "h'(4)",
+   "first_move": "Solve f(x)=4 by inspection; then 1/f'(x)",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#8b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "formula",
+   "expr": "f=e^{2x}+x;\\ h=f^{-1},\\ h'(1)",
+   "asks": "h'(1)",
+   "first_move": "Solve f(x)=1 by inspection; then 1/f'(x)",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse",
+    "exp"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#8c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f(1)=5,\\ f'=1+x^2e^{x-1};\\ h'(5)",
+   "asks": "h'(5)",
+   "first_move": "Use f(1)=5 so h(5)=1; then 1/f'(1) from given f'",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "note": "f' formula given",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#9a",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "f'(x)=\\sqrt{x+3}+x^2",
+   "asks": "f''(1)",
+   "first_move": "Differentiate the given f' once; then substitute",
+   "technique": "higher-order",
+   "answer_type": "number",
+   "note": "f' formula given; root to power possible",
+   "outer": "sum",
+   "layers": 2,
+   "rules": [
+    "sum",
+    "chain",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#9b",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "y=[f(x)]^2,\\ x=1",
+   "asks": "tangent line at x=1",
+   "first_move": "Chain rule on [f]^2; slope 2f(1)f'(1); point-slope",
+   "technique": "tangent-line",
+   "answer_type": "expression",
+   "note": "needs f(1)=4 and f'(1)",
+   "outer": "power-of-function",
+   "layers": 1,
+   "rules": [
+    "power",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#9c",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "g(x)=f(x^2-3)",
+   "asks": "g'(2)",
+   "first_move": "Chain rule: f' of inside times 2x; inside at 2 is 1",
+   "technique": "chain",
+   "answer_type": "number",
+   "outer": "composite",
+   "layers": 2,
+   "rules": [
+    "chain",
+    "sum"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "abstract1020#9d",
+   "source_kind": "self-written",
+   "block": "abstract",
+   "given": "abstract",
+   "expr": "h=f^{-1},\\ f(1)=4",
+   "asks": "h'(4)",
+   "first_move": "Use f(1)=4 so h(4)=1; then 1/f'(1)",
+   "technique": "inverse-function",
+   "answer_type": "number",
+   "outer": "inverse",
+   "layers": 1,
+   "rules": [
+    "inverse"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#1a",
+   "source_kind": "ap-classroom",
+   "block": "limit",
+   "given": "piecewise",
+   "expr": "\\lim_{t\\to\\infty}\\frac{100t^2+1000}{t^2+600}",
+   "asks": "limit at infinity and meaning",
+   "first_move": "Pick the branch valid as t grows; compare degrees of top and bottom",
+   "technique": "infinity-compare-degrees",
+   "answer_type": "number",
+   "note": "interpretation in context also scored"
+  },
+  {
+   "id": "frq-practice#1b",
+   "source_kind": "ap-classroom",
+   "block": "continuity",
+   "given": "piecewise",
+   "expr": "R(t)\\ \\text{at}\\ t=20",
+   "asks": "continuity at t=20",
+   "first_move": "Compute left limit, right limit and R(20) separately",
+   "technique": "three-part-continuity",
+   "answer_type": "justification",
+   "note": "limits by substitution on each branch"
+  },
+  {
+   "id": "frq-practice#1c",
+   "source_kind": "ap-classroom",
+   "block": "continuity",
+   "given": "formula",
+   "expr": "R(t)-E(t)=0\\ \\text{on}\\ [0,5]",
+   "asks": "existence of a zero",
+   "first_move": "Check continuity, then compare signs of R-E at endpoints",
+   "technique": "IVT",
+   "answer_type": "justification",
+   "note": "needs IVT named; log base 2 value"
+  },
+  {
+   "id": "frq-practice#2a",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "table",
+   "expr": "f'(5.5)\\ \\text{from table}",
+   "asks": "approximate f'(5.5)",
+   "first_move": "Choose table points around 5.5 inside the domain; form difference quotient",
+   "technique": "difference-quotient-approx",
+   "answer_type": "number",
+   "note": "must avoid x=6 jump"
+  },
+  {
+   "id": "frq-practice#2b",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "graph",
+   "expr": "\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}=0",
+   "asks": "existence of x with derivative 0",
+   "first_move": "Recognize the limit as f'(x); look for horizontal tangent",
+   "technique": "definition-of-derivative",
+   "answer_type": "justification",
+   "note": "limit is the definition of f'",
+   "outer": "limit-form",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#2c-i",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "graph",
+   "expr": "\\lim_{h\\to0^+}\\frac{f(6+h)-f(6)}{h}",
+   "asks": "right difference quotient limit",
+   "first_move": "Recognize right-hand derivative; use slope of the linear piece",
+   "technique": "definition-of-derivative",
+   "answer_type": "number",
+   "note": "graph: line for x>=6, slope -1/2",
+   "outer": "limit-form",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#2c-ii",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "graph",
+   "expr": "\\lim_{h\\to0^-}\\frac{f(6+h)-f(6)}{h}",
+   "asks": "left difference quotient limit",
+   "first_move": "Numerator tends to 2 (jump), denominator to 0; decide DNE",
+   "technique": "differentiability-check",
+   "answer_type": "DNE",
+   "note": "jump discontinuity",
+   "outer": "limit-form",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#2c-iii",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "graph",
+   "expr": "\\lim_{h\\to0}\\frac{f(6+h)-f(6)}{h}",
+   "asks": "two-sided limit",
+   "first_move": "Use the one-sided results; or note jump so not differentiable",
+   "technique": "differentiability-check",
+   "answer_type": "DNE",
+   "note": "follows from (ii)",
+   "outer": "limit-form",
+   "layers": 0,
+   "rules": [],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#3a",
+   "source_kind": "ap-classroom",
+   "block": "other",
+   "given": "piecewise",
+   "expr": "\\frac{f(12)-f(6)}{12-6}",
+   "asks": "average rate of change on [6,12]",
+   "first_move": "Use g values from the table since t>=6 uses g",
+   "technique": "average-rate",
+   "answer_type": "number",
+   "note": "average rate; not a derivative"
+  },
+  {
+   "id": "frq-practice#3b",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "table",
+   "expr": "f'(9)\\ \\text{from table of }g",
+   "asks": "approximate f'(9)",
+   "first_move": "Use the table points on either side of 9; form difference quotient",
+   "technique": "difference-quotient-approx",
+   "answer_type": "number",
+   "note": "symmetric interval 8 to 10"
+  },
+  {
+   "id": "frq-practice#3c",
+   "source_kind": "ap-classroom",
+   "block": "continuity",
+   "given": "piecewise",
+   "expr": "f(t)\\ \\text{on}\\ [0,12]",
+   "asks": "continuity of f",
+   "first_move": "Check each branch alone; then left limit, right limit, value at t=6",
+   "technique": "three-part-continuity",
+   "answer_type": "justification",
+   "note": "g differentiable implies continuous"
+  },
+  {
+   "id": "frq-practice#3d",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "piecewise",
+   "expr": "f'(2)",
+   "asks": "f'(2) from the first branch",
+   "first_move": "Pick the branch that contains t=2; differentiate the polynomial",
+   "technique": "basic-rule",
+   "answer_type": "number",
+   "note": "piecewise; sum of power terms",
+   "outer": "piecewise",
+   "layers": 3,
+   "rules": [
+    "sum",
+    "constant-multiple",
+    "power"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#4a",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "y^2-x^2y=6",
+   "asks": "show dy/dx formula",
+   "first_move": "Differentiate both sides in x; product on x^2y; dy/dx on y terms",
+   "technique": "implicit",
+   "answer_type": "justification",
+   "note": "verification, not a value",
+   "outer": "implicit-equation",
+   "layers": 3,
+   "rules": [
+    "implicit",
+    "product",
+    "chain"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#4b",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "y^2-x^2y=6\\ \\text{at}\\ (1,3)",
+   "asks": "tangent line at (1,3)",
+   "first_move": "Substitute the point into dy/dx; then point-slope form",
+   "technique": "tangent-line",
+   "answer_type": "expression",
+   "note": "uses part (a) result",
+   "outer": "implicit-equation",
+   "layers": 0,
+   "rules": [
+    "implicit"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#4c",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{dy}{dx}=\\frac{2xy}{2y-x^2}=0",
+   "asks": "horizontal tangent at x=0",
+   "first_move": "Set x=0 in the curve to find y; check dy/dx=0 there",
+   "technique": "implicit",
+   "answer_type": "number",
+   "note": "y=sqrt 6; uses part (a)",
+   "outer": "implicit-equation",
+   "layers": 0,
+   "rules": [
+    "implicit"
+   ],
+   "rewrite_first": false
+  },
+  {
+   "id": "frq-practice#4d",
+   "source_kind": "ap-classroom",
+   "block": "derivative",
+   "given": "formula",
+   "expr": "\\frac{d^2y}{dx^2}=\\frac{d}{dx}\\frac{2xy}{2y-x^2}",
+   "asks": "second derivative at P",
+   "first_move": "Differentiate dy/dx again by quotient rule; substitute dy/dx=0 and the point",
+   "technique": "implicit",
+   "answer_type": "number",
+   "note": "implicit, quotient, product, higher-order",
+   "outer": "implicit-equation",
+   "layers": 5,
+   "rules": [
+    "implicit",
+    "higher-order",
+    "quotient",
+    "product",
+    "chain"
+   ],
+   "rewrite_first": false
+  }
+ ],
+ "counts": {
+  "per_set": {
+   "diff97-tex": 97,
+   "diff100v4-md": 97,
+   "diff-inclass3": 17,
+   "quiz1019": 11,
+   "abstract1020": 54,
+   "frq-practice": 16
+  },
+  "per_block": {
+   "derivative": 220,
+   "abstract": 67,
+   "limit": 1,
+   "continuity": 3,
+   "other": 1
+  },
+  "per_given": {
+   "formula": 218,
+   "abstract": 30,
+   "table": 33,
+   "verbal": 2,
+   "piecewise": 5,
+   "graph": 4
+  },
+  "per_technique": {
+   "basic-rule": 22,
+   "sum": 16,
+   "product": 54,
+   "quotient": 55,
+   "chain": 63,
+   "nested-chain": 24,
+   "implicit": 7,
+   "inverse-function": 16,
+   "recognise-structure": 1,
+   "higher-order": 7,
+   "tangent-line": 3,
+   "interpretation": 1,
+   "table-lookup": 9,
+   "evaluate-given-derivative": 3,
+   "infinity-compare-degrees": 1,
+   "three-part-continuity": 2,
+   "IVT": 1,
+   "difference-quotient-approx": 2,
+   "definition-of-derivative": 2,
+   "differentiability-check": 2,
+   "average-rate": 1
+  },
+  "per_set_excluding_duplicate_set": {
+   "diff97-tex": 97,
+   "diff-inclass3": 17,
+   "quiz1019": 11,
+   "abstract1020": 54,
+   "frq-practice": 16
+  },
+  "per_block_excluding_duplicate": {
+   "derivative": 123,
+   "abstract": 67,
+   "limit": 1,
+   "continuity": 3,
+   "other": 1
+  },
+  "per_given_excluding_duplicate": {
+   "formula": 121,
+   "abstract": 30,
+   "table": 33,
+   "verbal": 2,
+   "piecewise": 5,
+   "graph": 4
+  },
+  "per_technique_excluding_duplicate": {
+   "basic-rule": 13,
+   "sum": 8,
+   "product": 30,
+   "quotient": 30,
+   "chain": 41,
+   "nested-chain": 15,
+   "implicit": 7,
+   "inverse-function": 16,
+   "recognise-structure": 1,
+   "higher-order": 7,
+   "tangent-line": 3,
+   "interpretation": 1,
+   "table-lookup": 9,
+   "evaluate-given-derivative": 3,
+   "infinity-compare-degrees": 1,
+   "three-part-continuity": 2,
+   "IVT": 1,
+   "difference-quotient-approx": 2,
+   "definition-of-derivative": 2,
+   "differentiability-check": 2,
+   "average-rate": 1
+  },
+  "per_outer_excluding_duplicate": {
+   "basic": 11,
+   "sum": 13,
+   "product": 30,
+   "quotient": 30,
+   "power-of-function": 11,
+   "composite": 49,
+   "implicit-equation": 8,
+   "inverse": 15,
+   "not-a-computation": 13,
+   "-": 8,
+   "constant-multiple": 2,
+   "limit-form": 4,
+   "piecewise": 1
+  },
+  "rewrite_first_true": 15
+ }
+}

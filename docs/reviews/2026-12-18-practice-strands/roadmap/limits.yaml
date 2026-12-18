@@ -1,0 +1,293 @@
+# v1.2: v1.1 plus the owner's answers G2 to G9 (../plan.md)
+chart: limits
+root: L0
+nodes:
+- id: L0
+  kind: question
+  en: 'Write trig as sin/cos. Substitute (x → ±∞: let x grow). Result?'
+  zh: 第一步永远是代入：把 x=a 代进去（x→±∞ 时让 x 变大，看每一部分趋向什么）。按代入结果分类。tan、cot、sec、csc 先写成 sin/cos 再代入。
+  given: any
+  branches:
+  - when: 'No formula: f is a graph, a table, or given limit values'
+    when_zh: 没有表达式：f 由图、表或给定的极限值给出（抽象函数层）
+    to: LA
+  - when: 'The formula changes at a: a piecewise break, or |x − a|'
+    when_zh: 表达式在 a 处换了：分段函数的分界点，或含 |x−a|
+    to: L_sides
+  - when: A number
+    when_zh: 得到一个数
+    to: LN
+  - when: A nonzero number over 0
+    when_zh: 非零数 / 0
+    to: L_k0
+  - when: 0/0
+    when_zh: 0/0
+    to: L00
+  - when: ∞ appears in a part, or a part has no value
+    when_zh: 某一部分是 ∞，或某一部分没有值（如 sin(1/0)）
+    to: LX
+- id: LN
+  kind: question
+  en: You got a number. What does the question ask for?
+  zh: 代入得到一个数：看题目问的是极限本身，还是连续性 / 未知常数。
+  given: formula
+  branches:
+  - when: Continuity, or an unknown constant k
+    when_zh: 问连续性，或要求一个未知常数 k
+    to: L_cont
+  - when: The limit itself
+    when_zh: 只问极限
+    to: L_direct
+- id: L_direct
+  kind: leaf
+  en: 'The function is continuous there: the number is the limit.'
+  zh: 函数在该点连续，代入的值就是极限。陷阱：此时不能用洛必达（如 sin x / x 在 π/2）。
+  given: formula
+  technique: direct-substitution
+  example: \lim_{x\to0}\frac{\cos x+3e^x}{2e^x}=2
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_cont
+  kind: leaf
+  en: Continuous means limit = f(a). Set them equal; solve for k.
+  zh: 连续 ⇔ f(a) 存在、极限存在、两者相等。分段函数：左段值 = 右段值 = f(a)，解出常数。间断类型就是代入结果：约分后的 0/0 = 可去；k/0 = 无穷（竖直渐近线）；左右不同 = 跳跃。问一个区间上的连续性时，先找可能断的点（分母为 0、分段的分界点、对数和根号的定义域），再逐点检查。
+  given: formula
+  technique: continuity-check
+  example: f(x)=\begin{cases}x^2+b^2 & x<2\\ bx+2b & x\ge2\end{cases}\ \text{continuous}\Rightarrow 4+b^2=4b\Rightarrow b=2
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_sides
+  kind: leaf
+  en: 'Use each side''s own piece; substitute each. Asked one side: stop there.'
+  zh: 左右两侧各用自己那一段（|x−a| 按 x−a 的正负去掉绝对值），每一侧回到代入。只问单侧极限时只做那一侧。两侧相等才有双侧极限；不等则 DNE（跳跃间断）。问连续或求常数时，再让两侧的值等于 f(a)（见 L_cont）。
+  given: formula
+  technique: one-sided-compare
+  example: \lim_{x\to0}\frac{x}{|x|}:\ \text{left }-1,\ \text{right }1\Rightarrow\text{DNE}
+  then: L0
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_k0
+  kind: leaf
+  en: 'Infinite: find the sign from each side. Inside another function: carry ±∞ outward.'
+  zh: k/0（k≠0）：极限是 ±∞，x=a 是竖直渐近线。分别看左右两侧分母（和分子）的正负定号；两侧符号不同则双侧极限 DNE。外面还套着函数时，把 ±∞ 代进外层（见 L_known）。
+  given: formula
+  technique: sign-analysis-k/0
+  example: \lim_{x\to2^-}\frac{3}{x-2}=-\infty
+  then: L0
+  ap: AB
+  beyond_ap: false
+  answer_type: infinity
+- id: L00
+  kind: question
+  en: You got 0/0. What does the expression contain?
+  zh: 0/0 是不定式：按表达式的外观选工具，按顺序检查。
+  given: formula
+  branches:
+  - when: 'A difference quotient: [f(a+h) − f(a)]/h or [f(x) − f(a)]/(x − a)'
+    when_zh: 差商形式：[f(a+h)−f(a)]/h 或 [f(x)−f(a)]/(x−a)
+    to: L_deriv
+  - when: sin u, tan u, or 1 − cos u, with u → 0
+    when_zh: 含 sin u、tan u 或 1−cos u，且 u→0
+    to: L_trig
+  - when: A square root
+    when_zh: 含根号
+    to: L_conj
+  - when: Only polynomials and fractions
+    when_zh: 只有多项式和分式（含繁分式）
+    to: L_factor
+  - when: Anything else, or a tool above got stuck
+    when_zh: 其他，或上面的工具卡住了
+    to: L_lhop
+- id: L_factor
+  kind: leaf
+  en: Make one fraction, factor, cancel (x − a), then substitute again.
+  zh: 先通分成一个分式（繁分式），因式分解后约去 (x−a)，再代入。约分后得到 k/0：极限是无穷（竖直渐近线）；约掉的因子是可去间断。
+  given: formula
+  technique: factor-cancel
+  example: \lim_{x\to2}\frac{x^2-4}{x^2+x-6}=\frac45
+  then: L0
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_trig
+  kind: leaf
+  en: 'Build sin u/u (→ 1) or (1 − cos u)/u (→ 0). Stuck: L''Hôpital.'
+  zh: 特殊三角极限：凑出 sin u / u（u 与分母一致），用 sin u/u→1、(1−cos u)/u→0；tan、sec、cot 先写成 sin/cos。
+  given: formula
+  technique: special-trig-limit
+  example: \lim_{x\to0}\frac{\sin 3x}{6x}=\frac12
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_conj
+  kind: leaf
+  en: Multiply top and bottom by the conjugate, cancel, substitute again.
+  zh: 有理化：分子分母同乘共轭式，约去 (x−a)，再代入。
+  given: formula
+  technique: rationalize
+  example: \lim_{x\to9}\frac{x-9}{\sqrt{x}-3}=6
+  then: L0
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_deriv
+  kind: leaf
+  en: This limit is f′(a). Find the derivative and evaluate it at a.
+  zh: 这个极限就是导数定义：认出 f 和 a，用求导公式求 f′(a)（抽象函数：从图上读切线斜率）。
+  given: any
+  technique: derivative-definition
+  example: \lim_{h\to0}\frac{(2+h)^3-8}{h}=f'(2)\text{ for }f(x)=x^3,\ =12
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_lhop
+  kind: leaf
+  en: 'L''Hôpital: replace f/g with f′/g′, then substitute again.'
+  zh: 洛必达（Topic 4.7）：只用于 0/0 和 ∞/∞，任何一种 0/0 都可以用它兜底。分子分母分别求导再代入；抽象函数时用表中 f′(a)、g′(a) 的值。非零角度的三角函数（如 (cos x − sin x)/(1 − 2sin²x) 在 π/4）也可以先用三角恒等式再约分。
+  given: any
+  technique: lhopital
+  example: \lim_{x\to0}\frac{e^x-1-x}{x^2}=\frac12
+  then: L0
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: LX
+  kind: question
+  en: Something is infinite or has no value. Which form is it?
+  zh: 代入后出现 ∞ 或某部分没有值（x→±∞ 的题都在这里）：判断是哪种形式。
+  given: formula
+  branches:
+  - when: '∞/∞: top and bottom each have a term that grows without bound'
+    when_zh: ∞/∞：分子分母各有一项趋向无穷
+    to: L_inf
+  - when: A sin or cos with no limit, times something → 0 (or over something → ∞)
+    when_zh: 没有极限的 sin/cos（有界），乘一个 →0 的量或除以一个 →∞ 的量
+    to: L_squeeze
+  - when: A sin or cos with no limit, not pushed to 0
+    when_zh: 没有极限的 sin/cos，没有被压到 0
+    to: L_dne
+  - when: A sum Σ of n terms with n → ∞ (a Riemann sum)
+    when_zh: n→∞ 的 n 项求和（黎曼和）
+    to: L_sum
+  - when: 'Otherwise: k/∞, k·∞, e^(±∞), ln 0⁺, ln ∞'
+    when_zh: 其他确定型：k/∞、k·∞、e^(±∞)、ln 0⁺、ln ∞
+    to: L_known
+- id: L_inf
+  kind: leaf
+  en: Divide top and bottom by the fastest-growing term (ln x < xⁿ < bˣ).
+  zh: ∞/∞：分子分母同除以增长最快的项（增长速度 ln x < xⁿ < bˣ，底数大的指数更快；x→−∞ 时 √(x²)=|x|=−x）。只比较最高次项也可以；也可以用洛必达。
+  given: formula
+  technique: dominant-term
+  example: \lim_{x\to\infty}\frac{5x^2-1}{2x^2+3x}=\frac52
+  then: L0
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_squeeze
+  kind: leaf
+  en: 'Squeeze: trap it between two functions with the same limit.'
+  zh: 夹逼定理：有界因子 −1 ≤ sin ≤ 1，乘以 →0 的量则整体 →0。抽象函数 g ≤ f ≤ h：只有 g、h 在该点极限相等时才能夹出 f 的极限。
+  given: any
+  technique: squeeze
+  example: \lim_{x\to0}x\sin\frac{2}{x}=0
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: L_dne
+  kind: leaf
+  en: 'It keeps oscillating: the limit does not exist.'
+  zh: 振荡不收敛：极限 DNE（如 sin(1/x) 在 0，sin x 在 ∞）。在分式里先同除最快项，看剩下的是否只剩振荡部分。
+  given: formula
+  technique: oscillation-dne
+  example: \lim_{x\to0}\sin\frac{2}{x}\ \text{DNE}
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: DNE
+- id: L_known
+  kind: leaf
+  en: 'Use known values: k/∞ → 0, e^(−∞) → 0, ln 0⁺ → −∞.'
+  zh: 确定型，直接用基本函数的端点行为：k/∞→0、k·∞→±∞（定号）、e^(−∞)→0、e^(+∞)→∞、ln 0⁺→−∞、ln ∞→∞，然后算完剩下的式子。
+  given: formula
+  technique: known-end-behavior
+  example: \lim_{x\to\infty}\frac{2}{1-e^{x-1}}=0
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: LA
+  kind: question
+  en: No formula. What are you given?
+  zh: 抽象函数层：结构判断不变，只是用读值代替公式。
+  given: abstract
+  branches:
+  - when: A difference quotient of f
+    when_zh: f 的差商（导数定义形式）
+    to: L_deriv
+  - when: 0/0 from given values, with f′ and g′ given
+    when_zh: 代入给定值得到 0/0，且给了 f′、g′
+    to: L_lhop
+  - when: 'f is trapped: g ≤ f ≤ h'
+    when_zh: f 被夹住：g ≤ f ≤ h
+    to: L_squeeze
+  - when: A combination of f, g whose limits are given or readable
+    when_zh: f、g 的组合，各自的极限已给出或可读出
+    to: L_laws
+  - when: A graph
+    when_zh: 一张图
+    to: L_graph
+  - when: A table
+    when_zh: 一张数值表
+    to: L_table
+- id: L_laws
+  kind: leaf
+  en: Split with limit laws; put in each limit, not each f(a).
+  zh: 极限运算法则：拆成和、差、积、商（分母极限≠0），代入各自的极限值（不是函数值 f(a)，表里的 f(a) 常是干扰项）。各部分的极限从图或表读出时回到本层。分母的极限是 0 时不能直接除：按 k/0 或 0/0 处理。
+  given: abstract
+  technique: limit-laws-abstract
+  example: \lim_{x\to2}f(x)=3,\ \lim_{x\to2}g(x)=-1\Rightarrow\lim_{x\to2}\bigl(5f(x)+g(x)\bigr)=14
+  then: LA
+  ap: AB
+  beyond_ap: false
+  answer_type: value-from-table
+- id: L_graph
+  kind: leaf
+  en: Follow the curve to x = a from each side; ignore the dot.
+  zh: 读图：沿曲线从左、右分别走向 x=a，看 y 趋向哪里；实心点只是 f(a)。复合 f(g(x))：先读内层极限和趋近方向，再读外层。
+  given: abstract
+  technique: read-graph
+  example: \text{open dot }(1,3),\ \text{filled dot }(1,5):\ \lim_{x\to1}f(x)=3,\ f(1)=5
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: value-from-table
+- id: L_table
+  kind: leaf
+  en: Read the trend from each side. A table only suggests a limit.
+  zh: 读表：看 x 从左、右靠近 a 时 f 的趋势；两侧一致才有极限，两侧大数异号则 DNE。表只能“提示”极限，不能确定。
+  given: abstract
+  technique: read-table
+  example: f(1.9)=9.8,\ f(1.99)=9.98,\ f(2.01)=10.02,\ f(2.1)=10.2\Rightarrow\lim_{x\to2}f(x)\approx10
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: value-from-table
+- id: L_sum
+  kind: leaf
+  en: 'This limit is a definite integral: find Δx and x_i, then integrate.'
+  zh: 黎曼和的极限就是定积分（CED 6.3）：认出 Δx 和 x_i，写成 ∫，再用积分路线图。老师的练习里还没有这类题。
+  given: formula
+  technique: riemann-sum-to-integral
+  example: \lim_{n\to\infty}\sum_{i=1}^{n}\frac{2}{n}\left(1+\frac{2i}{n}\right)=\int_{1}^{3}x\,dx=4
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: number

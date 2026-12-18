@@ -1,0 +1,1361 @@
+{
+ "routes": {
+  "diff97-tex#1": [
+   "D14"
+  ],
+  "diff97-tex#2": [
+   "D14"
+  ],
+  "diff97-tex#3": [
+   "D9",
+   "D14"
+  ],
+  "diff97-tex#4": [
+   "D9",
+   "D14"
+  ],
+  "diff97-tex#5": [
+   "D14"
+  ],
+  "diff97-tex#6": [
+   "D14"
+  ],
+  "diff97-tex#7": [
+   "D14"
+  ],
+  "diff97-tex#8": [
+   "D14"
+  ],
+  "diff97-tex#9": [
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#10": [
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#11": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#12": [
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#13": [
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#14": [
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#15": [
+   "D10",
+   "D14",
+   "D9"
+  ],
+  "diff97-tex#16": [
+   "D14"
+  ],
+  "diff97-tex#17": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#18": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#19": [
+   "D11",
+   "D14"
+  ],
+  "diff97-tex#20": [
+   "D11",
+   "D14"
+  ],
+  "diff97-tex#21": [
+   "D11",
+   "D14"
+  ],
+  "diff97-tex#22": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#23": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#24": [
+   "D12",
+   "D14"
+  ],
+  "diff97-tex#25": [
+   "D10",
+   "D11",
+   "D14"
+  ],
+  "diff97-tex#26": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#27": [
+   "D12",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#28": [
+   "D12",
+   "D14"
+  ],
+  "diff97-tex#29": [
+   "D12",
+   "D14",
+   "D9"
+  ],
+  "diff97-tex#30": [
+   "D12",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#31": [
+   "D12",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#32": [
+   "D12",
+   "D14"
+  ],
+  "diff97-tex#33": [
+   "D12",
+   "D14"
+  ],
+  "diff97-tex#34": [
+   "D12",
+   "D14"
+  ],
+  "diff97-tex#35": [
+   "D12",
+   "D14"
+  ],
+  "diff97-tex#36": [
+   "D12",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#37": [
+   "D12",
+   "D11",
+   "D14"
+  ],
+  "diff97-tex#38": [
+   "D12",
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#39": [
+   "D12",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#40": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#41": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#42": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#43": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#44": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#45": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#46": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#47": [
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff97-tex#48": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#49": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#50": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#51": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#52": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#53": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#54": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#55": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#56": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff97-tex#57": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#58": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#59": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#60": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#61": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#62": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#63": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#64": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#65": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#66": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#67": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#68": [
+   "D11",
+   "D14"
+  ],
+  "diff97-tex#69": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#70": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#71": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#72": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#73": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#74": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#75": [
+   "D13",
+   "D14",
+   "D11"
+  ],
+  "diff97-tex#76": [
+   "D13",
+   "D14",
+   "D11"
+  ],
+  "diff97-tex#77": [
+   "D13",
+   "D14",
+   "D11"
+  ],
+  "diff97-tex#78": [
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#79": [
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#80": [
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#81": [
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#82": [
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#83": [
+   "D13",
+   "D14"
+  ],
+  "diff97-tex#84": [
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff97-tex#85": [
+   "D11",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#86": [
+   "D11",
+   "D14",
+   "D13",
+   "D10"
+  ],
+  "diff97-tex#87": [
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff97-tex#88": [
+   "D12",
+   "D14",
+   "D13",
+   "D10"
+  ],
+  "diff97-tex#89": [
+   "D12",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#90": [
+   "D12",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#91": [
+   "D12",
+   "D11",
+   "D14",
+   "D13",
+   "D10"
+  ],
+  "diff97-tex#92": [
+   "D12",
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff97-tex#93": [
+   "D12",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#94": [
+   "D12",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#95": [
+   "D12",
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff97-tex#96": [
+   "D12",
+   "D11",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff97-tex#97": [
+   "D12",
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff100v4-md#1": [
+   "D14"
+  ],
+  "diff100v4-md#2": [
+   "D14"
+  ],
+  "diff100v4-md#3": [
+   "D9",
+   "D14"
+  ],
+  "diff100v4-md#4": [
+   "D9",
+   "D14"
+  ],
+  "diff100v4-md#5": [
+   "D14"
+  ],
+  "diff100v4-md#6": [
+   "D14"
+  ],
+  "diff100v4-md#7": [
+   "D14"
+  ],
+  "diff100v4-md#8": [
+   "D14"
+  ],
+  "diff100v4-md#9": [
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#10": [
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#11": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#12": [
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#13": [
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#14": [
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#15": [
+   "D10",
+   "D14",
+   "D9"
+  ],
+  "diff100v4-md#16": [
+   "D14"
+  ],
+  "diff100v4-md#17": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#18": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#19": [
+   "D11",
+   "D14"
+  ],
+  "diff100v4-md#20": [
+   "D11",
+   "D14"
+  ],
+  "diff100v4-md#21": [
+   "D11",
+   "D14"
+  ],
+  "diff100v4-md#22": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#23": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#24": [
+   "D12",
+   "D14"
+  ],
+  "diff100v4-md#25": [
+   "D10",
+   "D11",
+   "D14"
+  ],
+  "diff100v4-md#26": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#27": [
+   "D12",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#28": [
+   "D12",
+   "D14"
+  ],
+  "diff100v4-md#29": [
+   "D12",
+   "D14",
+   "D9"
+  ],
+  "diff100v4-md#30": [
+   "D12",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#31": [
+   "D12",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#32": [
+   "D12",
+   "D14"
+  ],
+  "diff100v4-md#33": [
+   "D12",
+   "D14"
+  ],
+  "diff100v4-md#34": [
+   "D12",
+   "D14"
+  ],
+  "diff100v4-md#35": [
+   "D12",
+   "D14"
+  ],
+  "diff100v4-md#36": [
+   "D12",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#37": [
+   "D12",
+   "D11",
+   "D14"
+  ],
+  "diff100v4-md#38": [
+   "D12",
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#39": [
+   "D12",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#40": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#41": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#42": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#43": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#44": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#45": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#46": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#47": [
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff100v4-md#48": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#49": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#50": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#51": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#52": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#53": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#54": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#55": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#56": [
+   "D11",
+   "D10",
+   "D14"
+  ],
+  "diff100v4-md#57": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#58": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#59": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#60": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#61": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#62": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#63": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#64": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#65": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#66": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#67": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#68": [
+   "D11",
+   "D14"
+  ],
+  "diff100v4-md#69": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#70": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#71": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#72": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#73": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#74": [
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#75": [
+   "D13",
+   "D14",
+   "D11"
+  ],
+  "diff100v4-md#76": [
+   "D13",
+   "D14",
+   "D11"
+  ],
+  "diff100v4-md#77": [
+   "D13",
+   "D14",
+   "D11"
+  ],
+  "diff100v4-md#78": [
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#79": [
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#80": [
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#81": [
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#82": [
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#83": [
+   "D13",
+   "D14"
+  ],
+  "diff100v4-md#84": [
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff100v4-md#85": [
+   "D11",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#86": [
+   "D11",
+   "D14",
+   "D13",
+   "D10"
+  ],
+  "diff100v4-md#87": [
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff100v4-md#88": [
+   "D12",
+   "D14",
+   "D13",
+   "D10"
+  ],
+  "diff100v4-md#89": [
+   "D12",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#90": [
+   "D12",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#91": [
+   "D12",
+   "D11",
+   "D14",
+   "D13",
+   "D10"
+  ],
+  "diff100v4-md#92": [
+   "D12",
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff100v4-md#93": [
+   "D12",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#94": [
+   "D12",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#95": [
+   "D12",
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff100v4-md#96": [
+   "D12",
+   "D11",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff100v4-md#97": [
+   "D12",
+   "D11",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "diff-inclass3#1": [
+   "D6",
+   "D10",
+   "D11",
+   "D14",
+   "D13"
+  ],
+  "diff-inclass3#2": [
+   "D6",
+   "D10",
+   "D13",
+   "D14"
+  ],
+  "diff-inclass3#3": [
+   "D6",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff-inclass3#4": [
+   "D7",
+   "D15"
+  ],
+  "diff-inclass3#5": [
+   "D7",
+   "D15"
+  ],
+  "diff-inclass3#6": [
+   "D7",
+   "D10",
+   "D14"
+  ],
+  "diff-inclass3#7": [
+   "D7",
+   "D15"
+  ],
+  "diff-inclass3#8": [
+   "D7",
+   "D15"
+  ],
+  "diff-inclass3#9": [
+   "D14"
+  ],
+  "diff-inclass3#10": [
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "diff-inclass3#11": [
+   "D13",
+   "D14"
+  ],
+  "diff-inclass3#12": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff-inclass3#13": [
+   "D7",
+   "D10",
+   "D13",
+   "D15"
+  ],
+  "diff-inclass3#14": [
+   "D6",
+   "D13",
+   "D14",
+   "D10",
+   "D9"
+  ],
+  "diff-inclass3#15": [
+   "D8",
+   "D13",
+   "D14",
+   "D10",
+   "D11"
+  ],
+  "diff-inclass3#16": [
+   "D8",
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "diff-inclass3#17": [
+   "D8",
+   "D10",
+   "D14",
+   "D13"
+  ],
+  "quiz1019#1a": [
+   "D8",
+   "D10",
+   "D13",
+   "D14"
+  ],
+  "quiz1019#1b": [
+   "D12",
+   "D14",
+   "D15"
+  ],
+  "quiz1019#1c": [
+   "D13",
+   "D15",
+   "D9",
+   "D14",
+   "D10"
+  ],
+  "quiz1019#1d": [
+   "D7",
+   "D15"
+  ],
+  "quiz1019#2a": [
+   "D12",
+   "D13",
+   "D15",
+   "D14"
+  ],
+  "quiz1019#2b": [
+   "D13",
+   "D15",
+   "D10"
+  ],
+  "quiz1019#2c": [
+   "D11",
+   "D15",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "quiz1019#3b": [
+   "D10",
+   "D14"
+  ],
+  "quiz1019#3c": [
+   "D8",
+   "D10",
+   "D14"
+  ],
+  "quiz1019#3d": [
+   "D13",
+   "D15"
+  ],
+  "abstract1020#1a": [
+   "D13",
+   "D15",
+   "D14"
+  ],
+  "abstract1020#1b": [
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#1c": [
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#1d": [
+   "D9",
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#1e": [
+   "D9",
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#1f": [
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#1g": [
+   "D13",
+   "D15",
+   "D14"
+  ],
+  "abstract1020#1h": [
+   "D13",
+   "D15",
+   "D14"
+  ],
+  "abstract1020#1i": [
+   "D13",
+   "D15"
+  ],
+  "abstract1020#1j": [
+   "D13",
+   "D15"
+  ],
+  "abstract1020#1k": [
+   "D11",
+   "D14",
+   "D13",
+   "D15",
+   "D10"
+  ],
+  "abstract1020#1l": [
+   "D12",
+   "D13",
+   "D15",
+   "D14"
+  ],
+  "abstract1020#1m": [
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#1n": [
+   "D11",
+   "D15",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "abstract1020#3a": [
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#3b": [
+   "D13",
+   "D15"
+  ],
+  "abstract1020#3c": [
+   "D13",
+   "D15"
+  ],
+  "abstract1020#3d": [
+   "D13",
+   "D15"
+  ],
+  "abstract1020#3e": [
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#3f": [
+   "D12",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#3g": [
+   "D13",
+   "D15",
+   "D10"
+  ],
+  "abstract1020#3h": [
+   "D12",
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#3i": [
+   "D11",
+   "D14",
+   "D13",
+   "D15"
+  ],
+  "abstract1020#3j": [
+   "D11",
+   "D15",
+   "D13",
+   "D14",
+   "D10"
+  ],
+  "abstract1020#4a": [
+   "D7",
+   "D15"
+  ],
+  "abstract1020#4b": [
+   "D7",
+   "D15"
+  ],
+  "abstract1020#4d": [
+   "D13",
+   "D7",
+   "D15",
+   "D10"
+  ],
+  "abstract1020#5a": [
+   "D11",
+   "D15",
+   "D13",
+   "D14"
+  ],
+  "abstract1020#5b": [
+   "D12",
+   "D15",
+   "D13",
+   "D14"
+  ],
+  "abstract1020#5c": [
+   "D13",
+   "D15"
+  ],
+  "abstract1020#5d": [
+   "D7",
+   "D15"
+  ],
+  "abstract1020#6b": [
+   "D8",
+   "D10",
+   "D13",
+   "D14"
+  ],
+  "abstract1020#7a": [
+   "D14"
+  ],
+  "abstract1020#7b": [
+   "D13",
+   "D14",
+   "D9",
+   "D10"
+  ],
+  "abstract1020#8a": [
+   "D7",
+   "D10",
+   "D14"
+  ],
+  "abstract1020#8b": [
+   "D7",
+   "D10",
+   "D13",
+   "D14"
+  ],
+  "abstract1020#8c": [
+   "D7",
+   "D15"
+  ],
+  "abstract1020#9a": [
+   "D8",
+   "D10",
+   "D9",
+   "D13",
+   "D14"
+  ],
+  "abstract1020#9b": [
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "abstract1020#9c": [
+   "D13",
+   "D15",
+   "D10",
+   "D14"
+  ],
+  "abstract1020#9d": [
+   "D7",
+   "D15"
+  ],
+  "frq-practice#2a": [
+   "D18"
+  ],
+  "frq-practice#2c-i": [
+   "D16",
+   "D15"
+  ],
+  "frq-practice#2c-ii": [
+   "D16",
+   "D15"
+  ],
+  "frq-practice#2c-iii": [
+   "D16",
+   "D15"
+  ],
+  "frq-practice#3b": [
+   "D18"
+  ],
+  "frq-practice#3d": [
+   "D10",
+   "D14"
+  ],
+  "frq-practice#4a": [
+   "D6",
+   "D10",
+   "D13",
+   "D14",
+   "D11"
+  ],
+  "frq-practice#4b": [
+   "D6"
+  ],
+  "frq-practice#4c": [
+   "D6"
+  ],
+  "frq-practice#4d": [
+   "D6",
+   "D8",
+   "D12",
+   "D11",
+   "D14",
+   "D10"
+  ]
+ },
+ "unrouted": {
+  "quiz1019#3a": "interpretation of F'(4) in context; no derivative computation",
+  "abstract1020#2a": "asks only a value read from the table; no derivative",
+  "abstract1020#2b": "asks only a value read from the table; no derivative",
+  "abstract1020#2c": "asks only a value read from the table; no derivative",
+  "abstract1020#2d": "asks only a value read from the table; no derivative",
+  "abstract1020#2e": "asks only a value read from the table; no derivative",
+  "abstract1020#2f": "asks only a value read from the table; no derivative",
+  "abstract1020#2g": "asks only a value read from the table; no derivative",
+  "abstract1020#2h": "asks only a value read from the table; no derivative",
+  "abstract1020#2i": "asks only a value read from the table; no derivative",
+  "abstract1020#4c": "error analysis (explain the error); no derivative computation",
+  "abstract1020#6a": "h' is given; asks only its value at 0",
+  "abstract1020#6c": "error analysis (h vs h'); no derivative computation",
+  "abstract1020#7c": "evaluates two given results at x=0; no derivative computation",
+  "frq-practice#1a": "belongs to the limits chart",
+  "frq-practice#1b": "belongs to the limits chart (continuity)",
+  "frq-practice#1c": "IVT justification; out of scope",
+  "frq-practice#2b": "existence argument (MVT/Rolle) is justification; first move would be D16",
+  "frq-practice#3a": "average rate of change, not a derivative",
+  "frq-practice#3c": "belongs to the limits chart (continuity justification)"
+ }
+}

@@ -1,0 +1,1640 @@
+# AP Calculus Practice Spec
+
+<!-- The standing Spec: the current requirements and flows of all features of this project. One per project.
+     A task changes it only through the Spec change list of its task document, merged at acceptance (grsta skill).
+     IDs (C1, F1, F1.1) are never renumbered and never used again. A retired item stays, marked with the task that retired it.
+     No code location: a requirement and a flow step give behaviour, and no file path and no line number.
+     Plain English. UI text is quoted in its own language. -->
+
+Last merged: 2026-12-18 2026-12-18-practice-strands (bootstrap)
+Describes: branch `main` at commit `7b971bf` (2026-12-18); site version 1.4.0, generator 3.0.0, curriculum `ap-derivatives-3`
+
+Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
+`docs/reviews/`, by four reading workers (one per code area) and a join script
+(`docs/reviews/2026-12-18-practice-strands/bootstrap/`). Every flow is `draft`: none was checked against
+the running product by this task. The drift between documents and code, the Spec history conflicts and
+the open unknowns that the reading found are in `docs/research/docs-and-code-drift.md`.
+
+## Feature index
+
+<!-- One line per feature. A task reads this index and the project-wide part first, then only the sections it touches. -->
+
+| ID | Feature | Status | Flow |
+|---|---|---|---|
+| F1 | Skill catalogue, levels and prerequisites | implemented | draft |
+| F2 | Teacher configuration (initial level, disabled skills) | implemented | draft |
+| F3 | Question generation (Basic and Mixed templates, seeds, domains) | implemented | draft |
+| F4 | Abstract-function questions (f and g, symbolic only) | implemented | draft |
+| F5 | Hints and the worked solution | implemented | draft |
+| F6 | Answer parsing and grading | implemented | draft |
+| F7 | Checker worker and its time limits | implemented | draft |
+| F8 | Feedback after a wrong answer | implemented | draft |
+| F9 | Skill-examples document generator | implemented | draft |
+| F10 | Independent math corpus and SymPy check | implemented | draft |
+| F11 | Level 6 skills: parametric, vector, polar | off by a switch | draft |
+| F12 | Practice loop (start, check, next, skip, auto-advance) | implemented | draft |
+| F13 | Result shown in the answer box | implemented | draft |
+| F14 | Hint ladder | implemented | draft |
+| F15 | Math keyboard (layout, abstract-function keys, confirm key) | implemented | draft |
+| F16 | Second symbols: Shift, long press, bubble, first-use tip | implemented | draft |
+| F17 | Phone layout with the keyboard open | implemented | draft |
+| F18 | Progress panel and learning path | implemented | draft |
+| F19 | Streak, today count and celebration | implemented | draft |
+| F20 | What's new window | implemented | draft |
+| F21 | Help page (`help.html`) | implemented | draft |
+| F22 | Saved-progress failure screen | implemented | draft |
+| F23 | Theme, motion, dialogs and the design rules | implemented | draft |
+| F24 | Mastery estimate, pass, Ready and repair | implemented | draft |
+| F25 | FSRS scheduling and review dates | implemented | draft |
+| F26 | Level unlock, prerequisites and the path view | implemented | draft |
+| F27 | Choosing the next question | implemented | draft |
+| F28 | Streak and practice-day counts | implemented | draft |
+| F29 | Local storage, saving and the storage-failure screen | implemented | draft |
+| F30 | Migration of old progress | implemented | draft |
+| F31 | Progress code (DSP2, profile 4) and QR export | implemented | draft |
+| F32 | Import, camera link and QR scan | implemented | draft |
+| F33 | Restore backup and reset | implemented | draft |
+| F34 | Notice on the old site address | implemented | draft |
+| F35 | Student sign-in with a login code | implemented | draft |
+| F36 | Online save and sync | implemented | draft |
+| F37 | Two-copies conflict prompt | implemented | draft |
+| F38 | Sign out | implemented | draft |
+| F39 | Online store and server API | implemented | draft |
+| F40 | Teacher page (`/teacher`) | implemented | draft |
+| F41 | Teacher script (`npm run accounts`) | implemented | draft |
+| F42 | Class set-up double-click script | implemented | draft |
+| F43 | Local D1 and account end-to-end setup | implemented | draft |
+
+## Project-wide requirements
+
+- **C1 Documents follow the product.** A change that a user can see (behaviour, steps, button text, messages, curriculum or progress rules) updates `README.md` (Chinese) and the student help page `help.html` (English only) in the same change; outdated or conflicting statements are removed, not only added to. *From:* `AGENTS.md` "练习网站文档同步"
+- **C2 Versions and What's new.** A change that a user can see raises the version and adds a What's new entry of the same version (English, 2 to 6 points); a change that no user sees does neither. *Accept:* `tests/version-sync.test.ts`. *From:* `AGENTS.md` "练习网站文档同步"
+- **C3 Design rules and review.** `docs/design/DESIGN.md` is the rule for the interface; a change of the interface updates it or says why not. A change that raises the version passes the design review of `docs/design/review-workflow.md` (routine or full) with no P0 or P1 finding open before release. *From:* `AGENTS.md` "练习网站设计规范与发布前设计审核"
+- **C4 iPhone check.** A change to the keyboard, to touch handling or to the safe area is confirmed once by the owner on a real iPhone before release. *From:* `AGENTS.md` "练习网站设计规范与发布前设计审核"
+- **C5 Languages.** The student interface and the help page are in English; the README and the teacher's documents are in Chinese. *From:* `AGENTS.md` "练习网站文档同步"
+- **C6 Hosting and cost.** The site is static, on Cloudflare Pages; fonts, the formula component and the grading worker are served with the site; it uses no paid API. Student accounts use Pages Functions and one D1 database of the free plan. A change to `help.html` is a change to the live page: it is built, tested, deployed, and the live `/help` is checked. *From:* `README.md` "本地启动"; `AGENTS.md` "练习网站文档同步"
+- **C7 Devices and access.** The site works on a computer and on a phone, follows the system light or dark setting, and gives formulas as text that a screen reader can read. *From:* `README.md` "学生操作"
+- **C8 Where learning data lives.** Without sign-in, the learning state stays in the browser of that device; with a login code it is also saved online. *From:* `README.md` first paragraph; `2026-10-22-accounts`
+
+## Features
+
+### F1 Skill catalogue, levels and prerequisites
+
+Status: implemented
+
+Requirements:
+- **F1.1** The catalogue has 28 skills in 6 levels. Level 1: constant, power, sum, root. Level 2: exp, log, sin, cos. Level 3: product, quotient, tan, cot, sec, csc, combine. Level 4: chain, mixed. Level 5: implicit, inverse, asin, acos, atan, higher, nested, abstract. Level 6: parametric, vector, polar. *Accept:* `tests/curriculum.test.ts` "provides basic and mix templates for every skill"; `tests/learning-path.test.ts` (path order, not read in detail). *From:* `2026-10-21-practice-quality` S8.
+- **F1.2** Prerequisites stay within the same or a lower level and form no cycle. Product no longer needs tan; tan, cot, sec, csc need quotient; asin and acos need inverse and root; atan needs inverse. *Accept:* `tests/curriculum.test.ts` "keeps prerequisites within level and acyclic". *From:* `2026-10-21-practice-quality` S8 (R8, R9).
+
+Flow (status: draft):
+
+Trigger: any module that needs a skill reads `SKILLS`; no user action.
+1. The module imports `SKILLS` or `skillById`.
+   - Failure: an unknown id throws "Unknown skill".
+
+States: none
+Result: a fixed, ordered skill table.
+Earlier live checks: `2026-10-21-practice-quality` Acceptance row S8, 2026-10-22.
+
+Shared with other features: `SKILLS`, `skillById`, `CURRICULUM_VERSION` are read by progress and scheduling (F24 to F28), migration (F30), the progress code (F31, F32), the progress code (F31), the practice screen (F12), the teacher page (F40).
+
+Not doing, or rejected:
+- Reorder to the AP CED order (product and quotient before tan, chain before arcsin) - owner kept the current levels, then adjusted them by his own four points. *From:* `2026-10-21-practice-quality` G6, L8, L9.
+
+### F2 Teacher configuration (initial level, disabled skills)
+
+Status: implemented
+
+Requirements:
+- **F2.1** `sessionLength` is validated (1 to 100) but the continuous practice does not use it. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F2.2** The config is fetched with `cache: "no-store"` when a practice starts; the session keeps that snapshot. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F2.3** The teacher edits `public/practice-config.json` with `schemaVersion` 1, `revision`, `initialUnlockedLevel`, `disabledFamilies`, `sessionLength`. The shipped values are level 1, revision "2026-10-21-1", disabled `parametric`, `vector`, `polar`, length 12. *Accept:* no test found; check by hand (`tests/app.spec.ts` mocks the file). *From:* `2026-10-21-practice-quality` L12.
+- **F2.4** A config is valid only when `schemaVersion` is 1, `revision` is a string, `initialUnlockedLevel` is an integer 1 to 6, `sessionLength` is an integer 1 to 100, and every `disabledFamilies` entry is a catalogue id. Otherwise the app throws "Invalid practice configuration. Please contact your teacher." *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F2.5** `initialUnlockedLevel` is where a new student starts; it is not a learning cap. A later raise lifts an existing student to that level. *Accept:* no test found for the raise; check by hand. *From:* the code (bootstrap).
+- **F2.6** A disabled skill is skipped by the scheduler and the path, and counts as passed for unlocking. A level with no enabled skill shows "Not included". *Accept:* `tests/learning-path.test.ts` (level 6 off, not read in detail). *From:* `2026-10-21-practice-quality` L12, R9.
+
+Flow (status: draft):
+
+Trigger: the teacher edits the JSON and deploys; a student starts a practice.
+1. The student starts a practice; the app fetches `/practice-config.json`.
+   - Failure: a non-OK response throws "Configuration is unavailable."
+2. `validateConfig` checks the object.
+   - Failure: the invalid-configuration error above.
+3. The session stores a structured clone of the config.
+
+States: none
+Result: the session follows the snapshot until the next start.
+Earlier live checks: `2026-10-21-practice-quality` Acceptance row S8 (live config revision 2026-10-21-1).
+
+Shared with other features: `/practice-config.json` is also read at the practice screen (F12) and the teacher page (F40) (teacher view). `disabledFamilies` is read by progress and scheduling (F24 to F28), the practice screen (F12), the teacher page (F40).
+
+Not doing, or rejected:
+- Hiding the level-6 row instead of a setting - owner chose the teacher setting. *From:* `2026-10-21-practice-quality` L12.
+
+### F3 Question generation (Basic and Mixed templates, seeds, domains)
+
+Status: implemented
+
+Requirements:
+- **F3.1** Every skill has Basic and Mixed templates. The registry has stable string keys `<skill>.<basic|mix>.<name>`; keys never repeat across or within skills. The example document counts 112 templates. *Accept:* `tests/templates.test.ts` "covers every catalog skill with at least one template", "never reuses a template key"; `tests/curriculum.test.ts` "provides basic and mix templates for every skill". *From:* `2026-10-21-practice-quality` S6/S8 (the registry itself predates it; its task is not found).
+- **F3.2** A question is generated from `(skill id, seed, options)`; the same seed gives the same question. The id is `<skill>:<template index>:<seed>`. *Accept:* `tests/generator-golden.test.ts` "compares only byte-identical template content". *From:* the code (bootstrap).
+- **F3.3** Options choose the role (basic or mix), an exact template key, and a skill filter `ok`. A template opens only when all its `requires` pass `ok` and every pool has one usable member. With no open template the generator throws. *Accept:* `tests/template-options.test.ts` "opens only when every requirement and one member of each pool is allowed", "filters by role and key and records them on the question". *From:* `2026-10-21-practice-quality` S4.
+- **F3.4** Numbers stay natural: prompt coefficients 1 to 5 (Basic) and 1 to 9 (Mixed); exponents 2 to 6, negative -1 to -4, fractional denominators 2 or 3; log and exp bases from {2, 3, 5, 10}; inverse points from {-1, 0, 1, 2}; no repeated exponent in a sum; no function times itself. *Accept:* `tests/number-policy.test.ts` "keeps source numbers, exponents, bases, combinations, and inverse points natural". *From:* `2026-10-21-practice-quality` S1, S2.
+- **F3.5** Every whole number in a simplified answer is below 100; a third-derivative answer allows up to 200. Each higher-derivative line has exactly one third-order template. *Accept:* `tests/number-policy.test.ts` "keeps every simplified answer integer below 100, or at most 200 for a third derivative", "has exactly one third-order template in each higher-derivative line". *From:* `2026-10-21-practice-quality` S1, G2.
+- **F3.6** The answer is the symbolic derivative of the source tree unless a template gives its own `answers`. *Accept:* `tests/math.test.ts` "matches the independently constructed derivative for every direct-rule family and template". *From:* the code (bootstrap).
+- **F3.7** A question records role, template key, derivative order, odd-root flag and `requiredSkills` (inferred from the source tree plus the template's `requires`, minus its own skill). *Accept:* `tests/skill-inference.test.ts` "finds only power in 3x^4", "adds nested when an abstract application sits inside a composite". *From:* `2026-10-21-practice-quality` S4, R4.
+- **F3.8** Each question carries a sampling domain (variable, two intervals, optional curve, guards); the default domain text is "Use radians. Give an expression valid wherever the derivative exists." *Accept:* `tests/math.test.ts` "retains logarithm, inverse-trig, curve, and denominator-guard metadata". *From:* the code (bootstrap).
+- **F3.9** The signature is `[skill id, template key, source]`; the fingerprint is `q2:` plus 8 hex digits of its SHA-256; older `q1:` forms map to it. *Accept:* `tests/legacy-fixtures.test.ts` "migrates the full v1 snapshot and frozen DSP1 / DSP2 profiles 1, 2 and 3". *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the scheduler asks for a question of one skill, role and open-skill filter.
+1. `generateQuestion` picks an open template with the seeded RNG.
+   - Failure: no open template throws "No open ... template for <id>."
+2. It draws a, b (1 to 5) and n (2 to 5), builds, then `finalize` derives answers, steps, hints and required skills.
+3. If the source or answer is too complex, the generator retries up to 20 times.
+   - Failure: after 20 tries it returns the fixed-seed fallback.
+
+States: none
+Result: a `Question` object that the grader and the page use.
+Earlier live checks: `2026-10-21-practice-quality` Acceptance rows S1 to S3.
+
+```mermaid
+flowchart TD
+A["Scheduler asks for a question"] --> B["Pick an open template by seeded RNG"]
+B --> C{"Open template exists?"}
+C -- no --> E["Error: No open template"]
+C -- yes --> D["Draw a, b, n; build; finalize"]
+D --> F{"Source and answer simple enough?"}
+F -- yes --> G["Return question"]
+F -- no --> H{"20 tries used?"}
+H -- no --> B
+H -- yes --> I["Fixed-seed fallback question"]
+```
+
+Shared with other features: progress and scheduling (F24 to F28) (the scheduler calls `generateQuestion` with `key`, `ok` and picks a different template from the last one, and rejects a fingerprint seen in the last 10). `Question` and `Verdict` types are used by storage and transfer. `GENERATOR_VERSION` is stored in each question.
+
+Not doing, or rejected:
+- Three-digit answer numbers (except third derivatives) - "答案至少不要出现三位数". *From:* `2026-10-21-practice-quality` G2.
+- Hidden tables, graphs, word problems, proofs, integrals. *From:* `2026-10-21-practice-quality` G7; `README.md` heading 题目生成.
+
+### F4 Abstract-function questions (f and g, symbolic only)
+
+Status: implemented
+
+Requirements:
+- **F4.1** `abstract` has Basic templates `abstract.basic.inner`, `abstract.basic.outer` and Mixed templates `abstract.mix.product`, `abstract.mix.quotient`, `abstract.mix.composition`; one layer, no tables; the prompt is `h(x)=...` with label h'(x). *Accept:* `tests/abstract-templates.test.ts` "registers the decided basic and mixed templates", "sets f and g, h(x), h′(x), and the domain text on every question". *From:* `2026-10-21-practice-quality` S6, G7.
+- **F4.2** Grading replaces f and g by three hidden concrete function pairs; the answer is correct only if every pair agrees. Each function is positive for all real u. *Accept:* `tests/abstract-grading.test.ts` "accepts the canonical answer for every S6 form", "rejects forms that are not the derivative". *From:* `2026-10-21-practice-quality` S6 (it states 3 to 4).
+- **F4.3** Only abstract questions parse f and g (a second engine declares them as functions). The student must write `f(...)` or `f'(...)` with an argument; only orders 0 to 2 are accepted; a name not in the question is refused. *Accept:* `tests/abstract-grading.test.ts` "rejects a function without an argument", "rejects a function name outside the question", "still rejects f(x) on a non-abstract question", "reads both prime notations into Fn nodes". *From:* `2026-10-21-practice-quality` S6.
+
+Flow (status: draft):
+
+Trigger: the scheduler picks an `abstract` template; the student answers with the f, f', g, g' keys.
+1. The student submits; `parseAnswer` builds `Fn` nodes.
+   - Failure: "Write f(...) with its argument." gives status `invalid`.
+2. `grade` compares source and answer under each of the 3 choices.
+   - Failure: a mismatch on any choice returns that verdict at once.
+
+States: none
+Result: a Verdict (correct, incorrect, invalid, inconclusive).
+Earlier live checks: `2026-10-21-practice-quality` Acceptance row S6, 2026-10-22.
+
+```mermaid
+flowchart TD
+A["Student submits answer"] --> B["Parse answer into Fn nodes"]
+B --> C{"Parse ok?"}
+C -- no --> D["Status invalid: write f with argument"]
+C -- yes --> E["Compare under next hidden pair"]
+E --> F{"Values agree?"}
+F -- no --> G["Return that mismatch verdict"]
+F -- yes --> H{"All 3 pairs done?"}
+H -- no --> E
+H -- yes --> I["Domain check, then verdict"]
+```
+
+Shared with other features: the answer keyboard swaps tan, sec, csc, cot for f(), f'(), g(), g'() on these questions (the math keyboard (F15), not analysed); `Domain.functions` is the switch. `scripts/check_math.py` has its own abstract check.
+
+Not doing, or rejected:
+- Table-reading questions (values of f, f', g, g'), inverse values from a table - owner wants only the basic skill, "就像我们也没有图像题一样". *From:* `2026-10-21-practice-quality` G7.
+
+### F5 Hints and the worked solution
+
+Status: implemented
+
+Requirements:
+- **F5.1** Hint levels: 1 shows the skill rule, 2 adds the structure formula, 3 adds all steps as "WORKED SOLUTION"; a fourth request is blocked. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F5.2** The structure line (hint 2) names u and v for product, quotient and combination skills, the base and exponent for a power, and u for a function. A second stored hint text is never shown. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F5.3** Default steps: the rule and formula, one step per differentiated sub-expression (at most 10), then "Apply the rule to this function. Equivalent unsimplified answers are accepted."; templates can give their own steps. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the student presses "Hint?".
+1. The page increments `hintsUsed` (maximum 3), records it and renders the panel.
+   - Failure: none; at 3 uses the button is disabled.
+
+States: no hint → hint 1 → hint 2 → worked solution
+Result: a hint panel; a used hint turns a later correct answer into a not-first-try-without-hint result.
+Earlier live checks: none
+
+Shared with other features: `recordHint` in progress and scheduling (F24 to F28); the panel and buttons are in the practice screen (F12).
+See also: F14 gives the interface side of the same behaviour.
+
+Not doing, or rejected: none found.
+
+### F6 Answer parsing and grading
+
+Status: implemented
+
+Requirements:
+- **F6.1** An empty answer gives status `invalid` with "Enter an answer first." An answer over 2000 characters gives "Your expression is too long." A count other than the question's answer fields gives "Complete every answer field." *Accept:* `tests/grading-regression.test.ts` (invalid input, not read in detail). *From:* the code (bootstrap).
+- **F6.2** The parser reads the raw LaTeX tree and allows only the question's variables, e, Pi and a whitelist of operators; limits: 200 nodes, depth 20, numbers up to 1e12, power exponents up to 100. Anything else gives "Use an evaluated expression with supported functions." *Accept:* `tests/math.test.ts` "round-trips generated LaTeX through the supported raw parser". *From:* the code (bootstrap); `README.md` heading 判分边界.
+- **F6.3** A correct answer matches at 24 valid sample points within tolerance 1e-12 plus 1e-10 times the larger value (50-digit decimals; a mismatch is rechecked at 80 digits). *Accept:* `tests/grading-regression.test.ts` "accepts Pythagorean and reciprocal trigonometric equivalents". *From:* the code (bootstrap); `README.md` heading 判分边界.
+- **F6.4** Sample points come from the question's intervals; up to 200 tries; each interval needs at least 4 valid points, else `inconclusive` "Not enough valid comparison points. Try another equivalent form or skip this question." *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F6.5** An answer undefined where the expected derivative exists gives `incorrect` ("domain"); a mismatch gives `incorrect` ("different"); a precision problem gives `inconclusive` "We could not verify this form reliably. Try an equivalent expression." *Accept:* `tests/numerical-boundary.test.ts` "does not penalize rounding near an algebraic domain boundary". *From:* the code (bootstrap).
+- **F6.6** An extra denominator, root or logarithm that the question does not restrict is checked: provable gives a pass; a linear denominator whose root lies in the question domain is `incorrect` ("domain"); an unprovable one is `inconclusive` "This form may add a domain restriction. Try a form without extra denominators, roots, or logarithms." *Accept:* `tests/grading-regression.test.ts` "rejects a polynomial answer with a removable denominator hole", "proves a trig-sum denominator but keeps an unproven trig zero inconclusive". *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the student presses Check or Enter.
+1. The page sends the question and the typed answers to the grader.
+2. `grade` checks the field count and parses each answer.
+   - Failure: status `invalid` with the parser message.
+3. A normal question runs `numericMismatch`; then `finish` runs the domain check.
+   - Failure: `incorrect` ("different" or "domain") or `inconclusive`.
+4. The verdict returns; the page shows it and records the outcome.
+
+States: none
+Result: correct, incorrect, invalid or inconclusive (`README.md` heading 判分边界 says the last two leave the learning record unchanged).
+Earlier live checks: `2026-10-21-practice-quality` Acceptance row S9; `docs/acceptance.md` row 4 (1,040 canonical grades).
+
+```mermaid
+flowchart TD
+A["Page sends answers to grader"] --> B["Check field count, parse each answer"]
+B --> C{"Parse ok?"}
+C -- no --> D["Invalid: parser message"]
+C -- yes --> E["Numeric comparison, then domain check"]
+E --> F{"Result?"}
+F -- mismatch --> G["Incorrect: different or domain"]
+F -- cannot verify --> H["Inconclusive"]
+F -- agrees --> I["Correct"]
+D --> J["Page shows verdict, records outcome"]
+G --> J
+H --> J
+I --> J
+```
+
+Shared with other features: `Verdict` is consumed by progress and scheduling (F24 to F28) (`recordOutcome`) and the practice screen (F12).
+
+Not doing, or rejected:
+- Formal symbolic proof of equality - numeric agreement is the method; "数值一致不是任意公式的形式证明". *From:* `README.md` heading 判分边界.
+
+### F7 Checker worker and its time limits
+
+Status: implemented
+
+Requirements:
+- **F7.1** Grading runs in a Web Worker that starts when a question appears; the 3 s calculation limit counts only after the worker is ready. *Accept:* `tests/grader-client.test.ts` "waits out a slow worker start before the calculation limit begins". *From:* `2026-10-21-practice-quality` R11, S9.
+- **F7.2** A worker error or construction failure gives "The checker could not start. Please try again." *Accept:* `tests/grader-client.test.ts` "reports a worker error as a checker that could not start". *From:* `2026-10-21-practice-quality` S9.
+- **F7.3** Start-up has its own 20 s limit: `inconclusive` "The checker is still loading. Try again in a moment."; the worker is kept. *Accept:* `tests/grader-client.test.ts` "reports a start that takes longer than 20 s without terminating the worker". *From:* `2026-10-21-practice-quality` R11.
+- **F7.4** A calculation over 3 seconds gives `inconclusive` "This calculation took too long. Try a shorter equivalent answer." and terminates and replaces the worker. *Accept:* `tests/grader-client.test.ts` "keeps the 3 s calculation limit and replaces a terminated worker". *From:* `2026-10-21-practice-quality` S9.
+
+Flow (status: draft):
+
+Trigger: a question appears (warm-up); the student checks an answer.
+1. `warm()` starts the worker; `check` waits for ready (20 s), posts the question, waits for the verdict (3 s).
+   - Failure: timeout, error or exception gives the messages above.
+
+States: not started → starting → ready; a timeout or an error resets to not started.
+Result: a Verdict.
+Earlier live checks: `2026-10-21-practice-quality` Acceptance row S9, 2026-10-22.
+
+```mermaid
+flowchart TD
+A["Question appears: warm worker"] --> B["Student checks answer"]
+B --> C{"Worker state?"}
+C -- failed --> D["Inconclusive: checker could not start"]
+C -- timeout 20 s --> E["Inconclusive: still loading"]
+C -- ready --> F["Post question and answers"]
+F --> G{"Verdict within 3 s?"}
+G -- yes --> H["Return verdict"]
+G -- no --> I["Inconclusive: took too long"]
+F --> J{"Worker error?"}
+J -- yes --> D
+```
+
+Shared with other features: the practice screen (F12) creates the one `Grader` (line 81) and calls `warm()` (line 430).
+
+Not doing, or rejected: none found.
+
+### F8 Feedback after a wrong answer
+
+Status: implemented
+
+Requirements:
+- **F8.1** A wrong answer shows "Not quite." plus "Check the rule and the inner derivative." when the question needs chain or nested, else "Check the rule for each part." *Accept:* `tests/feedback.test.ts` "mentions an inner derivative only for chain or nested skills". *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: a verdict of status `incorrect`.
+1. The page reads the feedback code and the question's skills.
+
+States: none
+Result: one line under the answer.
+Earlier live checks: none
+
+Shared with other features: none besides the practice screen (F12).
+See also: F13 gives the interface side of the same behaviour.
+
+Not doing, or rejected: none found.
+
+### F9 Skill-examples document generator
+
+Status: implemented
+
+Requirements:
+- **F9.1** `scripts/skill-examples.ts` writes `docs/skill-examples.md`, `docs/skill-examples.html` and `public/skill-examples.html`. It makes one question per template with the seed `skill-examples-2026-09-19:<skill>:<template key>` and the production generator. *Accept:* no test found; check by hand (run the script). *From:* the code (bootstrap).
+- **F9.2** Each question is verified (skill id, role, level, key, version, answer tree); the script fails on a count mismatch with the registry. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the developer runs the script by hand.
+1. The script generates and verifies every template, then writes the three files.
+   - Failure: a throw naming the skill and template.
+
+States: none
+Result: the examples document (the checked-in copy says 28 skills, 112 templates and 112 questions).
+Earlier live checks: none
+
+Shared with other features: `public/skill-examples.html` is served with the site.
+
+Not doing, or rejected: none found.
+
+### F10 Independent math corpus and SymPy check
+
+Status: implemented
+
+Requirements:
+- **F10.1** `npm run test:math` writes `artifacts/math-corpus.json` (100 seeds per template) and checks it with SymPy, not with the TypeScript derivative; exit 1 on failures, 2 on a corpus error. *Accept:* the command itself; no unit test. *From:* `2026-10-21-practice-quality` S3, S6.
+
+Flow (status: draft):
+
+Trigger: the developer runs `npm run test:math`.
+1. `scripts/math-corpus.ts` writes the corpus; `scripts/check_math.py` checks each question by family rule.
+   - Failure: up to 20 FAIL lines on standard error; exit 1.
+
+States: none
+Result: a summary line `checked=... unsupported=... failures=...`.
+Earlier live checks: `2026-10-21-practice-quality` Acceptance rows S3, S6 (11,200 / 0 failures).
+
+Shared with other features: the `artifacts/` output folder is ignored by git (stated in `README.md` heading 题目生成).
+
+Not doing, or rejected:
+- Shipping the test corpus to students - it stays in the ignored artifacts folder. *From:* `README.md` heading 题目生成.
+
+### F11 Level 6 skills: parametric, vector, polar
+
+Status: off by a switch
+
+Requirements:
+- **F11.1** The three skills have templates and a grader path; `disabledFamilies` turns them off, and removing the three ids turns them on. *Accept:* `tests/math.test.ts` "checks higher, parametric, vector, and polar answers with their family rules". *From:* `2026-10-21-practice-quality` L12.
+
+Flow (status: draft):
+
+Trigger: none while the switch is off.
+1. A teacher removes the ids from `disabledFamilies` and deploys.
+
+States: off → on (config edit)
+Result: level 6 appears in the path.
+Earlier live checks: none
+
+Shared with other features: see F2.
+
+Not doing, or rejected:
+- Level 6 practice for now - "曲线和坐标现在先不要". *From:* `2026-10-21-practice-quality` L10, L12.
+
+### F12 Practice loop (start, check, next, skip, auto-advance)
+
+Status: implemented
+
+Requirements:
+- **F12.1** The welcome card shows "Start practicing", or "Continue practicing" when any skill has progress, plus a line "Level N · <skill>" naming the next skill when progress exists. *Accept:* `tests/app.spec.ts` "welcome resumes practice and names the next skill when progress exists". *From:* the code (bootstrap).
+- **F12.2** Start fetches `/practice-config.json` (no-store), builds a fresh session and renders the first question with focus in the answer field; global buttons are disabled while it runs. *Accept:* `tests/app.spec.ts` "delayed start config keeps global actions disabled until session starts". *From:* the code (bootstrap).
+- **F12.3** Check answer (button, Enter in the field, or the keyboard's Check key) grades the visible field values, not the last draft. Enter with key repeat is ignored. *Accept:* `tests/flow.spec.ts` "immediate Enter grades the visible value before a delayed input event". *From:* the code (bootstrap).
+- **F12.4** Losing focus never grades. A wrong or unreadable answer returns focus to the field and keeps the phone keyboard open. *Accept:* `tests/flow.spec.ts` "an incorrect answer restores focus to its original math field". *From:* the code (bootstrap).
+- **F12.5** After a correct answer, Check answer and the hint button are hidden and "Next question →" is the only primary button and takes focus. Enter then continues. *Accept:* `tests/app.spec.ts` "correct answers make Next the sole primary action and Enter continues". *From:* 2026-09-26-design-system D1.
+- **F12.6** After a correct answer a countdown runs 1.5 s, then moves to the next question once. The countdown stops when a dialog opens, the page is hidden, the answer is edited, or the question changes. *Accept:* `tests/flow.spec.ts` "the 1.5-second countdown advances only once"; "opening a modal cancels an armed automatic advance"; "${interruption} cancels the countdown without restarting it". *From:* 2026-09-27-keyboard-polish G25 (was 3 s in 2026-09-26-design-system D1).
+- **F12.7** Skip (shown as "Next question →" once the worked solution is shown) finishes the question as skipped and loads the next. Next keeps the phone keyboard open. *Accept:* `tests/app.spec.ts` "phone keyboard tab-row controls preserve focus and skip to another question"; `tests/flow.spec.ts` "on a 390px viewport, the open math keyboard and input survive Next". *From:* 2026-09-26-keyboard-followups K9.
+- **F12.8** The next question scrolls the practice card to the top of the page. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F12.9** When the scheduler pauses ("PRACTICE_PAUSE") the card shows "All caught up" with Independent / With practice / Skipped counts and "Start another session". *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F12.10** After three failures on a skill a notice "Let's rebuild the idea..." appears under the actions. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F12.11** Answer labels render as math (dy/dx, d²y/dx², r′ components); the "Use radians." domain line is hidden. *Accept:* `tests/notation.test.ts`; `tests/app.spec.ts` "mobile vector layout has no horizontal clipping". *From:* the code (bootstrap).
+- **F12.12** A long formula shows the cue "Scroll to see the full formula →" only when it overflows. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the student presses Start / Continue (or Another session).
+1. Config fetch and session creation.
+   - Failure: "Configuration is unavailable." shown in the notice line; buttons re-enabled.
+2. A question renders, `mountInputs` sets the keyboard layout for its variable and functions, focus goes to the field.
+3. Check: grader returns a verdict; progress is recorded; the answer box shows it (F13).
+   - Failure: a grader error shows in the notice line (`showError`); the field stays editable.
+4. Correct: countdown, then Next. Wrong: edit and retry, ask a hint (F14), or Skip.
+
+States: welcome → question (unchecked → correct | incorrect | invalid | inconclusive) → next question | All caught up
+Result: the next question, or the summary card.
+Earlier live checks: 2026-09-26-release (production smoke, production-smoke.png); 2026-09-26-whats-new T-items (live returning-user check).
+
+```mermaid
+flowchart TD
+  A[Press Start or Continue] --> B[Fetch config, create session]
+  B -->|fails| BF["Notice: Configuration is unavailable"]
+  B --> C[Render question, set keyboard, focus field]
+  C --> D[Check answer]
+  D -->|grader error| DF["Notice shown, field stays editable"]
+  D --> E{Verdict?}
+  E -->|correct| F[Countdown, then Next]
+  E -->|not correct| G{Student choice}
+  G -->|edit and retry| D
+  G -->|ask a hint| H[Hint panel]
+  G -->|skip| I[Next question]
+  F --> J{Scheduler pause?}
+  I --> J
+  J -->|no| C
+  J -->|yes| K[All caught up card]
+```
+
+Shared with other features: the grader client (the checker worker (F7)), scheduling (progress and scheduling (F24 to F28)), session state in local storage (F29), header and footer buttons (account, transfer, restore, reset: other areas).
+
+Not doing, or rejected:
+- Fixed question count or Level / question-number bar - removed; streak and today count replace it. *From:* the code (bootstrap); `README.md` section 连对与今日题数.
+- 12-question session cap - removed. *From:* `docs/acceptance.md` 2026-09-19 update.
+
+### F13 Result shown in the answer box
+
+Status: implemented
+
+Requirements:
+- **F13.1** On every device, with the keyboard open or closed, the verdict shows inside the first answer box: "✓ Correct" (green border), "! Not quite" (amber border), "Check your input" (neutral border, for invalid and inconclusive). *Accept:* `tests/app.spec.ts` "phone keyboard shows in-field verdicts and clears them when the answer changes"; "answer-box results remain visible with ${view.name}". *From:* 2026-09-27-keyboard-polish S6, G11, G22.
+- **F13.2** A correct answer shows a 3 px countdown line at the bottom of the box, driven by the same timer as F12. *Accept:* `tests/flow.spec.ts` "the 1.5-second countdown advances only once". *From:* 2026-09-27-keyboard-polish S6.
+- **F13.3** For invalid or inconclusive answers, one line of caption under the box gives the reason, in the warning colour with no symbol. *Accept:* `tests/app.spec.ts` "phone keyboard keeps the in-field verdict and new hints above the keyboard". *From:* 2026-09-27-keyboard-polish G19, G21.
+- **F13.4** Editing the answer clears the not-correct label and the caption at once. A correct verdict is not cleared by editing, but editing cancels the countdown. *Accept:* `tests/app.spec.ts` "phone keyboard shows in-field verdicts and clears them when the answer changes". *From:* 2026-09-27-keyboard-polish S6.
+- **F13.5** The panel `#feedback` and `#auto-next` stay in the page but are only visually hidden; `#feedback` is an `aria-live` region and carries the "Not quite" explanation sentence for screen readers. *Accept:* `tests/app.spec.ts` "answer-box results remain visible with ${view.name}". *From:* 2026-09-27-keyboard-polish S6; `docs/design/DESIGN.md` 5.3.
+- **F13.6** With several answer boxes only the first shows the verdict. *Accept:* no test found; check by hand. *From:* 2026-09-27-keyboard-polish S6.
+- **F13.7** A wrong "domain" verdict reads "Check the domain. Your expression is undefined...". *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: a verdict arrives after Check.
+1. `renderAnswerVerdict` sets `data-verdict` on the box, writes the label and the caption.
+2. `#feedback` gets the status class and text.
+   - Failure: none; a missing box returns early.
+
+States: none → correct | incorrect | invalid | inconclusive → cleared on edit
+Result: the student sees the verdict in the box; screen readers hear it.
+Earlier live checks: 2026-09-27-keyboard-polish P5 (owner on a real iPhone, rounds 12 and 15).
+
+Shared with other features: verdict statuses and `incorrectFeedbackText` (wrong-answer feedback (F8), grading area).
+See also: F8 gives the rules behind this interface.
+
+Not doing, or rejected:
+- Feedback box and "Next in 3s" bar below the answer - removed from view. *From:* 2026-09-27-keyboard-polish G6, G11 (round 5).
+- A bottom status bar inside the box (G11 first answer) - replaced by the in-box text. *From:* 2026-09-27-keyboard-polish G11.
+- Different labels for invalid vs inconclusive ("Check your typing" / "Try another form") - one label kept, reason in the caption. *From:* 2026-09-27-keyboard-polish G22, G23.
+- Symbol "i" before the caption. *From:* 2026-09-27-keyboard-polish G21.
+
+### F14 Hint ladder
+
+Status: implemented
+
+Requirements:
+- **F14.1** The hint button reads "Need a hint?", then "Show next hint", "Show solution", and "Solution shown" (disabled after the third press). *Accept:* `tests/app.spec.ts` "worked solution keeps Check and the text-button Next action". *From:* the code (bootstrap).
+- **F14.2** Press 1 shows the rule, press 2 adds the structure formula, press 3 shows the worked steps. The panel is headed "HINT" or "WORKED SOLUTION". *Accept:* `tests/app.spec.ts` "worked solution keeps Check and the text-button Next action". *From:* the code (bootstrap).
+- **F14.3** A hint cancels the auto-advance, records the hint in progress, and counts as assisted. The hint button hides after a correct answer. *Accept:* `tests/app.spec.ts` "${status} answers retain Check, hint, and Skip controls". *From:* `README.md` 学生操作.
+- **F14.4** On a phone with the keyboard open the new hint scrolls into view just enough to show its start, and the keyboard stays open. *Accept:* `tests/app.spec.ts` "phone keyboard keeps the in-field verdict and new hints above the keyboard". *From:* 2026-09-26-design-system D8.
+- **F14.5** The "Input guide" dialog (footer) lists typing rules and says it does not count as a hint. *Accept:* `tests/app.spec.ts` "${title} opens with heading focus and Tab reaches Close". *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the student presses the hint button (page or keyboard top bar).
+1. Guard: ignored when busy or already at 3.
+2. Record, save, render the panel, update the label.
+   - Failure: errors from `persist` switch to temporary mode with a notice.
+
+States: 0 hints → 1 → 2 → 3 (solution)
+Result: hint panel under the actions.
+Earlier live checks: none
+
+Shared with other features: `recordHint` in progress and scheduling (F24 to F28); the keyboard top bar button (F15).
+See also: F5 gives the rules behind this interface.
+
+Not doing, or rejected: none found in the listed documents.
+
+### F15 Math keyboard (layout, abstract-function keys, confirm key)
+
+Status: implemented
+
+Requirements:
+- **F15.1** One page, four rows of nine units, no page tabs and no More page. *Accept:* `tests/math-keyboard-layout.test.ts` "provides one edit-toolbar layout with four rows of nine units". *From:* 2026-09-27-keyboard-polish S1 (replaces the two-page K1 of 2026-09-26-design-system).
+- **F15.2** Primary keys sit at fixed grid positions; the variable key shows the question's variable (x, t, θ; x for curve questions). *Accept:* `tests/math-keyboard-layout.test.ts` "places every primary key and width at the specified grid position". *From:* 2026-09-27-keyboard-polish S1.
+- **F15.3** Every math key is a LaTeX keycap in the same face as the question; placeholders are empty boxes. *Accept:* `tests/math-keyboard-layout.test.ts` "uses a KaTeX LaTeX face and the existing primary command for every math key". *From:* 2026-09-27-keyboard-polish S2, S4.
+- **F15.4** Every key has a spoken name (aria-label), and a name that follows the alt while Shift is on. *Accept:* `tests/math-keyboard-layout.test.ts` "gives every alternate its face, insertion command, class, and spoken name"; `tests/visual-tokens.spec.ts` "one-page math keyboard geometry and primary tooltips match on phone and desktop". *From:* 2026-09-26-design-system K4; 2026-09-27-keyboard-polish R14.
+- **F15.5** For questions that declare functions (abstract-function skill), the tan, sec, csc and cot keys become g(▫), f(▫), f′(▫), g′(▫); every other position stays. *Accept:* `tests/math-keyboard-layout.test.ts` "puts f, f prime, g and g prime in the four function positions"; "leaves every other key and position equal to the plain layout"; `tests/app.spec.ts` "abstract questions replace tan, sec, csc, cot with f and g keys". *From:* 2026-10-21-practice-quality S6.
+- **F15.6** The bottom-right key reads "Check" before grading and "Next" after a correct answer, and does the same as Enter. Shift never changes it. *Accept:* `tests/math-keyboard-layout.test.ts` "keeps the Check key behavior and action names"; `tests/app.spec.ts` "phone keyboard enter key grades and advances in two taps". *From:* 2026-09-26-keyboard-followups K8.
+- **F15.7** The top bar of the keyboard has "Hint?" and "Skip" on the left, a hide-keyboard icon on the right. Hint? hides when hints are used up; after a correct answer only the hide icon remains. These controls are handled in the capture phase and hidden from MathLive. *Accept:* `tests/app.spec.ts` "phone keyboard tab-row controls preserve focus and skip to another question". *From:* 2026-09-27-keyboard-polish S5 (moved from the tab row of 2026-09-26-keyboard-followups K9).
+- **F15.8** The "Math keyboard" button under the answer shows or hides the keyboard. Focus on a field opens it on touch devices (`pointer: coarse`). The undo / redo / clipboard toolbar is removed (`editToolbar: "none"`). *Accept:* `tests/app.spec.ts` "practice has one site heading and an accessible SVG keyboard button". *From:* 2026-09-26-design-system K6.
+- **F15.9** Keys give a pressed state without scaling; hover styles apply only with `(hover: hover) and (pointer: fine)`. *Accept:* `tests/motion.spec.ts` "normal motion and mobile heading and footer alignment". *From:* 2026-09-26-design-system K7, D2.
+- **F15.10** Keys are 44 px high; the keyboard layer follows the visible viewport height so the last row is not cut off. *Accept:* `tests/math-keyboard.spec.ts` "the keyboard layer follows the visible height, so the last row stays on screen". *From:* 2026-09-27-iphone-viewport-storage S1.
+
+Flow (status: draft):
+
+Trigger: the student taps "Math keyboard", or focuses the field on a touch device.
+1. `layoutsFor(vars, functions)` is set when a question mounts.
+2. MathLive shows the keyboard; a MutationObserver adds Hint?, Skip, hide and the first-use tip each time MathLive rebuilds it.
+3. A key types, inserts LaTeX, or runs an action; the Check key calls submit or next.
+   - Failure: if MathLive internals needed by F16 are missing, the long press does nothing (`writeShiftCountWithoutRender` returns false).
+
+States: hidden → shown → hidden; shown key sets: plain, abstract-function
+Result: the typed expression in the field.
+Earlier live checks: 2026-09-27-keyboard-polish P5 (owner's iPhone, rounds 12 to 16); 2026-09-27-iphone-viewport-storage P5 (round 8).
+
+```mermaid
+flowchart TD
+  A[Tap Math keyboard or focus field on touch] --> B[Set layout at question mount]
+  B --> C{Question declares functions?}
+  C -->|yes| D[Abstract layout with f and g keys]
+  C -->|no| E[Plain layout]
+  D --> F[Show keyboard, add Hint Skip hide]
+  E --> F
+  F --> G[Key types, inserts, or acts]
+  G -->|MathLive internals missing| H["Long press does nothing"]
+  G --> I[Check key calls submit or next]
+```
+
+Shared with other features: MathLive keyboard singleton `window.mathVirtualKeyboard`; the answer parser and grader that accept the same typed forms (grading area).
+
+Not doing, or rejected:
+- Two-page keyboard with Main / More tabs - replaced by one page plus Shift. *From:* 2026-09-27-keyboard-polish G10 (round 2).
+- Cube-root key - removed; type `^(1/3)`. *From:* 2026-09-27-keyboard-polish Spec "删除".
+- Undo / redo / clipboard toolbar. *From:* 2026-09-26-design-system K6.
+- Hover tooltips such as "Type +" on keys. *From:* 2026-09-26-design-system K3.
+
+### F16 Second symbols: Shift, long press, bubble, first-use tip
+
+Status: implemented
+
+Requirements:
+- **F16.1** Each key with a second symbol (alt) can type it by tapping ⇧ first, or by holding the key until the bubble shows, then releasing on the key. Sliding off the key cancels. *Accept:* `tests/math-keyboard.spec.ts` "long press inserts alts, cancels after moving away, and exposes its bubble". *From:* 2026-09-27-keyboard-polish S3, G12, G17.
+- **F16.2** The hold time is 450 ms; a move of more than 8 px before then cancels the hold. *Accept:* `tests/math-keyboard.spec.ts` "long press inserts alts, cancels after moving away, and exposes its bubble". *From:* 2026-09-27-keyboard-polish S3.
+- **F16.3** ⇧ applies to the next key; two taps lock it; another tap unlocks it. The three states have an off, on and locked icon. Action keys, delete, left and Check do not change under ⇧. *Accept:* `tests/math-keyboard.spec.ts` "one-shot Shift, lock, and unlock use the lowercase alternate layer"; "Shift leaves delete, cursor-left, and Check actions unchanged". *From:* 2026-09-27-keyboard-polish G15, G20, R19.
+- **F16.4** A finger tap on ⇧ survives the compatibility mouseup that iOS sends. *Accept:* `tests/math-keyboard.spec.ts` "a finger tap on shift survives the compatibility mouseup iOS sends". *From:* 2026-09-27-keyboard-polish R19.
+- **F16.5** Alt symbols: sin / cos / tan → sin⁻¹ etc. (type arcsin, arccos, arctan); sec / csc / cot → squares; fraction → ÷; power → variable power; root → square root of the variable; "(" → absolute value; e^▫ → e; ln → log with a base; digits → letters x y z / u v w / r s t; 0 → θ; "." → π. *Accept:* `tests/math-keyboard-layout.test.ts` "gives every alternate its face, insertion command, class, and spoken name"; "can enter every answer operator head using a primary or alternate key". *From:* 2026-09-27-keyboard-polish S1, G17.
+- **F16.6** Alts are printed faintly on keys only at a width of 700 px or more, never on action keys; phones print none. *Accept:* `tests/math-keyboard.spec.ts` "alts are printed on keys only from 700 px, and never on action keys". *From:* 2026-09-27-keyboard-polish G24 (round 12).
+- **F16.7** On the first keyboard open a hint line "Hold a key or tap ⇧ for more" shows in the top bar; it disappears after the first real alt use (long press or ⇧) and stays dismissed in the local store key `apcalc.keyboardAltTipSeen`. *Accept:* `tests/app.spec.ts` "first-use keyboard alt tip disappears after Shift and stays dismissed after reload". *From:* 2026-09-27-keyboard-polish G18.
+- **F16.8** A long-press leaves no system context menu. *Accept:* `tests/math-keyboard.spec.ts` "long press inserts alts, cancels after moving away, and exposes its bubble". *From:* 2026-09-27-keyboard-polish R19, P5.
+- **F16.9** The long press writes MathLive's private `_shiftPressCount`; a guard test fails if the 0.110 internals change. *Accept:* `tests/math-keyboard.spec.ts` "MathLive 0.110 shiftPressCount setter re-renders keycaps for the long-press bridge". *From:* 2026-09-27-keyboard-polish R12; `docs/design/DESIGN.md` 6.5.
+
+Flow (status: draft):
+
+Trigger: pointer down on a key with an alt (long press) or on ⇧.
+1. Timer starts; after 450 ms the shift count is set without re-render and the bubble shows.
+   - Failure: the keyboard hides or a second pointer arrives, so the press is cancelled and the bubble fades.
+2. Release on the key: MathLive's own pointerup types the alt; the count resets.
+
+States: ⇧ off → one-shot → locked → off; press idle → timing → fired → released
+Result: the alt symbol in the field; the tip is dismissed.
+Earlier live checks: 2026-09-27-keyboard-polish P5 round 15 (owner's iPhone: one tap holds ⇧, long press types the alt).
+
+```mermaid
+flowchart TD
+  A[Pointer down on key or shift] --> B{Which control?}
+  B -->|shift| C[Shift state changes]
+  B -->|key with alt| D[Timer starts]
+  D --> E[After 450 ms: set count, show bubble]
+  E -->|keyboard hides or second pointer| F[Press cancelled, bubble fades]
+  E --> G[Release on key: alt typed, count reset]
+  C --> H[Next key types alt]
+```
+
+Shared with other features: the keyboard (F15).
+
+Not doing, or rejected:
+- Printing alt text on keys on phones - "too crowded and ugly". *From:* 2026-09-27-keyboard-polish round 4 (G16).
+- Showing arcsin on the shifted trig keys - the key shows sin⁻¹ and types arcsin. *From:* 2026-09-27-keyboard-polish round 4.
+- A tab bar or More page for variables. *From:* 2026-09-27-keyboard-polish round 2.
+
+### F17 Phone layout with the keyboard open
+
+Status: implemented
+
+Requirements:
+- **F17.1** At 700 px or less with the keyboard open, the action bar (Check, hint, Next) is visually hidden, not removed (Next must stay focusable), and the page leaves room equal to the keyboard height plus a space token. *Accept:* `tests/app.spec.ts` "mobile keyboard keeps the answer above keys, hides, and grades". *From:* 2026-09-26-keyboard-followups D9.
+- **F17.2** The answer and its caption stay above the keyboard (margin 16 px); the page scrolls only when the keyboard covers them. *Accept:* `tests/math-keyboard.spec.ts` "typing a power or a root does not scroll the page unless the keyboard covers the answer". *From:* 2026-09-27-iphone-viewport-storage S4.
+- **F17.3** A scroll the browser makes by itself within 500 ms after a key press is undone. *Accept:* `tests/math-keyboard.spec.ts` "a scroll the browser makes by itself right after a key is undone". *From:* 2026-09-27-iphone-viewport-storage R6.
+- **F17.4** Keys that select a placeholder leave MathLive's hidden input alone while the keyboard is open. *Accept:* `tests/math-keyboard.spec.ts` "keys that select a placeholder leave the hidden input alone while the keyboard is open". *From:* 2026-09-27-iphone-viewport-storage R8.
+- **F17.5** The key block stays on screen across several questions. *Accept:* `tests/math-keyboard.spec.ts` "the key block stays on screen across several questions". *From:* 2026-09-27-iphone-viewport-storage S1.
+- **F17.6** Root container of the keyboard is transparent, so the question stays visible. *Accept:* `tests/app.spec.ts` "mobile visual representatives: 360, 390 keyboard, 430, landscape, and 200% zoom". *From:* 2026-09-26-release K1, K2′.
+
+Flow (status: draft):
+
+Trigger: MathLive fires `geometrychange`.
+1. The keyboard height goes into `--practice-keyboard-height` and `body.keyboard-open` toggles.
+2. `keepAnswerVisible` runs on the next frame.
+
+States: keyboard closed → open → closed
+Result: the answer, caption and new hints stay visible above the keyboard.
+Earlier live checks: 2026-09-27-iphone-viewport-storage P5 (iPhone round 8: "没问题了"); 2026-09-26-release (production 390 px check).
+
+Shared with other features: `window.mathVirtualKeyboard` (F15).
+
+Not doing, or rejected:
+- Debug panel `?debug=viewport` - removed after use. *From:* 2026-09-27-iphone-viewport-storage D6, T16.
+
+### F18 Progress panel and learning path
+
+Status: implemented
+
+Requirements:
+- **F18.1** A collapsible "Progress" panel with the title "Level N · K skills ready" lists six levels; each level opens to its skills and per-skill status. Open state survives re-render. *Accept:* `tests/app.spec.ts` "path uses singular skill counts and shows a level with no enabled skill as a plain row"; "path says one skill ready when a level has a single enabled skill". *From:* the code (bootstrap).
+- **F18.2** Level names: The foundations, Essential functions, Products & quotients, The chain rule, Beyond the basics, Curves & coordinates. *Accept:* `tests/ux-refresh.spec.ts` "help and integrated path at ${width}px". *From:* the code (bootstrap).
+- **F18.3** Skill status reads Locked, Ready, Rebuilding, "Basic ✓ · N%", "Learning · N%", or "Not started"; a started skill with a due date shows "Review <date>". *Accept:* `tests/learning-path.test.ts`; `tests/compact-progress.test.ts`. *From:* 2026-10-21-practice-quality S4.
+- **F18.4** A level whose skills are all turned off shows "Not included" as a plain row. *Accept:* `tests/app.spec.ts` "path uses singular skill counts and shows a level with no enabled skill as a plain row". *From:* the code (bootstrap).
+- **F18.5** The current question's skill is marked `aria-current="step"`. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F18.6** Level 6 shows when the teacher configuration includes any of its skills; otherwise it is "Not included". *Accept:* `tests/app.spec.ts` "level ${item.level} ${item.label} accepts its answer fields". *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the student opens Progress; a render happens after each question.
+1. `render` reads which levels are open and rebuilds.
+
+States: closed → open; level collapsed → expanded
+Result: levels, counts and statuses.
+Earlier live checks: none
+
+Shared with other features: mastery and unlock logic (progress and scheduling (F24 to F28), scheduler area); `SKILLS` (the skill catalogue (F1)).
+See also: F26 gives the rules behind this interface.
+
+Not doing, or rejected: none found.
+
+### F19 Streak, today count and celebration
+
+Status: implemented
+
+Requirements:
+- **F19.1** The card header shows "N in a row" and "N practiced today". *Accept:* `tests/activity.test.ts`; `tests/flow.spec.ts` "every success celebrates from five, with full-screen celebration from ten". *From:* the code (bootstrap); `README.md` 连对与今日题数.
+- **F19.2** At streak 5 or more, each correct first try without a hint plays a pulse and eight sparks on the streak badge. *Accept:* `tests/flow.spec.ts` "every success celebrates from five, with full-screen celebration from ten". *From:* the code (bootstrap).
+- **F19.3** At streak 10 or more, each such success also plays a full-screen confetti canvas for 1.6 s, 100 pieces. It is removed on render, on hide, and when the page is hidden. *Accept:* `tests/flow.spec.ts` "every success celebrates from five, with full-screen celebration from ten". *From:* 2026-09-26-design-system D7 (cancelled; kept as is).
+- **F19.4** With `prefers-reduced-motion: reduce` the streak count still updates but no sparks, pulse or confetti play. *Accept:* `tests/flow.spec.ts` "reduced motion keeps the streak without full-screen animation". *From:* `docs/design/DESIGN.md` section 7.
+- **F19.5** A wrong first try, a hint or a skip resets the streak; a retry does not extend it. *Accept:* `tests/activity.test.ts`. *From:* `README.md` 连对与今日题数.
+
+Flow (status: draft):
+
+Trigger: a verdict recorded as a first-try correct without hint.
+1. `updateActivity(true)` rewrites the badge and starts the effects.
+
+States: streak < 5 → 5 to 9 (badge) → 10 or more (badge and confetti)
+Result: celebration, then the countdown to Next.
+Earlier live checks: none
+
+```mermaid
+flowchart TD
+  A[First-try correct, no hint] --> B[Rewrite streak badge]
+  B --> C{Streak at least 5?}
+  C -->|no| D[Badge only]
+  C -->|yes| E[Pulse and sparks]
+  E --> F{Streak at least 10?}
+  F -->|no| G[Countdown to Next]
+  F -->|yes| H{Reduced motion?}
+  H -->|yes| G
+  H -->|no| I[Confetti 1.6 s]
+  I --> G
+```
+
+Shared with other features: streak and daily counts in progress and in the export snapshot (transfer area).
+See also: F28 gives the rules behind this interface.
+
+Not doing, or rejected:
+- Lower celebration frequency (D7). *From:* 2026-09-26-design-system D7 (owner kept every success at 10 or more).
+
+### F20 What's new window
+
+Status: implemented
+
+Requirements:
+- **F20.1** Release notes ship in code, newest first, one entry per version; the newest entry must equal the `package.json` version. *Accept:* `tests/whats-new.test.ts` "are strictly newest first with valid, unique versions"; "match the app version from package.json"; `tests/version-sync.test.ts` "newest What's new entry matches package.json". *From:* 2026-09-26-whats-new W0, W1.
+- **F20.2** A returning learner (saved progress exists, a read marker exists) sees every entry newer than the marker once, in a dialog titled "What's new", closed by ✕, Esc or "Got it". *Accept:* `tests/whats-new.spec.ts` "a returning learner sees every unread note once"; "only notes newer than the last one read are listed, and Escape closes them". *From:* 2026-09-26-whats-new W2, W4.
+- **F20.3** A first visit shows nothing and records the newest version. A device with no saved progress does the same. *Accept:* `tests/whats-new.spec.ts` "a first visit shows no notes and records the current version". *From:* 2026-09-26-whats-new W3.
+- **F20.4** A progress link on a device with progress shows the import step instead of the notes. *Accept:* `tests/whats-new.spec.ts` "a progress link on a device with progress shows the import step, not the notes". *From:* 2026-09-26-whats-new W5.
+- **F20.5** If browser storage for the marker is blocked, practice opens and no note shows. *Accept:* `tests/whats-new.spec.ts` "practice still opens when browser storage for the notes is blocked". *From:* 2026-09-26-whats-new W5.
+- **F20.6** The footer button "What's new · v<version>" reopens all entries and returns focus to the answer on close. *Accept:* `tests/whats-new.spec.ts` "the footer shows the version, reopens all notes, and returns focus to the answer". *From:* 2026-09-26-whats-new W6, W7.
+- **F20.7** The marker lives in the local store key `apcalc.whatsNewSeen`, not in progress, exports or backups. *Accept:* `tests/whats-new.spec.ts` "the read marker stays out of saved progress and exports". *From:* 2026-09-26-whats-new W8.
+
+Flow (status: draft):
+
+Trigger: page load after `render`.
+1. Read the marker; decide first visit, returning learner or skip.
+2. Write the marker, then open the dialog with the unseen entries.
+   - Failure: a write error means no dialog (the learner is not nagged on every load).
+
+States: unseen → shown → seen
+Result: dialog with notes; later loads show nothing.
+Earlier live checks: 2026-09-26-whats-new T-items (live returning-user check, `live-returning-390-light.png`).
+
+```mermaid
+flowchart TD
+  A[Page load after render] --> B[Read marker]
+  B --> C{Marker readable?}
+  C -->|storage blocked| D[No dialog]
+  C -->|yes| E{Saved progress?}
+  E -->|no| F[Write newest version, no dialog]
+  E -->|yes| G{Progress link?}
+  G -->|yes| H[Import step, no notes]
+  G -->|no| I{Unseen entries?}
+  I -->|no| J[Nothing]
+  I -->|yes| K[Write marker, open dialog]
+  K -->|write fails| D
+```
+
+Shared with other features: the shared `modal` helper (F23); `__APP_VERSION__` from `vite.config.ts`.
+
+Not doing, or rejected:
+- Service worker to detect new versions - not needed; `/` is `must-revalidate`. *From:* 2026-09-26-whats-new R1.
+- A notice for every deploy - only for entries that add a version. *From:* 2026-09-26-whats-new Q2.
+
+### F21 Help page (`help.html`)
+
+Status: implemented
+
+Requirements:
+- **F21.1** A static English page "How to use" with sections Answering, Your path, Saving online, Move progress, and a link back to practice. It shares the site header and brand mark. *Accept:* `tests/ux-refresh.spec.ts` "help and integrated path at ${width}px"; `tests/visual-tokens.spec.ts` "brand mark geometry and favicon match on Main and Help". *From:* 2026-09-26-docs-sync U2.
+- **F21.2** The page describes the single-page keyboard, alts, ⇧, long press, the f / g keys, hints, streaks, and What's new. Page text is English only. *Accept:* no test found; check by hand. *From:* 2026-09-26-docs-sync U1, U3; 2026-09-27-keyboard-polish S7.
+- **F21.3** A user-visible change must update README and `help.html` in the same release. *Accept:* no test found; check by hand. *From:* 2026-09-26-docs-sync U3.
+- **F21.4** Footer "How to use" links to `/help.html`. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the student follows the footer link.
+1. `help.html` loads the help page (F21), which only imports the shared stylesheet.
+
+States: none
+Result: the guide.
+Earlier live checks: 2026-09-26-docs-sync U4 (live hash check of `/help`).
+
+Shared with other features: sections Saving online and Move progress document other areas.
+
+Not doing, or rejected: none found.
+
+### F22 Saved-progress failure screen
+
+Status: implemented
+
+Requirements:
+- **F22.1** If saved progress does not open within 5 s, or fails, a screen shows "We couldn’t open your saved progress." with "Reload" and "Continue without saving". *Accept:* `tests/app.spec.ts` "when opening saved progress ${failure}, practice asks for a reload". *From:* 2026-09-27-iphone-viewport-storage S3, G1, D3.
+- **F22.2** "Continue without saving" starts a temporary session with the notice "Temporary session: export progress before leaving." *Accept:* `tests/app.spec.ts` "when opening saved progress ${failure}, practice asks for a reload". *From:* 2026-09-27-iphone-viewport-storage D3.
+- **F22.3** Any other start error shows "We couldn’t open practice." with "Try again". *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: page load.
+1. Load state within 5 s.
+   - Failure: the screen above; Reload reloads, Continue sets temporary mode.
+
+States: loading → ready | failure screen → ready (temporary)
+Result: normal practice, or the failure screen.
+Earlier live checks: 2026-09-27-iphone-viewport-storage P5 (owner's iPhone).
+
+```mermaid
+flowchart TD
+  A[Page load] --> B[Load state within 5 s]
+  B -->|ready| C[Normal practice]
+  B -->|timeout or fail| D[Failure screen]
+  D --> E{Student choice}
+  E -->|Reload| F[Page reloads]
+  E -->|Continue without saving| G[Temporary session]
+```
+
+Shared with other features: storage, migration, account load in local storage (F29), accounts (F35, F36, F38) (other areas).
+See also: F29 gives the rules behind this interface.
+
+Not doing, or rejected:
+- Auto-entering temporary mode on timeout - rejected; the student must choose. *From:* 2026-09-27-iphone-viewport-storage G1.
+
+### F23 Theme, motion, dialogs and the design rules
+
+Status: implemented
+
+Requirements:
+- **F23.1** The page follows the system light or dark setting; theme tokens meet WCAG AA text and control-border contrast in both themes; the smallest text is 12 px. *Accept:* `tests/contrast.test.ts` "the required text and status pairs meet WCAG AA in both themes"; "control borders meet the non-text contrast minimum in both themes"; `tests/visual-tokens.spec.ts`. *From:* 2026-09-26-design-system S2; `docs/acceptance.md` 2026-09-25.
+- **F23.2** With reduced motion the app drops movement and scaling (button press, dialog slide, keyboard slide, bubble scale, confetti) and keeps colour and opacity changes. *Accept:* `tests/motion.spec.ts` "reduced motion keeps color and opacity transitions without scale". *From:* 2026-09-26-design-system D3.
+- **F23.3** Dialogs use a native `<dialog>`; the focus goes to the title, Tab reaches the close ✕, Esc closes. Opening one hides the keyboard and cancels the countdown. Only one dialog is open. *Accept:* `tests/app.spec.ts` "${title} opens with heading focus and Tab reaches Close". *From:* 2026-09-26-design-system D5.
+- **F23.4** The page has one `h1` (the site title); footer links share a baseline. *Accept:* `tests/app.spec.ts` "practice has one site heading and an accessible SVG keyboard button"; `tests/motion.spec.ts` "normal motion and mobile heading and footer alignment". *From:* 2026-09-26-design-system D6.
+- **F23.5** Formulas carry speakable `aria-label` text. *Accept:* `tests/app.spec.ts` "formula aria labels use speakable text". *From:* `README.md` 学生操作.
+- **F23.6** Layout breakpoints: 900 px and 700 px (phone), further rules at 430 and 320 px; the header and footer respect the safe-area insets. *Accept:* `tests/app.spec.ts` "mobile visual representatives: 360, 390 keyboard, 430, landscape, and 200% zoom". *From:* 2026-09-26-design-system S1 (DESIGN.md section 4).
+- **F23.7** A release that raises the version runs `npm run design:capture`; a full review (new component, token or principle change) uses the `design-reviewer` agent; P0 and P1 findings must be cleared first; a finding in conflict with a task Spec goes back to Grill. *Accept:* no test found; check by hand. *From:* 2026-09-26-design-system S4; 2026-09-27-keyboard-polish S8.
+- **F23.8** A header notice moves users from the old host `ap-derivative-practice.pages.dev` to the new address. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: any page load or dialog open.
+1. Media queries and tokens apply without scripts; `modal` runs the dialog.
+
+States: none
+Result: consistent theme, motion and dialog behaviour.
+Earlier live checks: 2026-09-26-release (390 and 1280 px, light and dark).
+
+Shared with other features: the dialogs used by sign-in, transfer, restore and reset (other areas).
+
+Not doing, or rejected:
+- Three independent design reviewers - replaced by one `design-reviewer`. *From:* 2026-09-27-keyboard-polish round 10, 11.
+- Prettier for the whole repo. *From:* 2026-09-27-housekeeping-instructions G1 (outside UI, no further note).
+- Upstream issue about MathLive tab accessibility - needs owner consent to publish. *From:* 2026-09-26-design-system "本轮不做" U-R9.
+
+### F24 Mastery estimate, pass, Ready and repair
+
+Status: implemented
+
+Requirements:
+- **F24.1** Each skill has a mastery estimate (the chance the student applies the skill correctly); an unseen skill starts at a value set by its level. *Accept:* tests/mastery.test.ts, "raises a single skill by K(1 − m) in logit space". *From:* 2026-10-21-practice-quality S4.
+- **F24.2** Every recorded question updates each enabled skill it uses, in logit space: full step for the primary skill, half for the others, step shrinking with earlier primary questions down to a floor. *Accept:* tests/mastery.test.ts, "uses half the step for component skills and decays K with observations". *From:* 2026-10-21-practice-quality S4.
+- **F24.3** A wrong combined answer lowers the lowest estimate most. *Accept:* tests/mastery.test.ts, "blames the lowest estimate most on a wrong combined answer". *From:* 2026-10-21-practice-quality S4.
+- **F24.4** A skill passes at the pass threshold, and stays passed. One first-try correct answer passes a level 1 or 2 skill; level 3 and up need two. *Accept:* tests/mastery.test.ts, "passes L1 and L2 after one correct answer but L3+ only after two". *From:* 2026-10-21-practice-quality G5, S4.
+- **F24.5** A passed skill is Ready at the Ready threshold (owner chose 85 percent), and stays Ready. *Accept:* tests/progress.test.ts, "keeps a passed basic line and unlocked level after a mixed-line miss". *From:* 2026-10-21-practice-quality L4.
+- **F24.6** A passed skill below the weak threshold enters repair ("Rebuilding") until it is back at the pass threshold. A skill that never passed does not enter repair. *Accept:* tests/progress.test.ts, "starts repair only after a miss takes the estimate below 60%". *From:* 2026-10-21-practice-quality S4.
+- **F24.7** A first correct answer without a hint is good; a wrong answer or a teaching hint is not good. A question records at most once; invalid or inconclusive answers record nothing. *Accept:* tests/progress.test.ts, "counts rule help before submission as assisted Again, not independent mastery". *From:* 2026-10-21-practice-quality S4.
+- **F24.8** A saved skill with no mastery value is seeded on first read: Ready 0.92, passed 0.82, repair 0.55, else the level start value. *Accept:* tests/mastery.test.ts, "seeds old line states in the Spec order". *From:* 2026-10-21-practice-quality S4, S7.
+
+Flow (status: draft):
+
+Trigger: the student submits a first answer, or opens a hint.
+1. The app decides good or not good and records the question once.
+   - Failure: an invalid or inconclusive verdict, or an already recorded question, changes nothing.
+2. The app updates the mastery of each enabled skill the question uses.
+3. The app sets passed, Ready and repair flags, then raises the unlocked level.
+States: not started → learning → passed → Ready; passed → repair → passed
+Result: updated skill state, unlocked level and update time.
+Earlier live checks: none (simulation and unit tests only)
+
+```mermaid
+flowchart TD
+A[Student submits first answer or hint]
+B{Valid verdict, not yet recorded?}
+Z[Nothing changes]
+C[Record question once]
+D[Update mastery of each enabled skill]
+E{Estimate at or above pass threshold?}
+F[Set passed flag]
+G{Estimate at or above Ready threshold?}
+H[Set Mixed passed]
+I{Passed and below repair limit?}
+J[Set repair flag]
+K[Raise unlocked level]
+A-->B
+B-->|no|Z
+B-->|yes|C
+C-->D
+D-->E
+E-->|yes|F
+E-->|no|I
+F-->G
+G-->|yes|H
+G-->|no|I
+H-->I
+I-->|yes|J
+I-->|no|K
+J-->K
+```
+
+Shared with other features: `Progress`, `SkillState` (src/progress.ts:39-76); `Question.primarySkill`, `requiredSkills`; `Config.disabledFamilies` (teacher configuration area).
+
+Not doing, or rejected:
+- Diagnostic checks of Ready prerequisites after a miss, and the two-correct rebuild rule - replaced by the estimate. *From:* 2026-10-21-practice-quality G3, G4
+
+### F25 FSRS scheduling and review dates
+
+Status: implemented
+
+Requirements:
+- **F25.1** Review timing uses `ts-fsrs` 5.4.2 (FSRS-6.0): target retention 0.9, maximum interval 180 days, no fuzz, short-term steps on. *Accept:* tests/progress.test.ts, "creates an unmastered progress snapshot with the locked scheduler identity". *From:* 2026-10-21-practice-quality S4.
+- **F25.2** The primary skill's card updates once per recorded question, only when the card is due: Good for a good answer, Again otherwise. *Accept:* tests/progress.test.ts, "records one unassisted due answer as one Good FSRS review". *From:* 2026-10-21-practice-quality S4.
+- **F25.3** A good combined question also gives each due component skill one Good review. *Accept:* no test found; check by hand. *From:* 2026-10-21-practice-quality L5.
+- **F25.4** The path shows each reviewed skill's next review time. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: a question is recorded (F24).
+1. At or after the due time, the app asks FSRS for the next card and stores it.
+2. For a good combined question, the same for each due component card.
+States: FSRS states 0 to 3 (new, learning, review, relearning)
+Result: a new `due` time on each updated card.
+Earlier live checks: none
+
+Shared with other features: card fields are in the progress code (F31) and the online copy (accounts area).
+
+### F26 Level unlock, prerequisites and the path view
+
+Status: implemented
+
+Requirements:
+- **F26.1** The unlocked level starts at the teacher's `initialUnlockedLevel`; a higher teacher level gives no mastery to any skill. *Accept:* tests/progress.test.ts, "does not synthesize mastery merely because initialUnlockedLevel is higher". *From:* the code (bootstrap).
+- **F26.2** The next level opens when every enabled skill of the level has passed; a level with all skills disabled is skipped; an open level never closes. *Accept:* tests/progress.test.ts, "unlocks the next level when every enabled basic line has passed", "skips a fully disabled level without treating its skills as mastered", "keeps an already unlocked level open after a later error". *From:* 2026-10-21-practice-quality S4, S8.
+- **F26.3** A skill opens for new work when its level is unlocked and each prerequisite passed; a disabled prerequisite never blocks. *Accept:* no test found for the disabled case; check by hand. *From:* 2026-10-21-practice-quality S8.
+- **F26.4** Mixed work for a skill opens after its Basic line passed and one Mixed template has its prerequisites met. *Accept:* tests/progress.test.ts, "chooses basic, mixed, repair, and due-review roles with their branch reasons". *From:* 2026-10-21-practice-quality S4.
+- **F26.5** The path lists each level with a title and "N of M skills ready", "Locked · preview skills" or "Not included" (all skills disabled). Skill status reads "Locked", "Ready", "Rebuilding", "Basic ✓ · NN%", "Learning · NN%" or "Not started". *Accept:* tests/app.spec.ts, "path uses singular skill counts and shows a level with no enabled skill as a plain row". *From:* 2026-10-21-practice-quality S4 (status text), L12.
+
+Flow (status: draft):
+
+Trigger: a question is recorded or chosen.
+1. The app raises `unlockedLevel` while all enabled skills of the level have passed, up to level 6.
+States: level locked → unlocked (never back)
+Result: more skills open to selection.
+Earlier live checks: none
+
+Shared with other features: skill catalog, levels, prerequisites (the skill catalogue (F1)); `Config.initialUnlockedLevel`, `disabledFamilies` (teacher configuration area).
+See also: F18 gives the interface side of the same behaviour.
+
+### F27 Choosing the next question
+
+Status: implemented
+
+Requirements:
+- **F27.1** The app takes the first rule that has an open template: (1) targeted Basic work for a skill in repair after two other questions, highest estimate first; (2) due review of a passed skill not in repair, earliest due first (Mixed when open, else Basic); (3) one turn in three, Mixed for a passed, not Ready skill; (4) new Basic work in catalog order; (5) Mixed for another passed, not Ready skill; (6) any other due card, at least 60 seconds after its last review. *Accept:* tests/progress.test.ts, "chooses basic, mixed, repair, and due-review roles with their branch reasons". *From:* 2026-10-21-practice-quality S4 (Mixed phase set during T3).
+- **F27.2** When no rule gives a question, practice pauses and the page shows "All caught up" until a card is due. *Accept:* tests/progress.test.ts, "pauses rather than recycling Ready skills before due, but reviews them when due". *From:* README 连对与今日题数 (no task document found).
+- **F27.3** Finishing a question raises the sequence number, and adds one to the other-questions count of each skill in repair. A skip that was not recorded counts as skipped and sets the streak to 0. *Accept:* tests/activity.test.ts, "skipping breaks streak without counting an answer and no session limit terminates practice". *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the student starts practice or finishes a question.
+1. The app raises the unlocked level and lists the enabled skills at or below it.
+2. The app tries the six rules in order.
+   - Failure: with no result it throws `PRACTICE_PAUSE`; the session ends and "All caught up" shows.
+3. The app adds the question to the recent list.
+States: chosen → answered → recorded → closed; or paused
+Result: a question with a reason, or a paused session.
+Earlier live checks: none
+
+```mermaid
+flowchart TD
+A[Start practice or finish question]
+B[Raise unlocked level, list enabled skills]
+C{Rule 1: repair work open?}
+D{Rule 2: due review open?}
+E{Rule 3: Mixed turn, one in three?}
+F{Rule 4: new Basic work open?}
+G{Rule 5: Mixed for passed skill?}
+H{Rule 6: other due card?}
+Q[Question with reason]
+P["All caught up, practice paused"]
+A-->B
+B-->C
+C-->|yes|Q
+C-->|no|D
+D-->|yes|Q
+D-->|no|E
+E-->|yes|Q
+E-->|no|F
+F-->|yes|Q
+F-->|no|G
+G-->|yes|Q
+G-->|no|H
+H-->|yes|Q
+H-->|no|P
+```
+
+Shared with other features: question generation (question generation (F3), question generation (F3)); the `Session` object (practice session area).
+
+### F28 Streak and practice-day counts
+
+Status: implemented
+
+Requirements:
+- **F28.1** The streak ("in a row") adds one for each first correct answer without a hint; a first wrong answer, a hint or a skip sets it to 0; a retry, invalid or inconclusive answer changes nothing. *Accept:* tests/activity.test.ts, "counts first answers once, never retries, invalid input, or inconclusive results". *From:* README 连对与今日题数 (no task document found).
+- **F28.2** "Practiced today" counts each recorded question once per local calendar day of the device; the app keeps 31 days. *Accept:* tests/activity.test.ts, "uses local calendar days, retains at most 31, and exports both counters exactly". *From:* README 连对与今日题数.
+- **F28.3** Both counters are in the exported snapshot. An old snapshot without them reads as zero; a malformed or far-future day key is refused. *Accept:* tests/activity.test.ts, "accepts old snapshots without activity counters and rejects malformed new counters". *From:* README 连对与今日题数.
+
+Flow (status: draft):
+
+Trigger: a question is recorded (F24).
+1. The app updates `streak` and the day count.
+States: none
+Result: the header shows "N in a row" and "N practiced today".
+Earlier live checks: none
+
+Shared with other features: the practice header and the streak celebration (practice screen area; src/main.ts:491-512).
+See also: F19 gives the interface side of the same behaviour.
+
+### F29 Local storage, saving and the storage-failure screen
+
+Status: implemented
+
+Requirements:
+- **F29.1** Progress and the current session live in IndexedDB database `derivative-studio`, store `state`, keys `current`, `backup`, `pre-migration`, `account`. The old name is kept so that old records survive the rename. *Accept:* tests/storage.test.ts, "saves and loads the current state through the storage adapter". *From:* README 项目改名与旧进度.
+- **F29.2** The app saves 150 ms after a change, when the page is hidden, and at page close. *Accept:* no test found for the 150 ms debounce; check by hand. *From:* the code (bootstrap).
+- **F29.3** After saved progress opens, the app asks the browser once for persistent storage without delaying the first screen; an error counts as "not granted". *Accept:* tests/storage.test.ts, "returns false instead of throwing when persist rejects" (and four neighbouring cases). *From:* 2026-10-21-practice-quality S5, L6.
+- **F29.4** If saved progress does not open within 5 seconds, or fails, the page shows "We couldn’t open your saved progress." with a Reload button and a secondary "Continue without saving"; it never enters a temporary session by itself. *Accept:* tests/app.spec.ts, "when opening saved progress ${failure}, practice asks for a reload". *From:* 2026-09-27-iphone-viewport-storage S3, G1.
+- **F29.5** In a temporary session nothing is written, the notice reads "Temporary session: export progress before leaving.", and import is refused. A save that fails in use also turns on the temporary session with "Storage is unavailable. You can keep practicing, but export your progress before leaving." *Accept:* tests/app.spec.ts, "when opening saved progress ${failure}, practice asks for a reload" (checks the notice). *From:* 2026-09-27-iphone-viewport-storage S3.
+
+Flow (status: draft):
+
+Trigger: the student opens the page.
+1. The app loads the practice configuration, then reads local state within the timeout.
+   - Failure: timeout or error shows the reload screen; Reload reloads; "Continue without saving" starts a temporary session.
+2. The app validates and migrates the saved state (F30) and writes it back if it changed.
+   - Failure: any thrown error shows "We couldn’t open practice." and "Your saved progress has not been changed." with Try again.
+3. With no saved state the app starts fresh progress.
+States: opening → ready | reload screen → temporary
+Result: the first screen.
+Earlier live checks: 2026-09-27-iphone-viewport-storage, Acceptance row S3: no real-device failure could be triggered; accepted by test.
+
+```mermaid
+flowchart TD
+A[Student opens page]
+B[Load configuration, read local state]
+C{Opens within timeout?}
+R["Reload screen shown"]
+T{Student choice}
+D[Reload page]
+U[Start temporary session]
+E[Validate and migrate saved state]
+F{Saved state valid?}
+X["Could not open practice, Try again"]
+G{Saved state exists?}
+H[Start fresh progress]
+I[First screen]
+A-->B
+B-->C
+C-->|no|R
+R-->T
+T-->|Reload|D
+T-->|Continue without saving|U
+C-->|yes|G
+G-->|no|H
+G-->|yes|E
+E-->F
+F-->|no|X
+F-->|yes|I
+H-->I
+U-->H
+```
+
+Shared with other features: the account record in the same store; `loadState`, `saveState`, `replaceState`, `saveBackup` also serve sync and the conflict prompt (accounts area); `STORAGE_TIMEOUT_MS` also limits sign-out (src/main.ts:343-349).
+See also: F22 gives the interface side of the same behaviour.
+
+### F30 Migration of old progress
+
+Status: implemented
+
+Requirements:
+- **F30.1** Every entry (start-up, backup restore, DSP1 and DSP2 import) goes through `migrateProgress`: it checks the identity (curriculum, scheduler, algorithm, FSRS parameters) for the stated format, migrates by steps, stamps the current identity and validates. *Accept:* tests/migrate.test.ts, "migrates all frozen v1 progress inputs to format 3". *From:* 2026-10-21-practice-quality S7.
+- **F30.2** An unknown identity or different FSRS parameters is refused ("Unsupported review settings. No progress was changed.") and nothing changes. *Accept:* tests/migrate.test.ts, "rejects current-format data with a stale identity". *From:* 2026-10-21-practice-quality S7.
+- **F30.3** A newer format is refused with "Reload the page to update, then try again." *Accept:* tests/migrate.test.ts, "reports data from a newer format with an update instruction". *From:* 2026-10-21-practice-quality S7.
+- **F30.4** v1 to v2: a Ready skill becomes Basic passed (`legacy`) with a fresh Mixed line; a skill that was Ready in its evidence window, or sits below the unlocked level, keeps Basic passed; cards, streak, days, queues and unlocked level carry over; a saved v1 session is dropped. *Accept:* tests/migrate.test.ts, "maps a v1 Ready skill to a legacy-passed basic line and a fresh mixed line". *From:* the v1-to-v2 task (not read); README 在设备之间迁移.
+- **F30.5** v2 to v3: mastery is seeded from the lines, the diagnostic queue is cleared, and the unlocked level rises to the level of every Basic-passed skill. *Accept:* tests/migrate.test.ts, "seeds mastery and line flags from the frozen format-2 local state". *From:* 2026-10-21-practice-quality S7.
+- **F30.6** A migration that changes the stored state commits in one transaction: the original goes to `pre-migration` when the format upgraded or none exists, and the new state goes to `current`. `pre-migration` is separate from the manual `backup`. *Accept:* tests/storage.test.ts, "replaces pre-migration only for a format upgrade and leaves backup alone". *From:* 2026-10-21-practice-quality S7.
+
+Flow (status: draft):
+
+Trigger: the app opens saved state, restores a backup or decodes a code.
+1. The app reads the format version and checks the identity for it.
+   - Failure: invalid data, unsupported identity, unsupported settings, or a newer format each show their own message and change nothing.
+2. The app runs v1 to v2, then v2 to v3.
+3. The app stamps the current identity and validates.
+States: format 1 → 2 → 3
+Result: format 3 progress.
+Earlier live checks: none
+
+```mermaid
+flowchart TD
+A[Open saved state, restore, or decode]
+B{Format valid and not newer?}
+C{Identity known and settings match?}
+Z[Message shown, nothing changes]
+D{Starting format 1?}
+E[Migrate v1 to v2]
+F[Migrate v2 to v3]
+G[Stamp current identity, validate]
+H[Format 3 progress]
+A-->B
+B-->|no|Z
+B-->|yes|C
+C-->|no|Z
+C-->|yes|D
+D-->|yes|E
+D-->|no|F
+E-->F
+F-->G
+G-->H
+```
+
+Shared with other features: sync and the online copy use the same format (accounts area); compact profiles (F31).
+
+### F31 Progress code (DSP2, profile 4) and QR export
+
+Status: implemented
+
+Requirements:
+- **F31.1** "Export progress" (in "Move your progress") shows a copyable code `DSP2.<checksum>.<body>`; the body is the profile 4 array, zlib level 9, Base64URL. *Accept:* tests/transfer.test.ts, "round-trips a small self-contained progress code". *From:* 2026-10-21-practice-quality S7.
+- **F31.2** The snapshot carries FSRS cards, mastery per mille, observation counts, Basic and Mixed lines, unlocked level, streak, practice days, recent fingerprints and update time. It carries no name, account, current question, draft, attempt history or last template. *Accept:* tests/progress.test.ts, "exports progress without current question, draft, or attempt history". *From:* docs/progress-payload-review.md ("不包含的内容"); 2026-10-21-practice-quality S7.
+- **F31.3** The QR holds a link `https://ap-calculus-practice.pages.dev/#progress=<payload>`; the payload is in the URL fragment, so the server does not receive it. The app builds the direct link and a denser `DSA2` form, and uses the one with the smaller QR version. *Accept:* tests/compact-progress.test.ts, "keeps the migrated full fixture below 2000 chars in one QR version 30 or lower". *From:* README 在设备之间迁移.
+- **F31.4** Error correction is M when M stays at version 30 or lower, else L. *Accept:* tests/compact-progress.test.ts, "keeps the migrated full fixture below 2000 chars in one QR version 30 or lower". *From:* docs/progress-payload-review.md.
+- **F31.5** Only a snapshot that does not fit one QR splits into `DSQ1` frames (at most 700 characters each, at most 188 frames); the screen shows "QR n of N" with Previous and Next. *Accept:* tests/transfer.test.ts, "creates multiple frames for a large but valid progress snapshot". *From:* README 在设备之间迁移.
+- **F31.6** The screen offers Copy code ("Copied." or "Select and copy the code above."), Save QR image (PNG), and the note that the code is a snapshot and anyone with it can read the progress. *Accept:* tests/app.spec.ts, "constant first question: zero, blur, export/import, restore, and damaged code". *From:* README 在设备之间迁移.
+- **F31.7** Profiles 1 to 3 and DSP1 stay readable; only profile 4 encodes. Each profile's identity and skill order are frozen. *Accept:* tests/legacy-fixtures.test.ts, "migrates the full v1 snapshot and frozen DSP1 / DSP2 profiles 1, 2 and 3". *From:* 2026-10-21-practice-quality S7.
+- **F31.8** `scripts/qr-size-audit.ts` measures size, QR version and decode for fixture snapshots and fails if decode changes a snapshot; `scripts/capture-fixtures.ts` froze the committed legacy fixtures once and must not be rerun. *Accept:* run by hand (`node --import tsx scripts/qr-size-audit.ts`); no test runs it. *From:* docs/progress-payload-review.md.
+
+Flow (status: draft):
+
+Trigger: the student presses "Move progress", then "Export progress".
+1. The app saves current state.
+2. The app builds the snapshot, encodes it and splits it into QR frames.
+   - Failure: the modal shows the error text.
+3. The app shows the code and draws the QR.
+States: closed → code shown → QR frame n of N
+Result: a code and one or more QR images.
+Earlier live checks: none in the documents read.
+
+```mermaid
+flowchart TD
+A[Press Move progress, then Export]
+B[Save current state]
+C[Build snapshot, encode, split into QR frames]
+D{Encoding succeeds?}
+Z[Modal shows error]
+E[Show code]
+F{One QR frame?}
+G[Draw single QR]
+H[Draw QR n of N with Previous and Next]
+A-->B
+B-->C
+C-->D
+D-->|no|Z
+D-->|yes|E
+E-->F
+F-->|yes|G
+F-->|no|H
+```
+
+Shared with other features: `makePortableProgress`, `encodeProgress`, `decodeProgress` also serve sync and `saveBackup` (accounts area); the `#progress=` fragment is read at boot (F32).
+
+### F32 Import, camera link and QR scan
+
+Status: implemented
+
+Requirements:
+- **F32.1** "Import progress" takes a pasted code, a camera scan, or chosen QR images (each at most 10 MB, scaled to at most 1600 px). A review step shows export time, unlocked level, skills started, Basic passed and Ready counts, streak and today's count. *Accept:* tests/app.spec.ts, "cross-context transfer preserves FSRS fields and imports a generated QR image". *From:* README 在设备之间迁移 (no task document found).
+- **F32.2** If the snapshot has older activity than the device, the review step warns that importing replaces current progress; histories are never merged. *Accept:* no test found; check by hand. *From:* README 在设备之间迁移.
+- **F32.3** "Replace with this progress" saves current state, replaces it, and keeps the old state as `backup`. Importing the same code onto an unchanged imported state does nothing. *Accept:* tests/storage.test.ts, "treats an identical explicit snapshot as idempotent after a prior import". *From:* README 在设备之间迁移.
+- **F32.4** A damaged, incomplete or mismatched code or frame is refused with a plain message and changes nothing; frames of different snapshots, conflicting frames, missing frames and a wrong whole-code checksum are refused; a valid preview is cleared when the code changes. *Accept:* tests/transfer.test.ts, "rejects frames from a different transfer session"; tests/app.spec.ts, "valid import preview is cleared before a damaged code is reviewed". *From:* the code (bootstrap).
+- **F32.5** A QR link on a device with no saved state installs the progress and starts practice. With saved state or a temporary session, it opens the import review, and confirming also starts practice. The fragment is cleared from the address bar. A damaged link opens the import screen with an error and changes nothing. *Accept:* tests/progress-link.spec.ts, "camera link restores progress on a fresh device and starts practice", "camera link asks before replacing existing practice and resumes after confirmation", "damaged camera link does not overwrite existing progress". *From:* README 在设备之间迁移.
+
+Flow (status: draft):
+
+Trigger: the student presses "Import progress", or opens a link with `#progress=`.
+1. The student gives a code, scans, picks images or opens a link; the app collects frames until the code is whole.
+   - Failure: a bad frame shows an error in the modal and clears the preview.
+2. The app decodes, migrates and validates the code, then shows the review.
+3. On confirm the app replaces local state and keeps the old state as backup.
+   - Failure: in a temporary session: "Local storage is unavailable. Import cannot safely replace progress."
+States: input → preview → replaced
+Result: the new progress is installed; practice starts with a new question.
+Earlier live checks: none in the documents read.
+
+```mermaid
+flowchart TD
+A[Paste, scan, pick images, or open link]
+B[Collect frames until code is whole]
+C{Frame valid?}
+Z[Error shown, preview cleared]
+D[Decode, migrate, validate, show review]
+E{Link on fresh device?}
+F[Install progress, start practice]
+G[Student confirms replace]
+H{Temporary session?}
+Y["Import cannot safely replace progress"]
+I[Replace state, keep old as backup]
+A-->B
+B-->C
+C-->|no|Z
+C-->|yes|D
+D-->E
+E-->|yes|F
+E-->|no|G
+G-->H
+H-->|yes|Y
+H-->|no|I
+```
+
+Shared with other features: `signedInNote()` and the sync controller (accounts area); `boot()` and the `hashchange` listener handle `#progress=` (src/main.ts:1869-1875).
+
+### F33 Restore backup and reset
+
+Status: implemented
+
+Requirements:
+- **F33.1** "Restore backup" asks first, then swaps `current` and `backup` in one transaction, so a second restore switches back. With no backup: "There is no saved backup to restore." An invalid backup leaves both untouched. *Accept:* tests/storage.test.ts, "swaps current and backup atomically on restore". *From:* README 在设备之间迁移.
+- **F33.2** "Reset progress" asks first ("Start fresh?"), keeps the old state as `backup` and starts fresh progress. *Accept:* tests/app.spec.ts, "immediate MathLive draft survives reset and restore". *From:* the code (bootstrap).
+
+Flow (status: draft):
+
+Trigger: the student presses "Restore backup" or "Reset progress" in the footer.
+1. The app shows a confirm window.
+2. On confirm the app saves current state, then swaps or resets.
+   - Failure: the modal shows the error and the state does not change.
+States: confirm → done
+Result: the practice screen with restored or fresh progress.
+Earlier live checks: none
+
+Shared with other features: `sync?.localSaved()` (accounts area).
+
+### F34 Notice on the old site address
+
+Status: implemented
+
+Requirements:
+- **F34.1** On host `ap-derivative-practice.pages.dev` the page shows a notice that the project moved, telling the student to export with Move progress and import at the new address. Old snapshots, including FSRS state, still import. *Accept:* no test found; check by hand. *From:* README 项目改名与旧进度 (no task document found).
+
+Flow (status: draft):
+
+Trigger: the page loads on the old host.
+1. The page shows the notice above the main content.
+States: none
+Result: a visible notice.
+Earlier live checks: none
+
+Shared with other features: export (F31) and import (F32).
+
+### F35 Student sign-in with a login code
+
+Status: implemented
+
+Requirements:
+- **F35.1** A signed-out student sees a "Sign in" button next to Move progress; practice without an account stays the default. *Accept:* `tests/accounts/account.spec.ts` "signs in and shows the student name". *From:* `2026-10-22-accounts` S4, A3.
+- **F35.2** The sheet has one field "Login code", the approved privacy sentence and a "Sign in" button. *Accept:* same test. *From:* `2026-10-22-accounts` S4, S8.
+- **F35.3** A login code is a prefix of 2-8 capital letters plus 10 random characters of Crockford Base32, shown `PREFIX-XXXX-XXXX-XX`; input ignores case, spaces and hyphens and reads O as 0 and I or L as 1 in the random part only. *Accept:* `tests/account-code.test.ts` "ignores case, whitespace, and hyphens". *From:* `2026-10-22-accounts` S2, G2.
+- **F35.4** A code that fails local normalization shows "This code doesn't match a student. Check the code on your slip." under the field (`aria-invalid`) with no server call; the button reads "Signing in…" during the request. *Accept:* `tests/accounts/account.spec.ts` "shows the message for a code that does not exist". *From:* `2026-10-22-accounts` S4, R6 P1-2.
+- **F35.5** Failures map to messages: 429 "Too many attempts. Wait 10 minutes, then try again."; offline "You're offline. Connect to the internet, then try again."; other "Online saving is unavailable right now. Try again later."; newer-version copy "Reload the page to update." *Accept:* `tests/account-client.test.ts` "maps HTTP failures to typed errors". *From:* `2026-10-22-accounts` S3, S4.
+- **F35.6** A slip QR opens `/#login=<code>`; the page reads it at boot and on `hashchange`, clears the address bar at once, and opens the sheet with the code filled; if signed in it shows "Already signed in". The fragment never goes to the server. *Accept:* `tests/accounts/account.spec.ts` "a sign-in link fills the code field and leaves the address bar". *From:* `2026-10-22-accounts` S4.
+- **F35.7** Signed in, the header shows a status (dot and text "Saved online", "Saving…", "Offline: saved on this device", or a stop message; never truncated at 375 and 320 px) and a button "Signed in as <name>"; the footer shows "Signed in as <name>" only; the welcome card says "Your work is saved on this device and online." *Accept:* `tests/accounts/account.spec.ts` "at 390 px the signed-in header is one line without page scroll". *From:* `2026-10-22-accounts` S4, R6 P1-1, P2-3, P2-7.
+- **F35.8** At 430 px and below the brand name hides for signed-in students only, and the Move progress label reads "Move". *Accept:* `tests/accounts/account.spec.ts` "at 390 px the brand name shows while signed out". *From:* `2026-10-22-accounts` R6 P2-6, T10b.
+- **F35.9** The account sheet lists name, class, status and last online save, or "Nothing to save yet". *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S4, R6 P3-10.
+- **F35.10** The device keeps code, name, class, prefix and the sync mark (revision, `updatedAt`) in IndexedDB database `derivative-studio`, store `state`, key `account`; a temporary session (storage failed) does not write it; a stored account starts a sync at boot. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S4.
+
+Flow (status: draft):
+
+Trigger: the student selects "Sign in" or opens a slip QR link.
+1. The sheet opens; a QR link fills the field.
+2. The student submits; the code is normalized locally.
+   - Failure: the "doesn't match" message appears; no request.
+3. `POST /api/session` sends the code in the JSON body only.
+   - Failure: the matching message appears under the field.
+4. The account is saved, the sheet closes, `afterSignIn` applies the first-sign-in table (F36).
+
+States: signed out → signing in → signed in
+Result: the header shows the name and the sync status.
+Earlier live checks: `2026-10-22-accounts` P6 (2026-10-22, live sign-in on two browsers). P5 (iPhone check) is open.
+
+```mermaid
+flowchart TD
+  A["Student opens sheet or QR link"] --> B["QR link fills the field"]
+  B --> C["Student submits code"]
+  C --> D{"Code valid locally?"}
+  D -->|no| E["Show doesn't-match message"]
+  D -->|yes| F["POST session, code in body"]
+  F --> G{"Server answers ok?"}
+  G -->|no| H["Show matching message"]
+  G -->|yes| I["Save account, close sheet"]
+  I --> J["Apply first-sign-in table"]
+```
+
+Shared with other features: IndexedDB `state` keys (`current`, `backup`, `pre-migration`, `account`) in local storage (F29); login codes (F35) (also server and script); the `#progress=` import link in the same `boot()` (the practice screen (F12)).
+
+Not doing, or rejected:
+- Email accounts; two fields; locking a code to a device - one code, a key not a lock. *From:* `2026-10-22-accounts` G2, Recon.
+
+### F36 Online save and sync
+
+Status: implemented
+
+Requirements:
+- **F36.1** Local IndexedDB stays the primary store; the online copy is a DSP2 progress code stored as text with a server revision, never decoded by the server. *Accept:* `tests/functions/progress.test.ts` "saves the first copy into an empty account". *From:* `2026-10-22-accounts` S1, R3.
+- **F36.2** "Changed" means `progress.updatedAt` differs from the mark; a draft or current-question save does not count; copy order uses the server revision, never device clocks. *Accept:* `tests/sync.test.ts` "does not trust device clocks: an older updatedAt online still counts as newer". *From:* `2026-10-22-accounts` S5, R3.
+- **F36.3** After an earlier sync: same revision unchanged = nothing; same revision changed = upload; newer revision unchanged = download with no prompt; newer revision changed = prompt (adopt when copies are equal). *Accept:* `tests/sync.test.ts` "newer revision, changed: prompt". *From:* `2026-10-22-accounts` S5, A1.
+- **F36.4** First sign-in on a device: empty account and no local progress = nothing; empty account with local progress = upload; account with progress and none local = download; both = prompt (adopt when equal). An account the teacher emptied takes this device's progress. *Accept:* `tests/sync.test.ts` "account with progress, progress here: prompt". *From:* `2026-10-22-accounts` S5, A2, T2.
+- **F36.5** Equal copies compare the encoded progress at one shared export time; "no learning progress" means `sequence` 0 and no skills. *Accept:* `tests/sync.test.ts` "ignores the export time of a round trip". *From:* `2026-10-22-accounts` S5.
+- **F36.6** After a change the page waits 5 s with no new change, then saves once; answer and Next within the wait make one save. *Accept:* `tests/sync.test.ts` "makes the answer and Next of one question one save". *From:* `2026-10-22-accounts` L2, S5.
+- **F36.7** One server call runs at a time; a change during a save waits for one later save. *Accept:* `tests/sync.test.ts` "never runs two saves at once". *From:* `2026-10-22-accounts` T3.
+- **F36.8** On `visibilitychange` to hidden and on `pagehide`, a waiting change is saved at once with `keepalive`. *Accept:* `tests/sync.test.ts` "flush saves a waiting change now with keepalive". *From:* `2026-10-22-accounts` S5, R5.
+- **F36.9** Status is "Saving…" while a save waits or runs, "Offline: saved on this device" when the browser is offline or a request fails; the `online` event retries; practice continues offline. *Accept:* `tests/account-client.test.ts` "goes offline and retries with the waiting change when the network returns". *From:* `2026-10-22-accounts` S5, A4.
+- **F36.10** After a 401 on a save the sync stops with "This code no longer works. Ask your teacher for a new one." and local progress stays; a copy from a newer site version stops it with "Reload the page to update." *Accept:* `tests/account-client.test.ts` "stops after a 401 and keeps this device progress". *From:* `2026-10-22-accounts` S5, A5.
+- **F36.11** A silent download keeps the old local backup; only a copy replaced by the student's choice becomes the backup. *Accept:* `tests/account-client.test.ts` "keeps the backup on a silent download and replaces it only on a chosen one". *From:* `2026-10-22-accounts` T3r.
+- **F36.12** A sync response that arrives after a save moved the mark is discarded and asked again. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F36.13** Signed in, the Reset, Import and Restore backup confirmations add "You're signed in, so your online progress changes too." *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S5.
+
+Flow (status: draft):
+
+Trigger: progress changes, the page opens with a stored account, the page hides, or the browser goes online.
+1. `persist()` stores locally, then `localSaved()` shows "Saving…" and requests a save if `updatedAt` changed.
+2. After 5 s of quiet one `PUT /api/progress` runs with the last revision.
+   - Failure: the status becomes "Offline: saved on this device"; the next change or the `online` event retries.
+3. A saved answer stores the new revision and `updatedAt`; status "Saved online".
+4. A 409 answer goes through the decision table.
+
+States: saved → saving → saved | offline | stopped
+Result: both copies agree, or the conflict prompt opens (F37).
+Earlier live checks: `2026-10-22-accounts` P6 (2026-10-22: device A saved 8 s after the answer, device B got the progress).
+
+```mermaid
+flowchart TD
+  A["Progress changes"] --> B["Store locally, show Saving"]
+  B --> C["Wait 5 s of quiet"]
+  C --> D["PUT progress with last revision"]
+  D --> E{"Request result?"}
+  E -->|failure| F["Offline status, retry later"]
+  E -->|saved| G["Store revision, Saved online"]
+  E -->|409| H["Run decision table"]
+  H --> I{"Table action?"}
+  I -->|prompt| J["Open conflict prompt"]
+  I -->|other| K["Apply none, adopt, upload or download"]
+```
+
+Shared with other features: `Progress.updatedAt`, `makePortableProgress`, `encodeProgress`, `decodeProgress` (the progress code (F31, F32), DSP2); `replaceState` and `backup` in local storage (F29); Move progress.
+
+Not doing, or rejected:
+- Ordering by device clock - clocks can be wrong. *From:* `2026-10-22-accounts` R3.
+- A save at most once per 20 s - replaced by one save per question. *From:* `2026-10-22-accounts` L2.
+- Merging two histories. *From:* `2026-10-22-accounts` S5.
+
+### F37 Two-copies conflict prompt
+
+Status: implemented
+
+Requirements:
+- **F37.1** When both sides changed and the copies differ, "Two copies of your progress" shows "This device" and "Online copy": last practice ("Unknown" when no time), unlocked level, skills started. *Accept:* `tests/accounts/account.spec.ts` "offline changes on two devices open the conflict prompt and restore the backup". *From:* `2026-10-22-accounts` S5.
+- **F37.2** "Use the online copy" and "Keep this device's copy"; the losing copy goes to the local backup and "Restore backup" brings it back. *Accept:* same test. *From:* `2026-10-22-accounts` S5, T3r.
+- **F37.3** The prompt does not say which copy is newer. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` R6 item 15.
+- **F37.4** A prompt closed with the close button stays unresolved until the next sync event; no data is lost. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` T3r.
+
+Flow (status: draft):
+
+Trigger: the decision table returns "prompt" (after a sync, a 409 save, or the sign-out save).
+1. The sheet opens.
+2. "Use the online copy" downloads and replaces local progress.
+3. "Keep this device's copy" saves the device copy on the online revision.
+   - Failure: the message from `signInFailureMessage` shows.
+
+States: prompt open → resolved
+Result: one copy remains; the other is in the local backup.
+Earlier live checks: none found.
+
+```mermaid
+flowchart TD
+  A["Decision table returns prompt"] --> B["Open conflict sheet"]
+  B --> C{"Student choice?"}
+  C -->|online| D["Download, replace local progress"]
+  C -->|device| E["Save device copy on online revision"]
+  D --> F{"Call failed?"}
+  E --> F
+  F -->|yes| G["Show failure message"]
+  F -->|no| H["One copy remains, other in backup"]
+```
+
+Shared with other features: the `backup` key and "Restore backup" (the practice screen (F12)).
+
+Not doing, or rejected:
+- A "newer" hint - clocks are not trusted. *From:* `2026-10-22-accounts` R6 item 15.
+
+### F38 Sign out
+
+Status: implemented
+
+Requirements:
+- **F38.1** The account sheet has a subtle "Sign out" under "Signing out saves your progress online, then removes it from this device." *Accept:* `tests/accounts/account.spec.ts` "sign out clears the code and this device's progress". *From:* `2026-10-22-accounts` S4, A7, R6 P2-8.
+- **F38.2** Sign out always sends one online save, then removes `current`, `backup`, `pre-migration` and `account` from IndexedDB and shows a fresh state; clearing is limited to 5 s and skipped in a temporary session. *Accept:* `tests/account-client.test.ts` "saves once more before signing out even when nothing changed". *From:* `2026-10-22-accounts` A7.
+- **F38.3** Offline: it stops with "You're offline. Your latest progress isn't saved online yet. Connect to the internet, then sign out." *Accept:* `tests/accounts/account.spec.ts` "offline sign out keeps the account and progress on this device". *From:* `2026-10-22-accounts` A7.
+- **F38.4** Practice waits while sign out runs. *Accept:* `tests/accounts/account.spec.ts` "practice waits while sign out saves, then sign out finishes". *From:* `2026-10-22-accounts` T3.
+- **F38.5** A change during the sign-out save keeps the device state and shows "Your progress changed while signing out, so it's still on this device. Sign out again to finish." *Accept:* `tests/account-client.test.ts` "does not clear progress that changed while the sign-out save was pending". *From:* `2026-10-22-accounts` T3.
+- **F38.6** When the teacher replaced the code and the device has unsaved changes, sign out refuses with an export-first message; the button becomes "Remove progress and sign out" and the next press removes the progress. *Accept:* `tests/account-client.test.ts` "keeps a stopped account when its dead code cannot save local changes". *From:* `2026-10-22-accounts` T3r.
+- **F38.7** A conflict during the sign-out save opens the prompt and does not clear. *Accept:* `tests/account-client.test.ts` "opens the conflict prompt when the sign-out save sees a newer copy". *From:* `2026-10-22-accounts` T3r.
+
+Flow (status: draft):
+
+Trigger: the student selects "Sign out".
+1. Practice is blocked and the waiting save is cancelled.
+2. One online save runs.
+   - Failure: offline or a dead code shows its message and keeps everything.
+3. The account is detached, storage is cleared, a fresh state renders.
+   - Failure: the account is restored and "Could not clear this device. Try again." shows.
+
+States: signed in → signing out → signed out | blocked
+Result: the device holds no code and no progress of the student.
+Earlier live checks: none found.
+
+```mermaid
+flowchart TD
+  A["Student selects Sign out"] --> B["Block practice, cancel waiting save"]
+  B --> C["One online save"]
+  C --> D{"Save outcome?"}
+  D -->|offline or dead code| E["Show message, keep everything"]
+  D -->|changed| F["Show sign out again message"]
+  D -->|conflict| G["Open conflict prompt"]
+  D -->|saved| H["Detach account, clear storage"]
+  H --> I{"Clear succeeded?"}
+  I -->|no| J["Restore account, show clear error"]
+  I -->|yes| K["Render fresh state"]
+```
+
+Shared with other features: `clearDevice` in local storage (F29).
+
+Not doing, or rejected:
+- A red danger sign-out button with no explanation. *From:* `2026-10-22-accounts` R6 P2-8.
+
+### F39 Online store and server API
+
+Status: implemented
+
+Requirements:
+- **F39.1** Three Pages Functions: `POST /api/session`, `PUT /api/progress`, `POST /api/teacher`; other methods give 405 with `Allow`. Every answer is JSON with `Cache-Control: no-store`. *Accept:* `tests/accounts/api-smoke.spec.ts` "answers unsupported methods with no-store". *From:* `2026-10-22-accounts` S1.
+- **F39.2** Session returns name, class name, class prefix, revision, online copy (or `null`) and `updatedAt` (`null` when empty). *Accept:* `tests/functions/session.test.ts` "returns the online copy and its revision". *From:* `2026-10-22-accounts` S1.
+- **F39.3** Progress takes `{ code, baseRevision, progress, updatedAt }`; it writes only when the stored revision equals `baseRevision`, then adds 1 and stores progress, `updated_at` and server `saved_at`; a stale base gives 409 with the current copy. *Accept:* `tests/functions/progress.test.ts` "returns 409 with the online copy when the base revision is stale". *From:* `2026-10-22-accounts` S1, R3.
+- **F39.4** The progress text must match `DSP2.<8 hex>.<URL-safe Base64>`; `baseRevision` (at least 0) and `updatedAt` must be safe integers; otherwise 400. A wrong-clock `updatedAt` is stored as sent. *Accept:* `tests/functions/progress.test.ts` "rejects missing or invalid fields with 400". *From:* `2026-10-22-accounts` S1.
+- **F39.5** A body over 16,384 bytes gives 413 (declared length checked before reading, bytes after); bad JSON gives 400; a database error gives 503 `unavailable`. *Accept:* `tests/functions/session.test.ts` "rejects a body over 16 KB in UTF-8 bytes with 413". *From:* `2026-10-22-accounts` S1, T1r.
+- **F39.6** The server stores only the SHA-256 hash of the normalized code. *Accept:* `tests/account-code.test.ts` "hashes known vectors with SHA-256". *From:* `2026-10-22-accounts` S2.
+- **F39.7** Failed attempts are counted per IP hash (`CF-Connecting-IP`, IPv6 by /64) per 10-minute window; at 60 failures the next request from that key, even with a correct code, gets 429 with `Retry-After`. Correct sign-ins do not count. One counter covers session, progress and teacher. *Accept:* `tests/functions/guessing.test.ts` "blocks the 61st failed sign-in from one IP until the window ends". *From:* `2026-10-22-accounts` S3, T1r.
+- **F39.8** 30 students signing in from one IP with 20 typing errors get no 429. *Accept:* `tests/functions/guessing.test.ts` "lets 30 students sign in and make 20 typing errors without a 429". *From:* `2026-10-22-accounts` S3.
+- **F39.9** Each recorded failure deletes counter rows older than the previous window. *Accept:* `tests/functions/guessing.test.ts` "starts a new count after the window ends". *From:* `2026-10-22-accounts` S3.
+- **F39.10** Schema: `classes`, `students` (`code_hash` UNIQUE, class cascade delete, revision default 0), `teacher` (one row, `id = 1`), `login_failures`; all `IF NOT EXISTS`. *Accept:* `tests/helpers/d1-sqlite.ts` loads it for every Function test. *From:* `2026-10-22-accounts` S1.
+- **F39.11** Functions run only for `/api/*`. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` L1, T10b.
+- **F39.12** D1 is bound as `DB`, database `ap-calculus-practice`, output `./dist`. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S1, T9.
+
+Flow (status: draft):
+
+Trigger: a browser calls an `/api/` endpoint.
+1. Read the body; refuse an oversized or bad body.
+2. Check the attempt counter.
+   - Failure: 429 `too-many-attempts`.
+3. Normalize and hash the code; read or update the row.
+   - Failure: no match records a failure and gives 401 `unknown-code`.
+4. Answer JSON.
+
+States: none (handlers are stateless; revision per student)
+Result: the answer or an error status.
+Earlier live checks: `2026-10-22-accounts` P6 (2026-10-22: live 401 with `no-store`; `_routes.json` deployed; live sync on a temporary class).
+
+Shared with other features: login codes (F35) (client, server, script); the database helper of the server API (F39); the free quota is shared with other Cloudflare projects of the owner's account (README, Cloudflare Pages).
+
+Not doing, or rejected:
+- A separate Worker or a third-party database. *From:* `2026-10-22-accounts` R4.
+- Slow password hashing - a long random code needs only SHA-256. *From:* `2026-10-22-accounts` R4.
+
+### F40 Teacher page (`/teacher`)
+
+Status: implemented
+
+Requirements:
+- **F40.1** `teacher.html` asks for a teacher code; it is `noindex` (meta and `X-Robots-Tag` on `/teacher` and `/teacher.html`). *Accept:* `tests/accounts/teacher.spec.ts` "a wrong teacher code shows the message". *From:* `2026-10-22-accounts` S6.
+- **F40.2** Messages: 400, 401, 413 "This teacher code doesn't work."; 429 "Too many attempts. Wait 10 minutes, then try again."; other "Class progress is unavailable. Try again later." *Accept:* same test. *From:* `2026-10-22-accounts` S6.
+- **F40.3** The code stays in `sessionStorage` key `teacher-code`; a stored code opens the grid at load; "Close" clears it; a rejected code is forgotten. *Accept:* `tests/accounts/teacher.spec.ts` "Close returns to the form and clears sessionStorage". *From:* `2026-10-22-accounts` S6.
+- **F40.4** The grid has one row per student grouped by class (class headings only for all classes); fixed columns Name, Last practice, Level; then one column per skill in catalog order under "Level n" groups; skills of families off in `public/practice-config.json` do not show. *Accept:* `tests/teacher-grid.test.ts` "uses catalog order and leaves disabled families out". *From:* `2026-10-22-accounts` S6, G6.
+- **F40.5** A cell shows mastery percent in a band (below 0.6, below 0.8, below 0.85, else); a skill not started (no `lastSeen`, not basic-passed) is blank. *Accept:* `tests/teacher-grid.test.ts` "reads mastery, percent, and band for each started skill". *From:* `2026-10-22-accounts` S6.
+- **F40.6** Row states: no online copy shows blank cells; a copy from a newer site version shows "Reload the page to update"; a damaged copy shows "Can't read", per row. *Accept:* `tests/teacher-grid.test.ts` "marks empty, unreadable, and newer rows without stopping the grid". *From:* `2026-10-22-accounts` S6.
+- **F40.7** Class filter; sort by name (default) or last practice (newest first, no time last); student count, loaded time, "Refresh", "Close". *Accept:* `tests/teacher-grid.test.ts` "sorts by name by default and by newest practice on request". *From:* `2026-10-22-accounts` S6, G5.
+- **F40.8** Names are HTML-escaped; a numeric D1 `id` is accepted. *Accept:* `tests/teacher-grid.test.ts` "escapes student and class names". *From:* `2026-10-22-accounts` T4.
+- **F40.9** The name column stays in view on horizontal scroll, the Name header stays above other headers, the selects are 44 px tall in WebKit; the page changes no data. *Accept:* `tests/accounts/teacher.spec.ts` "the name column stays visible after horizontal scroll at 390 px". *From:* `2026-10-22-accounts` S6, A8, R6 P2-4, P2-5.
+- **F40.10** `POST /api/teacher` returns every class (by prefix) and every student (by class prefix, then name) with id, prefix, name, revision, progress, `updatedAt`, `savedAt`; one teacher code opens all classes. The teacher code has 16 characters, shown in groups of four. *Accept:* `tests/functions/teacher.test.ts` "orders classes by prefix and students by class prefix, then name". *From:* `2026-10-22-accounts` G5, G7, S2.
+
+Flow (status: draft):
+
+Trigger: the teacher opens `/teacher`.
+1. A stored session code loads the grid; otherwise the form shows.
+2. The teacher presses "Open"; the page calls `/api/teacher`, then loads `practice-config.json`.
+   - Failure: the message shows above the form.
+3. The grid renders; filter and sort re-render with no request.
+4. "Refresh" repeats the request; "Close" clears the tab.
+
+States: gate → loading → grid → gate (Close)
+Result: the teacher sees the class grid.
+Earlier live checks: `2026-10-22-accounts` P6 (live `/teacher` 200 with noindex; the teacher API showed a row at revision 1). P5 (phone check) is open.
+
+```mermaid
+flowchart TD
+  A["Teacher opens page"] --> B{"Stored session code?"}
+  B -->|yes| D["Call teacher API"]
+  B -->|no| C["Show form, teacher presses Open"]
+  C --> D
+  D --> E{"Request ok?"}
+  E -->|no| F["Show message above form"]
+  E -->|yes| G["Render grid"]
+  G --> H["Filter or sort re-renders"]
+  G --> I["Refresh repeats request"]
+  G --> J["Close clears tab"]
+  I --> D
+```
+
+Shared with other features: the teacher page (F40) is used by `scripts/accounts.ts` (report); `validateConfig` in the skill catalogue (F1); the design rules (F23) tokens.
+
+Not doing, or rejected:
+- A one-row summary per student. *From:* `2026-10-22-accounts` G6.
+- Several teachers. *From:* `2026-10-22-accounts` G7.
+- Editing students on the page. *From:* `2026-10-22-accounts` A8.
+
+### F41 Teacher script (`npm run accounts`)
+
+Status: implemented
+
+Requirements:
+- **F41.1** Commands `create-class`, `add-students`, `reissue`, `delete-student`, `delete-class`, `teacher-code`, `report`, `list`; options `--local` (local D1; default remote) and `--out <dir>`. *Accept:* `tests/accounts-script.test.ts` "builds class, reissue, delete, and teacher-code statements". *From:* `2026-10-22-accounts` S7, G1.
+- **F41.2** `add-students` reads one name per line (trims; skips blanks; refuses duplicates ignoring case and an empty file; refuses a name already in the class), makes one code per student, writes a print sheet (name, class, formatted code, "Keep this slip. You need the code to sign in on a new device.", link, QR) and a CSV, and only then writes names and code hashes to D1. *Accept:* `tests/accounts-script.test.ts` "refuses duplicate names". *From:* `2026-10-22-accounts` S7, G3, A9.
+- **F41.3** The slip link is `https://ap-calculus-practice.pages.dev/#login=<formatted code>`. *Accept:* `tests/accounts-script.test.ts` "builds the sign-in link from the formatted code". *From:* `2026-10-22-accounts` S4, S7.
+- **F41.4** `reissue` gives a new code, keeps student id and progress, writes the new slip before the update, and refuses zero or several matches. *Accept:* `tests/accounts-script.test.ts` "builds class, reissue, delete, and teacher-code statements". *From:* `2026-10-22-accounts` A5.
+- **F41.5** `delete-student` and `delete-class` delete only after the teacher types `DELETE`. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` A5.
+- **F41.6** `teacher-code` replaces the stored hash and prints the new code once; the old code stops. *Accept:* same SQL test as above. *From:* `2026-10-22-accounts` S7, G7.
+- **F41.7** `report [PREFIX]` writes one self-contained HTML file with the teacher grid (inline styles, no external requests, A4 landscape print) as `report-<date>.html`. *Accept:* `tests/accounts-script.test.ts` "inlines the styles and makes no external requests". *From:* `2026-10-22-accounts` G5, S7.
+- **F41.8** Default output is `~/Documents/20_Study/AP Calculus/accounts-private/`; the script refuses a folder inside any worktree of this repository (symlinks resolved), uses mode 700 for the folder and 600 for files, and never overwrites a file. *Accept:* `tests/accounts-script.test.ts` "lists every checkout of the repository, not only this one". *From:* `2026-10-22-accounts` S7, T5.
+- **F41.9** Names reach wrangler only in a private temporary SQL file; read queries carry no names; `WRANGLER_WRITE_LOGS` is `false`; SQL values escape single quotes; a prefix outside 2-8 letters is refused before any SQL. *Accept:* `tests/accounts-script.test.ts` "adds students with escaped names". *From:* `2026-10-22-accounts` T5.
+
+Flow (status: draft):
+
+Trigger: the teacher runs `npm run accounts -- <command>` after `npx wrangler login`.
+1. Parse arguments; read class and students through `wrangler d1 execute --json`.
+   - Failure: "accounts: wrangler d1 execute failed" with a login hint; exit code 1.
+2. Write private files, then run the SQL file.
+   - Failure: files are removed if writing fails; D1 stays unchanged.
+3. Print the written paths.
+
+States: none
+Result: classes and students in D1; slips, CSV and reports in the private folder.
+Earlier live checks: `2026-10-22-accounts` P6, T5 (2026-10-22; live create, add, delete-class, teacher-code on a temporary class). P7 (first real class) is open; unsure whether done.
+
+Shared with other features: login codes (F35), the teacher page (F40), the design rules (F23), the teacher page (F40), `public/practice-config.json`.
+
+Not doing, or rejected:
+- Names only on the laptop - the owner chose names on the server. *From:* `2026-10-22-accounts` G3.
+- Automatic deletion of old data. *From:* `2026-10-22-accounts` A5.
+
+### F42 Class set-up double-click script
+
+Status: implemented
+
+Requirements:
+- **F42.1** `scripts/new-class.command` lists classes, asks for a prefix (2-8 letters, upper-cased, re-asks) and a class name (skipped for an existing class; empty name uses the prefix). *Accept:* no test found; check by hand (T11 records a local run). *From:* `2026-10-22-accounts` T11.
+- **F42.2** It takes a dragged names file, or opens a new `names-<prefix>.txt` in TextEdit on an empty answer; a missing or empty file stops it. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` T11.
+- **F42.3** It runs `add-students` and opens the slip page for printing, except when `ACCOUNTS_OUT` is set. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` T11.
+- **F42.4** When the remote database is unreachable it offers `npx wrangler login`. `ACCOUNTS_LOCAL=1` uses the local database. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` T11.
+
+Flow (status: draft):
+
+Trigger: the teacher double-clicks the file.
+1. List classes.
+   - Failure: the teacher may log in; declining ends the window.
+2. Ask prefix and name; create the class if new.
+3. Get the names file; run `add-students`; open the slips.
+
+States: none
+Result: slips and a code CSV in the private folder; the slip page opens.
+Earlier live checks: `2026-10-22-accounts` T11 (local run, 2026-10-22).
+
+```mermaid
+flowchart TD
+  A["Teacher double-clicks file"] --> B["List classes"]
+  B --> C{"Database reachable?"}
+  C -->|no| D["Offer wrangler login"]
+  D -->|declined| E["Window ends"]
+  D -->|accepted| B
+  C -->|yes| F["Ask prefix and name"]
+  F --> G{"Class exists?"}
+  G -->|no| H["Create class"]
+  G -->|yes| I["Skip create"]
+  H --> J{"Names file dragged?"}
+  I --> J
+  J -->|no| K["Open new names file"]
+  J -->|yes| L["Run add-students"]
+  K --> L
+  L --> M["Open slip page"]
+```
+
+Shared with other features: calls F41.
+
+Not doing, or rejected: none found.
+
+### F43 Local D1 and account end-to-end setup
+
+Status: implemented
+
+Requirements:
+- **F43.1** `npm run db:local` runs the migration with `wrangler d1 execute --file` (not `migrations apply`, which waits for a confirmation), then loads a seed: class `TEST`, two test students, a test teacher code (invented values). *Accept:* `tests/accounts/api-smoke.spec.ts` "signs in with a seed code". *From:* `2026-10-22-accounts` T1b.
+- **F43.2** `npm run test:e2e:accounts` builds, runs `db:local`, starts `wrangler pages dev dist` on `127.0.0.1:8788`, and runs `tests/accounts/` in Chromium and WebKit with one worker. *Accept:* the run itself. *From:* `2026-10-22-accounts` T1b.
+- **F43.3** `npm run dev` forwards `/api` to `http://127.0.0.1:8788`. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` T1b.
+- **F43.4** Function unit tests call the handlers directly with a D1 adapter over `node:sqlite`. *Accept:* `tests/helpers/d1-sqlite.ts`. *From:* `2026-10-22-accounts` R4.
+
+Flow (status: draft):
+
+Trigger: a developer runs `npm run db:local` or `npm run test:e2e:accounts`.
+1. Create the local tables and seed rows.
+   - Failure: "[db:local]" message, exit code 1.
+
+States: none
+Result: a local D1 with the seed class.
+Earlier live checks: `2026-10-22-accounts` T1b (2026-10-22, 8 API tests).
+
+Shared with other features: `vite.config.ts` (three page inputs including `teacher.html`), `tests/helpers/account-seed.ts`.
+
+Not doing, or rejected:
+- `@cloudflare/vitest-plugin` - a `node:sqlite` adapter, no new dependency. *From:* `2026-10-22-accounts` R4.

@@ -1,0 +1,293 @@
+# v1.1: v1 plus the rulings in ../reviews/rulings.md
+chart: integrals
+root: I1
+nodes:
+- id: I1
+  kind: question
+  en: What kind of integral is it?
+  zh: 先看是哪种积分：变限积分求导、抽象函数、反常积分、定积分、不定积分。
+  given: any
+  branches:
+  - when: You must find d/dx of an integral with x in a limit
+    when_zh: 求 g(x)=∫_a^{h(x)} f(t)dt 的导数（FTC，上限是函数时乘 h′）
+    to: I6
+  - when: 'f has no formula: only a graph, a table or values'
+    when_zh: f 只给图、表或几个值（抽象函数）
+    to: I5
+  - when: A limit is infinite, or the integrand is undefined somewhere on [a, b]
+    when_zh: 上下限有 ∞，或被积函数在 [a,b] 上某点无定义（反常积分，BC）
+    to: I7
+  - when: Both limits are numbers
+    when_zh: 上下限都是数（定积分）
+    to: I8
+  - when: No limits
+    when_zh: 没有上下限（不定积分）
+    to: I2
+- id: I2
+  kind: question
+  en: Look at the integrand. Check these forms in order.
+  zh: 三问卡第①问：能直接积吗（展开、逐项除）？不能再看是不是有理式、能不能凑微分。tan x 先写成 sin x / cos x。高次幂 (ax+b)ⁿ 不展开，走凑微分。
+  given: formula
+  branches:
+  - when: Every term is in the table, after a quick expand or a one-term division
+    when_zh: 展开或逐项除以单项分母后，每一项都在公式表里
+    to: I9
+  - when: A sum or difference, and some terms are not in the table
+    when_zh: 几项相加减，有的项不在表里
+    to: I10
+  - when: A polynomial fraction whose top is not k times the bottom's derivative, or a constant over the square root of a quadratic
+    when_zh: 多项式分式，分子不是分母导数的常数倍；或常数除以根号下二次式
+    to: I4
+  - when: One function of an inner part (not ax+b), and the inner part's derivative is missing
+    when_zh: 只有一个复合函数，内层不是 ax+b，被积式里没有内层的导数（如 e^{x²}）
+    to: I11
+  - when: 'Otherwise: a product, a quotient, or a function of an inner part'
+    when_zh: 其他：乘积、商、或复合函数
+    to: I3
+- id: I3
+  kind: question
+  en: Put a factor you can integrate into d(□). What is left?
+  zh: 三问卡第②③问：会积的因子进 d(□)（内层是 ax+b 时 dx 进 d(ax+b)），看剩下的是不是 □ 的表内函数。两个因子都会积时，x、ln x 留在外面。
+  given: formula
+  branches:
+  - when: 'A table function of □ (1/□ counts: it gives ln|□|)'
+    when_zh: 剩下的是 □ 的表内函数（1/□ 也算：得 ln|□|）
+    to: I14
+  - when: A power of □ times an extra x, where □ = ax + b
+    when_zh: □ 的幂乘一个多出来的 x，□ = ax+b
+    to: I15
+  - when: Not a table function of □ (x or ln x is left over)
+    when_zh: 不是 □ 的表内函数（x 或 ln x 留在外面）
+    to: I16
+- id: I4
+  kind: question
+  en: 'No factor goes into d( ). Rewrite the fraction: check in order.'
+  zh: 三问卡末句：没有因子能进 d → 先改写：次数高先除，能分解拆项，不能分解配方。
+  given: formula
+  branches:
+  - when: Top degree is at least the bottom degree
+    when_zh: 分子次数不低于分母
+    to: I17
+  - when: A constant over a power of one linear factor, like 3/(x + 4)^2
+    when_zh: 常数除以一个一次因式的幂，如 3/(x+4)²
+    to: I14
+  - when: A constant over the square root of a quadratic
+    when_zh: 常数除以二次式的平方根
+    to: I19
+  - when: Bottom factors into different linear factors
+    when_zh: 分母能分解成互不相同的一次因式
+    to: I18
+  - when: Top has an x term
+    when_zh: 分子有 x 项
+    to: I10
+  - when: 'Otherwise: a constant over a quadratic that does not factor'
+    when_zh: 其他：常数除以不能分解的二次式
+    to: I19
+- id: I5
+  kind: question
+  en: f is a graph, table or values. What is integrated?
+  zh: 抽象函数：结构判断和有公式时一样，最后查值代替公式。
+  given: abstract
+  branches:
+  - when: x times f'(x) or f''(x)
+    when_zh: x 乘 f′(x) 或 f″(x)
+    to: I20
+  - when: f or f' of an inner part, times a multiple of its derivative
+    when_zh: f 或 f′ 套一个内层，乘内层导数的常数倍
+    to: I21
+  - when: f' or f'' alone
+    when_zh: 只有 f′ 或 f″
+    to: I22
+  - when: f itself, drawn as a graph
+    when_zh: f 本身，给的是图
+    to: I23
+  - when: 'Otherwise: f itself, with other integrals of f given'
+    when_zh: 其他：f 本身，给了 f 在别的区间上的积分值，或奇偶性
+    to: I24
+- id: I6
+  kind: leaf
+  en: f(upper)·upper' minus f(lower)·lower'.
+  zh: FTC 加链式法则：d/dx ∫_{g(x)}^{h(x)} f(t)dt = f(h(x))·h′(x) − f(g(x))·g′(x)。常数限那一项为 0。f 抽象时查 f 的值。
+  given: any
+  technique: ftc-accumulation-derivative
+  example: \frac{d}{dx}\int_{x}^{x^{2}} t\,dt = 2x^{3} - x
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: expression
+- id: I7
+  kind: leaf
+  en: Split at bad points; replace each bad end by a limit, then find F.
+  zh: 反常积分：在无定义的点拆开，坏端点换成字母取极限；先求原函数，再取极限，有限就收敛，∞ 就发散。
+  given: any
+  technique: improper-limit
+  example: \int_{2}^{\infty}\frac{1}{x^{2}}\,dx = \lim_{b\to\infty}\left[-\frac{1}{x}\right]_{2}^{b} = \frac{1}{2}
+  then: I2
+  ap: BC
+  beyond_ap: false
+  answer_type: number
+- id: I8
+  kind: leaf
+  en: Find F first, then F(b) - F(a). Keep x-limits unless you name u.
+  zh: 定积分：先用三问卡求原函数，再代上下限。老师的决定：不设 u 就不换限。
+  given: any
+  technique: ftc-evaluate
+  example: \int_{0}^{3} x\sqrt{x^{2}+16}\,dx = \frac{61}{3}
+  then: I2
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: I9
+  kind: leaf
+  en: Integrate each term with the table. Add + C.
+  zh: 直接积：幂、三角、指数、1/x、arctan 等表内公式逐项积。
+  given: formula
+  technique: basic-antiderivative
+  example: \int \sqrt{x}\,(x+1)\,dx = \tfrac25 x^{5/2} + \tfrac23 x^{3/2} + C
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: expression
+- id: I10
+  kind: leaf
+  en: 'Split into terms. Top with x: a multiple of bottom'' plus a constant.'
+  zh: 拆项：逐项回到三问卡（I2）。分子有 x 项时，拆成「分母导数的倍数 + 常数」。
+  given: formula
+  technique: split-terms
+  example: \int \frac{2x+3}{x^{2}+1}\,dx = \ln(x^{2}+1) + 3\arctan x + C
+  then: I2
+  ap: AB
+  beyond_ap: false
+  answer_type: expression
+- id: I11
+  kind: leaf
+  en: 'None of these methods works. Definite: try a known area, or the calculator.'
+  zh: 没有因子能进 d，也不能改写：这些方法都用不上（如 e^{x²}）。定积分先看是不是已知图形的面积（半圆 √(r²−x²)），否则用计算器。
+  given: formula
+  technique: no-elementary-antiderivative
+  example: \int_{0}^{1} e^{x^{2}}\,dx \approx 1.4627
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: number
+- id: I14
+  kind: leaf
+  en: 'Integrate as a function of □. Linear □: divide by a.'
+  zh: 凑微分（换元）：会积的因子进 d(□)，剩下 □ 的表内函数直接积。三种常见情况：线性内层 dx = (1/a)d(ax+b)，除以 a；分子是分母的导数（差常数）：∫d(□)/□ = ln|□|；一般的内层。默认不写 u；老师的决定：不设 u 就不换限。
+  given: formula
+  technique: substitution
+  example: \int 2x\,(x^{2}+1)^{4}\,dx = \frac{(x^{2}+1)^{5}}{5} + C
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: expression
+- id: I15
+  kind: leaf
+  en: Name u = ax + b, write x = (u - b)/a, expand, integrate.
+  zh: 多出来一个 x：给 □ 起名 u，反解 x 再展开（6.9-EP6，考试自己要求 u）。
+  given: formula
+  technique: substitution-extra-x
+  example: \int x\sqrt{x+1}\,dx = \tfrac25(x+1)^{5/2} - \tfrac23(x+1)^{3/2} + C
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: expression
+- id: I16
+  kind: leaf
+  en: 'Swap: integral of A d(B) = AB minus integral of B d(A).'
+  zh: 分部：∫A d(B) = AB − ∫B d(A)，新积分回到 I2。会积的进 d；两个都会积时 x、ln x 留在外面。同一积分绕回来时移项。
+  given: formula
+  technique: integration-by-parts
+  example: \int x e^{x}\,dx = (x-1)e^{x} + C
+  then: I2
+  ap: BC
+  beyond_ap: false
+  answer_type: expression
+- id: I17
+  kind: leaf
+  en: 'Divide: polynomial plus remainder over the bottom. Then integrate each term.'
+  zh: 假分式：长除，或把分子凑成分母；商和余式逐项回到 I2。
+  given: formula
+  technique: long-division
+  example: \int \frac{2x+5}{x+1}\,dx = 2x + 3\ln|x+1| + C
+  then: I2
+  ap: AB
+  beyond_ap: false
+  answer_type: expression
+- id: I18
+  kind: leaf
+  en: 'One fraction per linear factor: A/(x−p) + B/(x−q). Find A, B.'
+  zh: 部分分式（只有不同的一次因式）：拆成两项，每项是线性内层的 ln。
+  given: formula
+  technique: partial-fractions
+  example: \int \frac{dx}{(x-1)(x+2)} = \tfrac13\ln\left|\frac{x-1}{x+2}\right| + C
+  then: I2
+  ap: BC
+  beyond_ap: false
+  answer_type: expression
+- id: I19
+  kind: leaf
+  en: Complete the square if needed; match the arctan or arcsin form with a.
+  zh: 配方，再提出 a²：dx = a·d(x/a)，得到 arctan 或 arcsin。
+  given: formula
+  technique: arctan-arcsin
+  example: \int \frac{dx}{x^{2}+6x+10} = \arctan(x+3) + C
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: expression
+- id: I20
+  kind: leaf
+  en: 'x·g'' with g = f or f'': [x g] minus the integral of g.'
+  zh: 抽象函数的分部：x f′(x)dx = x d(f(x))，[x f]_a^b − ∫f；f″ 同理用 f′。查表代值。
+  given: abstract
+  technique: parts-with-table
+  example: f(1)=3,\ f(4)=5,\ \int_{1}^{4} f\,dx = 10:\quad \int_{1}^{4} x f'(x)\,dx = 7
+  then: done
+  ap: BC
+  beyond_ap: false
+  answer_type: value-from-table
+- id: I21
+  kind: leaf
+  en: Put the constant into d(inner); change limits; use f values or the given integral.
+  zh: 未知 f 的换元（6.9-EP5）：内层进 d，上下限换成内层的值，再查 f 的值或已知积分。
+  given: abstract
+  technique: substitution-unknown-f
+  example: f(1)=4,\ f(7)=10:\quad \int_{0}^{3} f'(2t+1)\,dt = \tfrac12[f(7)-f(1)] = 3
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: value-from-table
+- id: I22
+  kind: leaf
+  en: Integral of g' is g(b) − g(a), for g = f or f'.
+  zh: 净变化：∫_a^b f′ = f(b) − f(a)；初值加积分 f(b) = f(a) + ∫f′。
+  given: abstract
+  technique: ftc-net-change
+  example: f(0)=1,\ f(2)=5:\quad \int_{0}^{2} f'(x)\,dx = 4
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: value-from-table
+- id: I23
+  kind: leaf
+  en: 'Add signed areas: above the axis plus, below minus.'
+  zh: 由图求积分：几何面积，x 轴上方为正、下方为负；上下限反过来变号。
+  given: abstract
+  technique: area-from-graph
+  example: f \text{ is the upper semicircle on } [0,4]:\quad \int_{0}^{4} f(x)\,dx = 2\pi
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: value-from-table
+- id: I24
+  kind: leaf
+  en: Split the interval, reverse limits, use linearity or symmetry.
+  zh: 定积分的性质：拆区间、交换上下限变号、线性（常数项积成 c(b−a)）、奇偶对称。
+  given: abstract
+  technique: integral-properties
+  example: \int_{0}^{5} f = 7,\ \int_{0}^{2} f = 3:\quad \int_{2}^{5} (2f(x)+1)\,dx = 11
+  then: done
+  ap: AB
+  beyond_ap: false
+  answer_type: value-from-table

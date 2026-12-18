@@ -1,0 +1,533 @@
+{
+ "routes": {
+  "infinity#1": [
+   "L_k0"
+  ],
+  "infinity#2": [
+   "L_k0"
+  ],
+  "infinity#3": [
+   "L_k0"
+  ],
+  "infinity#4": [
+   "L_sides",
+   "L_k0"
+  ],
+  "infinity#5": [
+   "L_k0"
+  ],
+  "infinity#6": [
+   "L_factor"
+  ],
+  "infinity#7": [
+   "L_known"
+  ],
+  "infinity#8": [
+   "L_k0"
+  ],
+  "infinity#9": [
+   "L_k0"
+  ],
+  "infinity#10": [
+   "L_k0"
+  ],
+  "infinity#11": [
+   "L_k0"
+  ],
+  "infinity#12": [
+   "L_k0"
+  ],
+  "infinity#13": [
+   "L_factor",
+   "L_k0"
+  ],
+  "infinity#14": [
+   "L_factor",
+   "L_k0"
+  ],
+  "infinity#15": [
+   "L_k0",
+   "L_known"
+  ],
+  "infinity#16": [
+   "L_k0",
+   "L_known"
+  ],
+  "infinity#17": [
+   "L_k0",
+   "L_known"
+  ],
+  "infinity#18": [
+   "L_dne"
+  ],
+  "infinity#19": [
+   "L_squeeze"
+  ],
+  "infinity#20": [
+   "L_squeeze"
+  ],
+  "infinity#21": [
+   "L_known"
+  ],
+  "infinity#22": [
+   "L_known"
+  ],
+  "infinity#23": [
+   "L_sides"
+  ],
+  "infinity#24": [
+   "L_k0",
+   "L_known",
+   "L_sides"
+  ],
+  "infinity#25": [
+   "L_known"
+  ],
+  "infinity#26": [
+   "L_known"
+  ],
+  "infinity#27": [
+   "L_dne"
+  ],
+  "infinity#28": [
+   "L_known"
+  ],
+  "infinity#29": [
+   "L_inf"
+  ],
+  "infinity#30": [
+   "L_inf"
+  ],
+  "infinity#31": [
+   "L_inf"
+  ],
+  "infinity#32": [
+   "L_inf"
+  ],
+  "infinity#33": [
+   "L_inf"
+  ],
+  "infinity#34": [
+   "L_inf"
+  ],
+  "infinity#35": [
+   "L_inf"
+  ],
+  "infinity#36": [
+   "L_inf"
+  ],
+  "infinity#37": [
+   "L_inf"
+  ],
+  "infinity#38": [
+   "L_inf"
+  ],
+  "infinity#39": [
+   "L_inf"
+  ],
+  "infinity#40": [
+   "L_inf"
+  ],
+  "infinity#41": [
+   "L_inf"
+  ],
+  "infinity#42": [
+   "L_inf"
+  ],
+  "infinity#43": [
+   "L_known"
+  ],
+  "infinity#44": [
+   "L_known"
+  ],
+  "infinity#45": [
+   "L_known"
+  ],
+  "infinity#46": [
+   "L_rewrite",
+   "L_inf"
+  ],
+  "infinity#47": [
+   "L_inf"
+  ],
+  "infinity#48": [
+   "L_squeeze"
+  ],
+  "infinity#49": [
+   "L_inf"
+  ],
+  "infinity#50": [
+   "L_squeeze"
+  ],
+  "infinity#51": [
+   "L_inf"
+  ],
+  "infinity#52": [
+   "L_squeeze"
+  ],
+  "infinity#53": [
+   "L_inf"
+  ],
+  "infinity#54": [
+   "L_inf"
+  ],
+  "infinity#55": [
+   "L_inf"
+  ],
+  "infinity#56": [
+   "L_inf"
+  ],
+  "infinity#57": [
+   "L_inf"
+  ],
+  "infinity#58": [
+   "L_inf"
+  ],
+  "infinity#59": [
+   "L_inf"
+  ],
+  "infinity#60": [
+   "L_inf"
+  ],
+  "infinity#61": [
+   "L_inf"
+  ],
+  "infinity#62": [
+   "L_rewrite",
+   "L_known"
+  ],
+  "infinity#63": [
+   "L_rewrite",
+   "L_inf"
+  ],
+  "infinity#64": [
+   "L_rewrite",
+   "L_inf"
+  ],
+  "infinity#65": [
+   "L_inf",
+   "L_dne"
+  ],
+  "infinity#66": [
+   "L_inf",
+   "L_squeeze"
+  ],
+  "infinity#67": [
+   "L_inf",
+   "L_dne"
+  ],
+  "infinity#68": [
+   "L_dne"
+  ],
+  "limit-hw2#1": [
+   "L_graph"
+  ],
+  "limit-hw2#2": [
+   "L_graph"
+  ],
+  "limit-hw2#3": [
+   "L_graph"
+  ],
+  "limit-hw2#4": [
+   "L_graph"
+  ],
+  "limit-hw2#5": [
+   "L_table"
+  ],
+  "limit-hw2#6": [
+   "L_table"
+  ],
+  "limit-hw2#7": [
+   "L_table"
+  ],
+  "limit-hw2#8": [
+   "L_table"
+  ],
+  "limit-hw2#9": [
+   "L_graph"
+  ],
+  "limit-hw2#10": [
+   "L_graph"
+  ],
+  "limit-hw2#11": [
+   "L_sides"
+  ],
+  "limit-hw2#12": [
+   "L_sides"
+  ],
+  "limit-hw2#13": [
+   "L_squeeze"
+  ],
+  "limit-hw2#14": [
+   "L_squeeze"
+  ],
+  "limit-hw2#15": [
+   "L_sides",
+   "L_table",
+   "L_graph"
+  ],
+  "limit-hw2#16": [
+   "L_graph",
+   "L_table"
+  ],
+  "limit-hw2#17": [
+   "L_direct"
+  ],
+  "limit-inclass2#1": [
+   "L_laws"
+  ],
+  "limit-inclass2#2": [
+   "L_factor"
+  ],
+  "limit-inclass2#3": [
+   "L_factor"
+  ],
+  "limit-inclass2#4": [
+   "L_factor"
+  ],
+  "limit-inclass2#5": [
+   "L_trig"
+  ],
+  "limit-inclass2#6": [
+   "L_trig"
+  ],
+  "limit-inclass2#7": [
+   "L_lhop"
+  ],
+  "limit-inclass2#8": [
+   "L_conj"
+  ],
+  "limit-inclass2#9": [
+   "L_sides"
+  ],
+  "limit-inclass2#10": [
+   "L_conj"
+  ],
+  "limit-inclass2#11-I": [
+   "L_sides"
+  ],
+  "limit-inclass2#11-II": [
+   "L_factor"
+  ],
+  "limit-inclass2#11-III": [
+   "L_inf"
+  ],
+  "limit-quiz#1": [
+   "L_graph"
+  ],
+  "limit-quiz#2": [
+   "L_graph"
+  ],
+  "limit-quiz#3": [
+   "L_table"
+  ],
+  "limit-quiz#4": [
+   "L_table"
+  ],
+  "limit-quiz#5": [
+   "L_direct"
+  ],
+  "limit-quiz#6": [
+   "L_laws",
+   "L_graph"
+  ],
+  "limit-quiz#7": [
+   "L_sides"
+  ],
+  "limit-quiz#8": [
+   "L_factor"
+  ],
+  "limit-quiz#9": [
+   "L_conj"
+  ],
+  "limit-quiz#10": [
+   "L_lhop"
+  ],
+  "limit-quiz#11": [
+   "L_sides"
+  ],
+  "limit-quiz#12": [
+   "L_factor"
+  ],
+  "limit-quiz#13": [
+   "L_sides"
+  ],
+  "limit-quiz#14": [
+   "L_squeeze"
+  ],
+  "limit-quiz#15": [
+   "L_factor",
+   "L_table",
+   "L_graph"
+  ],
+  "limit-hw3#1-I": [
+   "L_graph"
+  ],
+  "limit-hw3#1-II": [
+   "L_graph"
+  ],
+  "limit-hw3#1-III": [
+   "L_graph"
+  ],
+  "limit-hw3#2": [
+   "L_table"
+  ],
+  "limit-hw3#3": [
+   "L_laws"
+  ],
+  "limit-hw3#4": [
+   "L_factor"
+  ],
+  "limit-hw3#5": [
+   "L_lhop"
+  ],
+  "limit-hw3#6": [
+   "L_laws"
+  ],
+  "limit-hw3#7": [
+   "L_squeeze"
+  ],
+  "limit-hw3#8": [
+   "L_squeeze"
+  ],
+  "limit-hw3#9-I": [
+   "L_factor"
+  ],
+  "limit-hw3#9-II": [
+   "L_table"
+  ],
+  "limit-hw3#9-III": [
+   "L_graph"
+  ],
+  "limit-hw3#10": [
+   "L_graph"
+  ],
+  "continuity-inclass1#1": [
+   "L_direct"
+  ],
+  "continuity-inclass1#2": [
+   "L_direct"
+  ],
+  "continuity-inclass1#3": [
+   "L_graph"
+  ],
+  "continuity-inclass1#4": [
+   "L_cont"
+  ],
+  "continuity-inclass1#5": [
+   "L_factor",
+   "L_k0"
+  ],
+  "continuity-inclass1#6": [
+   "L_factor",
+   "L_k0"
+  ],
+  "continuity-inclass1#7": [
+   "L_lhop",
+   "L_cont"
+  ],
+  "continuity-inclass1#8": [
+   "L_sides",
+   "L_cont"
+  ],
+  "continuity-inclass1#9": [
+   "L_sides",
+   "L_cont"
+  ],
+  "continuity-inclass1#10": [
+   "L_trig",
+   "L_cont"
+  ],
+  "continuity-inclass1#11": [
+   "L_sides",
+   "L_cont"
+  ],
+  "continuity-inclass1#12": [
+   "L_cont"
+  ],
+  "continuity-inclass1#13": [
+   "L_cont"
+  ],
+  "continuity-inclass1#14": [
+   "L_sides",
+   "L_cont"
+  ],
+  "continuity-hw1#1": [
+   "L_graph"
+  ],
+  "continuity-hw1#2": [
+   "L_graph"
+  ],
+  "continuity-hw1#3": [
+   "L_sides",
+   "L_cont"
+  ],
+  "continuity-hw1#4": [
+   "L_cont"
+  ],
+  "continuity-hw1#5": [
+   "L_cont"
+  ],
+  "continuity-hw1#6": [
+   "L_sides",
+   "L_cont"
+  ],
+  "continuity-hw1#7": [
+   "L_cont"
+  ],
+  "continuity-hw1#8": [
+   "L_sides",
+   "L_cont"
+  ],
+  "continuity-hw1#9": [
+   "L_trig",
+   "L_cont"
+  ],
+  "continuity-hw1#10": [
+   "L_graph"
+  ],
+  "continuity-hw1#11": [
+   "L_sides",
+   "L_k0"
+  ],
+  "continuity-hw1#12": [
+   "L_laws"
+  ],
+  "continuity-hw1#13": [
+   "L_factor",
+   "L_k0"
+  ],
+  "continuity-hw1#14": [
+   "L_factor",
+   "L_k0"
+  ],
+  "continuity-hw1#15": [
+   "L_lhop",
+   "L_cont"
+  ],
+  "continuity-hw1#16": [
+   "L_sides",
+   "L_cont"
+  ],
+  "continuity-inclass3#16": [
+   "L_deriv"
+  ]
+ },
+ "unrouted": {
+  "continuity-inclass3#1": "IVT: existence argument, not a limit computation (out of scope)",
+  "continuity-inclass3#2": "IVT: existence argument, not a limit computation (out of scope)",
+  "continuity-inclass3#3": "IVT: existence argument, not a limit computation (out of scope)",
+  "continuity-inclass3#4": "belongs to the derivatives chart",
+  "continuity-inclass3#5": "belongs to the derivatives chart",
+  "continuity-inclass3#6": "belongs to the derivatives chart",
+  "continuity-inclass3#7": "belongs to the derivatives chart",
+  "continuity-inclass3#8": "belongs to the derivatives chart",
+  "continuity-inclass3#9": "belongs to the derivatives chart",
+  "continuity-inclass3#10": "belongs to the derivatives chart",
+  "continuity-inclass3#11": "belongs to the derivatives chart",
+  "continuity-inclass3#12": "belongs to the derivatives chart",
+  "continuity-inclass3#13": "belongs to the derivatives chart",
+  "continuity-inclass3#14": "belongs to the derivatives chart",
+  "continuity-inclass3#15": "continuity reasoning: which condition guarantees f(0) exists; no computation (out of scope)"
+ }
+}

@@ -1,0 +1,1591 @@
+{
+ "rows": [
+  {
+   "id": "site#constant:constant.basic.forms",
+   "skill": "constant",
+   "level": 1,
+   "role": "basic",
+   "expr": "f(x)=e^{5}",
+   "asks": "",
+   "route": [
+    "D14"
+   ]
+  },
+  {
+   "id": "site#constant:constant.basic.rational",
+   "skill": "constant",
+   "level": 1,
+   "role": "basic",
+   "expr": "f(x)=5+\\frac{2}{4}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#constant:constant.mix.power_sum",
+   "skill": "constant",
+   "level": 1,
+   "role": "mix",
+   "expr": "f(x)=5+5x^{4}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#power:power.basic.positive",
+   "skill": "power",
+   "level": 1,
+   "role": "basic",
+   "expr": "f(x)=2x^{6}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#power:power.basic.negative",
+   "skill": "power",
+   "level": 1,
+   "role": "basic",
+   "expr": "f(x)=3x^{-2}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#power:power.mix.polynomial_sum",
+   "skill": "power",
+   "level": 1,
+   "role": "mix",
+   "expr": "f(x)=3x^{5}+4x^{2}+2",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#power:power.mix.negative_sum",
+   "skill": "power",
+   "level": 1,
+   "role": "mix",
+   "expr": "f(x)=4x^{-3}+x",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sum:sum.basic.polynomial_linear",
+   "skill": "sum",
+   "level": 1,
+   "role": "basic",
+   "expr": "f(x)=4x^{2}+5x+3",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sum:sum.mix.square_root",
+   "skill": "sum",
+   "level": 1,
+   "role": "mix",
+   "expr": "f(x)=2\\sqrt{x}+6x^{3}",
+   "asks": "",
+   "route": [
+    "D9",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sum:sum.mix.fractional_root",
+   "skill": "sum",
+   "level": 1,
+   "role": "mix",
+   "expr": "f(x)=x^{-4}+8x^{\\frac{5}{3}}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#root:root.basic.square_root",
+   "skill": "root",
+   "level": 1,
+   "role": "basic",
+   "expr": "f(x)=5\\sqrt{x}",
+   "asks": "",
+   "route": [
+    "D9",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#root:root.basic.fractional_power",
+   "skill": "root",
+   "level": 1,
+   "role": "basic",
+   "expr": "f(x)=3x^{\\frac{2}{3}}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#root:root.mix.square_root_power",
+   "skill": "root",
+   "level": 1,
+   "role": "mix",
+   "expr": "f(x)=3\\sqrt{x}+4x^{4}",
+   "asks": "",
+   "route": [
+    "D9",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#exp:exp.basic.natural",
+   "skill": "exp",
+   "level": 2,
+   "role": "basic",
+   "expr": "f(x)=-5e^{x}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#exp:exp.basic.base",
+   "skill": "exp",
+   "level": 2,
+   "role": "basic",
+   "expr": "f(x)=4\\cdot 3^{x}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#exp:exp.mix.polynomial",
+   "skill": "exp",
+   "level": 2,
+   "role": "mix",
+   "expr": "f(x)=6e^{x}+3x^{2}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#exp:exp.mix.square_root",
+   "skill": "exp",
+   "level": 2,
+   "role": "mix",
+   "expr": "f(x)=4e^{x}+3\\sqrt{x}",
+   "asks": "",
+   "route": [
+    "D9",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#log:log.basic.natural",
+   "skill": "log",
+   "level": 2,
+   "role": "basic",
+   "expr": "f(x)=-2\\ln\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#log:log.basic.scaled",
+   "skill": "log",
+   "level": 2,
+   "role": "basic",
+   "expr": "f(x)=\\frac{-3\\ln\\left(x\\right)}{\\ln\\left(3\\right)}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#log:log.mix.polynomial",
+   "skill": "log",
+   "level": 2,
+   "role": "mix",
+   "expr": "f(x)=7\\ln\\left(x\\right)+2x^{5}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#log:log.mix.exponential",
+   "skill": "log",
+   "level": 2,
+   "role": "mix",
+   "expr": "f(x)=9\\ln\\left(x\\right)-3e^{x}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sin:sin.basic.scaled",
+   "skill": "sin",
+   "level": 2,
+   "role": "basic",
+   "expr": "f(x)=4\\sin\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sin:sin.basic.divided",
+   "skill": "sin",
+   "level": 2,
+   "role": "basic",
+   "expr": "f(x)=4\\sin\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sin:sin.mix.power_sum",
+   "skill": "sin",
+   "level": 2,
+   "role": "mix",
+   "expr": "f(x)=5\\sin\\left(x\\right)+6x^{2}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sin:sin.mix.function_sum",
+   "skill": "sin",
+   "level": 2,
+   "role": "mix",
+   "expr": "f(x)=\\sin\\left(x\\right)+3e^{x}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#cos:cos.basic.scaled",
+   "skill": "cos",
+   "level": 2,
+   "role": "basic",
+   "expr": "f(x)=2\\cos\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#cos:cos.basic.divided",
+   "skill": "cos",
+   "level": 2,
+   "role": "basic",
+   "expr": "f(x)=5\\cos\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#cos:cos.mix.power_sum",
+   "skill": "cos",
+   "level": 2,
+   "role": "mix",
+   "expr": "f(x)=8\\cos\\left(x\\right)+5x^{5}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#cos:cos.mix.function_sum",
+   "skill": "cos",
+   "level": 2,
+   "role": "mix",
+   "expr": "f(x)=4\\cos\\left(x\\right)+5e^{x}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#product:product.basic.power_function",
+   "skill": "product",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=x^{6}\\cdot \\cos\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D11",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#product:product.basic.function_pair",
+   "skill": "product",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=3\\cos\\left(x\\right)\\cdot \\sin\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D11",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#product:product.mix.quadratic_function",
+   "skill": "product",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=\\left(x^{2}+2\\right)\\cdot \\sin\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D11",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#product:product.mix.tangent_secant",
+   "skill": "product",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=2x^{2}\\cdot \\sec\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D11",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#quotient:quotient.basic.polynomial_linear",
+   "skill": "quotient",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=\\frac{x^{2}+4}{x+4}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#quotient:quotient.basic.reciprocal_power",
+   "skill": "quotient",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=\\frac{1}{x^{5}+5}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#quotient:quotient.mix.function_quadratic",
+   "skill": "quotient",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=\\frac{\\cos\\left(x\\right)}{x^{2}+7}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D14",
+    "D10"
+   ]
+  },
+  {
+   "id": "site#quotient:quotient.mix.product_linear",
+   "skill": "quotient",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=\\frac{x^{3}\\cdot \\cos\\left(x\\right)}{x+5}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D11",
+    "D14",
+    "D10"
+   ]
+  },
+  {
+   "id": "site#tan:tan.basic.scaled",
+   "skill": "tan",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=-4\\tan\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#tan:tan.basic.divided",
+   "skill": "tan",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=\\frac{5\\tan\\left(x\\right)}{2}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#tan:tan.mix.power_sum",
+   "skill": "tan",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=5\\tan\\left(x\\right)+9x^{3}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#tan:tan.mix.function_sum",
+   "skill": "tan",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=7\\tan\\left(x\\right)+e^{x}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#cot:cot.basic.scaled",
+   "skill": "cot",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=2\\cot\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#cot:cot.basic.divided",
+   "skill": "cot",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=\\frac{-\\cot\\left(x\\right)}{5}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#cot:cot.mix.power_sum",
+   "skill": "cot",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=5\\cot\\left(x\\right)+5x^{3}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#cot:cot.mix.function_sum",
+   "skill": "cot",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=3\\cot\\left(x\\right)+3e^{x}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sec:sec.basic.scaled",
+   "skill": "sec",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=5\\sec\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sec:sec.basic.divided",
+   "skill": "sec",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=\\frac{-5\\sec\\left(x\\right)}{5}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sec:sec.mix.power_sum",
+   "skill": "sec",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=3\\sec\\left(x\\right)+8x^{6}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#sec:sec.mix.function_sum",
+   "skill": "sec",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=8\\sec\\left(x\\right)+8e^{x}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#csc:csc.basic.scaled",
+   "skill": "csc",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=3\\csc\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#csc:csc.basic.divided",
+   "skill": "csc",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=\\frac{2\\csc\\left(x\\right)}{2}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#csc:csc.mix.power_sum",
+   "skill": "csc",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=2\\csc\\left(x\\right)+5x^{5}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#csc:csc.mix.function_sum",
+   "skill": "csc",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=\\csc\\left(x\\right)+9\\cos\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#combine:combine.basic.product_quotient",
+   "skill": "combine",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=\\frac{x^{2}\\cdot e^{x}}{x^{2}+2}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D11",
+    "D14",
+    "D10"
+   ]
+  },
+  {
+   "id": "site#combine:combine.basic.sum_of_rules",
+   "skill": "combine",
+   "level": 3,
+   "role": "basic",
+   "expr": "f(x)=4x^{2}\\cdot \\cos\\left(x\\right)+\\frac{\\ln\\left(x\\right)}{x^{5}}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D11",
+    "D14",
+    "D12"
+   ]
+  },
+  {
+   "id": "site#combine:combine.mix.trig_product",
+   "skill": "combine",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=x^{4}\\cdot \\sec\\left(x\\right)+\\frac{3}{x^{2}+3}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D11",
+    "D14",
+    "D12"
+   ]
+  },
+  {
+   "id": "site#combine:combine.mix.trig_quotient",
+   "skill": "combine",
+   "level": 3,
+   "role": "mix",
+   "expr": "f(x)=\\frac{x^{4}\\cdot e^{x}}{\\tan\\left(x\\right)}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D11",
+    "D14",
+    "D10"
+   ]
+  },
+  {
+   "id": "site#chain:chain.basic.power_linear",
+   "skill": "chain",
+   "level": 4,
+   "role": "basic",
+   "expr": "f(x)=\\left(5x+2\\right)^{2}",
+   "asks": "",
+   "route": [
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#chain:chain.basic.function_linear",
+   "skill": "chain",
+   "level": 4,
+   "role": "basic",
+   "expr": "f(x)=\\sin\\left(2x+1\\right)",
+   "asks": "",
+   "route": [
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#chain:chain.mix.function_power_sum",
+   "skill": "chain",
+   "level": 4,
+   "role": "mix",
+   "expr": "f(x)=\\cos\\left(x^{3}+5\\right)",
+   "asks": "",
+   "route": [
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#chain:chain.mix.square_root_quadratic",
+   "skill": "chain",
+   "level": 4,
+   "role": "mix",
+   "expr": "f(x)=\\sqrt{5x^{2}+4}",
+   "asks": "",
+   "route": [
+    "D9",
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#mixed:mixed.basic.product_chain",
+   "skill": "mixed",
+   "level": 4,
+   "role": "basic",
+   "expr": "f(x)=\\left(x^{2}+3\\right)\\cdot \\cos\\left(5x\\right)",
+   "asks": "",
+   "route": [
+    "D11",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#mixed:mixed.basic.power_times_composite",
+   "skill": "mixed",
+   "level": 4,
+   "role": "basic",
+   "expr": "f(x)=x^{5}\\cdot \\cos\\left(2x+3\\right)",
+   "asks": "",
+   "route": [
+    "D11",
+    "D14",
+    "D13",
+    "D10"
+   ]
+  },
+  {
+   "id": "site#mixed:mixed.mix.log_product",
+   "skill": "mixed",
+   "level": 4,
+   "role": "mix",
+   "expr": "f(x)=\\ln\\left(x^{2}+8\\right)\\cdot \\sin\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D11",
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#mixed:mixed.mix.sum_with_composite",
+   "skill": "mixed",
+   "level": 4,
+   "role": "mix",
+   "expr": "f(x)=7x^{4}+\\sin\\left(2x+2\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#implicit:implicit.basic.ellipse",
+   "skill": "implicit",
+   "level": 5,
+   "role": "basic",
+   "expr": "3x^{2}+y^{2}-30=0",
+   "asks": "find dy/dx implicitly",
+   "route": [
+    "D6",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#implicit:implicit.basic.hyperbola",
+   "skill": "implicit",
+   "level": 5,
+   "role": "basic",
+   "expr": "4y^{2}-x^{2}-31=0",
+   "asks": "find dy/dx implicitly",
+   "route": [
+    "D6",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#implicit:implicit.mix.sine_curve",
+   "skill": "implicit",
+   "level": 5,
+   "role": "mix",
+   "expr": "x^{2}+7\\sin\\left(y\\right)-8=0",
+   "asks": "find dy/dx implicitly",
+   "route": [
+    "D6",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#implicit:implicit.mix.exponential_curve",
+   "skill": "implicit",
+   "level": 5,
+   "role": "mix",
+   "expr": "e^{y}+x^{2}-21=0",
+   "asks": "find dy/dx implicitly",
+   "route": [
+    "D6",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#inverse:inverse.basic.linear",
+   "skill": "inverse",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=x+4,\\quad f(1)=5.\\quad (f^{-1})'(5)=?",
+   "asks": "find (f^-1)' at a given value",
+   "route": [
+    "D7",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#inverse:inverse.basic.cubic",
+   "skill": "inverse",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=x^{3}+3x+2,\\quad f(1)=6.\\quad (f^{-1})'(6)=?",
+   "asks": "find (f^-1)' at a given value",
+   "route": [
+    "D7",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#inverse:inverse.mix.linear_exponential",
+   "skill": "inverse",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=8x+9e^{x},\\quad f(0)=9.\\quad (f^{-1})'(9)=?",
+   "asks": "find (f^-1)' at a given value",
+   "route": [
+    "D7",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#inverse:inverse.mix.cubic_sine",
+   "skill": "inverse",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=x^{3}+6x+3\\sin\\left(x\\right),\\quad f(0)=0.\\quad (f^{-1})'(0)=?",
+   "asks": "find (f^-1)' at a given value",
+   "route": [
+    "D7",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#asin:asin.basic.scaled",
+   "skill": "asin",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=2\\arcsin\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#asin:asin.basic.divided_value",
+   "skill": "asin",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=\\arcsin\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D14"
+   ]
+  },
+  {
+   "id": "site#asin:asin.mix.power_sum",
+   "skill": "asin",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=7\\arcsin\\left(x\\right)+3x^{5}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#asin:asin.mix.square_root",
+   "skill": "asin",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=3\\arcsin\\left(x\\right)+7\\sqrt{x}",
+   "asks": "",
+   "route": [
+    "D9",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#acos:acos.basic.scaled",
+   "skill": "acos",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=-\\arccos\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#acos:acos.basic.divided_value",
+   "skill": "acos",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=-\\arccos\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#acos:acos.mix.power_sum",
+   "skill": "acos",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=2\\arccos\\left(x\\right)+3x^{5}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#acos:acos.mix.square_root",
+   "skill": "acos",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=7\\arccos\\left(x\\right)+2\\sqrt{x}",
+   "asks": "",
+   "route": [
+    "D9",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#atan:atan.basic.scaled",
+   "skill": "atan",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=-\\arctan\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#atan:atan.basic.divided_value",
+   "skill": "atan",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=\\frac{-4\\arctan\\left(x\\right)}{3}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#atan:atan.mix.power_sum",
+   "skill": "atan",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=8\\arctan\\left(x\\right)+4x^{6}",
+   "asks": "",
+   "route": [
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#atan:atan.mix.square_root",
+   "skill": "atan",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=4\\arctan\\left(x\\right)+7\\sqrt{x}",
+   "asks": "",
+   "route": [
+    "D9",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#higher:higher.basic.second_polynomial",
+   "skill": "higher",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=x^{3}+4x^{2}",
+   "asks": "find the second derivative",
+   "route": [
+    "D8",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#higher:higher.basic.third_power",
+   "skill": "higher",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=4x^{4}",
+   "asks": "find the third derivative",
+   "route": [
+    "D8",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#higher:higher.mix.third_chain",
+   "skill": "higher",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=9\\cos\\left(x\\right)",
+   "asks": "find the third derivative",
+   "route": [
+    "D8",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#higher:higher.mix.second_product",
+   "skill": "higher",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=x^{5}\\cdot \\cos\\left(x\\right)",
+   "asks": "find the second derivative",
+   "route": [
+    "D8",
+    "D11",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#nested:nested.basic.function_quadratic",
+   "skill": "nested",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=\\cos\\left(\\left(2x+5\\right)^{2}\\right)",
+   "asks": "",
+   "route": [
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#nested:nested.basic.quotient_chain",
+   "skill": "nested",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=\\frac{\\cos\\left(2x+1\\right)}{x^{2}+3}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#nested:nested.basic.function_pair",
+   "skill": "nested",
+   "level": 5,
+   "role": "basic",
+   "expr": "f(x)=\\cos\\left(\\sin\\left(2x+4\\right)\\right)",
+   "asks": "",
+   "route": [
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#nested:nested.mix.function_power_sum",
+   "skill": "nested",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=\\sin\\left(e^{x^{2}+7}\\right)",
+   "asks": "",
+   "route": [
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#nested:nested.mix.quotient_power",
+   "skill": "nested",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=\\frac{x^{6}\\cdot \\cos\\left(x+3\\right)}{x+6}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D11",
+    "D14",
+    "D13",
+    "D10"
+   ]
+  },
+  {
+   "id": "site#nested:nested.mix.inverse_trig_chain",
+   "skill": "nested",
+   "level": 5,
+   "role": "mix",
+   "expr": "f(x)=\\arccos\\left(2x^{4}\\right)",
+   "asks": "",
+   "route": [
+    "D13",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#abstract:abstract.basic.inner",
+   "skill": "abstract",
+   "level": 5,
+   "role": "basic",
+   "expr": "h(x)=f\\left(x^{4}\\right)",
+   "asks": "",
+   "route": [
+    "D13",
+    "D14",
+    "D15"
+   ]
+  },
+  {
+   "id": "site#abstract:abstract.basic.outer",
+   "skill": "abstract",
+   "level": 5,
+   "role": "basic",
+   "expr": "h(x)=e^{f\\left(x\\right)}",
+   "asks": "",
+   "route": [
+    "D13",
+    "D15",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#abstract:abstract.mix.product",
+   "skill": "abstract",
+   "level": 5,
+   "role": "mix",
+   "expr": "h(x)=e^{x}\\cdot f\\left(x\\right)",
+   "asks": "",
+   "route": [
+    "D11",
+    "D14",
+    "D15"
+   ]
+  },
+  {
+   "id": "site#abstract:abstract.mix.quotient",
+   "skill": "abstract",
+   "level": 5,
+   "role": "mix",
+   "expr": "h(x)=\\frac{f\\left(x\\right)}{x^{4}}",
+   "asks": "",
+   "route": [
+    "D12",
+    "D15",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#abstract:abstract.mix.composition",
+   "skill": "abstract",
+   "level": 5,
+   "role": "mix",
+   "expr": "h(x)=f\\left(5g\\left(x\\right)\\right)",
+   "asks": "",
+   "route": [
+    "D13",
+    "D10",
+    "D15"
+   ]
+  },
+  {
+   "id": "site#parametric:parametric.basic.linear_slope",
+   "skill": "parametric",
+   "level": 6,
+   "role": "basic",
+   "expr": "x(t)=5t+4,\\quad y(t)=t^{2}",
+   "asks": "find dy/dx in terms of t",
+   "route": [
+    "D19",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#parametric:parametric.basic.power_second",
+   "skill": "parametric",
+   "level": 6,
+   "role": "basic",
+   "expr": "x(t)=3t^{2},\\quad y(t)=t^{4}",
+   "asks": "find d2y/dx2 in terms of t",
+   "route": [
+    "D19",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#parametric:parametric.mix.exponential_product",
+   "skill": "parametric",
+   "level": 6,
+   "role": "mix",
+   "expr": "x(t)=e^{t},\\quad y(t)=4t\\cdot e^{t}",
+   "asks": "find dy/dx in terms of t",
+   "route": [
+    "D19",
+    "D14",
+    "D10",
+    "D11"
+   ]
+  },
+  {
+   "id": "site#parametric:parametric.mix.linear_chain",
+   "skill": "parametric",
+   "level": 6,
+   "role": "mix",
+   "expr": "x(t)=9t+1,\\quad y(t)=\\sin\\left(5t\\right)",
+   "asks": "find dy/dx in terms of t",
+   "route": [
+    "D19",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#vector:vector.basic.power_function",
+   "skill": "vector",
+   "level": 6,
+   "role": "basic",
+   "expr": "\\mathbf{r}(t)=\\langle t^{6},5\\sin\\left(t\\right)\\rangle",
+   "asks": "find r'(t) by components",
+   "route": [
+    "D19",
+    "D14",
+    "D10"
+   ]
+  },
+  {
+   "id": "site#vector:vector.basic.polynomial_exponential",
+   "skill": "vector",
+   "level": 6,
+   "role": "basic",
+   "expr": "\\mathbf{r}(t)=\\langle 5t^{4}+2,e^{t}\\rangle",
+   "asks": "find r'(t) by components",
+   "route": [
+    "D19",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#vector:vector.mix.product_chain",
+   "skill": "vector",
+   "level": 6,
+   "role": "mix",
+   "expr": "\\mathbf{r}(t)=\\langle \\left(t^{2}+2\\right)\\cdot e^{t},\\cos\\left(t^{2}\\right)\\rangle",
+   "asks": "find r'(t) by components",
+   "route": [
+    "D19",
+    "D11",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#vector:vector.mix.log_product",
+   "skill": "vector",
+   "level": 6,
+   "role": "mix",
+   "expr": "\\mathbf{r}(t)=\\langle \\ln\\left(t^{2}+5\\right),t\\cdot e^{t}\\rangle",
+   "asks": "find r'(t) by components",
+   "route": [
+    "D19",
+    "D13",
+    "D10",
+    "D14",
+    "D11"
+   ]
+  },
+  {
+   "id": "site#polar:polar.basic.sine_radius",
+   "skill": "polar",
+   "level": 6,
+   "role": "basic",
+   "expr": "r(\\theta)=4+5\\sin\\left(\\theta\\right)",
+   "asks": "find dy/dx in terms of theta",
+   "route": [
+    "D20",
+    "D19",
+    "D11",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#polar:polar.basic.cosine_radius",
+   "skill": "polar",
+   "level": 6,
+   "role": "basic",
+   "expr": "r(\\theta)=1+3\\cos\\left(\\theta\\right)",
+   "asks": "find dy/dx in terms of theta",
+   "route": [
+    "D20",
+    "D19",
+    "D11",
+    "D10",
+    "D14"
+   ]
+  },
+  {
+   "id": "site#polar:polar.mix.sine_frequency",
+   "skill": "polar",
+   "level": 6,
+   "role": "mix",
+   "expr": "r(\\theta)=2+\\sin\\left(2\\theta\\right)",
+   "asks": "find dy/dx in terms of theta",
+   "route": [
+    "D20",
+    "D19",
+    "D11",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  },
+  {
+   "id": "site#polar:polar.mix.cosine_frequency",
+   "skill": "polar",
+   "level": 6,
+   "role": "mix",
+   "expr": "r(\\theta)=9+8\\cos\\left(2\\theta\\right)",
+   "asks": "find dy/dx in terms of theta",
+   "route": [
+    "D20",
+    "D19",
+    "D11",
+    "D10",
+    "D14",
+    "D13"
+   ]
+  }
+ ],
+ "problems": [],
+ "by_skill": {
+  "constant": [
+   "D10",
+   "D14"
+  ],
+  "power": [
+   "D10",
+   "D14"
+  ],
+  "sum": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "root": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "exp": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "log": [
+   "D10",
+   "D14"
+  ],
+  "sin": [
+   "D10",
+   "D14"
+  ],
+  "cos": [
+   "D10",
+   "D14"
+  ],
+  "product": [
+   "D10",
+   "D11",
+   "D14"
+  ],
+  "quotient": [
+   "D10",
+   "D11",
+   "D12",
+   "D14"
+  ],
+  "tan": [
+   "D10",
+   "D14"
+  ],
+  "cot": [
+   "D10",
+   "D14"
+  ],
+  "sec": [
+   "D10",
+   "D14"
+  ],
+  "csc": [
+   "D10",
+   "D14"
+  ],
+  "combine": [
+   "D10",
+   "D11",
+   "D12",
+   "D14"
+  ],
+  "chain": [
+   "D9",
+   "D10",
+   "D13",
+   "D14"
+  ],
+  "mixed": [
+   "D10",
+   "D11",
+   "D13",
+   "D14"
+  ],
+  "implicit": [
+   "D6",
+   "D10",
+   "D13",
+   "D14"
+  ],
+  "inverse": [
+   "D7",
+   "D10",
+   "D14"
+  ],
+  "asin": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "acos": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "atan": [
+   "D9",
+   "D10",
+   "D14"
+  ],
+  "higher": [
+   "D8",
+   "D10",
+   "D11",
+   "D14"
+  ],
+  "nested": [
+   "D10",
+   "D11",
+   "D12",
+   "D13",
+   "D14"
+  ],
+  "abstract": [
+   "D10",
+   "D11",
+   "D12",
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "parametric": [
+   "D10",
+   "D11",
+   "D13",
+   "D14",
+   "D19"
+  ],
+  "vector": [
+   "D10",
+   "D11",
+   "D13",
+   "D14",
+   "D19"
+  ],
+  "polar": [
+   "D10",
+   "D11",
+   "D13",
+   "D14",
+   "D19",
+   "D20"
+  ]
+ }
+}

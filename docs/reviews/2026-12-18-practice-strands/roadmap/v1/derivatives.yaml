@@ -1,0 +1,280 @@
+chart: derivatives
+root: D1
+nodes:
+  # ---------- entry: which kind of problem ----------
+  - id: D1
+    kind: question
+    en: "What does the problem give you? Check in this order."
+    zh: "入口：先看题目给的是什么形式（按顺序检查），大多数题走最后一支。"
+    given: any
+    branches:
+      - when: "An equation in x and y that is not y = (x only)"
+        when_zh: "x、y 混在一个方程里，不是 y = 只含 x 的式子（含 y 两边都有）"
+        to: D6
+      - when: "A lim of a difference quotient, d/dx of an integral, or a table of f only"
+        when_zh: "有差商的极限、对积分求导，或只给 f 的数值表要估 f′"
+        to: D4
+      - when: "x and y given in t, a vector in t, or r given in theta (BC)"
+        when_zh: "参数方程、向量函数或极坐标（BC）"
+        to: D5
+      - when: "Asks for f'', d2y/dx2, a higher derivative, or the rate of change of f'"
+        when_zh: "求二阶或更高阶导数（含“f′ 的变化率”）"
+        to: D8
+      - when: "One function of x: a formula, a letter f, or an inverse f^-1"
+        when_zh: "一个关于 x 的函数：具体式子、抽象函数字母或反函数"
+        to: D2
+
+  # ---------- the teacher's root idea: outermost structure ----------
+  - id: D2
+    kind: question
+    en: "Take this piece. What is the last operation at a number?"
+    zh: "老师的核心思路：对当前这一块，代入一个数计算时最后一步做什么，就是最外层结构。每一层都回到这里。改写检查放在第一支，每一层都查一次。"
+    given: any
+    branches:
+      - when: "Not in power form yet: a root, c/(...)^n with n >= 2, only x-powers in brackets or over one x-term, ln of a product, quotient or power"
+        when_zh: "还没写成幂：根号、常数除以（…）ⁿ（n≥2）、只含 x 的幂但有括号要展开或分母是单项、ln 里是积商幂"
+        to: D9
+      - when: "Last step is + or -, or a constant times the rest"
+        when_zh: "最后一步是加减，或常数乘整体"
+        to: D10
+      - when: "Last step is x (times) of two pieces that both contain x"
+        when_zh: "最后一步是两个都含 x 的部分相乘"
+        to: D11
+      - when: "Last step is a division with x in the denominator"
+        when_zh: "最后一步是除法，分母含 x"
+        to: D12
+      - when: "Last step is a function (power, sin, e, ln, f ...) of an inside that is not plain x"
+        when_zh: "最后一步是一个函数（幂、三角、指数、对数、抽象 f）作用在不是单个 x 的内层上"
+        to: D13
+      - when: "One function of plain x"
+        when_zh: "单个函数作用在 x 本身上"
+        to: D3
+
+  - id: D3
+    kind: question
+    en: "Which single function of x is it?"
+    zh: "最底层：只剩一个作用在 x 上的函数，按类型查公式、查表或用反函数。"
+    given: any
+    branches:
+      - when: "An inverse: f^-1, g^-1, or 'the inverse of f'"
+        when_zh: "反函数 f⁻¹、g⁻¹ 或“f 的反函数”"
+        to: D7
+      - when: "A table formula (c, x^n, trig, e^x, a^x, ln x, log_a x, arcsin, arccos, arctan) or a letter whose formula is given"
+        when_zh: "公式表里的函数，或题目给了式子的字母函数"
+        to: D14
+      - when: "A letter f, g, h known only by a table, a graph, values, or a given f'"
+        when_zh: "只给表格、图像、数值或 f′ 式子的抽象函数"
+        to: D15
+
+  - id: D4
+    kind: question
+    en: "Which special form is it?"
+    zh: "不是直接求导的三种形式。"
+    given: any
+    branches:
+      - when: "lim h->0 of [f(a+h)-f(a)]/h, or lim x->a of [f(x)-f(a)]/(x-a)"
+        when_zh: "导数定义形式的极限"
+        to: D16
+      - when: "d/dx of an integral with x in a limit of integration"
+        when_zh: "对变上限积分求导"
+        to: D17
+      - when: "Only a table of f values; asked to estimate f'"
+        when_zh: "只有 f 的数值表，要估计 f′"
+        to: D18
+
+  - id: D5
+    kind: question
+    en: "Parametric, vector, or polar?"
+    zh: "BC 的三种形式（CED 9.1–9.2, 9.4, 9.7）。"
+    given: formula
+    branches:
+      - when: "x(t) and y(t), or a vector <x(t), y(t)>"
+        when_zh: "参数方程或向量函数"
+        to: D19
+      - when: "r is given in theta"
+        when_zh: "极坐标 r = f(θ)"
+        to: D20
+
+  # ---------- leaves: entry forms ----------
+  - id: D6
+    kind: leaf
+    en: "Differentiate both sides; each y-piece gets dy/dx. Solve for dy/dx."
+    zh: "隐函数求导：两边对 x 求导，含 y 的项乘 dy/dx，再解出 dy/dx。每一项回到 D2。"
+    given: formula
+    technique: implicit
+    example: "x^2+y^2=25 \\Rightarrow \\frac{dy}{dx}=-\\frac{x}{y}"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  - id: D7
+    kind: leaf
+    en: "Find a with f(a) = the given value. Then (f^-1)'(value) = 1/f'(a)."
+    zh: "反函数求导：先反查 f(a)=给定值得到 a（不是先求导），再取 1/f′(a)。f′(a) 回到 D2 求。"
+    given: any
+    technique: inverse-function-value
+    example: "f(x)=x^3+x:\\ (f^{-1})'(2)=\\frac{1}{f'(1)}=\\frac14"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: number
+
+  - id: D8
+    kind: leaf
+    en: "Find the first derivative, then differentiate that result from the start."
+    zh: "高阶导数：先求一阶导，把结果当新函数再从 D2 开始。"
+    given: any
+    technique: higher-order
+    example: "y=x^4 \\Rightarrow y''=12x^2"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  # ---------- leaves: structure layers ----------
+  - id: D9
+    kind: leaf
+    en: "Rewrite first: roots as powers, expand or split, use log laws."
+    zh: "先改写：根号写成分数幂、c/(…)ⁿ 写成负幂、展开或逐项相除、用对数法则拆开，再回到 D2。"
+    given: any
+    technique: rewrite-first
+    example: "\\sqrt{x}+\\frac{3}{x^2}=x^{1/2}+3x^{-2} \\Rightarrow \\frac{1}{2}x^{-1/2}-6x^{-3}"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  - id: D10
+    kind: leaf
+    en: "Differentiate each term; keep constant factors. Each term goes back."
+    zh: "和差与常数倍：逐项求导，常数保留；每一项回到 D2。"
+    given: any
+    technique: sum-constant-multiple
+    example: "3x^4-5\\sin x \\Rightarrow 12x^3-5\\cos x"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  - id: D11
+    kind: leaf
+    en: "Product rule: (uv)' = u'v + uv'. Each factor goes back."
+    zh: "乘积法则；每个因子回到 D2。"
+    given: any
+    technique: product
+    example: "x^2e^x \\Rightarrow 2xe^x+x^2e^x"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  - id: D12
+    kind: leaf
+    en: "Quotient rule: (u/v)' = (u'v - uv')/v^2. Top and bottom go back."
+    zh: "商法则；分子分母各自回到 D2。"
+    given: any
+    technique: quotient
+    example: "\\frac{\\sin x}{x^2+1} \\Rightarrow \\frac{(x^2+1)\\cos x-2x\\sin x}{(x^2+1)^2}"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  - id: D13
+    kind: leaf
+    en: "Chain rule: outer derivative at the same inside, times inside's derivative."
+    zh: "链式法则：外层导数（内层原样保留）乘内层导数；外层查 D3，内层回到 D2。"
+    given: any
+    technique: chain
+    example: "\\sin(x^2) \\Rightarrow 2x\\cos(x^2)"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  # ---------- leaves: bottom of each layer ----------
+  - id: D14
+    kind: leaf
+    en: "Write the table formula."
+    zh: "查公式表（老师说的“最后都用公式解决”）。"
+    given: formula
+    technique: table-formula
+    example: "\\ln x \\Rightarrow \\frac{1}{x}"
+    then: done
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  - id: D15
+    kind: leaf
+    en: "Write f'(inside); read f and f' at that input from the table."
+    zh: "抽象函数层：结构判断不变，最后一步不是公式而是查值：写 f′(内层)，代入点后从表、图或给定的 f′ 读值。"
+    given: abstract
+    technique: value-lookup
+    example: "\\text{table: } f'(2)=5 \\Rightarrow h(x)=f(x),\\ h'(2)=5"
+    then: done
+    ap: AB
+    beyond_ap: false
+    answer_type: value-from-table
+
+  # ---------- leaves: special forms ----------
+  - id: D16
+    kind: leaf
+    en: "This limit is f'(a). Name f and a; at a jump, compare both sides."
+    zh: "导数定义形式的极限：认出它就是 f′(a)，找出 f 和 a；在间断点或尖点要比较左右两侧。f′(a) 回到 D2。"
+    given: any
+    technique: limit-is-derivative
+    example: "\\lim_{h\\to0}\\frac{(2+h)^3-8}{h}=f'(2)\\text{ for }f(x)=x^3,\\ =12"
+    then: D2
+    ap: AB
+    beyond_ap: false
+    answer_type: number
+
+  - id: D17
+    kind: leaf
+    en: "Derivative of an integral: use the integrals chart (FTC)."
+    zh: "对积分求导：交给积分路线图（微积分基本定理），这里不展开。"
+    given: any
+    technique: ftc-derivative
+    example: "\\frac{d}{dx}\\int_1^{x^2}\\sin t\\,dt=2x\\sin(x^2)"
+    then: done
+    ap: AB
+    beyond_ap: false
+    answer_type: expression
+
+  - id: D18
+    kind: leaf
+    en: "Estimate f' by the slope between the two nearest table points."
+    zh: "只有数值表：用最近两点的斜率估计 f′（跨过间断点的两点不能用）。"
+    given: abstract
+    technique: estimate-from-table
+    example: "f(1)=4,\\ f(3)=10 \\Rightarrow f'(2)\\approx\\frac{10-4}{3-1}=3"
+    then: done
+    ap: AB
+    beyond_ap: false
+    answer_type: number
+
+  - id: D19
+    kind: leaf
+    en: "dy/dx = (dy/dt)/(dx/dt); for a vector, differentiate each component."
+    zh: "参数方程 dy/dx = (dy/dt)/(dx/dt)；向量函数逐分量求导；二阶导再除以 dx/dt。各分量回到 D2。"
+    given: formula
+    technique: parametric-vector
+    example: "x=t^2,\\ y=t^3 \\Rightarrow \\frac{dy}{dx}=\\frac{3t^2}{2t}=\\frac{3t}{2}"
+    then: D2
+    ap: BC
+    beyond_ap: false
+    answer_type: expression
+
+  - id: D20
+    kind: leaf
+    en: "Write x = r cos(theta), y = r sin(theta); then treat as parametric."
+    zh: "极坐标：先写 x = r cosθ, y = r sinθ，再按参数方程处理。"
+    given: formula
+    technique: polar
+    example: "r=\\theta \\Rightarrow \\frac{dy}{dx}=\\frac{\\sin\\theta+\\theta\\cos\\theta}{\\cos\\theta-\\theta\\sin\\theta}"
+    then: D19
+    ap: BC
+    beyond_ap: false
+    answer_type: expression

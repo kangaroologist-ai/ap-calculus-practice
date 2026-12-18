@@ -1,0 +1,54 @@
+flowchart LR
+  L0{{"代入 x=a<br>（x→±∞：让 x 变大）"}}:::q
+  LA{{"给了什么？"}}:::q
+  L0 -->|"没有表达式"| LA
+  L_deriv["这个极限是 f′(a)"]:::leaf
+  LA -->|"f 的差商"| L_deriv
+  L_lhop["洛必达：f′/g′ ↻"]:::leaf
+  LA -->|"0/0，给了 f′、g′"| L_lhop
+  L_squeeze["夹逼"]:::leaf
+  LA -->|"g ≤ f ≤ h"| L_squeeze
+  L_laws["极限运算法则 ↻"]:::abs
+  LA -->|"f、g 的组合"| L_laws
+  L_graph["读图：两侧走向 a"]:::abs
+  LA -->|"一张图"| L_graph
+  L_table["读表：看两侧趋势"]:::abs
+  LA -->|"一张表"| L_table
+  L_sides["两侧各用自己那段代入 ↻"]:::leaf
+  L0 -->|"分段，或含 |x−a|"| L_sides
+  LN{{"题目问什么？"}}:::q
+  L0 -->|"一个数"| LN
+  L_cont["连续：极限 = f(a)，解常数"]:::leaf
+  LN -->|"问连续或求常数"| L_cont
+  L_direct["这个数就是极限"]:::leaf
+  LN -->|"只问极限"| L_direct
+  L_k0["±∞：两侧定号 ↻"]:::leaf
+  L0 -->|"非零数 / 0"| L_k0
+  L00{{"0/0：式子里有什么？"}}:::q
+  L0 -->|"0/0"| L00
+  L_deriv_2["这个极限是 f′(a)"]:::leaf
+  L00 -->|"差商形式"| L_deriv_2
+  L_trig["凑 sin u / u"]:::leaf
+  L00 -->|"sin u、1−cos u（u→0）"| L_trig
+  L_conj["乘共轭，约分 ↻"]:::leaf
+  L00 -->|"有根号"| L_conj
+  L_factor["通分、分解、约分 ↻"]:::leaf
+  L00 -->|"只有多项式和分式"| L_factor
+  L_lhop_2["洛必达：f′/g′ ↻"]:::leaf
+  L00 -->|"其他，或卡住"| L_lhop_2
+  LX{{"哪种形式？"}}:::q
+  L0 -->|"出现 ∞ 或没有值"| LX
+  L_inf["同除增长最快的项 ↻"]:::leaf
+  LX -->|"∞/∞"| L_inf
+  L_squeeze_2["夹逼"]:::leaf
+  LX -->|"振荡 × 趋于 0 的量"| L_squeeze_2
+  L_dne["振荡：不存在"]:::leaf
+  LX -->|"振荡没有被压住"| L_dne
+  L_sum["黎曼和 → 定积分"]:::leaf
+  LX -->|"n 项求和，n→∞"| L_sum
+  L_known["用已知的端点行为"]:::leaf
+  LX -->|"其他确定型"| L_known
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef leaf fill:#eaf5ef,stroke:#1d8a63,color:#1c1c1a;
+  classDef abs fill:#f7ecf4,stroke:#8a3d7c,color:#1c1c1a;
+  classDef side fill:#fff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
