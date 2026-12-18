@@ -1,6 +1,6 @@
 ---
 task: 2026-12-18-practice-strands
-phase: spec           # v2 charts approved in form (G17), walked with every item; phase 1 Spec (S2, S4 rewritten for the loop form) waits for the owner's go-ahead
+phase: implement      # phase 1 (1.5.0): go-ahead G19 on 2026-12-18
 # phase values: grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (whole site: curriculum, question types, progress) + the teaching roadmap
 branch: docs/practice-strands (documents only so far; cut from main at 7b971bf)
@@ -89,6 +89,7 @@ Size class: large - four strands, new question and answer types, a progress form
 | G16 | Did the lead read G11 correctly (typed-answer items in every strand, no choice item)? | Yes, no choice items / typed items first, ask again at the integrals phase | "对，不要选择题" | 2026-12-18 |
 | G17 | Are the v2 charts (one yes/no at a time, one step, back to the top, every path ends at the formula) the flowchart the owner meant? | Yes, finish in this form / right direction, details to change / not yet | "是，按这个形式定稿" | 2026-12-18 |
 | G18 | Order of the questions in the integrals loop? | Substitution fits, then fraction, then parts / the three-question card as taught | "先是先看分式情况，然后能积分的因子部分积分" - lead's reading: after "table" and "sum", ask "a polynomial fraction" first (rewrite it); then put the factor you can integrate into d(□), and ask whether the rest is a table function of □ (substitution), else swap (parts) | 2026-12-18 |
+| G19 | May the phase 1 Spec (S1 to S7, with S2 and S4 rewritten for the loop form) be implemented? | Agree and start / change a chart or the English wording first / change the Spec first / stop here | "同意，开始实现" | 2026-12-18 |
 
 Lead's reading of G15 (2026-12-18): v1.2 is a classification tree (one decision fans out into up to six
 classes). The owner wants a procedure: a loop of small yes-or-no decisions, each followed by one step
