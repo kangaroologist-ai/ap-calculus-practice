@@ -90,11 +90,11 @@ Size class: large - four strands, new question and answer types, a progress form
 | G17 | Are the v2 charts (one yes/no at a time, one step, back to the top, every path ends at the formula) the flowchart the owner meant? | Yes, finish in this form / right direction, details to change / not yet | "是，按这个形式定稿" | 2026-12-18 |
 | G18 | Order of the questions in the integrals loop? | Substitution fits, then fraction, then parts / the three-question card as taught | "先是先看分式情况，然后能积分的因子部分积分" - lead's reading: after "table" and "sum", ask "a polynomial fraction" first (rewrite it); then put the factor you can integrate into d(□), and ask whether the rest is a table function of □ (substitution), else swap (parts) | 2026-12-18 |
 | G19 | May the phase 1 Spec (S1 to S7, with S2 and S4 rewritten for the loop form) be implemented? | Agree and start / change a chart or the English wording first / change the Spec first / stop here | "同意，开始实现" | 2026-12-18 |
-| G20 | Where does the Roadmap button sit on the practice card? (S3 says beside the hint button, hidden with that row when the phone keyboard is open. Found in review: on a phone the keyboard is usually open, so the button cannot be reached; with the keyboard closed it pushes Skip to a second row at 390 px and narrower, which includes 375 px iPhones.) | At the right of the question title (always reachable, same place on every width) / keep it beside the hint button / also in the keyboard's top bar | open - asked with the phase 1 report | |
-| G21 | On a phone, where is the "handle these first" list of a chart? (S2.2: under the chart) | Above the chart, folded / under the chart as now | open - asked with the phase 1 report | |
-| G22 | May the lead download the Playwright 1.63 browser builds (Chromium, Firefox, WebKit; from Playwright's own download server) to run the end-to-end tests in all three browsers and `npm run design:capture`? | Yes / no, release on the Chrome runs | open - asked with the phase 1 report | |
-| G23 | The GitHub repository `kangaroologist-ai/ap-calculus-practice` is PUBLIC (`gh repo view`; the README says private). The documents branch holds `inventory/*.json` with expressions and short descriptions of AP Classroom items. Push? | Move the inventory files out of the repository, then push / push as it is / do not push | open - asked with the phase 1 report | |
-| G24 | Way to the release (AGENTS.md: an iPhone check comes before a release that touches touch handling) | A Cloudflare preview deployment for the owner's iPhone check, then release / release now / wait | open - asked with the phase 1 report | |
+| G20 | Where does the Roadmap button sit on the practice card? (S3 says beside the hint button, hidden with that row when the phone keyboard is open. Found in review: on a phone the keyboard is usually open, so the button cannot be reached; with the keyboard closed it pushes Skip to a second row at 390 px and narrower, which includes 375 px iPhones.) | At the right of the question title (always reachable, same place on every width) / keep it beside the hint button / also in the keyboard's top bar | "题目标题的右边" | 2026-12-18 |
+| G21 | On a phone, where is the "handle these first" list of a chart? (S2.2: under the chart) | Above the chart, folded / under the chart as now | "图的下面" | 2026-12-18 |
+| G22 | May the lead download the Playwright 1.63 browser builds (Chromium, Firefox, WebKit; from Playwright's own download server) to run the end-to-end tests in all three browsers and `npm run design:capture`? | Yes / no, release on the Chrome runs | "可以下载" | 2026-12-18 |
+| G23 | The GitHub repository `kangaroologist-ai/ap-calculus-practice` is PUBLIC (`gh repo view`; the README says private). The documents branch holds `inventory/*.json` with expressions and short descriptions of AP Classroom items. Push? | Move the inventory files out of the repository, then push / push as it is / do not push | "原样推送" | 2026-12-18 |
+| G24 | Way to the release (AGENTS.md: an iPhone check comes before a release that touches touch handling) | A Cloudflare preview deployment for the owner's iPhone check, then release / release now / wait | "先发预览版给我在 iPhone 上检查" | 2026-12-18 |
 
 Lead's reading of G15 (2026-12-18): v1.2 is a classification tree (one decision fans out into up to six
 classes). The owner wants a procedure: a loop of small yes-or-no decisions, each followed by one step
@@ -167,15 +167,19 @@ Grill round and its own change list in this document.
   anchors work, no sideways scroll at 390 px; design captures of the page in light and dark at
   1280 px and 390 px; `rg -n "mermaid" package.json src` finds nothing. *From:* G10, G13, G15, G17;
   `docs/research/practice-strands-site.md` (2,571,900 bytes for the Mermaid library)
-- **S3 → F12 (new)** While a question is shown, a quiet "Roadmap" button beside the hint button opens
-  the Derivatives chart in a dialog: the same chart and detail panel as on the page, with a link
-  "All roadmaps" to the page. The dialog follows the dialog rules (focus on the title, Esc closes,
-  opening it hides the keyboard and cancels the auto-advance countdown). Opening it is not a hint: it
-  writes nothing to progress, the next correct answer still counts as independent, and the three hint
-  steps are unchanged. The chart does not mark the current question's path. On a phone with the math
-  keyboard open the button is hidden with the rest of that button row. *Accept:* end-to-end tests:
-  the dialog opens and closes by button and by Esc; after opening it, a correct first answer adds one
-  to the streak; the hint button still reads "Need a hint?". *From:* G12
+- **S3 → F12 (new)** (position changed 2026-12-18 by G20) While a question is shown, a quiet
+  "Roadmap" button at the right of the question title opens the Derivatives chart in a dialog: the
+  same chart and detail panel as on the page, with a link "All roadmaps" to the page. The button
+  is in the same place at every width and stays reachable when the phone's math keyboard is open;
+  at 700 px and narrower it shows its icon only (the word is its accessible name). The dialog
+  follows the dialog rules (focus on the title, Esc closes, opening it hides the keyboard and
+  cancels the auto-advance countdown). Opening it is not a hint: it writes nothing to progress, the
+  next correct answer still counts as independent, and the three hint steps are unchanged. The
+  chart does not mark the current question's path. The button row under the answer (Check, hint,
+  Skip) is as it was before this task. *Accept:* end-to-end tests: the dialog opens and closes by
+  button and by Esc; after opening it, a correct first answer adds one to the streak; the hint
+  button still reads "Need a hint?"; at 390 px with the math keyboard open the button is visible
+  and opens the dialog; at 320 px Check, hint and Skip are on one row. *From:* G12, G20
 - **S4 → new feature "Roadmap page" (data)** (rewritten 2026-12-18) The three charts are data in
   the repository, made by a script from `roadmap/v2/*.yaml` of this task (the start, the decisions
   with their yes and no targets, the steps, the end, the side list, the notes) and from the examples
