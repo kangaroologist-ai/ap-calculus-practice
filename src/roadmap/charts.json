@@ -1,0 +1,477 @@
+{
+ "source": "docs/reviews/2026-12-18-practice-strands/roadmap/v2 (made by build_site_data.py; do not edit by hand)",
+ "charts": [
+  {
+   "id": "limits",
+   "title": "Limits",
+   "motto": "Substitute; if no value comes out, simplify and substitute again",
+   "start": {
+    "id": "S",
+    "lines": [
+     "Substitute x = a",
+     "x → ±∞: let x grow"
+    ],
+    "note": "Write tan, cot, sec, csc as sin and cos before you substitute. For a function inside a function, substitute from the inside out."
+   },
+   "nodes": [
+    {
+     "id": "Q1",
+     "kind": "decision",
+     "lines": [
+      "A number?"
+     ],
+     "note": "k/∞ = 0 and e^(−∞) = 0 count. You may use the order of growth ln x < xⁿ < bˣ directly (x⁵/eˣ → 0).",
+     "ifYes": "E",
+     "ifNo": "Q2"
+    },
+    {
+     "id": "E",
+     "kind": "end",
+     "lines": [
+      "That number is the limit"
+     ],
+     "note": "Asked about continuity, or to find a constant: set the limit equal to f(a).",
+     "examples": [
+      "\\lim_{x\\to0}\\frac{\\cos x+3e^x}{2e^x}=2",
+      "\\lim_{x\\to\\infty}\\frac{2}{1-e^{x-1}}=0",
+      "f(x)=\\begin{cases}x^2+b^2 & x<2\\\\ bx+2b & x\\ge2\\end{cases}\\ \\text{continuous}\\Rightarrow 4+b^2=4b\\Rightarrow b=2"
+     ]
+    },
+    {
+     "id": "Q2",
+     "kind": "decision",
+     "lines": [
+      "Do you get ±∞?",
+      "nonzero over 0 counts"
+     ],
+     "note": "ln 0⁺ = −∞, ln ∞ = ∞ and e^∞ = ∞ give infinity directly. For nonzero over 0, check the sign of the bottom on that side.",
+     "ifYes": "E2",
+     "ifNo": "Q3"
+    },
+    {
+     "id": "E2",
+     "kind": "end",
+     "lines": [
+      "The limit is ±∞",
+      "different signs on the two sides: no limit"
+     ],
+     "note": "If the part sits inside another function (e^(1/x)), carry ±∞ outward and go back to the top. Different results on the two sides: no limit.",
+     "examples": [
+      "\\lim_{x\\to2^-}\\frac{3}{x-2}=-\\infty"
+     ]
+    },
+    {
+     "id": "Q3",
+     "kind": "decision",
+     "lines": [
+      "0/0 or ∞/∞:",
+      "see a way to simplify?"
+     ],
+     "note": "polynomials → factor and cancel; a fraction inside a fraction → common denominator; a difference of roots → conjugate; sin u → build sin u/u; x → ±∞ → divide by the largest term of the bottom.",
+     "ifYes": "A3",
+     "ifNo": "A4"
+    },
+    {
+     "id": "A3",
+     "kind": "action",
+     "lines": [
+      "Simplify: cancel the trouble"
+     ],
+     "note": "Polynomials: factor and cancel. A fraction inside a fraction: common denominator first. A difference of roots: multiply by the conjugate. sin u: build sin u/u (only when u → 0). x → ±∞: divide by the largest term of the bottom (take x² out of a root; at −∞, √(x²) = −x and eˣ → 0). Trig at a non-zero angle: use an identity and cancel, or use L'Hôpital.",
+     "next": "L",
+     "examples": [
+      "\\lim_{x\\to2}\\frac{x^2-4}{x^2+x-6}=\\frac45",
+      "\\lim_{x\\to9}\\frac{x-9}{\\sqrt{x}-3}=6",
+      "\\lim_{x\\to0}\\frac{\\sin 3x}{6x}=\\frac12"
+     ]
+    },
+    {
+     "id": "A4",
+     "kind": "action",
+     "lines": [
+      "L'Hôpital: differentiate top and bottom"
+     ],
+     "next": "L",
+     "examples": [
+      "\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}=\\frac12"
+     ]
+    },
+    {
+     "id": "L",
+     "kind": "loop",
+     "lines": [
+      "Substitute again"
+     ],
+     "next": "S"
+    }
+   ],
+   "sideTitle": "Handle these cases first, then enter the loop",
+   "side": [
+    {
+     "see": "No formula (a graph, a table, given limit values)",
+     "do": "Read the trend from each side; a filled dot is only f(a). Combine with the limit laws. For a composition, read the inside first. Given g ≤ f ≤ h with equal limits on both sides: squeeze."
+    },
+    {
+     "see": "The formula changes at a (piecewise, |x − a|)",
+     "do": "Run the loop on each side with its own piece. The limit exists only if the two sides agree. Asked for one side: do that side only."
+    },
+    {
+     "see": "A part keeps oscillating (sin ∞, sin(1/0))",
+     "do": "In a fraction, first divide by the largest term of the bottom. If a factor that goes to 0 holds the oscillating part down: squeeze, the limit is 0. If nothing holds it down: no limit."
+    },
+    {
+     "see": "A difference quotient",
+     "do": "This limit is f′(a): go to the derivatives chart."
+    },
+    {
+     "see": "A sum of n terms, n → ∞",
+     "do": "The limit of a Riemann sum is a definite integral: go to the integrals chart."
+    }
+   ]
+  },
+  {
+   "id": "derivatives",
+   "title": "Derivatives",
+   "motto": "Peel one layer at a time; every piece ends at the table",
+   "start": {
+    "id": "S",
+    "lines": [
+     "Look at one piece"
+    ]
+   },
+   "nodes": [
+    {
+     "id": "Q1",
+     "kind": "decision",
+     "lines": [
+      "In the table?"
+     ],
+     "note": "A constant, xⁿ, sin x, cos x, tan x, sec x, eˣ, aˣ, ln x, logₐx, arcsin x, arctan x … with exactly x in the bracket; a letter f(x) counts. An inverse f⁻¹ is one piece: its derivative is 1/f′(a). An integral ∫ₐˣ f(t)dt is one piece: its derivative is f(x).",
+     "ifYes": "E",
+     "ifNo": "Q2"
+    },
+    {
+     "id": "E",
+     "kind": "end",
+     "lines": [
+      "Write the table derivative"
+     ],
+     "note": "For a letter f: write f′; if a table, a graph or a formula for f′ is given, put in the point and read the value.",
+     "examples": [
+      "\\ln x \\Rightarrow \\frac{1}{x}",
+      "\\text{table: } f'(2)=5 \\Rightarrow h(x)=f(x),\\ h'(2)=5"
+     ]
+    },
+    {
+     "id": "Q2",
+     "kind": "decision",
+     "lines": [
+      "Can you rewrite",
+      "it simpler?"
+     ],
+     "note": "Write a root as a power; a constant over xⁿ as a negative power; divide a polynomial by a one-term bottom term by term; cancel a common factor; expand two polynomials only when the result has at most 4 terms. Do not rewrite a product or quotient with sin, eˣ or ln, and never expand (…)ⁿ.",
+     "ifYes": "A2",
+     "ifNo": "Q3"
+    },
+    {
+     "id": "A2",
+     "kind": "action",
+     "lines": [
+      "Rewrite"
+     ],
+     "note": "Root → fractional power; c/(…)ⁿ → negative power; a small product → expand; a one-term bottom → divide term by term; ln of a product, quotient or power → log laws.",
+     "next": "L",
+     "examples": [
+      "\\sqrt{x}+\\frac{3}{x^2}=x^{1/2}+3x^{-2} \\Rightarrow \\frac{1}{2}x^{-1/2}-6x^{-3}"
+     ]
+    },
+    {
+     "id": "Q3",
+     "kind": "decision",
+     "lines": [
+      "Last step: + or −,",
+      "or × a constant?"
+     ],
+     "note": "The last step is the last operation you would do when you put in a number. Dividing by a constant is a constant multiple. 3cos x·sin x: keep the 3, then look at the product.",
+     "ifYes": "A3",
+     "ifNo": "Q4"
+    },
+    {
+     "id": "A3",
+     "kind": "action",
+     "lines": [
+      "Term by term; keep constants"
+     ],
+     "next": "L",
+     "examples": [
+      "3x^4-5\\sin x \\Rightarrow 12x^3-5\\cos x"
+     ]
+    },
+    {
+     "id": "Q4",
+     "kind": "decision",
+     "lines": [
+      "Last step:",
+      "a product?"
+     ],
+     "note": "Both pieces contain x.",
+     "ifYes": "A4",
+     "ifNo": "Q5"
+    },
+    {
+     "id": "A4",
+     "kind": "action",
+     "lines": [
+      "Product rule u′v + uv′"
+     ],
+     "note": "Three factors: treat two of them as one piece first.",
+     "next": "L",
+     "examples": [
+      "x^2e^x \\Rightarrow 2xe^x+x^2e^x"
+     ]
+    },
+    {
+     "id": "Q5",
+     "kind": "decision",
+     "lines": [
+      "Last step:",
+      "a division?"
+     ],
+     "note": "The bottom contains x.",
+     "ifYes": "A5",
+     "ifNo": "A6"
+    },
+    {
+     "id": "A5",
+     "kind": "action",
+     "lines": [
+      "Quotient rule (u′v − uv′)/v²"
+     ],
+     "next": "L",
+     "examples": [
+      "\\frac{\\sin x}{x^2+1} \\Rightarrow \\frac{(x^2+1)\\cos x-2x\\sin x}{(x^2+1)^2}"
+     ]
+    },
+    {
+     "id": "A6",
+     "kind": "action",
+     "lines": [
+      "What is left: a function of an inside",
+      "Chain rule: outer′ × inside′"
+     ],
+     "next": "L",
+     "examples": [
+      "\\sin(x^2) \\Rightarrow 2x\\cos(x^2)"
+     ]
+    },
+    {
+     "id": "L",
+     "kind": "loop",
+     "lines": [
+      "Each new piece goes back to the top"
+     ],
+     "next": "S"
+    }
+   ],
+   "sideTitle": "Handle these forms first, then enter the loop",
+   "side": [
+    {
+     "see": "y is in the expression and y is a function of x (implicit)",
+     "do": "Treat y as a function of x and run each term through the loop; when you differentiate a function of y, multiply by dy/dx (chain rule). For an equation, differentiate both sides, then solve for dy/dx."
+    },
+    {
+     "see": "A second or higher derivative",
+     "do": "Run the loop to get the first derivative; then run it again on that result."
+    },
+    {
+     "see": "The derivative of an inverse function at a point",
+     "do": "Find a with f(a) = the given value; the answer is 1/f′(a). Use the loop for f′."
+    },
+    {
+     "see": "A limit of a difference quotient",
+     "do": "It is f′(a): name f and a, and use the loop for f′. A one-sided quotient gives the slope on that side only; f′(a) exists only when the two slopes agree."
+    },
+    {
+     "see": "Only a table of f; estimate f′",
+     "do": "Use the slope between the two nearest points (not across a jump)."
+    },
+    {
+     "see": "The derivative of an integral with x in a limit",
+     "do": "FTC: f(upper)·upper′ − f(lower)·lower′. Do not integrate first."
+    },
+    {
+     "see": "Parametric, vector or polar (BC)",
+     "do": "dy/dx = (dy/dt)/(dx/dt); second derivative: d²y/dx² = (d/dt)(dy/dx) ÷ (dx/dt); for polar write x = r cos θ, y = r sin θ first. Each component goes through the loop."
+    }
+   ]
+  },
+  {
+   "id": "integrals",
+   "title": "Integrals",
+   "motto": "Integrate the part you can; every integral ends at the table",
+   "start": {
+    "id": "S",
+    "lines": [
+     "Look at the integrand"
+    ]
+   },
+   "nodes": [
+    {
+     "id": "Q1",
+     "kind": "decision",
+     "lines": [
+      "Every term",
+      "in the table?"
+     ],
+     "note": "A table formula with an inside ax + b counts (divide by a); the arctan and arcsin forms with a constant a are in the table. You may expand a small product, or divide by a one-term bottom; never expand (…)ⁿ.",
+     "ifYes": "E",
+     "ifNo": "Q2"
+    },
+    {
+     "id": "E",
+     "kind": "end",
+     "lines": [
+      "Integrate with the table (+ C)"
+     ],
+     "examples": [
+      "\\int \\sqrt{x}\\,(x+1)\\,dx = \\tfrac25 x^{5/2} + \\tfrac23 x^{3/2} + C"
+     ]
+    },
+    {
+     "id": "Q2",
+     "kind": "decision",
+     "lines": [
+      "A sum",
+      "of terms?"
+     ],
+     "ifYes": "A2",
+     "ifNo": "Q3"
+    },
+    {
+     "id": "A2",
+     "kind": "action",
+     "lines": [
+      "Split; one term at a time"
+     ],
+     "next": "L",
+     "examples": [
+      "\\int \\frac{2x+3}{x^{2}+1}\\,dx = \\ln(x^{2}+1) + 3\\arctan x + C"
+     ]
+    },
+    {
+     "id": "Q3",
+     "kind": "decision",
+     "lines": [
+      "A polynomial",
+      "fraction?"
+     ],
+     "note": "Top and bottom are both polynomials; a constant over √quadratic also counts. Two cases do not count and go on: the top is a constant multiple of the bottom's derivative (the top goes into d(bottom), giving ln); fractions that are not polynomials, like ln x / x or cos x / (1 + sin²x).",
+     "ifYes": "A6",
+     "ifNo": "Q4"
+    },
+    {
+     "id": "A6",
+     "kind": "action",
+     "lines": [
+      "Rewrite the fraction: divide if the top is not lower",
+      "split if it factors; else complete the square"
+     ],
+     "note": "In this order. Split = partial fractions (BC; different linear factors only). A perfect-square bottom: write (x + c)⁻². A top with an x term: first split it into a multiple of the bottom's derivative plus a constant. If the bottom does not factor, complete the square (under a root, only complete the square): the result is an arctan or arcsin form, a table formula at the top of the loop.",
+     "next": "L",
+     "examples": [
+      "\\int \\frac{2x+5}{x+1}\\,dx = 2x + 3\\ln|x+1| + C",
+      "\\int \\frac{dx}{(x-1)(x+2)} = \\tfrac13\\ln\\left|\\frac{x-1}{x+2}\\right| + C",
+      "\\int \\frac{dx}{x^{2}+6x+10} = \\arctan(x+3) + C"
+     ]
+    },
+    {
+     "id": "Q4",
+     "kind": "decision",
+     "lines": [
+      "Can a factor",
+      "go into d(□)?"
+     ],
+     "note": "Integrate the part you can: put it into d(□). Write tan x as sin x / cos x first.",
+     "ifYes": "Q5",
+     "ifNo": "X"
+    },
+    {
+     "id": "Q5",
+     "kind": "decision",
+     "lines": [
+      "Is the rest a table",
+      "function of □?"
+     ],
+     "note": "1/□ counts: it gives ln|□|. When □ = ax + b, a leftover x may be written as (□ − b)/a and expanded into powers of □; that counts too (name u = ax + b and solve for x).",
+     "ifYes": "A4",
+     "ifNo": "A5"
+    },
+    {
+     "id": "A4",
+     "kind": "action",
+     "lines": [
+      "Substitution: treat □ as the variable"
+     ],
+     "note": "Keep the x-limits unless you name u. When a power of ax + b has one extra x, you may name u = ax + b and solve for x (an exam question may ask for u).",
+     "next": "L",
+     "examples": [
+      "\\int 2x\\,(x^{2}+1)^{4}\\,dx = \\frac{(x^{2}+1)^{5}}{5} + C",
+      "\\int x\\sqrt{x+1}\\,dx = \\tfrac25(x+1)^{5/2} - \\tfrac23(x+1)^{3/2} + C"
+     ]
+    },
+    {
+     "id": "A5",
+     "kind": "action",
+     "lines": [
+      "By parts: swap",
+      "∫A d(B) = AB − ∫B d(A)"
+     ],
+     "note": "When both factors can be integrated, keep x or ln x outside. ★ If the original integral comes back (eˣ sin x), move it across and solve.",
+     "next": "L",
+     "examples": [
+      "\\int x e^{x}\\,dx = (x-1)e^{x} + C"
+     ]
+    },
+    {
+     "id": "X",
+     "kind": "stop",
+     "lines": [
+      "None of these works (e.g. e^(x²))",
+      "definite: a known area, or the calculator"
+     ],
+     "note": "★ ∫ln x dx: treat dx as d(x) and use parts.",
+     "examples": [
+      "\\int_{0}^{1} e^{x^{2}}\\,dx \\approx 1.4627"
+     ]
+    },
+    {
+     "id": "L",
+     "kind": "loop",
+     "lines": [
+      "A simpler integral: back to the top"
+     ],
+     "next": "S"
+    }
+   ],
+   "sideTitle": "Handle these kinds first, then enter the loop",
+   "side": [
+    {
+     "see": "Improper (a limit is ∞, or the integrand is undefined inside the interval; BC)",
+     "do": "Check this first. Split at each bad point and replace the bad end by a limit; use the loop for the antiderivative, then take the limit."
+    },
+    {
+     "see": "Definite (both limits are numbers, defined on the whole interval)",
+     "do": "Use the loop for the antiderivative F, then F(b) − F(a). Keep the x-limits unless you name u."
+    },
+    {
+     "see": "The derivative of an integral with x in a limit",
+     "do": "FTC: f(upper)·upper′ − f(lower)·lower′. No integration."
+    },
+    {
+     "see": "f has no formula (a graph, a table, given values)",
+     "do": "Same questions, then read values: ∫f′ = f(b) − f(a); x·f′ by parts; f(inner)·inner′ by substitution with new limits; a signed area from a graph; split the interval, reverse the limits, linearity, symmetry."
+    }
+   ]
+  }
+ ]
+}
