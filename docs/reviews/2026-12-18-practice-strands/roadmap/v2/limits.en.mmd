@@ -3,9 +3,9 @@ flowchart TD
   Q1{"A number?"}:::q
   E(["That number is the limit"]):::done
   Q2{"Do you get ±∞?<br>nonzero over 0 counts"}:::q
-  E2(["The limit is ±∞<br>different signs on the two sides: no limit"]):::done
+  E2(["The limit is ±∞<br>(if the two sides differ in sign: no limit)"]):::done
   Q3{"0/0 or ∞/∞:<br>see a way to simplify?"}:::q
-  A3["Simplify: cancel the trouble"]:::act
+  A3["Simplify: factor, cancel,<br>or use the conjugate"]:::act
   A4["L'Hôpital: differentiate top and bottom"]:::act
   L(["Substitute again"]):::loop
   S --> Q1

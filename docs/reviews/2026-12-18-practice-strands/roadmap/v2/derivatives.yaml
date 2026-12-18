@@ -17,7 +17,7 @@ nodes:
      detail_zh: "三个因子相乘：先把两个看成一块。"}
   - {id: Q5, kind: decision, zh: "最后一步是<br>相除？", en: "Last step:<br>a division?", more_zh: "分母含 x", if_yes: A5, if_no: A6}
   - {id: A5, kind: action, zh: "商法则 (u′v − uv′)/v²", en: "Quotient rule (u′v − uv′)/v²", next: L, from_v1: [D12]}
-  - {id: A6, kind: action, zh: "只剩：函数套着内层<br>链式法则：外层的导数 × 内层的导数", en: "What is left: a function of an inside<br>Chain rule: outer′ × inside′", next: L, from_v1: [D13]}
+  - {id: A6, kind: action, zh: "只剩：函数套着内层<br>链式法则：外层的导数 × 内层的导数", en: "Otherwise: a function of an inside<br>Chain rule: outer′ × inside′", next: L, from_v1: [D13]}
   - {id: L, kind: loop, zh: "每一小块回到开头", en: "Each new piece goes back to the top", next: S}
 side_title: {zh: "这几种形式先处理，再进上面的循环", en: "Handle these forms first, then enter the loop"}
 side:

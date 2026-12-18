@@ -9,10 +9,10 @@ nodes:
   - {id: E, kind: end, zh: "这个数就是极限", en: "That number is the limit", from_v1: [L_direct, L_known, L_cont],
      detail_zh: "问连续或求常数：再让极限等于 f(a)。"}
   - {id: Q2, kind: decision, zh: "得到 ±∞ 吗？<br>非零数 / 0 也算", en: "Do you get ±∞?<br>nonzero over 0 counts", more_zh: "ln 0⁺ = −∞、ln ∞ = ∞、e^∞ = ∞ 这类直接得到无穷；非零数 / 0 要看这一侧分母的符号", if_yes: E2, if_no: Q3}
-  - {id: E2, kind: end, zh: "极限是 ±∞<br>两侧符号不同则不存在", en: "The limit is ±∞<br>different signs on the two sides: no limit", from_v1: [L_k0],
+  - {id: E2, kind: end, zh: "极限是 ±∞<br>两侧符号不同则不存在", en: "The limit is ±∞<br>(if the two sides differ in sign: no limit)", from_v1: [L_k0],
      detail_zh: "外面还套着函数时（如 e^(1/x)），把 ±∞ 继续代进外层，回到开头。两侧得到不同的结果：极限不存在。"}
   - {id: Q3, kind: decision, zh: "0/0 或 ∞/∞：<br>看得出怎么化简吗？", en: "0/0 or ∞/∞:<br>see a way to simplify?", more_zh: "多项式→分解约分；繁分式→通分；根号相减→乘共轭；sin u→凑 sin u/u；x→±∞→同除分母里最大的项", if_yes: A3, if_no: A4}
-  - {id: A3, kind: action, zh: "化简：约掉出问题的部分", en: "Simplify: cancel the trouble", next: L, from_v1: [L_factor, L_conj, L_trig, L_inf],
+  - {id: A3, kind: action, zh: "化简：约掉出问题的部分", en: "Simplify: factor, cancel,<br>or use the conjugate", next: L, from_v1: [L_factor, L_conj, L_trig, L_inf],
      detail_zh: "多项式→分解约分；繁分式→先通分；根号相减→乘共轭；sin u→凑 sin u/u（u→0 才行）；x→±∞→同除分母里最大的项（根号里提出 x²；x→−∞ 时 √(x²) = −x，eˣ → 0）。非零角度的三角函数：用恒等式再约分，或走洛必达。"}
   - {id: A4, kind: action, zh: "洛必达：分子、分母各自求导", en: "L'Hôpital: differentiate top and bottom", next: L, from_v1: [L_lhop]}
   - {id: L, kind: loop, zh: "再代入", en: "Substitute again", next: S}
