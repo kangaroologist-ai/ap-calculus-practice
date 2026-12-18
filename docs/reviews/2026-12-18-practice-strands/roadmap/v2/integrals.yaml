@@ -8,7 +8,7 @@ nodes:
   - {id: E, kind: end, zh: "用公式逐项积分（+ C）", en: "Integrate with the table (+ C)", from_v1: [I9]}
   - {id: Q2, kind: decision, zh: "是几项<br>相加减吗？", en: "A sum<br>of terms?", more_zh: "", if_yes: A2, if_no: Q3}
   - {id: A2, kind: action, zh: "拆开，一项一项来", en: "Split; one term at a time", next: L, from_v1: [I10]}
-  - {id: Q3, kind: decision, zh: "是多项式分式吗？", en: "A polynomial<br>fraction?", more_zh: "分子、分母都是多项式；常数/√二次式 也算（分子必须是常数）。两种情况不算，往下走：分子是分母的导数（或它的常数倍），分子进 d(分母) 得 ln；ln x / x、cos x / (1 + sin²x) 这类不是多项式的分式。", if_yes: A6, if_no: Q4}
+  - {id: Q3, kind: decision, zh: "是多项式分式吗？", en: "A polynomial<br>fraction?", more_zh: "分子、分母都是多项式；常数/√二次式 也算（分子必须是常数，x² 项为负，如 1/√(4x−x²)，得到 arcsin）。两种情况不算，往下走：分子是分母的导数（或它的常数倍），分子进 d(分母) 得 ln；ln x / x、cos x / (1 + sin²x) 这类不是多项式的分式。", if_yes: A6, if_no: Q4}
   - {id: A6, kind: action, zh: "改写分式：次数高先除<br>能分解就拆项；不能分解就配方", en: "Rewrite the fraction:<br>divide if the top's degree is not lower;<br>split if it factors; else complete the square", next: L, from_v1: [I17, I18, I19],
      detail_zh: "按这个顺序看（老师三问卡的末句）。拆项 = 部分分式（BC，只有互不相同的一次因式）；分母是完全平方时写成 (x+c)⁻²；分子有 x 项时先拆成「分母导数的倍数 + 常数」；不能分解就配方，根号下只配方；配方后是 arctan / arcsin 的形式，回到开头就是公式。"}
   - {id: Q4, kind: decision, zh: "有会积的因子<br>能进 d(□) 吗？", en: "Can a factor<br>go into d(□)?", more_zh: "先积会积的部分：把它放进 d(□)。tan x 先写成 sin x / cos x。", if_yes: Q5, if_no: X}
