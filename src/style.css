@@ -440,6 +440,120 @@ footer {
   line-height: 1.6;
   margin: var(--space-5) auto 0;
 }
+/* Components — strand rows on the welcome card (S1) */
+.strands {
+  list-style: none;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 0;
+  text-align: left;
+  border-top: 1px solid var(--separator);
+}
+.strand {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--separator);
+}
+.strand-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.strand h3 {
+  margin: 0;
+  font-size: var(--t-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.strand:not(.is-open) h3 {
+  color: var(--label-2);
+}
+.strand-line {
+  margin: var(--space-1) 0 0;
+  font-size: var(--t-footnote);
+  line-height: 1.6;
+  color: var(--label-2);
+}
+.strand-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+.strand-soon {
+  display: inline-flex;
+  color: var(--label-2);
+}
+.strand.is-open .strand-line {
+  margin-bottom: var(--space-4);
+}
+.strand.is-open .button.large {
+  width: 100%;
+}
+.strand-roadmap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  flex-shrink: 0;
+  font-size: var(--t-footnote);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  color: var(--tint);
+}
+.strand-roadmap:active {
+  background: var(--fill);
+}
+@media (hover: hover) and (pointer: fine) {
+  .strand-roadmap:hover {
+    background: var(--fill);
+  }
+}
+.roadmap-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.roadmap-icon {
+  flex-shrink: 0;
+}
+
+/* Components — the roadmap dialog (S3) */
+dialog.roadmap-dialog {
+  width: min(960px, calc(100vw - 28px));
+  overflow: hidden;
+}
+/* The body scrolls under a fixed heading, so the chart's detail panel scrolls into the visible
+   area below the heading, not behind it. */
+dialog.roadmap-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.roadmap-dialog .modal-heading {
+  flex-shrink: 0;
+}
+.roadmap-dialog .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.roadmap-dialog .modal-body li {
+  margin-bottom: 0;
+}
+.roadmap-all {
+  margin: var(--space-6) 0 0;
+}
+.roadmap-all a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--tint);
+}
 .summary-symbol {
   display: inline-grid;
   place-items: center;
@@ -1688,6 +1802,10 @@ body > .ML__keyboard {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  /* Roadmap leaves the tab order too; only Next has to stay focusable. */
+  .keyboard-open .actions .roadmap-button {
+    display: none;
   }
 }
 

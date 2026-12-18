@@ -79,6 +79,16 @@ function detailHtml(node: FlowNode): string {
   ].join("");
 }
 
+/** The nearest ancestor that scrolls vertically, or null for the page itself. */
+function scrollingAncestor(el: HTMLElement): HTMLElement | null {
+  for (let node = el.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+    const overflow = getComputedStyle(node).overflowY;
+    if ((overflow === "auto" || overflow === "scroll" || overflow === "overlay") && node.scrollHeight > node.clientHeight)
+      return node;
+  }
+  return null;
+}
+
 const reducedMotion = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -97,8 +107,12 @@ export function wireChart(root: HTMLElement, chart: Chart): () => void {
     if (!node) return;
     for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.node === id));
     panel.innerHTML = detailHtml(node);
+    // Scroll the panel into view inside its nearest scrolling ancestor (a dialog or the page), so
+    // the roadmap page and the dialog behave the same.
     const box = panel.getBoundingClientRect();
-    if (box.top >= window.innerHeight || box.bottom <= 0)
+    const scroller = scrollingAncestor(panel);
+    const view = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    if (box.top >= view.bottom || box.bottom <= view.top)
       panel.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
   };
   const onClick = (event: Event) => {
@@ -107,16 +121,35 @@ export function wireChart(root: HTMLElement, chart: Chart): () => void {
   };
   root.addEventListener("click", onClick);
 
+  // Measures in the diagram's own (untransformed) layout coordinates: a scale or translate on an
+  // ancestor (the dialog's opening animation) changes no offset, so it cannot shift the lines.
+  const offsetIn = (el: HTMLElement): { x: number; y: number } | null => {
+    let x = 0;
+    let y = 0;
+    let node: HTMLElement = el;
+    while (node !== diagram) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      const parent: Element | null = node.offsetParent;
+      if (!(parent instanceof HTMLElement)) return null;
+      if (parent !== diagram) {
+        x += parent.clientLeft;
+        y += parent.clientTop;
+      }
+      node = parent;
+    }
+    return { x, y };
+  };
   const draw = () => {
-    const base = diagram.getBoundingClientRect();
-    if (base.width === 0 || base.height === 0) return;
+    const width = diagram.clientWidth;
+    if (width === 0 || diagram.clientHeight === 0) return;
     const boxes = new Map<string, Box>();
     for (const button of buttons) {
-      const r = button.getBoundingClientRect();
-      if (button.dataset.node)
-        boxes.set(button.dataset.node, { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height });
+      const at = offsetIn(button);
+      if (at && button.dataset.node)
+        boxes.set(button.dataset.node, { x: at.x, y: at.y, w: button.offsetWidth, h: button.offsetHeight });
     }
-    svg.innerHTML = routeEdges(layout, boxes, base.width)
+    svg.innerHTML = routeEdges(layout, boxes, width)
       .map(
         (route) =>
           `<path class="rm-line" d="${pathData(route.points)}"/><path class="rm-head" d="${headData(route.head)}"/>` +

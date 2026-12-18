@@ -61,6 +61,8 @@ import {
 import { Grader } from "./grader-client";
 import { ddx, dydx } from "./notation";
 import { WHATS_NEW, unseenEntries, type WhatsNewEntry } from "./whats-new";
+import { renderChart, wireChart } from "./roadmap/chart";
+import { chartById } from "./roadmap/data";
 import "./style.css";
 MathfieldElement.fontsDirectory = "/fonts";
 MathfieldElement.soundsDirectory = null;
@@ -410,6 +412,7 @@ function render() {
   on("hint", hint);
   on("next", next);
   on("input-help", inputHelp);
+  on("roadmap", openRoadmap);
   on("whats-new", () => whatsNew(WHATS_NEW));
   on("restore", confirmRestore);
   on("reset", confirmReset);
@@ -461,7 +464,32 @@ function welcome() {
   const nextSkillLine = nextSkill
     ? `<p class="fine">Level ${nextSkill.level} · ${esc(nextSkill.label)}</p>`
     : "";
-  return `<div class="card-top"><span class="tag">ADAPTIVE PRACTICE</span><span class="muted">At your own pace</span></div><div class="welcome"><div class="welcome-equation">${math(`${ddx()}\\left[\\sin(x^2)\\right]`)}</div><h2>Differentiation</h2><p>Practice the rules. Review what needs work.</p>${button("start", `${hasProgress ? "Continue practicing" : "Start practicing"} <span aria-hidden="true">→</span>`, "button primary large")}${nextSkillLine}<p class="fine">${sync?.account ? "Your work is saved on this device and online." : "Your work is saved automatically in this browser."}</p></div>`;
+  const start = `${button("start", `${hasProgress ? "Continue practicing" : "Start practicing"} <span aria-hidden="true">→</span>`, "button primary large")}${nextSkillLine}`;
+  const rows = [
+    strandRow("limits", "Limits", ""),
+    strandRow("derivatives", "Derivatives", `<p class="strand-line">Practice the rules. Review what needs work.</p>${start}`),
+    strandRow("integrals", "Integrals", ""),
+    strandRow("graphs", "Graphs and tables", '<p class="strand-line">The table and graph branches of the three roadmaps</p>'),
+  ].join("");
+  return `<div class="card-top"><span class="tag">ADAPTIVE PRACTICE</span><span class="muted">At your own pace</span></div><div class="welcome"><div class="welcome-equation">${math(`${ddx()}\\left[\\sin(x^2)\\right]`)}</div><h2>Choose a topic</h2><ul class="strands" role="list">${rows}</ul><p class="fine">${sync?.account ? "Your work is saved on this device and online." : "Your work is saved automatically in this browser."}</p></div>`;
+}
+// A route through three stops: the roadmap mark on the strand rows and the practice card.
+const ROADMAP_ICON =
+  '<svg class="roadmap-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.5 5H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h6.5"/></svg>';
+// An hourglass: a strand whose practice is not built yet. The words are its tooltip and spoken name.
+const SOON_ICON =
+  '<span class="strand-soon" role="img" aria-label="Coming soon" title="Coming soon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10M7 21h10M8 3v3.5a4 4 0 0 0 1.6 3.2L12 12l2.4-2.3A4 4 0 0 0 16 6.5V3M8 21v-3.5a4 4 0 0 1 1.6-3.2L12 12l2.4 2.3a4 4 0 0 1 1.6 3.2V21"/></svg></span>';
+/**
+ * One strand on the welcome card (S1). Limits, Derivatives and Integrals link to their roadmap.
+ * The repeated labels are icons with a tooltip and a spoken name (the owner's interface rule).
+ */
+function strandRow(id: "limits" | "derivatives" | "integrals" | "graphs", name: string, body: string) {
+  const open = id === "derivatives";
+  const roadmap =
+    id === "graphs"
+      ? ""
+      : `<a class="strand-roadmap" href="/roadmap.html#${id}" aria-label="${name} roadmap" title="${name} roadmap">${ROADMAP_ICON}</a>`;
+  return `<li class="strand${open ? " is-open" : ""}" data-strand="${id}"><div class="strand-head"><h3>${name}</h3><span class="strand-marks">${open ? "" : SOON_ICON}${roadmap}</span></div>${body}</li>`;
 }
 function summary() {
   const s = state.session!;
@@ -496,7 +524,7 @@ function questionView() {
   const s = state.session!,
     c = s.current!,
     q = c.question;
-  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span id="today-count" class="muted">${todayCount(state.progress)} practiced today</span></div><div class="question-body"><h2>${esc(q.title)}</h2>${math(q.prompt)}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>Equivalent forms are welcome.</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
+  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span id="today-count" class="muted">${todayCount(state.progress)} practiced today</span></div><div class="question-body"><h2>${esc(q.title)}</h2>${math(q.prompt)}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>Equivalent forms are welcome.</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("roadmap", `${ROADMAP_ICON}<span>Roadmap</span>`, "text-button roadmap-button")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
 }
 function feedback(v: Verdict, q: Question) {
   switch (v.status) {
@@ -612,6 +640,7 @@ function updateControls() {
     "again",
     "next",
     "hint",
+    "roadmap",
     "signin",
     "account",
     "transfer",
@@ -1242,6 +1271,30 @@ function inputHelp() {
     "A quick input guide",
     `<p>Type formulas with your keyboard, or use the math keyboard on your phone.</p><ul><li>Use <strong>x^2</strong> for powers and <strong>/</strong> for fractions.</li><li>Use parentheses to group: <strong>sin(x^2)</strong>.</li><li><strong>ln</strong> is natural logarithm; <strong>log</strong> uses base 10.</li><li>Use <strong>arcsin</strong>, <strong>arccos</strong> and <strong>arctan</strong> for inverse trig.</li><li>All angles are in radians. Enter only the requested expression, without “y =”.</li><li>Use the keyboard arrows to move out of a fraction or exponent.</li></ul><p>Input help does not count as a hint.</p>`,
   );
+}
+/**
+ * The Derivatives roadmap in a dialog (S3). Opening it is not a hint: it records nothing and leaves
+ * the hint ladder as it is. The chart marks no path for the current question (S7).
+ */
+function openRoadmap() {
+  const chart = chartById("derivatives");
+  const d = modal(
+    "Derivatives roadmap",
+    `${renderChart(chart, { side: false })}<p class="roadmap-all"><a href="/roadmap.html">All roadmaps</a></p>`,
+  );
+  d.classList.add("roadmap-dialog");
+  // Name the dialog by its visible heading for assistive technology.
+  const heading = d.querySelector<HTMLHeadingElement>(".modal-heading h2");
+  if (heading) {
+    heading.id = "roadmap-dialog-title";
+    d.setAttribute("aria-labelledby", heading.id);
+  }
+  const root = d.querySelector<HTMLElement>(".rm");
+  if (!root) return;
+  // The chart measures in its own layout coordinates, so the dialog's opening scale cannot offset
+  // the lines: wire it once, and stop it when the dialog closes.
+  const stop = wireChart(root, chart);
+  modalCleanup = stop;
 }
 const SEEN_KEY = "apcalc.whatsNewSeen";
 /** The last version whose notes were shown; undefined when storage is unavailable. */
