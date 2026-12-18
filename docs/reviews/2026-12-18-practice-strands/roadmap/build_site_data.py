@@ -36,7 +36,7 @@ def chart(cid: str) -> dict:
             node["next"] = n["next"]
         examples = [old[leaf]["example"] for leaf in n.get("from_v1", []) if old.get(leaf, {}).get("example")]
         if examples:
-            node["examples"] = examples[:3]
+            node["examples"] = examples
         nodes.append(node)
     start = {"id": data["start"]["id"], "lines": lines(data["start"]["en"])}
     if notes.get(start["id"]):
