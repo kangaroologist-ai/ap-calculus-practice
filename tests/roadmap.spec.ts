@@ -88,3 +88,22 @@ test('the page does not scroll sideways at 390 px', async ({ page }) => {
   const boxes = await page.locator('.rm-node').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
   for (const right of boxes) expect(right).toBeLessThanOrEqual(390);
 });
+
+test('a decision describes its yes and no targets to keyboard users', async ({ page }) => {
+  await page.goto('/roadmap.html');
+  const q1 = page.locator('.rm[data-chart="integrals"] .rm-node[data-node="Q4"]');
+  await expect(q1).toHaveAccessibleDescription(/^Yes: Is the rest a table function of □\?*\. No: None of these works/);
+});
+
+test('a formula wider than the detail panel shows its scroll cue', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/roadmap.html#limits');
+  const chart = page.locator('.rm[data-chart="limits"]');
+  await chart.locator('.rm-node[data-node="E"]').click();
+  const wraps = chart.locator('.rm-detail .formula-wrap');
+  await expect(wraps).toHaveCount(3);
+  // The piecewise example is wider than the panel at this width; the two short ones are not.
+  await expect(wraps.nth(2).locator('.formula-scroll')).toBeVisible();
+  await expect(wraps.nth(0).locator('.formula-scroll')).toBeHidden();
+  await expect(wraps.nth(2).locator('.formula')).toHaveAttribute('aria-label', /piecewise/);
+});

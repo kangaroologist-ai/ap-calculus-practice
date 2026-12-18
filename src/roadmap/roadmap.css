@@ -104,7 +104,10 @@ main.roadmap-page {
   display: block;
   text-wrap: balance;
 }
-/* A node with two statements: the first line is the name, the others explain it. */
+/* A node with two statements: the first line is the name, the others explain it (every kind). */
+.rm-text > span:first-child:not(:only-child) {
+  font-weight: 600;
+}
 .rm-text > span + span {
   font-weight: 400;
 }

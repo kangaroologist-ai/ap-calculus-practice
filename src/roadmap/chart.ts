@@ -52,12 +52,13 @@ export function renderChart(chart: Chart, options: ChartOptions = {}): string {
         const no = nodes.get(node.ifNo);
         // A sentence end for the spoken text; a node that already ends in "?" or "." gets none.
         const spoken = (n: FlowNode | undefined) => (n ? textOf(n).replace(/[.?]$/, "") : "");
-        after = `<span class="rm-sr">Yes: ${esc(spoken(yes))}. No: ${esc(spoken(no))}.</span>`;
+        // The button names this span as its description, so Tab users hear where yes and no go.
+        after = `<span class="rm-sr" id="${panelId}-${esc(node.id)}-to">Yes: ${esc(spoken(yes))}. No: ${esc(spoken(no))}.</span>`;
       } else if (node.kind === "loop") {
         after = `<span class="rm-sr">Then back to the start.</span>`;
       }
       const lines = node.lines.map((line) => `<span>${esc(line)}</span>`).join("");
-      return `<li class="rm-cell" style="grid-row:${cell.row};grid-column:${cell.col}"><button type="button" class="rm-node is-${node.kind}" data-node="${esc(node.id)}" aria-pressed="false" aria-controls="${panelId}"><span class="rm-sr">${KIND_NAME[node.kind]}: </span>${ICON[node.kind] ?? ""}<span class="rm-text">${lines}</span></button>${after}</li>`;
+      return `<li class="rm-cell" style="grid-row:${cell.row};grid-column:${cell.col}"><button type="button" class="rm-node is-${node.kind}" data-node="${esc(node.id)}" aria-pressed="false" aria-controls="${panelId}"${node.kind === "decision" ? ` aria-describedby="${panelId}-${esc(node.id)}-to"` : ""}><span class="rm-sr">${KIND_NAME[node.kind]}: </span>${ICON[node.kind] ?? ""}<span class="rm-text">${lines}</span></button>${after}</li>`;
     })
     .join("");
   const side =
@@ -103,12 +104,20 @@ export function wireChart(root: HTMLElement, chart: Chart): () => void {
   const nodes = nodeMap(chart);
   const layout = layoutChart(chart);
   const buttons = [...root.querySelectorAll<HTMLButtonElement>(".rm-node")];
+  // A formula wider than the panel scrolls; its cue says so (as on the practice card).
+  const cueFormulas = () => {
+    for (const el of panel.querySelectorAll<HTMLElement>(".formula")) {
+      const cue = el.nextElementSibling as HTMLElement | null;
+      if (cue?.classList.contains("formula-scroll")) cue.hidden = el.scrollWidth <= el.clientWidth + 1;
+    }
+  };
 
   const select = (id: string) => {
     const node = nodes.get(id);
     if (!node) return;
     for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.node === id));
     panel.innerHTML = detailHtml(node);
+    cueFormulas();
     // One live element that stays in the page says which node is shown; the panel itself is
     // replaced on every selection, and a live region that arrives with its text is not announced.
     const announce = root.querySelector<HTMLElement>(".rm-announce");
@@ -170,8 +179,12 @@ export function wireChart(root: HTMLElement, chart: Chart): () => void {
       )
       .join("");
   };
-  const observer = new ResizeObserver(() => draw());
+  const observer = new ResizeObserver(() => {
+    draw();
+    cueFormulas();
+  });
   observer.observe(diagram);
+  observer.observe(panel);
   for (const button of buttons) observer.observe(button);
   void document.fonts?.ready.then(draw);
   draw();
