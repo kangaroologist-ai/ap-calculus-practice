@@ -90,6 +90,9 @@ Size class: large - four strands, new question and answer types, a progress form
 | G17 | Are the v2 charts (one yes/no at a time, one step, back to the top, every path ends at the formula) the flowchart the owner meant? | Yes, finish in this form / right direction, details to change / not yet | "是，按这个形式定稿" | 2026-12-18 |
 | G18 | Order of the questions in the integrals loop? | Substitution fits, then fraction, then parts / the three-question card as taught | "先是先看分式情况，然后能积分的因子部分积分" - lead's reading: after "table" and "sum", ask "a polynomial fraction" first (rewrite it); then put the factor you can integrate into d(□), and ask whether the rest is a table function of □ (substitution), else swap (parts) | 2026-12-18 |
 | G19 | May the phase 1 Spec (S1 to S7, with S2 and S4 rewritten for the loop form) be implemented? | Agree and start / change a chart or the English wording first / change the Spec first / stop here | "同意，开始实现" | 2026-12-18 |
+| G20 | Where does the Roadmap button sit on the practice card? (S3 says beside the hint button, hidden with that row when the phone keyboard is open. Found in review: on a phone the keyboard is usually open, so the button cannot be reached; under 390 px it pushes Skip to a second row.) | At the right of the question title (always reachable, same place on every width) / keep it beside the hint button / also in the keyboard's top bar | open - asked with the phase 1 report | |
+| G21 | On a phone, where is the "handle these first" list of a chart? (S2.2: under the chart) | Above the chart, folded / under the chart as now | open - asked with the phase 1 report | |
+| G22 | May the lead download the Playwright 1.63 browser builds (Chromium, Firefox, WebKit; from Playwright's own download server) to run the end-to-end tests in all three browsers and `npm run design:capture`? | Yes / no, release on the Chrome runs | open - asked with the phase 1 report | |
 
 Lead's reading of G15 (2026-12-18): v1.2 is a classification tree (one decision fans out into up to six
 classes). The owner wants a procedure: a loop of small yes-or-no decisions, each followed by one step
@@ -140,8 +143,11 @@ Grill round and its own change list in this document.
   practice, and three sections that `#limits`, `#derivatives` and `#integrals` open.
   1. Each section draws one chart from the chart data (S4) as a flowchart with a loop: a start; the
      yes-or-no decisions one under the other; beside each decision the one step that its "yes" leads
-     to; the last "no" leads to the last step; from every step a line goes back to the start; the one
-     end is where the first decision says yes. A decision, a step and an end have different shapes,
+     to; the last "no" leads to the last step; from every step a line goes back to the start; the end
+     is where the first decision says yes (the limits chart has a second end, "the limit is ±∞").
+     One exception, from the owner's order of the integrals loop (G18): the decision "can a factor
+     go into d(□)" has its "no" beside it (the quiet stop node) and its "yes" below (corrected
+     2026-12-18 after the visual check; the drawing was right, this sentence was not). A decision, a step and an end have different shapes,
      and every decision shows the words "yes" and "no" on its two lines.
   2. Beside the chart (under it on a phone) is the side list of that chart, "Handle these first, then
      enter the loop": what you see, and what to do.
@@ -251,10 +257,14 @@ Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktre
   Result: data by the lead's script (commits 724c9fd, a4411f3: every example of the absorbed leaves; regenerating gives no diff); the types and the integrity test came with T3.
 - [x] **T3** (S2) `src/roadmap/chart.ts`, `src/roadmap/roadmap.css`, `src/roadmap-page.ts`, `roadmap.html`, `vite.config.ts`, `tests/roadmap-layout.test.ts`, `tests/roadmap.spec.ts`: the flowchart component (the loop layout: a spine of decisions, a step beside each, the line back to the start; the side list; the detail panel; keyboard) and the page. *Verify:* checks file (type check, unit tests, build); the lead runs the end-to-end tests and looks at the page. *Owner:* role `implementer` through `code-loop` (Opus, medium) - a new component with layout logic; reviewer role `codex-review`. *Prompt:* prompts/common.md, prompts/T3.md, prompts/T3-checks.txt. *Par:* lane code; after T2
   Result: code-loop, writer Opus medium ($2.88 in two runs), Codex reviewed twice; the one finding left was the example cap in the lead's data script (fixed). Lead: one fix (JSON import attribute, needed by the test runner); `npx tsc --noEmit` passes; 653 unit tests pass (46 new); `vite build` passes (page script 19 kB); the 5 tests of `tests/roadmap.spec.ts` pass in installed Chrome; captures at 1280 and 390 px, light and dark, viewed; no sideways scroll at 390 px. Commit 02f8562. Not verified: Firefox and WebKit (the browsers of this Playwright version are not downloaded on this machine).
-- [ ] **T4** (S1, S3) `src/main.ts`, `src/style.css`, `tests/app.spec.ts` (or a new spec file): the strand rows on the welcome card, the Roadmap button and the dialog. *Verify:* checks file; the lead runs the end-to-end tests. *Owner:* role `implementer` through `code-loop` (Opus, medium); reviewer role `codex-review`. *Prompt:* prompts/T4.md, prompts/T4-checks.txt. *Par:* lane code; after T3
-- [ ] **T5** (S1-S4) the lead's review of T2 to T4: read each last diff, run the full unit and end-to-end suites and the build, apply the `~/.claude/codex.md` checklist, commit. *Verify:* test counts in the commit record. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T4
-- [ ] **T6** (S5) `README.md`, `help.html`, `src/whats-new.ts`, `package.json`, `package-lock.json`: documents, What's new and version 1.5.0 (`npm version 1.5.0 --no-git-tag-version`). *Verify:* `tests/version-sync.test.ts`; the lead reads both documents against the running page. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5
-- [ ] **T7** (S6) `docs/design/DESIGN.md`, `scripts/design-capture.ts`, `reviews/context.md`: the design rules, the new captures, then a full design review. *Verify:* `visual-checker` (Sonnet, high) on the captures (more than four images); `design-reviewer` (Sonnet, high) report; the lead grades the findings and fixes P0 and P1. *Owner:* lead for the documents and the grading; agents as named. *Prompt:* prompts/T7-visual.md, reviews/context.md. *Par:* lane lead; after T6
+- [x] **T4** (S1, S3) `src/main.ts`, `src/style.css`, `tests/app.spec.ts` (or a new spec file): the strand rows on the welcome card, the Roadmap button and the dialog. *Verify:* checks file; the lead runs the end-to-end tests. *Owner:* role `implementer` through `code-loop` (Opus, medium); reviewer role `codex-review`. *Prompt:* prompts/T4.md, prompts/T4-checks.txt. *Par:* lane code; after T3
+  Result: code-loop, writer Opus medium ($1.89 in two runs), Codex reviewed four times; one question round (the shared component came into scope for two fixes; heading "Choose a topic"); the last open P2 (the dialog's accessible name) fixed by the lead. Lead also replaced the repeated "Roadmap" and "Coming soon" labels on the welcome card by icons with a tooltip and a spoken name (the owner's interface rule; the lead's own prompt had wrongly allowed text). Commit cd4b6b4.
+- [x] **T5** (S1-S4) the lead's review of T2 to T4: read each last diff, run the full unit and end-to-end suites and the build, apply the `~/.claude/codex.md` checklist, commit. *Verify:* test counts in the commit record. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T4
+  Result: `npx tsc --noEmit` passes; 653 unit tests pass; `vite build` passes; `tests/roadmap.spec.ts` and `tests/strands.spec.ts` (7 tests) pass in installed Chrome. Full end-to-end runs in installed Chrome (`playwright.chrome.config.ts`, local and uncommitted): feature branch 97 of 102 passed; unchanged code 91 of 95 passed in the same setup; the failing tests differ from run to run and pass when run alone, except one that asserted old wording (fixed). Not run: Firefox and WebKit (their builds for Playwright 1.63 are not on this machine). Commits 02f8562, cd4b6b4.
+- [x] **T6** (S5) `README.md`, `help.html`, `src/whats-new.ts`, `package.json`, `package-lock.json`: documents, What's new and version 1.5.0 (`npm version 1.5.0 --no-git-tag-version`). *Verify:* `tests/version-sync.test.ts`; the lead reads both documents against the running page. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5
+  Result: README (new section 板块和路线图; first paragraph; 六级课程 says it is the Derivatives strand), `help.html` (section "Topics and roadmaps", nav link), What's new 1.5.0, version 1.5.0 by `npm version`; `tests/version-sync.test.ts` passes. Commit 3851c87. Not done: the lead has not read the documents against the live site (nothing is deployed).
+- [x] **T7** (S6) `docs/design/DESIGN.md`, `scripts/design-capture.ts`, `reviews/context.md`: the design rules, the new captures, then a full design review. *Verify:* `visual-checker` (Sonnet, high) on the captures (more than four images); `design-reviewer` (Sonnet, high) report; the lead grades the findings and fixes P0 and P1. *Owner:* lead for the documents and the grading; agents as named. *Prompt:* prompts/T7-visual.md, reviews/context.md. *Par:* lane lead; after T6
+  Result: DESIGN.md 5.5a and 5.5b; `scripts/design-capture.ts` gains states 17 to 19 (not run: it needs WebKit); full review by `design-reviewer` (Sonnet, high): 12 findings, no P0, 3 P1 fixed, 4 marked as Spec conflicts; `visual-checker` (Sonnet, high): 5 of 8 criteria pass, 1 real defect fixed for 390 px, 2 were the criteria's own error. Record: `reviews/release-review.md`; key frames in `evidence/`. Commit 3851c87. Open: at widths under 390 px the Roadmap icon still pushes Skip to a second row (measured at 360 and 320 px); see G20.
 - [ ] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
 - [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T8 or on a preview build
 
@@ -272,7 +282,18 @@ none applied: no file that a user sees changed.
 
 ## Acceptance
 
-Not started for the site work (no Spec change yet).
+Site phase 1, state on 2026-12-18 (not released; the walk is not closed):
+
+| Spec | To Do | Evidence | Result |
+|---|---|---|---|
+| S1 | T4 | `tests/strands.spec.ts` "the welcome card lists four strands…" passes in Chrome; `evidence/t7-welcome-390-light.png` | pass in Chrome; Firefox and WebKit not run |
+| S2 | T3, T7 | `tests/roadmap.spec.ts` (5 tests) pass in Chrome; captures at 1280 and 390 px, light and dark; no sideways scroll at 320, 390, 1280 px (reviewer's measurement); `rg -n mermaid package.json src` finds nothing | pass in Chrome; S2.2 position on a phone is open (G21) |
+| S3 | T4, T7 | `tests/strands.spec.ts` "the Roadmap dialog opens and closes, and is not a hint" passes | pass at 390 px and wider; open: G20 (keyboard open; widths under 390 px) |
+| S4 | T2, T3 | `tests/roadmap-data.test.ts` passes; regenerating `charts.json` gives no diff | pass |
+| S5 | T6 | `tests/version-sync.test.ts` passes; documents written | not accepted yet: the live `/help` check needs the deploy (T8) |
+| S6 | T7 | `reviews/release-review.md`: no P0, no P1 open | pass for the review; `design:capture` not run (G22) |
+| S7 | T4 | no change under `src/progress.ts`, `src/storage.ts`, `src/sync.ts`, `src/compact-progress.ts`, `src/teacher*.ts` (`git diff --stat 7b971bf..3851c87 -- src`) | pass |
+
 
 Standing Spec merged: bootstrap recorded: B1 to B4, J1 (2026-12-18; `docs/spec.md` F1 to F43, C1 to C8).
 GRSTA findings: none yet.
