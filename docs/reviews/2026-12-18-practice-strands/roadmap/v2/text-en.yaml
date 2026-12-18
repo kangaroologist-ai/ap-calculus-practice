@@ -39,7 +39,7 @@ integrals:
   side_title: "Handle these kinds first, then enter the loop"
   notes:
     Q1: "A table formula with an inside ax + b counts (divide by a); the arctan and arcsin forms with a constant a are in the table. You may expand a small product, or divide by a one-term bottom; never expand (…)ⁿ."
-    Q3: "Top and bottom are both polynomials; a constant over √quadratic also counts. Two cases do not count and go on: the top is a constant multiple of the bottom's derivative (the top goes into d(bottom), giving ln); fractions that are not polynomials, like ln x / x or cos x / (1 + sin²x)."
+    Q3: "Top and bottom are both polynomials; a constant over the root of a quadratic with a negative x² term also counts, as in 1/√(4x − x²) (an arcsin form). Two cases do not count and go on: the top is a constant multiple of the bottom's derivative (the top goes into d(bottom), giving ln); fractions that are not polynomials, like ln x / x or cos x / (1 + sin²x)."
     A6: "In this order. Split = partial fractions (BC; different linear factors only). A perfect-square bottom: write (x + c)⁻². A top with an x term: first split it into a multiple of the bottom's derivative plus a constant. If the bottom does not factor, complete the square (under a root, only complete the square): the result is an arctan or arcsin form, a table formula at the top of the loop."
     Q4: "Integrate the part you can: put it into d(□). Write tan x as sin x / cos x first."
     Q5: "1/□ counts: it gives ln|□|. When □ = ax + b, a leftover x may be written as (□ − b)/a and expanded into powers of □; that counts too (name u = ax + b and solve for x)."
