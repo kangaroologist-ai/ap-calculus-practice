@@ -45,3 +45,18 @@ theme), 8 (dialog). Reported as fail:
 WebKit and Firefox (their Playwright builds are not on this machine); a real iPhone (T9);
 screen-reader output (only the DOM text was read); `npm run design:capture` itself (it needs
 WebKit), though its three new states are written.
+
+## Added after the advisor's check (2026-12-18, later)
+
+- The review ran degraded (one context; three lens skills and the detector missing). Its findings
+  were graded by the lead; no second reviewer ran.
+- Finding 6 (detail panel on a phone) is now measured: at 390 px a tap on a node of the integrals
+  chart leaves the panel fully inside the viewport (top 723, bottom 844 of 844), and inside the
+  dialog (573 to 827 of 16 to 828).
+- The `aria-live` change of the first fix was wrong (a live title that is re-created is not
+  announced); the chart now keeps one live element and updates its text (commit 822e91b).
+- The negative margin that made the Roadmap icon fit beside Skip at 390 px overlapped the hint
+  button's target by about 5 px; it is removed. Skip now wraps on phones with the keyboard closed
+  until G20 is decided.
+- Wording: the limits simplify step reads "Simplify: factor, cancel, conjugate, or divide by the
+  largest term".
