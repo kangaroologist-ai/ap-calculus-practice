@@ -148,4 +148,52 @@ test.describe('strands and roadmaps', () => {
     await expect(page.locator('#feedback')).toContainText('Correct');
     await expect(page.locator('#streak')).toContainText('1 in a row');
   });
+
+  test('the Roadmap button sits at the right of the question title and works with the phone keyboard open', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openApp(page, strandConfig());
+    await page.getByRole('button', { name: START }).click();
+    const field = page.locator('math-field').first();
+    await expect(field).toBeVisible();
+
+    const roadmap = page.getByRole('button', { name: 'Roadmap', exact: true });
+    // In the title row, to the right of the title, and not in the button row under the answer.
+    await expect(page.locator('.question-head #roadmap')).toHaveCount(1);
+    await expect(page.locator('.actions #roadmap')).toHaveCount(0);
+    const title = await page.locator('.question-head h2').boundingBox();
+    const button = await roadmap.boundingBox();
+    if (!title || !button) throw new Error('The title or the Roadmap button has no box.');
+    expect(button.x).toBeGreaterThanOrEqual(title.x + title.width);
+    expect(button.y).toBeLessThan(title.y + title.height);
+    // At 700 px and narrower the button is its icon; the word stays its accessible name.
+    await expect(roadmap.locator('.roadmap-word')).toHaveCSS('position', 'absolute');
+
+    await field.focus();
+    await page.evaluate(() => window.mathVirtualKeyboard.show());
+    await expect.poll(() => page.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(true);
+    await expect(roadmap).toBeVisible();
+    await roadmap.click();
+    const dialog = page.locator('dialog#dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Derivatives roadmap' })).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test('at 320 px Check, hint and Skip stay on one row', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await openApp(page, strandConfig());
+    await page.getByRole('button', { name: START }).click();
+    await expect(page.locator('math-field').first()).toBeVisible();
+    const centres = await page.locator('.actions > button:visible').evaluateAll((buttons) =>
+      buttons.map((b) => {
+        const box = b.getBoundingClientRect();
+        return { id: b.id, mid: Math.round(box.top + box.height / 2) };
+      }));
+    expect(centres.map((c) => c.id)).toEqual(['submit', 'hint', 'next']);
+    for (const c of centres) expect(Math.abs(c.mid - centres[0].mid), c.id).toBeLessThanOrEqual(2);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
 });

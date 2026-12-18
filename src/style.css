@@ -513,10 +513,26 @@ footer {
     background: var(--fill);
   }
 }
+/* The question title with the Roadmap button at its right (S3, G20): the same place at every width,
+   outside the button row that the phone keyboard hides. */
+.question-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+}
+.question-body .question-head h2 {
+  margin: 0;
+  min-width: 0;
+}
 .roadmap-button {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-1);
+  /* Centre the 44 px target on the title's first line (1.5rem x 1.25) without adding height. */
+  margin-block: -7px;
 }
 .roadmap-icon {
   flex-shrink: 0;
@@ -1803,11 +1819,7 @@ body > .ML__keyboard {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  /* Roadmap leaves the tab order too; only Next has to stay focusable. */
-  .keyboard-open .actions .roadmap-button {
-    display: none;
-  }
-  /* Phone: the button is its icon, so that Skip stays on the same row; the word stays as its name. */
+  /* Phone: the button is its icon; the word stays as its accessible name. */
   .roadmap-button {
     min-width: 44px;
     min-height: 44px;

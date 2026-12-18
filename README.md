@@ -51,9 +51,9 @@ npm run preview
 
 首页的标题是 Choose a topic，下面按顺序列出四个板块：Limits、Derivatives、Integrals、Graphs and tables。只有 Derivatives 一行有 Start practicing（已有进度时是 Continue practicing，并显示接下来的技能）；其余三行右侧是沙漏图标，提示和读屏名称是 Coming soon，没有开始按钮。Limits、Derivatives、Integrals 三行各有一个路线图标，提示和读屏名称是「<板块> roadmap」，链接到路线图页对应的图。Graphs and tables 一行写明它的题是三张路线图里表格和图像的题。重复出现的 Roadmap 和 Coming soon 用图标表示，文字放在提示里。
 
-路线图页 `/roadmap.html`（英文，标题 Roadmaps）有三张图：`#limits`、`#derivatives`、`#integrals`。每张图是一个循环：从 Start 开始，判断一个接一个往下排，每个判断只有 yes 和 no；判断旁边是它的 yes 通向的那一步；最后一个 no 通向最后一步；每一步都有一条线回到开头；第一个判断答 yes 的地方是终点（用公式，或极限的值）。极限图 3 个判断，导数图和积分图各 5 个判断。图旁边（手机上在图下面）是「先处理的几种形式」小表：看到什么、怎么做。点一个框（或用键盘聚焦后按 Enter 或空格），说明栏显示它的补充说明和例题，公式用网站已有的公式渲染；说明栏在图下面时会自动滚到看得见的位置。页面开头说明 the table 指学生已经会的基本公式。390 px 宽时整张图不用左右滑动。页面跟随系统的浅色／深色设置。图由网站自己按数据画出来，不加载画图库。
+路线图页 `/roadmap.html`（英文，标题 Roadmaps）有三张图：`#limits`、`#derivatives`、`#integrals`。每张图是一个循环：从 Start 开始，判断一个接一个往下排，每个判断只有 yes 和 no；判断旁边是它的 yes 通向的那一步（例外：积分图「Can a factor go into d(□)?」旁边是它的 no，即「都不行」的停止框，yes 往下）；最后一个 no 通向最后一步；每一步都有一条线回到开头；第一个判断答 yes 的地方是终点（用公式，或极限的值）；极限图还有第二个终点「The limit is ±∞」。极限图 3 个判断，导数图和积分图各 5 个判断。图旁边（手机上在图下面）是「先处理的几种形式」小表：看到什么、怎么做。点一个框（或用键盘聚焦后按 Enter 或空格），说明栏显示它的补充说明和例题（有的框没有说明或例题，就只显示框里的文字），公式用网站已有的公式渲染；说明栏在图下面时会自动滚到看得见的位置。页面开头说明 the table 指学生已经会的基本公式。390 px 宽时整张图不用左右滑动。页面跟随系统的浅色／深色设置。图由网站自己按数据画出来，不加载画图库。
 
-做题时，Need a hint? 旁边的 Roadmap 按钮（手机宽度下只显示图标，Skip 留在同一行）在对话框里打开导数图（同一个组件，下面有 All roadmaps 链接到路线图页）。打开它不算提示：不写进进度，之后第一次答对仍然计入连对，三级提示不变。图上不标出当前这道题走哪条路。手机上数学键盘打开时，这个按钮和那一行其他按钮一起隐藏。
+做题时，题目标题右边的 Roadmap 按钮（700 px 及以下只显示路线图标，文字是读屏名称）在对话框里打开导数图（同一个组件，下面有 All roadmaps 链接到路线图页）。打开它不算提示：不写进进度，之后第一次答对仍然计入连对，三级提示不变。图上不标出当前这道题走哪条路。按钮不在答案下面的那一行里，所以手机上数学键盘打开时也点得到；打开对话框会收起数学键盘。答案下面仍是 Check answer、Need a hint?、Skip 三个按钮。
 
 图的数据在 `src/roadmap/charts.json`，由任务文档 `docs/reviews/2026-12-18-practice-strands/roadmap/build_site_data.py` 从 `roadmap/v2/` 生成，不手工修改；`tests/roadmap-data.test.ts` 检查图的完整性（每个判断都有 yes 和 no、每一步都回到开头、每张图不超过 6 个判断）。
 

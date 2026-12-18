@@ -367,7 +367,7 @@
       "A polynomial",
       "fraction?"
      ],
-     "note": "Top and bottom are both polynomials; a constant over √quadratic also counts. Two cases do not count and go on: the top is a constant multiple of the bottom's derivative (the top goes into d(bottom), giving ln); fractions that are not polynomials, like ln x / x or cos x / (1 + sin²x).",
+     "note": "Top and bottom are both polynomials; a constant over the root of a quadratic with a negative x² term also counts, as in 1/√(4x − x²) (an arcsin form). Two cases do not count and go on: the top is a constant multiple of the bottom's derivative (the top goes into d(bottom), giving ln); fractions that are not polynomials, like ln x / x or cos x / (1 + sin²x).",
      "ifYes": "A6",
      "ifNo": "Q4"
     },

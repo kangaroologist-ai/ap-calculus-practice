@@ -61,6 +61,7 @@ describe("roadmap chart data", () => {
           expect(KINDS.has(node.kind), `${node.id} kind ${node.kind}`).toBe(true);
           expect(node.lines.length, `${node.id} lines`).toBeGreaterThan(0);
           for (const line of node.lines) expect(line.trim(), `${node.id} line`).not.toBe("");
+          expect(node.lines.join(" "), `${node.id} has English words`).toMatch(/[A-Za-z]{2,}/);
           if (node.note !== undefined) expect(node.note.trim()).not.toBe("");
           for (const tex of node.examples ?? []) expect(tex.trim()).not.toBe("");
         }
