@@ -7,6 +7,17 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.5.0",
+    date: "2026-12-18",
+    title: "Topics and roadmaps",
+    items: [
+      "The first screen now lists four topics: Limits, Derivatives, Integrals, and Graphs and tables. Derivatives is open for practice; the others are coming soon.",
+      "New <strong>Roadmaps</strong> page: one loop each for limits, derivatives and integrals. Answer a yes-or-no question, do one step, and go round again until you reach the formula.",
+      "Select any box in a roadmap to see its notes and worked examples.",
+      "While you practice, <strong>Roadmap</strong> beside Need a hint? opens the derivatives roadmap. It is not a hint.",
+    ],
+  },
+  {
     version: "1.4.0",
     date: "2026-10-22",
     title: "Save your progress online",

@@ -3,6 +3,10 @@
 main.roadmap-page {
   max-width: 1080px;
 }
+/* The header lines up with the wider column of this page. */
+.site-header:has(+ main.roadmap-page) {
+  max-width: 1080px;
+}
 .rm-motto {
   color: var(--label-2);
   margin: 0 0 var(--space-6);
@@ -98,6 +102,14 @@ main.roadmap-page {
 }
 .rm-text > span {
   display: block;
+  text-wrap: balance;
+}
+/* A node with two statements: the first line is the name, the others explain it. */
+.rm-text > span + span {
+  font-weight: 400;
+}
+.rm-node:active {
+  background: var(--fill);
 }
 .rm-icon {
   flex: none;

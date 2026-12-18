@@ -53,7 +53,7 @@
      "kind": "end",
      "lines": [
       "The limit is ±∞",
-      "different signs on the two sides: no limit"
+      "(if the two sides differ in sign: no limit)"
      ],
      "note": "If the part sits inside another function (e^(1/x)), carry ±∞ outward and go back to the top. Different results on the two sides: no limit.",
      "examples": [
@@ -75,7 +75,8 @@
      "id": "A3",
      "kind": "action",
      "lines": [
-      "Simplify: cancel the trouble"
+      "Simplify: factor, cancel,",
+      "or use the conjugate"
      ],
      "note": "Polynomials: factor and cancel. A fraction inside a fraction: common denominator first. A difference of roots: multiply by the conjugate. sin u: build sin u/u (only when u → 0). x → ±∞: divide by the largest term of the bottom (take x² out of a root; at −∞, √(x²) = −x and eˣ → 0). Trig at a non-zero angle: use an identity and cancel, or use L'Hôpital.",
      "next": "L",
@@ -257,7 +258,7 @@
      "id": "A6",
      "kind": "action",
      "lines": [
-      "What is left: a function of an inside",
+      "Otherwise: a function of an inside",
       "Chain rule: outer′ × inside′"
      ],
      "next": "L",
@@ -374,7 +375,8 @@
      "id": "A6",
      "kind": "action",
      "lines": [
-      "Rewrite the fraction: divide if the top is not lower",
+      "Rewrite the fraction:",
+      "divide if the top's degree is not lower;",
       "split if it factors; else complete the square"
      ],
      "note": "In this order. Split = partial fractions (BC; different linear factors only). A perfect-square bottom: write (x + c)⁻². A top with an x term: first split it into a multiple of the bottom's derivative plus a constant. If the bottom does not factor, complete the square (under a root, only complete the square): the result is an arctan or arcsin form, a table formula at the top of the loop.",
@@ -437,8 +439,8 @@
      "id": "X",
      "kind": "stop",
      "lines": [
-      "None of these works (e.g. e^(x²))",
-      "definite: a known area, or the calculator"
+      "None of these works, for example e^(x²)",
+      "(definite: a known area, or the calculator)"
      ],
      "note": "★ ∫ln x dx: treat dx as d(x) and use parts.",
      "examples": [

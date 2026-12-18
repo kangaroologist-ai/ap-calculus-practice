@@ -540,6 +540,42 @@ async function captureHelp(
   });
 }
 
+async function captureRoadmapPage(
+  browser: Browser,
+  options: BrowserContextOptions,
+  base: URL,
+  out: string,
+  width: number,
+  scheme: Scheme,
+): Promise<void> {
+  await inFreshPage(browser, options, async (page) => {
+    await page.goto(new URL("roadmap.html#integrals", base).href);
+    await page.locator("#integrals .rm-node").first().waitFor({ state: "visible" });
+    await page.locator("#integrals").scrollIntoViewIfNeeded();
+    await saveImage(page, out, width, scheme, 17, "roadmap-page");
+    await page.locator('#integrals .rm-node[data-node="A6"]').click();
+    await page.locator("#integrals .rm-detail .rm-detail-title").waitFor({ state: "visible" });
+    await saveImage(page, out, width, scheme, 18, "roadmap-page-selected");
+  });
+}
+
+async function captureRoadmapDialog(
+  browser: Browser,
+  options: BrowserContextOptions,
+  base: URL,
+  out: string,
+  width: number,
+  scheme: Scheme,
+): Promise<void> {
+  await inFreshPage(browser, options, async (page) => {
+    await startQuestion(page, base);
+    await hideKeyboard(page, true);
+    await page.getByRole("button", { name: "Roadmap", exact: true }).click();
+    await page.locator("dialog .rm-node").first().waitFor({ state: "visible" });
+    await saveImage(page, out, width, scheme, 19, "roadmap-dialog");
+  });
+}
+
 async function capturePhoneScheme(
   browser: Browser,
   base: URL,
@@ -643,6 +679,8 @@ async function capturePhoneScheme(
   await captureMoveDialog(browser, options, base, out, 390, scheme);
   await captureWhatsNew(browser, options, base, out, 390, scheme);
   await captureHelp(browser, options, base, out, scheme);
+  await captureRoadmapPage(browser, options, base, out, 390, scheme);
+  await captureRoadmapDialog(browser, options, base, out, 390, scheme);
   if (scheme === "light") {
     await captureQuestion(
       browser,
@@ -693,6 +731,8 @@ async function captureDesktopScheme(
   );
   await captureMoveDialog(browser, options, base, out, 1280, scheme);
   await captureWhatsNew(browser, options, base, out, 1280, scheme);
+  await captureRoadmapPage(browser, options, base, out, 1280, scheme);
+  await captureRoadmapDialog(browser, options, base, out, 1280, scheme);
 }
 
 async function main(): Promise<void> {

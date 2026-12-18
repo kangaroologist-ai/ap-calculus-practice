@@ -34,8 +34,10 @@ test('a click fills the detail panel and marks the node', async ({ page }) => {
   const node = section.locator('.rm-node[data-node="A3"]');
   await node.click();
   await expect(node).toHaveAttribute('aria-pressed', 'true');
-  await expect(panel).toContainText('Simplify: cancel the trouble');
-  await expect(panel).toContainText('Polynomials: factor and cancel.');
+  // The wording comes from the chart data, so a change of wording there needs no change here.
+  const data = chartById('limits').nodes.find((n) => n.id === 'A3')!;
+  for (const line of data.lines) await expect(panel).toContainText(line);
+  await expect(panel).toContainText(data.note!.slice(0, 40));
   await expect(panel.locator('.formula')).toHaveCount(exampleCount('limits', 'A3'));
   // Another chart on the page keeps its own selection.
   await expect(page.locator('section#derivatives .rm-detail')).toContainText('Select a box');

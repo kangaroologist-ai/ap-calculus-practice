@@ -98,7 +98,7 @@ test.describe('strands and roadmaps', () => {
     await expect(rows.nth(1).getByRole('button', { name: START })).toBeVisible();
     for (const i of [0, 2, 3]) await expect(rows.nth(i).getByRole('img', { name: 'Coming soon' })).toHaveCount(1);
     await expect(rows.nth(1).getByRole('img', { name: 'Coming soon' })).toHaveCount(0);
-    await expect(rows.nth(3)).toContainText('The table and graph branches of the three roadmaps');
+    await expect(rows.nth(3)).toContainText('The table and graph questions from all three roadmaps');
 
     const links = page.locator('.strands').getByRole('link', { name: /roadmap/i });
     await expect(links).toHaveCount(3);

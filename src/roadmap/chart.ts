@@ -50,7 +50,9 @@ export function renderChart(chart: Chart, options: ChartOptions = {}): string {
       if (node.kind === "decision") {
         const yes = nodes.get(node.ifYes);
         const no = nodes.get(node.ifNo);
-        after = `<span class="rm-sr">Yes: ${esc(yes ? textOf(yes) : "")}. No: ${esc(no ? textOf(no) : "")}.</span>`;
+        // A sentence end for the spoken text; a node that already ends in "?" or "." gets none.
+        const spoken = (n: FlowNode | undefined) => (n ? textOf(n).replace(/[.?]$/, "") : "");
+        after = `<span class="rm-sr">Yes: ${esc(spoken(yes))}. No: ${esc(spoken(no))}.</span>`;
       } else if (node.kind === "loop") {
         after = `<span class="rm-sr">Then back to the start.</span>`;
       }
@@ -64,14 +66,14 @@ export function renderChart(chart: Chart, options: ChartOptions = {}): string {
       : `<div class="rm-side"><h3 class="rm-side-title">${esc(chart.sideTitle)}</h3><table class="rm-side-table"><thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead><tbody>${chart.side
           .map((item) => `<tr><td>${esc(item.see)}</td><td>${esc(item.do)}</td></tr>`)
           .join("")}</tbody></table></div>`;
-  return `<div class="rm" data-chart="${esc(chart.id)}"><div class="rm-body"><div class="rm-diagram"><svg class="rm-lines" aria-hidden="true" focusable="false"></svg><ol class="rm-flow" role="list" aria-label="${esc(chart.title)} loop">${items}</ol></div><div class="rm-aside"><div class="rm-detail" id="${panelId}" aria-live="polite">${EMPTY_DETAIL}</div>${side}</div></div></div>`;
+  return `<div class="rm" data-chart="${esc(chart.id)}"><div class="rm-body"><div class="rm-diagram"><svg class="rm-lines" aria-hidden="true" focusable="false"></svg><ol class="rm-flow" role="list" aria-label="${esc(chart.title)} loop">${items}</ol></div><div class="rm-aside"><div class="rm-detail" id="${panelId}">${EMPTY_DETAIL}</div>${side}</div></div></div>`;
 }
 
 function detailHtml(node: FlowNode): string {
   const examples = node.examples ?? [];
   return [
     `<p class="eyebrow rm-kind">${KIND_NAME[node.kind]}</p>`,
-    `<h3 class="rm-detail-title">${node.lines.map(esc).join("<br>")}</h3>`,
+    `<h3 class="rm-detail-title" aria-live="polite">${node.lines.map(esc).join("<br>")}</h3>`,
     node.note ? `<p class="rm-note">${esc(node.note)}</p>` : "",
     examples.length
       ? `<div class="rm-examples"><p class="rm-examples-title">Examples</p>${examples.map(math).join("")}</div>`
@@ -112,7 +114,12 @@ export function wireChart(root: HTMLElement, chart: Chart): () => void {
     const box = panel.getBoundingClientRect();
     const scroller = scrollingAncestor(panel);
     const view = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
-    if (box.top >= view.bottom || box.bottom <= view.top)
+    // Stacked layout (the panel is under the chart, as on a phone): bring the whole panel into
+    // view. Side by side: scroll only when no part of the panel can be seen.
+    const stacked = box.top >= diagram.getBoundingClientRect().bottom - 1;
+    const hidden = box.top >= view.bottom || box.bottom <= view.top;
+    const cut = box.top < view.top || box.bottom > view.bottom;
+    if (hidden || (stacked && cut))
       panel.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
   };
   const onClick = (event: Event) => {
