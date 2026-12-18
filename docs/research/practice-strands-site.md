@@ -134,3 +134,26 @@ settings gain a per-strand switch (off, open from level n).
   hint ladder stays as it is. Proposal P3 (b) "the first hint is the place on the chart" is not built.
 - [F] Owner (G13): strands without practice show on the home screen with their roadmap; practice is
   marked "Coming soon".
+
+### Added 2026-12-18: the technical route of phase 1
+
+- [F] The Mermaid library is 2,571,900 bytes as one minified file
+  (`curl -s --compressed https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js | wc -c`).
+  The site's whole dependency list is 8 packages (`package.json`).
+- [F] The charts are trees once an action that several branches reach is drawn once per branch
+  (`roadmap/render.py`, `draw`); the widest has 6 branches per decision and 3 decisions on a path.
+- [I] Chosen: the site draws the flowchart itself from the chart data (a tree layout in the page, with
+  the site's tokens), and loads no diagram library. Reasons: the size above; Mermaid's theme takes
+  fixed colours, not the site's tokens, so light and dark would need two drawings; the nodes must be
+  real text that takes focus and opens a detail panel. Risk: a layout routine of our own; it is a
+  tree layout and gets a unit test.
+- [I] Rejected: Mermaid at run time (size, theme); Mermaid at build time through the test browser
+  (two SVG sets for the themes, text inside `foreignObject`, no focus order).
+- [I] The Roadmap button opens a dialog, not a new tab: a site added to the iPhone home screen opens
+  a new tab in Safari, outside the practice; the dialog keeps the student on the question and
+  follows the existing dialog rules (standing Spec F23.3).
+- [F] Formulas in the detail panel use the renderer the practice page already uses (MathLive); the
+  help page loads only the stylesheet today (F21), so the roadmap page is the second static page
+  that loads the formula renderer.
+- [F] The Mermaid pages of this task (`roadmap/roadmap.html`, `roadmap-en.html`) stay as the
+  teacher's review copies; `roadmap/labels-en.yaml` holds the short English labels for the site.

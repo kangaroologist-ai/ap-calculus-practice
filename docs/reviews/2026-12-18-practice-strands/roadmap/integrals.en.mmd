@@ -1,0 +1,53 @@
+flowchart LR
+  I2{{"① Can you integrate it directly?"}}:::q
+  I9["Integrate each term"]:::leaf
+  I2 -->|"every term is in the table"| I9
+  I10["Split into terms ↻"]:::leaf
+  I2 -->|"a sum; some terms are not"| I10
+  I4{{"No factor goes into d( ):<br>rewrite the fraction"}}:::q
+  I2 -->|"a polynomial fraction, or constant / √quadratic"| I4
+  I17["Long division ↻"]:::leaf
+  I4 -->|"top degree ≥ bottom degree"| I17
+  I14["Substitution"]:::leaf
+  I4 -->|"constant / (linear)ⁿ"| I14
+  I19["Complete the square: arctan / arcsin"]:::leaf
+  I4 -->|"constant / √quadratic"| I19
+  I18["Partial fractions ↻"]:::leaf
+  I4 -->|"bottom has different linear factors"| I18
+  I10_2["Split into terms ↻"]:::leaf
+  I4 -->|"top has an x term"| I10_2
+  I19_2["Complete the square: arctan / arcsin"]:::leaf
+  I4 -->|"constant / unfactorable quadratic"| I19_2
+  I11["None works:<br>known area, or calculator"]:::leaf
+  I2 -->|"a composite missing its inner derivative"| I11
+  I3{{"② Put a factor into d(□).<br>What is left?"}}:::q
+  I2 -->|"otherwise: product, quotient, composite"| I3
+  I14_2["Substitution"]:::leaf
+  I3 -->|"a table function of □"| I14_2
+  I15["Name u = ax + b; solve for x"]:::leaf
+  I3 -->|"a power of □ times an extra x"| I15
+  I16["③ Swap (by parts) ↻"]:::leaf
+  I3 -->|"not a table function (x, ln x stay outside)"| I16
+  SIDE(["First check the kind"]):::side
+  I6["f(upper)·upper′ − f(lower)·lower′"]:::leaf
+  SIDE -.->|"d/dx of an integral"| I6
+  I5{{"No formula: what is integrated?"}}:::q
+  SIDE -.->|"f has no formula"| I5
+  I20["By parts: [x·g] − ∫g"]:::abs
+  I5 -->|"x·f′ or x·f″"| I20
+  I21["Inner into d( ); change limits; read values"]:::abs
+  I5 -->|"f(inner) × multiple of inner′"| I21
+  I22["∫g′ = g(b) − g(a)"]:::abs
+  I5 -->|"f′ or f″ alone"| I22
+  I23["Signed area from the graph"]:::abs
+  I5 -->|"f itself, a graph"| I23
+  I24["Split, reverse, linearity, symmetry"]:::abs
+  I5 -->|"other integrals of f given"| I24
+  I7["Improper: split, use a limit ↻"]:::leaf
+  SIDE -.->|"infinite limit, or undefined inside (BC)"| I7
+  I8["Definite: find F, then F(b) − F(a) ↻"]:::leaf
+  SIDE -.->|"both limits are numbers"| I8
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef leaf fill:#eaf5ef,stroke:#1d8a63,color:#1c1c1a;
+  classDef abs fill:#f7ecf4,stroke:#8a3d7c,color:#1c1c1a;
+  classDef side fill:#fff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;

@@ -1,0 +1,54 @@
+flowchart LR
+  L0{{"Substitute x = a<br>(x → ±∞: let x grow)"}}:::q
+  LA{{"What are you given?"}}:::q
+  L0 -->|"no formula"| LA
+  L_deriv["This limit is f′(a)"]:::leaf
+  LA -->|"difference quotient of f"| L_deriv
+  L_lhop["L'Hôpital: f′/g′ ↻"]:::leaf
+  LA -->|"0/0 with f′, g′ given"| L_lhop
+  L_squeeze["Squeeze"]:::leaf
+  LA -->|"g ≤ f ≤ h"| L_squeeze
+  L_laws["Limit laws ↻"]:::abs
+  LA -->|"a combination of f, g"| L_laws
+  L_graph["Read the graph from each side"]:::abs
+  LA -->|"a graph"| L_graph
+  L_table["Read the table from each side"]:::abs
+  LA -->|"a table"| L_table
+  L_sides["Each side: use its own piece ↻"]:::leaf
+  L0 -->|"piecewise, or |x − a|"| L_sides
+  LN{{"What is asked?"}}:::q
+  L0 -->|"a number"| LN
+  L_cont["Continuity: limit = f(a); solve for k"]:::leaf
+  LN -->|"continuity, or find k"| L_cont
+  L_direct["That number is the limit"]:::leaf
+  LN -->|"the limit"| L_direct
+  L_k0["±∞: find the sign on each side ↻"]:::leaf
+  L0 -->|"nonzero / 0"| L_k0
+  L00{{"0/0: what is in it?"}}:::q
+  L0 -->|"0/0"| L00
+  L_deriv_2["This limit is f′(a)"]:::leaf
+  L00 -->|"difference quotient"| L_deriv_2
+  L_trig["Build sin u / u"]:::leaf
+  L00 -->|"sin u, 1 − cos u (u → 0)"| L_trig
+  L_conj["Multiply by the conjugate ↻"]:::leaf
+  L00 -->|"a square root"| L_conj
+  L_factor["Factor and cancel ↻"]:::leaf
+  L00 -->|"polynomials and fractions only"| L_factor
+  L_lhop_2["L'Hôpital: f′/g′ ↻"]:::leaf
+  L00 -->|"anything else, or stuck"| L_lhop_2
+  LX{{"Which form?"}}:::q
+  L0 -->|"∞, or no value"| LX
+  L_inf["Divide by the fastest term ↻"]:::leaf
+  LX -->|"∞/∞"| L_inf
+  L_squeeze_2["Squeeze"]:::leaf
+  LX -->|"oscillating × (→ 0)"| L_squeeze_2
+  L_dne["Oscillates: no limit"]:::leaf
+  LX -->|"oscillating, not damped"| L_dne
+  L_sum["Riemann sum → definite integral"]:::leaf
+  LX -->|"a sum of n terms, n → ∞"| L_sum
+  L_known["Use known end behavior"]:::leaf
+  LX -->|"other known forms"| L_known
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef leaf fill:#eaf5ef,stroke:#1d8a63,color:#1c1c1a;
+  classDef abs fill:#f7ecf4,stroke:#8a3d7c,color:#1c1c1a;
+  classDef side fill:#fff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;

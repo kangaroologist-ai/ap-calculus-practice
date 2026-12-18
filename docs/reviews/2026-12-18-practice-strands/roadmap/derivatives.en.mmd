@@ -1,0 +1,44 @@
+flowchart LR
+  D1{{"What form is given?"}}:::q
+  D6["Implicit: differentiate both sides, solve for dy/dx ↻"]:::leaf
+  D1 -->|"an equation in x and y"| D6
+  D4{{"Which special form?"}}:::q
+  D1 -->|"a difference-quotient limit, or a table only"| D4
+  D16["This limit is f′(a) ↻"]:::leaf
+  D4 -->|"a difference-quotient limit"| D16
+  D18["Slope between nearest points"]:::abs
+  D4 -->|"a table of f only"| D18
+  D5{{"Parametric, vector or polar?"}}:::q
+  D1 -->|"parametric, vector, polar (BC)"| D5
+  D19["dy/dx = (dy/dt)/(dx/dt) ↻"]:::leaf
+  D5 -->|"x(t), y(t), or a vector"| D19
+  D20["x = r cos θ, y = r sin θ first ↻"]:::leaf
+  D5 -->|"slope for r(θ)"| D20
+  D8["Higher order: differentiate again ↻"]:::leaf
+  D1 -->|"second or higher derivative"| D8
+  D2{{"Last operation<br>at a number?"}}:::q
+  D1 -->|"one function of x"| D2
+  D9["Rewrite first: powers, expand, split ↻"]:::leaf
+  D2 -->|"not in power form yet"| D9
+  D10["Term by term; keep constants ↻"]:::leaf
+  D2 -->|"+, −, or a constant multiple"| D10
+  D11["Product rule ↻"]:::leaf
+  D2 -->|"a product of two pieces"| D11
+  D12["Quotient rule ↻"]:::leaf
+  D2 -->|"a division by an x-expression"| D12
+  D13["Chain rule ↻"]:::leaf
+  D2 -->|"a function of an inside"| D13
+  D3{{"Which single function?"}}:::q
+  D2 -->|"a single function, or a constant"| D3
+  D7["Inverse: find a, then 1/f′(a) ↻"]:::leaf
+  D3 -->|"an inverse"| D7
+  D17["Derivative of an integral (FTC)"]:::leaf
+  D3 -->|"an integral with x in a limit"| D17
+  D14["Table formula"]:::leaf
+  D3 -->|"a table formula"| D14
+  D15["Write f′(inside); read values"]:::abs
+  D3 -->|"f with no formula"| D15
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef leaf fill:#eaf5ef,stroke:#1d8a63,color:#1c1c1a;
+  classDef abs fill:#f7ecf4,stroke:#8a3d7c,color:#1c1c1a;
+  classDef side fill:#fff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;

@@ -1,0 +1,265 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>第一步路线图 v1.2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false,ignoredClasses:['mermaid','flow']})"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:true,securityLevel:'loose',theme:'base',
+  flowchart:{useMaxWidth:false,htmlLabels:true,curve:'basis',nodeSpacing:14,rankSpacing:70},
+  themeVariables:{fontSize:'14px',fontFamily:'-apple-system,"PingFang SC",sans-serif',lineColor:'#8a8983',edgeLabelBackground:'#ffffff'}});
+</script>
+<style>
+:root{--ink:#1c1c1a;--mute:#6b6a66;--line:#dcdad3;--paper:#faf9f5;--q:#eef0fb;--qb:#5a63c8;--leaf:#eaf5ef;--lb:#1d8a63}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+main{max-width:1900px;margin:0 auto;padding:28px 22px 80px}
+ul.tree,.lede,table{max-width:1180px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:44px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:26px 0 8px;color:var(--mute);font-weight:600}
+.lede{color:var(--mute);margin:0 0 14px}.seed{font-size:15px;color:var(--qb);margin:0 0 14px;font-weight:600}
+.flow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.flow svg{max-width:none;height:auto}
+ul.tree{list-style:none;margin:0;padding:0}ul.tree ul{list-style:none;margin:6px 0 6px 14px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+li{margin:8px 0}
+.when{display:block;font-size:13.5px;color:var(--ink);margin:0 0 3px}.when b{font-weight:600}.when span{color:var(--mute);margin-left:8px}
+.node{border-radius:9px;padding:8px 12px;border:1px solid var(--line);background:#fff;scroll-margin-top:16px}
+.node:target{outline:2px solid var(--qb)}
+.q{background:var(--q);border-color:#c9cdf0}.q .en{font-weight:600}
+.leaf{background:var(--leaf);border-color:#bfe0d0}
+.en{font-size:15px}.zh{font-size:13.5px;color:#3d3c39;margin-top:2px}
+.ex{margin-top:6px;font-size:14px;overflow-x:auto}
+.tags{float:right;display:flex;gap:6px;margin-left:10px}.tag{font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--mute);white-space:nowrap}
+.tag.bc{color:var(--qb);border-color:#c9cdf0}.tag.abs{color:#8a3d7c;border-color:#e3c3dc}.tag.n{color:var(--lb);border-color:#bfe0d0}
+.back{display:inline-block;font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:999px;padding:1px 10px;background:#fff}
+.id{font:11.5px ui-monospace,Menlo,monospace;color:var(--mute);margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+table{border-collapse:collapse;margin:10px 0;font-size:14px}td,th{border:1px solid var(--line);padding:4px 10px;text-align:left}th{background:#fff}
+</style></head><body><main>
+<h1>第一步路线图 v1.2</h1>
+<p class="lede">看到极限、导数、积分时先做什么。每张图先是流程图（六边形是判断，方框是做法，点一个节点跳到它的原文），再是每个节点的英文原文（给学生）、中文说明（给老师）和例题。分支按从上到下的顺序检查。</p>
+<div class="legend"><span class="tag n">n 题：老师的练习里走到这里的小题数</span><span class="tag abs">图表：抽象函数层</span>
+<span class="tag bc">BC</span><span class="back">↻ 做完这一步，剩下的回到开头的判断</span><span class="back">↩ 前面已展开</span></div>
+<table><tr><th>图</th><th>节点</th><th>做法</th><th>走到做法的小题 / 清点的小题（重复的一套只算一次）</th></tr><tr><td><a href="#limits">极限</a></td><td>22</td><td>17</td><td>154 / 173</td></tr><tr><td><a href="#derivatives">导数</a></td><td>20</td><td>15</td><td>174 / 195</td></tr><tr><td><a href="#integrals">积分</a></td><td>21</td><td>17</td><td>113 / 129</td></tr></table>
+<section id="limits"><h2>极限</h2><p class="seed">先代入，按结果分类</p><div class="flow" id="flow-limits"><pre class="mermaid">flowchart LR
+  L0{{&quot;Substitute x = a&lt;br&gt;(x → ±∞: let x grow)&quot;}}:::q
+  LA{{&quot;What are you given?&quot;}}:::q
+  L0 --&gt;|&quot;no formula&quot;| LA
+  L_deriv[&quot;This limit is f′(a)&quot;]:::leaf
+  LA --&gt;|&quot;difference quotient of f&quot;| L_deriv
+  L_lhop[&quot;L&#x27;Hôpital: f′/g′ ↻&quot;]:::leaf
+  LA --&gt;|&quot;0/0 with f′, g′ given&quot;| L_lhop
+  L_squeeze[&quot;Squeeze&quot;]:::leaf
+  LA --&gt;|&quot;g ≤ f ≤ h&quot;| L_squeeze
+  L_laws[&quot;Limit laws ↻&quot;]:::abs
+  LA --&gt;|&quot;a combination of f, g&quot;| L_laws
+  L_graph[&quot;Read the graph from each side&quot;]:::abs
+  LA --&gt;|&quot;a graph&quot;| L_graph
+  L_table[&quot;Read the table from each side&quot;]:::abs
+  LA --&gt;|&quot;a table&quot;| L_table
+  L_sides[&quot;Each side: use its own piece ↻&quot;]:::leaf
+  L0 --&gt;|&quot;piecewise, or |x − a|&quot;| L_sides
+  LN{{&quot;What is asked?&quot;}}:::q
+  L0 --&gt;|&quot;a number&quot;| LN
+  L_cont[&quot;Continuity: limit = f(a); solve for k&quot;]:::leaf
+  LN --&gt;|&quot;continuity, or find k&quot;| L_cont
+  L_direct[&quot;That number is the limit&quot;]:::leaf
+  LN --&gt;|&quot;the limit&quot;| L_direct
+  L_k0[&quot;±∞: find the sign on each side ↻&quot;]:::leaf
+  L0 --&gt;|&quot;nonzero / 0&quot;| L_k0
+  L00{{&quot;0/0: what is in it?&quot;}}:::q
+  L0 --&gt;|&quot;0/0&quot;| L00
+  L_deriv_2[&quot;This limit is f′(a)&quot;]:::leaf
+  L00 --&gt;|&quot;difference quotient&quot;| L_deriv_2
+  L_trig[&quot;Build sin u / u&quot;]:::leaf
+  L00 --&gt;|&quot;sin u, 1 − cos u (u → 0)&quot;| L_trig
+  L_conj[&quot;Multiply by the conjugate ↻&quot;]:::leaf
+  L00 --&gt;|&quot;a square root&quot;| L_conj
+  L_factor[&quot;Factor and cancel ↻&quot;]:::leaf
+  L00 --&gt;|&quot;polynomials and fractions only&quot;| L_factor
+  L_lhop_2[&quot;L&#x27;Hôpital: f′/g′ ↻&quot;]:::leaf
+  L00 --&gt;|&quot;anything else, or stuck&quot;| L_lhop_2
+  LX{{&quot;Which form?&quot;}}:::q
+  L0 --&gt;|&quot;∞, or no value&quot;| LX
+  L_inf[&quot;Divide by the fastest term ↻&quot;]:::leaf
+  LX --&gt;|&quot;∞/∞&quot;| L_inf
+  L_squeeze_2[&quot;Squeeze&quot;]:::leaf
+  LX --&gt;|&quot;oscillating × (→ 0)&quot;| L_squeeze_2
+  L_dne[&quot;Oscillates: no limit&quot;]:::leaf
+  LX --&gt;|&quot;oscillating, not damped&quot;| L_dne
+  L_sum[&quot;Riemann sum → definite integral&quot;]:::leaf
+  LX --&gt;|&quot;a sum of n terms, n → ∞&quot;| L_sum
+  L_known[&quot;Use known end behavior&quot;]:::leaf
+  LX --&gt;|&quot;other known forms&quot;| L_known
+  click L0 href &quot;#n-L0&quot;
+  click LA href &quot;#n-LA&quot;
+  click L_deriv href &quot;#n-L_deriv&quot;
+  click L_lhop href &quot;#n-L_lhop&quot;
+  click L_squeeze href &quot;#n-L_squeeze&quot;
+  click L_laws href &quot;#n-L_laws&quot;
+  click L_graph href &quot;#n-L_graph&quot;
+  click L_table href &quot;#n-L_table&quot;
+  click L_sides href &quot;#n-L_sides&quot;
+  click LN href &quot;#n-LN&quot;
+  click L_cont href &quot;#n-L_cont&quot;
+  click L_direct href &quot;#n-L_direct&quot;
+  click L_k0 href &quot;#n-L_k0&quot;
+  click L00 href &quot;#n-L00&quot;
+  click L_deriv_2 href &quot;#n-L_deriv&quot;
+  click L_trig href &quot;#n-L_trig&quot;
+  click L_conj href &quot;#n-L_conj&quot;
+  click L_factor href &quot;#n-L_factor&quot;
+  click L_lhop_2 href &quot;#n-L_lhop&quot;
+  click LX href &quot;#n-LX&quot;
+  click L_inf href &quot;#n-L_inf&quot;
+  click L_squeeze_2 href &quot;#n-L_squeeze&quot;
+  click L_dne href &quot;#n-L_dne&quot;
+  click L_sum href &quot;#n-L_sum&quot;
+  click L_known href &quot;#n-L_known&quot;
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef leaf fill:#eaf5ef,stroke:#1d8a63,color:#1c1c1a;
+  classDef abs fill:#f7ecf4,stroke:#8a3d7c,color:#1c1c1a;
+  classDef side fill:#fff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+</pre></div><h3>每个节点的原文、说明和例题</h3><ul class="tree"><li><div class="node q" id="n-L0"><div class="en"><span class="id">L0</span>Write trig as sin/cos. Substitute (x → ±∞: let x grow). Result?</div><div class="zh">第一步永远是代入：把 x=a 代进去（x→±∞ 时让 x 变大，看每一部分趋向什么）。按代入结果分类。tan、cot、sec、csc 先写成 sin/cos 再代入。</div></div><ul><li><span class="when"><b>No formula: f is a graph, a table, or given limit values</b><span>没有表达式：f 由图、表或给定的极限值给出（抽象函数层）</span></span><div class="node q" id="n-LA"><div class="en"><span class="id">LA</span>No formula. What are you given?</div><div class="zh">抽象函数层：结构判断不变，只是用读值代替公式。</div></div><ul><li><span class="when"><b>A difference quotient of f</b><span>f 的差商（导数定义形式）</span></span><div class="node leaf" id="n-L_deriv"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">1 题</span></div><div class="en"><span class="id">L_deriv</span>This limit is f′(a). Find the derivative and evaluate it at a.</div><div class="zh">这个极限就是导数定义：认出 f 和 a，用求导公式求 f′(a)（抽象函数：从图上读切线斜率）。</div><div class="ex">\(\lim_{h\to0}\frac{(2+h)^3-8}{h}=f&#x27;(2)\text{ for }f(x)=x^3,\ =12\)</div></div></li><li><span class="when"><b>0/0 from given values, with f′ and g′ given</b><span>代入给定值得到 0/0，且给了 f′、g′</span></span><div class="node leaf" id="n-L_lhop"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">5 题</span></div><div class="en"><span class="id">L_lhop</span>L&#x27;Hôpital: replace f/g with f′/g′, then substitute again. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">L0</span></span></div><div class="zh">洛必达（Topic 4.7）：只用于 0/0 和 ∞/∞，任何一种 0/0 都可以用它兜底。分子分母分别求导再代入；抽象函数时用表中 f′(a)、g′(a) 的值。非零角度的三角函数（如 (cos x − sin x)/(1 − 2sin²x) 在 π/4）也可以先用三角恒等式再约分。</div><div class="ex">\(\lim_{x\to0}\frac{e^x-1-x}{x^2}=\frac12\)</div></div></li><li><span class="when"><b>f is trapped: g ≤ f ≤ h</b><span>f 被夹住：g ≤ f ≤ h</span></span><div class="node leaf" id="n-L_squeeze"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">11 题</span></div><div class="en"><span class="id">L_squeeze</span>Squeeze: trap it between two functions with the same limit.</div><div class="zh">夹逼定理：有界因子 −1 ≤ sin ≤ 1，乘以 →0 的量则整体 →0。抽象函数 g ≤ f ≤ h：只有 g、h 在该点极限相等时才能夹出 f 的极限。</div><div class="ex">\(\lim_{x\to0}x\sin\frac{2}{x}=0\)</div></div></li><li><span class="when"><b>A combination of f, g whose limits are given or readable</b><span>f、g 的组合，各自的极限已给出或可读出</span></span><div class="node leaf" id="n-L_laws"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">5 题</span></div><div class="en"><span class="id">L_laws</span>Split with limit laws; put in each limit, not each f(a). <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">LA</span></span></div><div class="zh">极限运算法则：拆成和、差、积、商（分母极限≠0），代入各自的极限值（不是函数值 f(a)，表里的 f(a) 常是干扰项）。各部分的极限从图或表读出时回到本层。分母的极限是 0 时不能直接除：按 k/0 或 0/0 处理。</div><div class="ex">\(\lim_{x\to2}f(x)=3,\ \lim_{x\to2}g(x)=-1\Rightarrow\lim_{x\to2}\bigl(5f(x)+g(x)\bigr)=14\)</div></div></li><li><span class="when"><b>A graph</b><span>一张图</span></span><div class="node leaf" id="n-L_graph"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">21 题</span></div><div class="en"><span class="id">L_graph</span>Follow the curve to x = a from each side; ignore the dot.</div><div class="zh">读图：沿曲线从左、右分别走向 x=a，看 y 趋向哪里；实心点只是 f(a)。复合 f(g(x))：先读内层极限和趋近方向，再读外层。</div><div class="ex">\(\text{open dot }(1,3),\ \text{filled dot }(1,5):\ \lim_{x\to1}f(x)=3,\ f(1)=5\)</div></div></li><li><span class="when"><b>A table</b><span>一张数值表</span></span><div class="node leaf" id="n-L_table"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">11 题</span></div><div class="en"><span class="id">L_table</span>Read the trend from each side. A table only suggests a limit.</div><div class="zh">读表：看 x 从左、右靠近 a 时 f 的趋势；两侧一致才有极限，两侧大数异号则 DNE。表只能“提示”极限，不能确定。</div><div class="ex">\(f(1.9)=9.8,\ f(1.99)=9.98,\ f(2.01)=10.02,\ f(2.1)=10.2\Rightarrow\lim_{x\to2}f(x)\approx10\)</div></div></li></ul></li><li><span class="when"><b>The formula changes at a: a piecewise break, or |x − a|</b><span>表达式在 a 处换了：分段函数的分界点，或含 |x−a|</span></span><div class="node leaf" id="n-L_sides"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">20 题</span></div><div class="en"><span class="id">L_sides</span>Use each side&#x27;s own piece; substitute each. Asked one side: stop there. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">L0</span></span></div><div class="zh">左右两侧各用自己那一段（|x−a| 按 x−a 的正负去掉绝对值），每一侧回到代入。只问单侧极限时只做那一侧。两侧相等才有双侧极限；不等则 DNE（跳跃间断）。问连续或求常数时，再让两侧的值等于 f(a)（见 L_cont）。</div><div class="ex">\(\lim_{x\to0}\frac{x}{|x|}:\ \text{left }-1,\ \text{right }1\Rightarrow\text{DNE}\)</div></div></li><li><span class="when"><b>A number</b><span>得到一个数</span></span><div class="node q" id="n-LN"><div class="en"><span class="id">LN</span>You got a number. What does the question ask for?</div><div class="zh">代入得到一个数：看题目问的是极限本身，还是连续性 / 未知常数。</div></div><ul><li><span class="when"><b>Continuity, or an unknown constant k</b><span>问连续性，或要求一个未知常数 k</span></span><div class="node leaf" id="n-L_cont"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">18 题</span></div><div class="en"><span class="id">L_cont</span>Continuous means limit = f(a). Set them equal; solve for k.</div><div class="zh">连续 ⇔ f(a) 存在、极限存在、两者相等。分段函数：左段值 = 右段值 = f(a)，解出常数。间断类型就是代入结果：约分后的 0/0 = 可去；k/0 = 无穷（竖直渐近线）；左右不同 = 跳跃。问一个区间上的连续性时，先找可能断的点（分母为 0、分段的分界点、对数和根号的定义域），再逐点检查。</div><div class="ex">\(f(x)=\begin{cases}x^2+b^2 &amp; x&lt;2\\ bx+2b &amp; x\ge2\end{cases}\ \text{continuous}\Rightarrow 4+b^2=4b\Rightarrow b=2\)</div></div></li><li><span class="when"><b>The limit itself</b><span>只问极限</span></span><div class="node leaf" id="n-L_direct"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">4 题</span></div><div class="en"><span class="id">L_direct</span>The function is continuous there: the number is the limit.</div><div class="zh">函数在该点连续，代入的值就是极限。陷阱：此时不能用洛必达（如 sin x / x 在 π/2）。</div><div class="ex">\(\lim_{x\to0}\frac{\cos x+3e^x}{2e^x}=2\)</div></div></li></ul></li><li><span class="when"><b>A nonzero number over 0</b><span>非零数 / 0</span></span><div class="node leaf" id="n-L_k0"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">21 题</span></div><div class="en"><span class="id">L_k0</span>Infinite: find the sign from each side. Inside another function: carry ±∞ outward. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">L0</span></span></div><div class="zh">k/0（k≠0）：极限是 ±∞，x=a 是竖直渐近线。分别看左右两侧分母（和分子）的正负定号；两侧符号不同则双侧极限 DNE。外面还套着函数时，把 ±∞ 代进外层（见 L_known）。</div><div class="ex">\(\lim_{x\to2^-}\frac{3}{x-2}=-\infty\)</div></div></li><li><span class="when"><b>0/0</b><span>0/0</span></span><div class="node q" id="n-L00"><div class="en"><span class="id">L00</span>You got 0/0. What does the expression contain?</div><div class="zh">0/0 是不定式：按表达式的外观选工具，按顺序检查。</div></div><ul><li><span class="when"><b>A difference quotient: [f(a+h) − f(a)]/h or [f(x) − f(a)]/(x − a)</b><span>差商形式：[f(a+h)−f(a)]/h 或 [f(x)−f(a)]/(x−a)</span></span><div class="node leaf"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">1 题</span></div><div class="en"><span class="id">L_deriv</span>This limit is f′(a). Find the derivative and evaluate it at a.</div><div class="zh">这个极限就是导数定义：认出 f 和 a，用求导公式求 f′(a)（抽象函数：从图上读切线斜率）。</div><div class="ex">\(\lim_{h\to0}\frac{(2+h)^3-8}{h}=f&#x27;(2)\text{ for }f(x)=x^3,\ =12\)</div></div></li><li><span class="when"><b>sin u, tan u, or 1 − cos u, with u → 0</b><span>含 sin u、tan u 或 1−cos u，且 u→0</span></span><div class="node leaf" id="n-L_trig"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">4 题</span></div><div class="en"><span class="id">L_trig</span>Build sin u/u (→ 1) or (1 − cos u)/u (→ 0). Stuck: L&#x27;Hôpital.</div><div class="zh">特殊三角极限：凑出 sin u / u（u 与分母一致），用 sin u/u→1、(1−cos u)/u→0；tan、sec、cot 先写成 sin/cos。</div><div class="ex">\(\lim_{x\to0}\frac{\sin 3x}{6x}=\frac12\)</div></div></li><li><span class="when"><b>A square root</b><span>含根号</span></span><div class="node leaf" id="n-L_conj"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">3 题</span></div><div class="en"><span class="id">L_conj</span>Multiply top and bottom by the conjugate, cancel, substitute again. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">L0</span></span></div><div class="zh">有理化：分子分母同乘共轭式，约去 (x−a)，再代入。</div><div class="ex">\(\lim_{x\to9}\frac{x-9}{\sqrt{x}-3}=6\)</div></div></li><li><span class="when"><b>Only polynomials and fractions</b><span>只有多项式和分式（含繁分式）</span></span><div class="node leaf" id="n-L_factor"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">16 题</span></div><div class="en"><span class="id">L_factor</span>Make one fraction, factor, cancel (x − a), then substitute again. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">L0</span></span></div><div class="zh">先通分成一个分式（繁分式），因式分解后约去 (x−a)，再代入。约分后得到 k/0：极限是无穷（竖直渐近线）；约掉的因子是可去间断。</div><div class="ex">\(\lim_{x\to2}\frac{x^2-4}{x^2+x-6}=\frac45\)</div></div></li><li><span class="when"><b>Anything else, or a tool above got stuck</b><span>其他，或上面的工具卡住了</span></span><div class="node leaf"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">5 题</span></div><div class="en"><span class="id">L_lhop</span>L&#x27;Hôpital: replace f/g with f′/g′, then substitute again. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">L0</span></span></div><div class="zh">洛必达（Topic 4.7）：只用于 0/0 和 ∞/∞，任何一种 0/0 都可以用它兜底。分子分母分别求导再代入；抽象函数时用表中 f′(a)、g′(a) 的值。非零角度的三角函数（如 (cos x − sin x)/(1 − 2sin²x) 在 π/4）也可以先用三角恒等式再约分。</div><div class="ex">\(\lim_{x\to0}\frac{e^x-1-x}{x^2}=\frac12\)</div></div></li></ul></li><li><span class="when"><b>∞ appears in a part, or a part has no value</b><span>某一部分是 ∞，或某一部分没有值（如 sin(1/0)）</span></span><div class="node q" id="n-LX"><div class="en"><span class="id">LX</span>Something is infinite or has no value. Which form is it?</div><div class="zh">代入后出现 ∞ 或某部分没有值（x→±∞ 的题都在这里）：判断是哪种形式。</div></div><ul><li><span class="when"><b>∞/∞: top and bottom each have a term that grows without bound</b><span>∞/∞：分子分母各有一项趋向无穷</span></span><div class="node leaf" id="n-L_inf"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">30 题</span></div><div class="en"><span class="id">L_inf</span>Divide top and bottom by the fastest-growing term (ln x &lt; xⁿ &lt; bˣ). <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">L0</span></span></div><div class="zh">∞/∞：分子分母同除以增长最快的项（增长速度 ln x &lt; xⁿ &lt; bˣ，底数大的指数更快；x→−∞ 时 √(x²)=|x|=−x）。只比较最高次项也可以；也可以用洛必达。</div><div class="ex">\(\lim_{x\to\infty}\frac{5x^2-1}{2x^2+3x}=\frac52\)</div></div></li><li><span class="when"><b>A sin or cos with no limit, times something → 0 (or over something → ∞)</b><span>没有极限的 sin/cos（有界），乘一个 →0 的量或除以一个 →∞ 的量</span></span><div class="node leaf"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">11 题</span></div><div class="en"><span class="id">L_squeeze</span>Squeeze: trap it between two functions with the same limit.</div><div class="zh">夹逼定理：有界因子 −1 ≤ sin ≤ 1，乘以 →0 的量则整体 →0。抽象函数 g ≤ f ≤ h：只有 g、h 在该点极限相等时才能夹出 f 的极限。</div><div class="ex">\(\lim_{x\to0}x\sin\frac{2}{x}=0\)</div></div></li><li><span class="when"><b>A sin or cos with no limit, not pushed to 0</b><span>没有极限的 sin/cos，没有被压到 0</span></span><div class="node leaf" id="n-L_dne"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">5 题</span></div><div class="en"><span class="id">L_dne</span>It keeps oscillating: the limit does not exist.</div><div class="zh">振荡不收敛：极限 DNE（如 sin(1/x) 在 0，sin x 在 ∞）。在分式里先同除最快项，看剩下的是否只剩振荡部分。</div><div class="ex">\(\lim_{x\to0}\sin\frac{2}{x}\ \text{DNE}\)</div></div></li><li><span class="when"><b>A sum Σ of n terms with n → ∞ (a Riemann sum)</b><span>n→∞ 的 n 项求和（黎曼和）</span></span><div class="node leaf" id="n-L_sum"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">0 题</span></div><div class="en"><span class="id">L_sum</span>This limit is a definite integral: find Δx and x_i, then integrate.</div><div class="zh">黎曼和的极限就是定积分（CED 6.3）：认出 Δx 和 x_i，写成 ∫，再用积分路线图。老师的练习里还没有这类题。</div><div class="ex">\(\lim_{n\to\infty}\sum_{i=1}^{n}\frac{2}{n}\left(1+\frac{2i}{n}\right)=\int_{1}^{3}x\,dx=4\)</div></div></li><li><span class="when"><b>Otherwise: k/∞, k·∞, e^(±∞), ln 0⁺, ln ∞</b><span>其他确定型：k/∞、k·∞、e^(±∞)、ln 0⁺、ln ∞</span></span><div class="node leaf" id="n-L_known"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">13 题</span></div><div class="en"><span class="id">L_known</span>Use known values: k/∞ → 0, e^(−∞) → 0, ln 0⁺ → −∞.</div><div class="zh">确定型，直接用基本函数的端点行为：k/∞→0、k·∞→±∞（定号）、e^(−∞)→0、e^(+∞)→∞、ln 0⁺→−∞、ln ∞→∞，然后算完剩下的式子。</div><div class="ex">\(\lim_{x\to\infty}\frac{2}{1-e^{x-1}}=0\)</div></div></li></ul></li></ul></li></ul></section><section id="derivatives"><h2>导数</h2><p class="seed">看最外层结构，一层层剥</p><div class="flow" id="flow-derivatives"><pre class="mermaid">flowchart LR
+  D1{{&quot;What form is given?&quot;}}:::q
+  D6[&quot;Implicit: differentiate both sides, solve for dy/dx ↻&quot;]:::leaf
+  D1 --&gt;|&quot;an equation in x and y&quot;| D6
+  D4{{&quot;Which special form?&quot;}}:::q
+  D1 --&gt;|&quot;a difference-quotient limit, or a table only&quot;| D4
+  D16[&quot;This limit is f′(a) ↻&quot;]:::leaf
+  D4 --&gt;|&quot;a difference-quotient limit&quot;| D16
+  D18[&quot;Slope between nearest points&quot;]:::abs
+  D4 --&gt;|&quot;a table of f only&quot;| D18
+  D5{{&quot;Parametric, vector or polar?&quot;}}:::q
+  D1 --&gt;|&quot;parametric, vector, polar (BC)&quot;| D5
+  D19[&quot;dy/dx = (dy/dt)/(dx/dt) ↻&quot;]:::leaf
+  D5 --&gt;|&quot;x(t), y(t), or a vector&quot;| D19
+  D20[&quot;x = r cos θ, y = r sin θ first ↻&quot;]:::leaf
+  D5 --&gt;|&quot;slope for r(θ)&quot;| D20
+  D8[&quot;Higher order: differentiate again ↻&quot;]:::leaf
+  D1 --&gt;|&quot;second or higher derivative&quot;| D8
+  D2{{&quot;Last operation&lt;br&gt;at a number?&quot;}}:::q
+  D1 --&gt;|&quot;one function of x&quot;| D2
+  D9[&quot;Rewrite first: powers, expand, split ↻&quot;]:::leaf
+  D2 --&gt;|&quot;not in power form yet&quot;| D9
+  D10[&quot;Term by term; keep constants ↻&quot;]:::leaf
+  D2 --&gt;|&quot;+, −, or a constant multiple&quot;| D10
+  D11[&quot;Product rule ↻&quot;]:::leaf
+  D2 --&gt;|&quot;a product of two pieces&quot;| D11
+  D12[&quot;Quotient rule ↻&quot;]:::leaf
+  D2 --&gt;|&quot;a division by an x-expression&quot;| D12
+  D13[&quot;Chain rule ↻&quot;]:::leaf
+  D2 --&gt;|&quot;a function of an inside&quot;| D13
+  D3{{&quot;Which single function?&quot;}}:::q
+  D2 --&gt;|&quot;a single function, or a constant&quot;| D3
+  D7[&quot;Inverse: find a, then 1/f′(a) ↻&quot;]:::leaf
+  D3 --&gt;|&quot;an inverse&quot;| D7
+  D17[&quot;Derivative of an integral (FTC)&quot;]:::leaf
+  D3 --&gt;|&quot;an integral with x in a limit&quot;| D17
+  D14[&quot;Table formula&quot;]:::leaf
+  D3 --&gt;|&quot;a table formula&quot;| D14
+  D15[&quot;Write f′(inside); read values&quot;]:::abs
+  D3 --&gt;|&quot;f with no formula&quot;| D15
+  click D1 href &quot;#n-D1&quot;
+  click D6 href &quot;#n-D6&quot;
+  click D4 href &quot;#n-D4&quot;
+  click D16 href &quot;#n-D16&quot;
+  click D18 href &quot;#n-D18&quot;
+  click D5 href &quot;#n-D5&quot;
+  click D19 href &quot;#n-D19&quot;
+  click D20 href &quot;#n-D20&quot;
+  click D8 href &quot;#n-D8&quot;
+  click D2 href &quot;#n-D2&quot;
+  click D9 href &quot;#n-D9&quot;
+  click D10 href &quot;#n-D10&quot;
+  click D11 href &quot;#n-D11&quot;
+  click D12 href &quot;#n-D12&quot;
+  click D13 href &quot;#n-D13&quot;
+  click D3 href &quot;#n-D3&quot;
+  click D7 href &quot;#n-D7&quot;
+  click D17 href &quot;#n-D17&quot;
+  click D14 href &quot;#n-D14&quot;
+  click D15 href &quot;#n-D15&quot;
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef leaf fill:#eaf5ef,stroke:#1d8a63,color:#1c1c1a;
+  classDef abs fill:#f7ecf4,stroke:#8a3d7c,color:#1c1c1a;
+  classDef side fill:#fff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+</pre></div><h3>每个节点的原文、说明和例题</h3><ul class="tree"><li><div class="node q" id="n-D1"><div class="en"><span class="id">D1</span>What does the problem give you? Check in this order.</div><div class="zh">入口：先看题目给的是什么形式（按顺序检查），大多数题走最后一支。</div></div><ul><li><span class="when"><b>An equation in x and y that is not y = (x only)</b><span>x、y 混在一个方程里，不是 y = 只含 x 的式子（含 y 两边都有）</span></span><div class="node leaf" id="n-D6"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">7 题</span></div><div class="en"><span class="id">D6</span>Differentiate both sides; each y-piece gets dy/dx. Solve for dy/dx. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">隐函数求导：两边对 x 求导，含 y 的项乘 dy/dx，再解出 dy/dx。每一项回到 D2。</div><div class="ex">\(x^2+y^2=25 \Rightarrow \frac{dy}{dx}=-\frac{x}{y}\)</div></div></li><li><span class="when"><b>A limit of a difference quotient (one- or two-sided), or a table of f only</b><span>有差商的极限、对积分求导，或只给 f 的数值表要估 f′</span></span><div class="node q" id="n-D4"><div class="en"><span class="id">D4</span>Which special form is it?</div><div class="zh">不是直接求导的两种形式。</div></div><ul><li><span class="when"><b>lim h-&gt;0 of [f(a+h)-f(a)]/h, or lim x-&gt;a of [f(x)-f(a)]/(x-a)</b><span>导数定义形式的极限</span></span><div class="node leaf" id="n-D16"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">3 题</span></div><div class="en"><span class="id">D16</span>This limit is f&#x27;(a): name f and a. One-sided: that side&#x27;s slope only. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">导数定义形式的极限：认出它就是 f′(a)，找出 f 和 a；在间断点或尖点要比较左右两侧。f′(a) 回到 D2。</div><div class="ex">\(\lim_{h\to0}\frac{(2+h)^3-8}{h}=f&#x27;(2)\text{ for }f(x)=x^3,\ =12\)</div></div></li><li><span class="when"><b>Only a table of f values; asked to estimate f&#x27;</b><span>只有 f 的数值表，要估计 f′</span></span><div class="node leaf" id="n-D18"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">2 题</span></div><div class="en"><span class="id">D18</span>Estimate f&#x27; by the slope between the two nearest table points.</div><div class="zh">只有数值表：用最近两点的斜率估计 f′（跨过间断点的两点不能用）。</div><div class="ex">\(f(1)=4,\ f(3)=10 \Rightarrow f&#x27;(2)\approx\frac{10-4}{3-1}=3\)</div></div></li></ul></li><li><span class="when"><b>x(t) and y(t), a vector in t, or a slope for r(θ) (BC)</b><span>参数方程、向量函数或极坐标（BC）</span></span><div class="node q" id="n-D5"><div class="en"><span class="id">D5</span>Parametric, vector, or polar?</div><div class="zh">BC 的三种形式（CED 9.1–9.2, 9.4, 9.7）。</div></div><ul><li><span class="when"><b>x(t) and y(t), or a vector &lt;x(t), y(t)&gt;</b><span>参数方程或向量函数</span></span><div class="node leaf" id="n-D19"><div class="tags"><span class="tag bc" title="只在 BC 考">BC</span><span class="tag n" title="老师的练习里走到这里的小题数">0 题</span></div><div class="en"><span class="id">D19</span>dy/dx = (dy/dt)/(dx/dt); for a vector, differentiate each component. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">参数方程 dy/dx = (dy/dt)/(dx/dt)；向量函数逐分量求导；二阶导再除以 dx/dt。各分量回到 D2。</div><div class="ex">\(x=t^2,\ y=t^3 \Rightarrow \frac{dy}{dx}=\frac{3t^2}{2t}=\frac{3t}{2}\)</div></div></li><li><span class="when"><b>r is given in theta</b><span>极坐标 r = f(θ)</span></span><div class="node leaf" id="n-D20"><div class="tags"><span class="tag bc" title="只在 BC 考">BC</span><span class="tag n" title="老师的练习里走到这里的小题数">0 题</span></div><div class="en"><span class="id">D20</span>Write x = r cos(theta), y = r sin(theta); then treat as parametric. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D19</span></span></div><div class="zh">极坐标：先写 x = r cosθ, y = r sinθ，再按参数方程处理。</div><div class="ex">\(r=\theta \Rightarrow \frac{dy}{dx}=\frac{\sin\theta+\theta\cos\theta}{\cos\theta-\theta\sin\theta}\)</div></div></li></ul></li><li><span class="when"><b>Asks for f&#x27;&#x27;, d2y/dx2, a higher derivative, or the rate of change of f&#x27;</b><span>求二阶或更高阶导数（含“f′ 的变化率”）</span></span><div class="node leaf" id="n-D8"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">8 题</span></div><div class="en"><span class="id">D8</span>Differentiate again from the start. Implicit: keep dy/dx, then replace it. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">高阶导数：先求一阶导，把结果当新函数再从 D2 开始。隐函数：二阶导里保留 dy/dx，最后代入一阶导的结果。参数方程：d²y/dx² = (d/dt)(dy/dx) ÷ (dx/dt)。题目已给出 f′ 时从给出的那一阶开始。</div><div class="ex">\(y=x^4 \Rightarrow y&#x27;&#x27;=12x^2\)</div></div></li><li><span class="when"><b>One function of x: a formula, a letter f, or an inverse f^-1</b><span>一个关于 x 的函数：具体式子、抽象函数字母或反函数</span></span><div class="node q" id="n-D2"><div class="en"><span class="id">D2</span>Take this piece. What is the last operation at a number?</div><div class="zh">老师的核心思路：对当前这一块，代入一个数计算时最后一步做什么，就是最外层结构。每一层都回到这里。改写检查放在第一支，每一层都查一次。</div></div><ul><li><span class="when"><b>The piece itself is not in power form yet: a root, c/(...)^n with n &gt;= 2, only x-powers in brackets or over one x-term, ln of a product, quotient or power</b><span>还没写成幂：根号、常数除以（…）ⁿ（n≥2）、只含 x 的幂但有括号要展开或分母是单项、ln 里是积商幂</span></span><div class="node leaf" id="n-D9"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">17 题</span></div><div class="en"><span class="id">D9</span>Rewrite first: roots as powers, expand or split, use log laws. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">先改写：根号写成分数幂、c/(…)ⁿ 写成负幂、展开或逐项相除、用对数法则拆开，再回到 D2。</div><div class="ex">\(\sqrt{x}+\frac{3}{x^2}=x^{1/2}+3x^{-2} \Rightarrow \frac{1}{2}x^{-1/2}-6x^{-3}\)</div></div></li><li><span class="when"><b>Last step is + or -, or a constant times the rest</b><span>最后一步是加减，或常数乘整体</span></span><div class="node leaf" id="n-D10"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">92 题</span></div><div class="en"><span class="id">D10</span>Differentiate each term; keep constant factors. Each term goes back. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">和差与常数倍：逐项求导，常数保留；每一项回到 D2。</div><div class="ex">\(3x^4-5\sin x \Rightarrow 12x^3-5\cos x\)</div></div></li><li><span class="when"><b>Last step multiplies two pieces that both contain x</b><span>最后一步是两个都含 x 的部分相乘</span></span><div class="node leaf" id="n-D11"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">42 题</span></div><div class="en"><span class="id">D11</span>Product rule: (uv)&#x27; = u&#x27;v + uv&#x27;. Each factor goes back. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">乘积法则；每个因子回到 D2。</div><div class="ex">\(x^2e^x \Rightarrow 2xe^x+x^2e^x\)</div></div></li><li><span class="when"><b>Last step is a division with x in the denominator</b><span>最后一步是除法，分母含 x</span></span><div class="node leaf" id="n-D12"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">31 题</span></div><div class="en"><span class="id">D12</span>Quotient rule: (u/v)&#x27; = (u&#x27;v - uv&#x27;)/v^2. Top and bottom go back. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">商法则；分子分母各自回到 D2。</div><div class="ex">\(\frac{\sin x}{x^2+1} \Rightarrow \frac{(x^2+1)\cos x-2x\sin x}{(x^2+1)^2}\)</div></div></li><li><span class="when"><b>Last step is a function (power, sin, e, ln, f ...) of an inside that contains x and is not plain x</b><span>最后一步是一个函数（幂、三角、指数、对数、抽象 f）作用在不是单个 x 的内层上</span></span><div class="node leaf" id="n-D13"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">101 题</span></div><div class="en"><span class="id">D13</span>Chain rule: outer derivative at the same inside, times inside&#x27;s derivative. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">链式法则：外层导数（内层原样保留）乘内层导数；外层查 D3，内层回到 D2。</div><div class="ex">\(\sin(x^2) \Rightarrow 2x\cos(x^2)\)</div></div></li><li><span class="when"><b>One function of plain x, or no x at all (a constant)</b><span>单个函数作用在 x 本身上</span></span><div class="node q" id="n-D3"><div class="en"><span class="id">D3</span>Which single function of x is it?</div><div class="zh">最底层：只剩一个作用在 x 上的函数，按类型查公式、查表或用反函数。</div></div><ul><li><span class="when"><b>An inverse: f^-1, g^-1, or &#x27;the inverse of f&#x27;</b><span>反函数 f⁻¹、g⁻¹ 或“f 的反函数”</span></span><div class="node leaf" id="n-D7"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">15 题</span></div><div class="en"><span class="id">D7</span>Find a with f(a) = the given value. Then (f^-1)&#x27;(value) = 1/f&#x27;(a). <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">D2</span></span></div><div class="zh">反函数求导：先反查 f(a)=给定值得到 a（不是先求导），再取 1/f′(a)。f′(a) 回到 D2 求。</div><div class="ex">\(f(x)=x^3+x:\ (f^{-1})&#x27;(2)=\frac{1}{f&#x27;(1)}=\frac14\)</div></div></li><li><span class="when"><b>An integral with x in a limit of integration</b><span>变限积分（积分限里有 x）</span></span><div class="node leaf" id="n-D17"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">0 题</span></div><div class="en"><span class="id">D17</span>Derivative of an integral: f(upper)·upper&#x27; − f(lower)·lower&#x27;.</div><div class="zh">对变限积分求导（FTC 加链式法则）：f(上限)·上限′ − f(下限)·下限′。作为乘积或复合的一部分时，从 D2 一层层剥到这里。</div><div class="ex">\(\frac{d}{dx}\int_1^{x^2}\sin t\,dt=2x\sin(x^2)\)</div></div></li><li><span class="when"><b>A table formula (c, x^n, trig, e^x, a^x, ln x, log_a x, arcsin, arccos, arctan) or a letter whose formula is given</b><span>公式表里的函数，或题目给了式子的字母函数</span></span><div class="node leaf" id="n-D14"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">147 题</span></div><div class="en"><span class="id">D14</span>Write the table formula.</div><div class="zh">查公式表（老师说的“最后都用公式解决”）。字母函数给了公式时，先把公式代进去，再回到 D2。</div><div class="ex">\(\ln x \Rightarrow \frac{1}{x}\)</div></div></li><li><span class="when"><b>A letter f, g, h with no formula (symbols only, or a table, a graph, values, a given f&#x27;)</b><span>只给表格、图像、数值或 f′ 式子的抽象函数</span></span><div class="node leaf" id="n-D15"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">50 题</span></div><div class="en"><span class="id">D15</span>Write f&#x27;(inside). If values are given, read f and f&#x27; at that input.</div><div class="zh">抽象函数层：结构判断不变，最后一步不是公式：写 f′(内层)。只有符号时到此为止；给了表、图或 f′ 的式子时，代入点后读值。</div><div class="ex">\(\text{table: } f&#x27;(2)=5 \Rightarrow h(x)=f(x),\ h&#x27;(2)=5\)</div></div></li></ul></li></ul></li></ul></li></ul></section><section id="integrals"><h2>积分</h2><p class="seed">先积会积的部分（三问卡）</p><div class="flow" id="flow-integrals"><pre class="mermaid">flowchart LR
+  I2{{&quot;① Can you integrate it directly?&quot;}}:::q
+  I9[&quot;Integrate each term&quot;]:::leaf
+  I2 --&gt;|&quot;every term is in the table&quot;| I9
+  I10[&quot;Split into terms ↻&quot;]:::leaf
+  I2 --&gt;|&quot;a sum; some terms are not&quot;| I10
+  I4{{&quot;No factor goes into d( ):&lt;br&gt;rewrite the fraction&quot;}}:::q
+  I2 --&gt;|&quot;a polynomial fraction, or constant / √quadratic&quot;| I4
+  I17[&quot;Long division ↻&quot;]:::leaf
+  I4 --&gt;|&quot;top degree ≥ bottom degree&quot;| I17
+  I14[&quot;Substitution&quot;]:::leaf
+  I4 --&gt;|&quot;constant / (linear)ⁿ&quot;| I14
+  I19[&quot;Complete the square: arctan / arcsin&quot;]:::leaf
+  I4 --&gt;|&quot;constant / √quadratic&quot;| I19
+  I18[&quot;Partial fractions ↻&quot;]:::leaf
+  I4 --&gt;|&quot;bottom has different linear factors&quot;| I18
+  I10_2[&quot;Split into terms ↻&quot;]:::leaf
+  I4 --&gt;|&quot;top has an x term&quot;| I10_2
+  I19_2[&quot;Complete the square: arctan / arcsin&quot;]:::leaf
+  I4 --&gt;|&quot;constant / unfactorable quadratic&quot;| I19_2
+  I11[&quot;None works:&lt;br&gt;known area, or calculator&quot;]:::leaf
+  I2 --&gt;|&quot;a composite missing its inner derivative&quot;| I11
+  I3{{&quot;② Put a factor into d(□).&lt;br&gt;What is left?&quot;}}:::q
+  I2 --&gt;|&quot;otherwise: product, quotient, composite&quot;| I3
+  I14_2[&quot;Substitution&quot;]:::leaf
+  I3 --&gt;|&quot;a table function of □&quot;| I14_2
+  I15[&quot;Name u = ax + b; solve for x&quot;]:::leaf
+  I3 --&gt;|&quot;a power of □ times an extra x&quot;| I15
+  I16[&quot;③ Swap (by parts) ↻&quot;]:::leaf
+  I3 --&gt;|&quot;not a table function (x, ln x stay outside)&quot;| I16
+  SIDE([&quot;First check the kind&quot;]):::side
+  I6[&quot;f(upper)·upper′ − f(lower)·lower′&quot;]:::leaf
+  SIDE -.-&gt;|&quot;d/dx of an integral&quot;| I6
+  I5{{&quot;No formula: what is integrated?&quot;}}:::q
+  SIDE -.-&gt;|&quot;f has no formula&quot;| I5
+  I20[&quot;By parts: [x·g] − ∫g&quot;]:::abs
+  I5 --&gt;|&quot;x·f′ or x·f″&quot;| I20
+  I21[&quot;Inner into d( ); change limits; read values&quot;]:::abs
+  I5 --&gt;|&quot;f(inner) × multiple of inner′&quot;| I21
+  I22[&quot;∫g′ = g(b) − g(a)&quot;]:::abs
+  I5 --&gt;|&quot;f′ or f″ alone&quot;| I22
+  I23[&quot;Signed area from the graph&quot;]:::abs
+  I5 --&gt;|&quot;f itself, a graph&quot;| I23
+  I24[&quot;Split, reverse, linearity, symmetry&quot;]:::abs
+  I5 --&gt;|&quot;other integrals of f given&quot;| I24
+  I7[&quot;Improper: split, use a limit ↻&quot;]:::leaf
+  SIDE -.-&gt;|&quot;infinite limit, or undefined inside (BC)&quot;| I7
+  I8[&quot;Definite: find F, then F(b) − F(a) ↻&quot;]:::leaf
+  SIDE -.-&gt;|&quot;both limits are numbers&quot;| I8
+  click I2 href &quot;#n-I2&quot;
+  click I9 href &quot;#n-I9&quot;
+  click I10 href &quot;#n-I10&quot;
+  click I4 href &quot;#n-I4&quot;
+  click I17 href &quot;#n-I17&quot;
+  click I14 href &quot;#n-I14&quot;
+  click I19 href &quot;#n-I19&quot;
+  click I18 href &quot;#n-I18&quot;
+  click I10_2 href &quot;#n-I10&quot;
+  click I19_2 href &quot;#n-I19&quot;
+  click I11 href &quot;#n-I11&quot;
+  click I3 href &quot;#n-I3&quot;
+  click I14_2 href &quot;#n-I14&quot;
+  click I15 href &quot;#n-I15&quot;
+  click I16 href &quot;#n-I16&quot;
+  click I6 href &quot;#n-I6&quot;
+  click I5 href &quot;#n-I5&quot;
+  click I20 href &quot;#n-I20&quot;
+  click I21 href &quot;#n-I21&quot;
+  click I22 href &quot;#n-I22&quot;
+  click I23 href &quot;#n-I23&quot;
+  click I24 href &quot;#n-I24&quot;
+  click I7 href &quot;#n-I7&quot;
+  click I8 href &quot;#n-I8&quot;
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef leaf fill:#eaf5ef,stroke:#1d8a63,color:#1c1c1a;
+  classDef abs fill:#f7ecf4,stroke:#8a3d7c,color:#1c1c1a;
+  classDef side fill:#fff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+</pre></div><h3>每个节点的原文、说明和例题</h3><ul class="tree"><li><div class="node q" id="n-I2"><div class="en"><span class="id">I2</span>Can you integrate it directly? Check these forms in order.</div><div class="zh">三问卡第①问：能直接积吗（展开、逐项除）？不能再看是不是有理式、能不能凑微分。tan x 先写成 sin x / cos x。高次幂 (ax+b)ⁿ 不展开，走凑微分。</div></div><ul><li><span class="when"><b>Every term is in the table, after a quick expand or a one-term division</b><span>展开或逐项除以单项分母后，每一项都在公式表里</span></span><div class="node leaf" id="n-I9"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">31 题</span></div><div class="en"><span class="id">I9</span>Integrate each term with the table. Add + C.</div><div class="zh">直接积：幂、三角、指数、1/x、arctan 等表内公式逐项积。</div><div class="ex">\(\int \sqrt{x}\,(x+1)\,dx = \tfrac25 x^{5/2} + \tfrac23 x^{3/2} + C\)</div></div></li><li><span class="when"><b>A sum or difference, and some terms are not in the table</b><span>几项相加减，有的项不在表里</span></span><div class="node leaf" id="n-I10"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">5 题</span></div><div class="en"><span class="id">I10</span>Split into terms. Top with x: a multiple of bottom&#x27; plus a constant. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">I2</span></span></div><div class="zh">拆项：逐项回到三问卡（I2）。分子有 x 项时，拆成「分母导数的倍数 + 常数」。</div><div class="ex">\(\int \frac{2x+3}{x^{2}+1}\,dx = \ln(x^{2}+1) + 3\arctan x + C\)</div></div></li><li><span class="when"><b>A polynomial fraction whose top is not k times the bottom&#x27;s derivative, or a constant over the square root of a quadratic</b><span>多项式分式，分子不是分母导数的常数倍；或常数除以根号下二次式</span></span><div class="node q" id="n-I4"><div class="en"><span class="id">I4</span>No factor goes into d( ). Rewrite the fraction: check in order.</div><div class="zh">三问卡末句：没有因子能进 d → 先改写：次数高先除，能分解拆项，不能分解配方。</div></div><ul><li><span class="when"><b>Top degree is at least the bottom degree</b><span>分子次数不低于分母</span></span><div class="node leaf" id="n-I17"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">5 题</span></div><div class="en"><span class="id">I17</span>Divide: polynomial plus remainder over the bottom. Then integrate each term. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">I2</span></span></div><div class="zh">假分式：长除，或把分子凑成分母；商和余式逐项回到 I2。</div><div class="ex">\(\int \frac{2x+5}{x+1}\,dx = 2x + 3\ln|x+1| + C\)</div></div></li><li><span class="when"><b>A constant over a power of one linear factor, like 3/(x + 4)^2</b><span>常数除以一个一次因式的幂，如 3/(x+4)²</span></span><div class="node leaf" id="n-I14"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">67 题</span></div><div class="en"><span class="id">I14</span>Integrate as a function of □. Linear □: divide by a.</div><div class="zh">凑微分（换元）：会积的因子进 d(□)，剩下 □ 的表内函数直接积。三种常见情况：线性内层 dx = (1/a)d(ax+b)，除以 a；分子是分母的导数（差常数）：∫d(□)/□ = ln|□|；一般的内层。默认不写 u；老师的决定：不设 u 就不换限。</div><div class="ex">\(\int 2x\,(x^{2}+1)^{4}\,dx = \frac{(x^{2}+1)^{5}}{5} + C\)</div></div></li><li><span class="when"><b>A constant over the square root of a quadratic</b><span>常数除以二次式的平方根</span></span><div class="node leaf" id="n-I19"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">10 题</span></div><div class="en"><span class="id">I19</span>Complete the square if needed; match the arctan or arcsin form with a.</div><div class="zh">配方，再提出 a²：dx = a·d(x/a)，得到 arctan 或 arcsin。</div><div class="ex">\(\int \frac{dx}{x^{2}+6x+10} = \arctan(x+3) + C\)</div></div></li><li><span class="when"><b>Bottom factors into different linear factors</b><span>分母能分解成互不相同的一次因式</span></span><div class="node leaf" id="n-I18"><div class="tags"><span class="tag bc" title="只在 BC 考">BC</span><span class="tag n" title="老师的练习里走到这里的小题数">9 题</span></div><div class="en"><span class="id">I18</span>One fraction per linear factor: A/(x−p) + B/(x−q). Find A, B. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">I2</span></span></div><div class="zh">部分分式（只有不同的一次因式）：拆成两项，每项是线性内层的 ln。</div><div class="ex">\(\int \frac{dx}{(x-1)(x+2)} = \tfrac13\ln\left|\frac{x-1}{x+2}\right| + C\)</div></div></li><li><span class="when"><b>Top has an x term</b><span>分子有 x 项</span></span><div class="node leaf"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">5 题</span></div><div class="en"><span class="id">I10</span>Split into terms. Top with x: a multiple of bottom&#x27; plus a constant. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">I2</span></span></div><div class="zh">拆项：逐项回到三问卡（I2）。分子有 x 项时，拆成「分母导数的倍数 + 常数」。</div><div class="ex">\(\int \frac{2x+3}{x^{2}+1}\,dx = \ln(x^{2}+1) + 3\arctan x + C\)</div></div></li><li><span class="when"><b>Otherwise: a constant over a quadratic that does not factor</b><span>其他：常数除以不能分解的二次式</span></span><div class="node leaf"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">10 题</span></div><div class="en"><span class="id">I19</span>Complete the square if needed; match the arctan or arcsin form with a.</div><div class="zh">配方，再提出 a²：dx = a·d(x/a)，得到 arctan 或 arcsin。</div><div class="ex">\(\int \frac{dx}{x^{2}+6x+10} = \arctan(x+3) + C\)</div></div></li></ul></li><li><span class="when"><b>One function of an inner part (not ax+b), and the inner part&#x27;s derivative is missing</b><span>只有一个复合函数，内层不是 ax+b，被积式里没有内层的导数（如 e^{x²}）</span></span><div class="node leaf" id="n-I11"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">1 题</span></div><div class="en"><span class="id">I11</span>None of these methods works. Definite: try a known area, or the calculator.</div><div class="zh">没有因子能进 d，也不能改写：这些方法都用不上（如 e^{x²}）。定积分先看是不是已知图形的面积（半圆 √(r²−x²)），否则用计算器。</div><div class="ex">\(\int_{0}^{1} e^{x^{2}}\,dx \approx 1.4627\)</div></div></li><li><span class="when"><b>Otherwise: a product, a quotient, or a function of an inner part</b><span>其他：乘积、商、或复合函数</span></span><div class="node q" id="n-I3"><div class="en"><span class="id">I3</span>Put a factor you can integrate into d(□). What is left?</div><div class="zh">三问卡第②③问：会积的因子进 d(□)（内层是 ax+b 时 dx 进 d(ax+b)），看剩下的是不是 □ 的表内函数。两个因子都会积时，x、ln x 留在外面。</div></div><ul><li><span class="when"><b>A table function of □ (1/□ counts: it gives ln|□|)</b><span>剩下的是 □ 的表内函数（1/□ 也算：得 ln|□|）</span></span><div class="node leaf"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">67 题</span></div><div class="en"><span class="id">I14</span>Integrate as a function of □. Linear □: divide by a.</div><div class="zh">凑微分（换元）：会积的因子进 d(□)，剩下 □ 的表内函数直接积。三种常见情况：线性内层 dx = (1/a)d(ax+b)，除以 a；分子是分母的导数（差常数）：∫d(□)/□ = ln|□|；一般的内层。默认不写 u；老师的决定：不设 u 就不换限。</div><div class="ex">\(\int 2x\,(x^{2}+1)^{4}\,dx = \frac{(x^{2}+1)^{5}}{5} + C\)</div></div></li><li><span class="when"><b>A power of □ times an extra x, where □ = ax + b</b><span>□ 的幂乘一个多出来的 x，□ = ax+b</span></span><div class="node leaf" id="n-I15"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">5 题</span></div><div class="en"><span class="id">I15</span>Name u = ax + b, write x = (u - b)/a, expand, integrate.</div><div class="zh">多出来一个 x：给 □ 起名 u，反解 x 再展开（6.9-EP6，考试自己要求 u）。</div><div class="ex">\(\int x\sqrt{x+1}\,dx = \tfrac25(x+1)^{5/2} - \tfrac23(x+1)^{3/2} + C\)</div></div></li><li><span class="when"><b>Not a table function of □ (x or ln x is left over)</b><span>不是 □ 的表内函数（x 或 ln x 留在外面）</span></span><div class="node leaf" id="n-I16"><div class="tags"><span class="tag bc" title="只在 BC 考">BC</span><span class="tag n" title="老师的练习里走到这里的小题数">26 题</span></div><div class="en"><span class="id">I16</span>Swap: integral of A d(B) = AB minus integral of B d(A). <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">I2</span></span></div><div class="zh">分部：∫A d(B) = AB − ∫B d(A)，新积分回到 I2。会积的进 d；两个都会积时 x、ln x 留在外面。同一积分绕回来时移项。</div><div class="ex">\(\int x e^{x}\,dx = (x-1)e^{x} + C\)</div></div></li></ul></li></ul></li></ul><h3>旁注</h3><ul class="tree"><li><div class="node q"><div class="en">Before the card: is it one of these kinds?</div><div class="zh">进三问卡之前先看是不是这几种（和课上一样，写成旁注）：是的话先做旁注里的事，再进三问卡。</div></div><ul><li><span class="when"><b>You must find d/dx of an integral with x in a limit</b><span>求 g(x)=∫_a^{h(x)} f(t)dt 的导数（FTC，上限是函数时乘 h′）</span></span><div class="node leaf" id="n-I6"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">0 题</span></div><div class="en"><span class="id">I6</span>f(upper)·upper&#x27; minus f(lower)·lower&#x27;.</div><div class="zh">FTC 加链式法则：d/dx ∫_{g(x)}^{h(x)} f(t)dt = f(h(x))·h′(x) − f(g(x))·g′(x)。常数限那一项为 0。f 抽象时查 f 的值。</div><div class="ex">\(\frac{d}{dx}\int_{x}^{x^{2}} t\,dt = 2x^{3} - x\)</div></div></li><li><span class="when"><b>f has no formula: only a graph, a table or values</b><span>f 只给图、表或几个值（抽象函数）</span></span><div class="node q" id="n-I5"><div class="en"><span class="id">I5</span>f is a graph, table or values. What is integrated?</div><div class="zh">抽象函数：结构判断和有公式时一样，最后查值代替公式。</div></div><ul><li><span class="when"><b>x times f&#x27;(x) or f&#x27;&#x27;(x)</b><span>x 乘 f′(x) 或 f″(x)</span></span><div class="node leaf" id="n-I20"><div class="tags"><span class="tag bc" title="只在 BC 考">BC</span><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">2 题</span></div><div class="en"><span class="id">I20</span>x·g&#x27; with g = f or f&#x27;: [x g] minus the integral of g.</div><div class="zh">抽象函数的分部：x f′(x)dx = x d(f(x))，[x f]_a^b − ∫f；f″ 同理用 f′。查表代值。</div><div class="ex">\(f(1)=3,\ f(4)=5,\ \int_{1}^{4} f\,dx = 10:\quad \int_{1}^{4} x f&#x27;(x)\,dx = 7\)</div></div></li><li><span class="when"><b>f or f&#x27; of an inner part, times a multiple of its derivative</b><span>f 或 f′ 套一个内层，乘内层导数的常数倍</span></span><div class="node leaf" id="n-I21"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">2 题</span></div><div class="en"><span class="id">I21</span>Put the constant into d(inner); change limits; use f values or the given integral.</div><div class="zh">未知 f 的换元（6.9-EP5）：内层进 d，上下限换成内层的值，再查 f 的值或已知积分。</div><div class="ex">\(f(1)=4,\ f(7)=10:\quad \int_{0}^{3} f&#x27;(2t+1)\,dt = \tfrac12[f(7)-f(1)] = 3\)</div></div></li><li><span class="when"><b>f&#x27; or f&#x27;&#x27; alone</b><span>只有 f′ 或 f″</span></span><div class="node leaf" id="n-I22"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">0 题</span></div><div class="en"><span class="id">I22</span>Integral of g&#x27; is g(b) − g(a), for g = f or f&#x27;.</div><div class="zh">净变化：∫_a^b f′ = f(b) − f(a)；初值加积分 f(b) = f(a) + ∫f′。</div><div class="ex">\(f(0)=1,\ f(2)=5:\quad \int_{0}^{2} f&#x27;(x)\,dx = 4\)</div></div></li><li><span class="when"><b>f itself, drawn as a graph</b><span>f 本身，给的是图</span></span><div class="node leaf" id="n-I23"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">0 题</span></div><div class="en"><span class="id">I23</span>Add signed areas: above the axis plus, below minus.</div><div class="zh">由图求积分：几何面积，x 轴上方为正、下方为负；上下限反过来变号。</div><div class="ex">\(f \text{ is the upper semicircle on } [0,4]:\quad \int_{0}^{4} f(x)\,dx = 2\pi\)</div></div></li><li><span class="when"><b>Otherwise: f itself, with other integrals of f given</b><span>其他：f 本身，给了 f 在别的区间上的积分值，或奇偶性</span></span><div class="node leaf" id="n-I24"><div class="tags"><span class="tag abs" title="抽象函数层：图、表或给定值">图表</span><span class="tag n" title="老师的练习里走到这里的小题数">0 题</span></div><div class="en"><span class="id">I24</span>Split the interval, reverse limits, use linearity or symmetry.</div><div class="zh">定积分的性质：拆区间、交换上下限变号、线性（常数项积成 c(b−a)）、奇偶对称。</div><div class="ex">\(\int_{0}^{5} f = 7,\ \int_{0}^{2} f = 3:\quad \int_{2}^{5} (2f(x)+1)\,dx = 11\)</div></div></li></ul></li><li><span class="when"><b>A limit is infinite, or the integrand is undefined somewhere on [a, b]</b><span>上下限有 ∞，或被积函数在 [a,b] 上某点无定义（反常积分，BC）</span></span><div class="node leaf" id="n-I7"><div class="tags"><span class="tag bc" title="只在 BC 考">BC</span><span class="tag n" title="老师的练习里走到这里的小题数">13 题</span></div><div class="en"><span class="id">I7</span>Split at bad points; replace each bad end by a limit, then find F. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">I2</span></span></div><div class="zh">反常积分：在无定义的点拆开，坏端点换成字母取极限；先求原函数，再取极限，有限就收敛，∞ 就发散。</div><div class="ex">\(\int_{2}^{\infty}\frac{1}{x^{2}}\,dx = \lim_{b\to\infty}\left[-\frac{1}{x}\right]_{2}^{b} = \frac{1}{2}\)</div></div></li><li><span class="when"><b>Both limits are numbers</b><span>上下限都是数（定积分）</span></span><div class="node leaf" id="n-I8"><div class="tags"><span class="tag n" title="老师的练习里走到这里的小题数">12 题</span></div><div class="en"><span class="id">I8</span>Find F first, then F(b) - F(a). Keep x-limits unless you name u. <span class="back" title="做完这一步，剩下的回到这里">↻ <span class="id">I2</span></span></div><div class="zh">定积分：先用三问卡求原函数，再代上下限。老师的决定：不设 u 就不换限。</div><div class="ex">\(\int_{0}^{3} x\sqrt{x^{2}+16}\,dx = \frac{61}{3}\)</div></div></li></ul></li></ul></section>
+</main></body></html>

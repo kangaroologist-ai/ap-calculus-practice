@@ -1,0 +1,90 @@
+# Short English labels for the flowcharts (the student copy that the site will show). One label per
+# node; one per branch, in the branch order of the chart file. render.py checks the counts.
+limits:
+  nodes:
+    L0: "Substitute x = a<br>(x → ±∞: let x grow)"
+    LN: "What is asked?"
+    L_direct: "That number is the limit"
+    L_cont: "Continuity: limit = f(a); solve for k"
+    L_sides: "Each side: use its own piece"
+    L_k0: "±∞: find the sign on each side"
+    L00: "0/0: what is in it?"
+    L_factor: "Factor and cancel"
+    L_trig: "Build sin u / u"
+    L_conj: "Multiply by the conjugate"
+    L_deriv: "This limit is f′(a)"
+    L_lhop: "L'Hôpital: f′/g′"
+    LX: "Which form?"
+    L_inf: "Divide by the fastest term"
+    L_squeeze: "Squeeze"
+    L_dne: "Oscillates: no limit"
+    L_known: "Use known end behavior"
+    LA: "What are you given?"
+    L_laws: "Limit laws"
+    L_graph: "Read the graph from each side"
+    L_table: "Read the table from each side"
+    L_sum: "Riemann sum → definite integral"
+  edges:
+    L0: ["no formula", "piecewise, or |x − a|", "a number", "nonzero / 0", "0/0", "∞, or no value"]
+    LN: ["continuity, or find k", "the limit"]
+    L00: ["difference quotient", "sin u, 1 − cos u (u → 0)", "a square root", "polynomials and fractions only", "anything else, or stuck"]
+    LX: ["∞/∞", "oscillating × (→ 0)", "oscillating, not damped", "a sum of n terms, n → ∞", "other known forms"]
+    LA: ["difference quotient of f", "0/0 with f′, g′ given", "g ≤ f ≤ h", "a combination of f, g", "a graph", "a table"]
+derivatives:
+  nodes:
+    D1: "What form is given?"
+    D2: "Last operation<br>at a number?"
+    D3: "Which single function?"
+    D4: "Which special form?"
+    D5: "Parametric, vector or polar?"
+    D6: "Implicit: differentiate both sides, solve for dy/dx"
+    D7: "Inverse: find a, then 1/f′(a)"
+    D8: "Higher order: differentiate again"
+    D9: "Rewrite first: powers, expand, split"
+    D10: "Term by term; keep constants"
+    D11: "Product rule"
+    D12: "Quotient rule"
+    D13: "Chain rule"
+    D14: "Table formula"
+    D15: "Write f′(inside); read values"
+    D16: "This limit is f′(a)"
+    D17: "Derivative of an integral (FTC)"
+    D18: "Slope between nearest points"
+    D19: "dy/dx = (dy/dt)/(dx/dt)"
+    D20: "x = r cos θ, y = r sin θ first"
+  edges:
+    D1: ["an equation in x and y", "a difference-quotient limit, or a table only", "parametric, vector, polar (BC)", "second or higher derivative", "one function of x"]
+    D2: ["not in power form yet", "+, −, or a constant multiple", "a product of two pieces", "a division by an x-expression", "a function of an inside", "a single function, or a constant"]
+    D3: ["an inverse", "an integral with x in a limit", "a table formula", "f with no formula"]
+    D4: ["a difference-quotient limit", "a table of f only"]
+    D5: ["x(t), y(t), or a vector", "slope for r(θ)"]
+integrals:
+  nodes:
+    I2: "① Can you integrate it directly?"
+    I3: "② Put a factor into d(□).<br>What is left?"
+    I4: "No factor goes into d( ):<br>rewrite the fraction"
+    I5: "No formula: what is integrated?"
+    I6: "f(upper)·upper′ − f(lower)·lower′"
+    I7: "Improper: split, use a limit"
+    I8: "Definite: find F, then F(b) − F(a)"
+    I9: "Integrate each term"
+    I10: "Split into terms"
+    I11: "None works:<br>known area, or calculator"
+    I14: "Substitution"
+    I15: "Name u = ax + b; solve for x"
+    I16: "③ Swap (by parts)"
+    I17: "Long division"
+    I18: "Partial fractions"
+    I19: "Complete the square: arctan / arcsin"
+    I20: "By parts: [x·g] − ∫g"
+    I21: "Inner into d( ); change limits; read values"
+    I22: "∫g′ = g(b) − g(a)"
+    I23: "Signed area from the graph"
+    I24: "Split, reverse, linearity, symmetry"
+  edges:
+    I2: ["every term is in the table", "a sum; some terms are not", "a polynomial fraction, or constant / √quadratic", "a composite missing its inner derivative", "otherwise: product, quotient, composite"]
+    I3: ["a table function of □", "a power of □ times an extra x", "not a table function (x, ln x stay outside)"]
+    I4: ["top degree ≥ bottom degree", "constant / (linear)ⁿ", "constant / √quadratic", "bottom has different linear factors", "top has an x term", "constant / unfactorable quadratic"]
+    I5: ["x·f′ or x·f″", "f(inner) × multiple of inner′", "f′ or f″ alone", "f itself, a graph", "other integrals of f given"]
+  side_label: "First check the kind"
+  side: ["d/dx of an integral", "f has no formula", "infinite limit, or undefined inside (BC)", "both limits are numbers"]

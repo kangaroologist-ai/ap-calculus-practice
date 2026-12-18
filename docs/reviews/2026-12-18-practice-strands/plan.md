@@ -1,11 +1,12 @@
 ---
 task: 2026-12-18-practice-strands
-phase: grill          # roadmap v1.2 agreed in substance; standing Spec bootstrapped; next: Grill of site phase 1
+phase: spec           # site phase 1 (strands and roadmaps, 1.5.0): Spec written 2026-12-18, waiting for the owner's go-ahead
 # phase values: grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (whole site: curriculum, question types, progress) + the teaching roadmap
-branch: main (no code change yet)
-version: 1.4.0 → not decided (first code phase decides)
-commits: []
+branch: docs/practice-strands (documents only so far; cut from main at 7b971bf)
+version: 1.4.0 → 1.5.0 (site phase 1)
+commits:
+  - 38c77f0: documents only on branch `docs/practice-strands` - roadmap v1.2 (check.py passes on three charts), standing Spec bootstrap (43 features, 243 requirements, 22 charts parse)
 ---
 
 # Practice strands: limits, derivatives, integrals, abstract functions, and the first-move roadmap
@@ -107,9 +108,81 @@ Unknowns that block an item: none yet
 
 Standing Spec: `docs/spec.md` - bootstrapped in this task (B1 to B4, J1): all features, by G9.
 
-Not written yet. This turn delivers documents only: the inventory, the three charts (v1), Astra's
-review with the lead's rulings, and a site proposal. No site code changes before the owner's
-answers and a Spec talk-through.
+### Site phase 1: strands and roadmaps (version 1.5.0)
+
+Written 2026-12-18 from G7, G8 and G10 to G13. Each later phase (integrals first, by G8) gets its own
+Grill round and its own change list in this document.
+
+- **S1 → F12 (change of F12.1)** The welcome card lists four strands in this order: Limits,
+  Derivatives, Integrals, Graphs and tables. The Derivatives row carries today's start control
+  ("Start practicing", or "Continue practicing" with the line "Level N · <skill>") and starts practice
+  exactly as today. The Limits, Integrals and Graphs and tables rows show "Coming soon" and have no
+  start control. The Limits, Derivatives and Integrals rows each have a "Roadmap" link to that chart
+  on the roadmap page. The Graphs and tables row says in one line that its items are the table and
+  graph branches of the three roadmaps. *Accept:* an end-to-end test finds four strand rows, one start
+  control (in Derivatives), three roadmap links with the targets `#limits`, `#derivatives`,
+  `#integrals`; the existing start and continue tests pass unchanged. *From:* G7, G13
+- **S2 → new feature "Roadmap page"** A static English page "Roadmaps" (`/roadmap.html`) with the
+  site header, a link back to practice, and three sections that `#limits`, `#derivatives` and
+  `#integrals` open.
+  1. Each section draws one chart as a flowchart from the chart data (S4): a decision and an action
+     have different shapes; each branch carries its condition; the branches of a decision are in
+     checking order from top to bottom; an action that several branches reach is drawn once per
+     branch, so no line crosses.
+  2. An action for a table or a graph carries a mark that is not colour alone. An action after which
+     the student goes back to the first decision carries a "back to the start" mark with a spoken name.
+  3. Integrals: the three-question card is the main chart; the kinds of integral (a derivative of an
+     integral, no formula, improper, definite) are a side group "First check the kind".
+  4. Choosing a node (click, tap, or Enter or Space when it has focus) shows its full student text and
+     its example, with the formula rendered, in a detail panel, and marks the node; every node can
+     take keyboard focus in reading order.
+  5. The chart is real text in the page: a screen reader reads each chart as a nested list of
+     decisions, branches and actions.
+  6. The page follows the system light or dark setting with the tokens of `docs/design/DESIGN.md`
+     and moves nothing when reduced motion is on.
+  7. At 700 px and narrower the chart scrolls sideways inside its own frame with the browser's own
+     scrolling, the page itself does not scroll sideways, and the detail panel is under the chart.
+  8. The page loads no third-party diagram library; formulas use the renderer the site already has.
+  *Accept:* a new end-to-end test file: each section shows every node of its chart (counts from the
+  data), a click and a keyboard choice both fill the detail panel, the three anchors work, the page
+  has no sideways scroll at 390 px; design captures of the page in light and dark at 1280 px and
+  390 px; `rg -n "mermaid" package.json src` finds nothing. *From:* G10, G13;
+  `docs/research/practice-strands-site.md` (2,571,900 bytes for the Mermaid library)
+- **S3 → F12 (new)** While a question is shown, a quiet "Roadmap" button beside the hint button opens
+  the Derivatives chart in a dialog: the same chart and detail panel as on the page, with a link
+  "All roadmaps" to the page. The dialog follows the dialog rules (focus on the title, Esc closes,
+  opening it hides the keyboard and cancels the auto-advance countdown). Opening it is not a hint: it
+  writes nothing to progress, the next correct answer still counts as independent, and the three hint
+  steps are unchanged. The chart does not mark the current question's path. On a phone with the math
+  keyboard open the button is hidden with the rest of that button row. *Accept:* end-to-end tests:
+  the dialog opens and closes by button and by Esc; after opening it, a correct first answer adds one
+  to the streak; the hint button still reads "Need a hint?". *From:* G12
+- **S4 → new feature "Roadmap page" (data)** The three charts (decisions, ordered branches, the
+  student text and example of each node, the marks) and the short English labels are data in the
+  repository, made by a script from `roadmap/*.yaml` and `roadmap/labels-en.yaml` of this task (v1.2),
+  not typed again. The site shows English only. A unit test fails when a link names a missing node, a
+  node cannot be reached, a decision has fewer than two branches, or a node or branch has no label.
+  *Accept:* the unit test; the node counts equal v1.2 (limits 22, derivatives 20, integrals 21).
+  *From:* G2 to G6, G10
+- **S5 → F21 (change of F21.1 and F21.2)** The help page gains a section "Roadmaps": the four
+  strands, the roadmap page, the Roadmap button, and that opening a roadmap is not a hint. `README.md`
+  says the same in Chinese (and no longer says the site is derivatives only). The version is 1.5.0
+  with a What's new entry. *Accept:* `tests/version-sync.test.ts`; the lead reads both documents
+  against the running page; the live `/help` shows the new section after the deploy. *From:* C1, C2
+- **S6 → F23 (new)** `docs/design/DESIGN.md` gains the rules of the flowchart (shapes, tokens, marks,
+  the phone frame, the detail panel) and of the strand rows. The release passes a full design review
+  (a new page and a new component) with no P0 or P1 finding open. *Accept:* the review report in
+  `reviews/`; `npm run design:capture` covers the welcome card, the roadmap page and the dialog.
+  *From:* C3
+- **S7 (out of scope, recorded for the standing Spec's "Not doing" lists)** Phase 1 adds no item type
+  and changes nothing in progress, the progress code, online save, the teacher page or the teacher
+  configuration. The "first move" choice item is dropped: items in every strand are typed-answer
+  items like today's (G11). The chart does not highlight the current question's path, because that
+  would be a hint (G12). *From:* G11, G12
+
+Touched, not changed: F1 (catalogue), F5 and F14 (hint ladder), F15 and F17 (keyboard and the phone
+layout), F18 and F26 (learning path), F31 (progress code), F36 (online save), F40 (teacher page),
+C4 to C8.
 
 ## To Do
 
@@ -149,9 +222,30 @@ each); lead - the lead's own files. Items in different lanes can run at the same
 - [x] **L2** (-) `docs/research/first-move-charts.md`, `docs/research/practice-strands-site.md`: research entries, including the site proposal. *Verify:* owner reads the proposal. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after A1
   Result: both research entries written; the proposal is not approved (owner's questions G2 to G5).
 
-Project obligations (decided at the code phase): standing Spec bootstrap and merge; README and
-`help.html` sync; version bump and What's new; DESIGN.md; design review; deploy and live `/help`
-check; iPhone check for keyboard changes. None applies to this documents-only turn.
+Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktree, one writer at a time
+(T2 to T4 share files); lead - documents, checks and commits.
+
+- [ ] **T1** (S1-S7) worktree `../ap-calculus-practice-strands`, branch `feat/strands-roadmaps` cut from `docs/practice-strands`: set up (symlink `node_modules`). *Verify:* `npm run build` and the unit tests pass before any change. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after the go-ahead
+- [ ] **T2** (S4) `scripts/build-roadmap-data.py` (task folder), `src/roadmap/charts.json`, `src/roadmap/data.ts`, `tests/roadmap-data.test.ts`: make the chart data by script from v1.2 and write the types and the integrity test. *Verify:* the unit test; node counts 22, 20, 21. *Owner:* lead for the script and the JSON (a copy by code), then role `implementer` through `code-loop` (Opus, medium) for the types and the test, reviewer role `codex-review`. *Prompt:* prompts/T2.md, prompts/T2-checks.txt. *Par:* lane code; after T1
+- [ ] **T3** (S2) `src/roadmap/chart.ts`, `src/roadmap/roadmap.css`, `src/roadmap-page.ts`, `roadmap.html`, `vite.config.ts`, `tests/roadmap-layout.test.ts`, `tests/roadmap.spec.ts`: the flowchart component (tree layout, connectors, marks, detail panel, keyboard) and the page. *Verify:* checks file (type check, unit tests, build); the lead runs the end-to-end tests and looks at the page. *Owner:* role `implementer` through `code-loop` (Opus, medium) - a new component with layout logic; reviewer role `codex-review`. *Prompt:* prompts/T3.md, prompts/T3-checks.txt. *Par:* lane code; after T2
+- [ ] **T4** (S1, S3) `src/main.ts`, `src/style.css`, `tests/app.spec.ts` (or a new spec file): the strand rows on the welcome card, the Roadmap button and the dialog. *Verify:* checks file; the lead runs the end-to-end tests. *Owner:* role `implementer` through `code-loop` (Opus, medium); reviewer role `codex-review`. *Prompt:* prompts/T4.md, prompts/T4-checks.txt. *Par:* lane code; after T3
+- [ ] **T5** (S1-S4) the lead's review of T2 to T4: read each last diff, run the full unit and end-to-end suites and the build, apply the `~/.claude/codex.md` checklist, commit. *Verify:* test counts in the commit record. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T4
+- [ ] **T6** (S5) `README.md`, `help.html`, `src/whats-new.ts`, `package.json`, `package-lock.json`: documents, What's new and version 1.5.0 (`npm version 1.5.0 --no-git-tag-version`). *Verify:* `tests/version-sync.test.ts`; the lead reads both documents against the running page. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5
+- [ ] **T7** (S6) `docs/design/DESIGN.md`, `scripts/design-capture.ts`, `reviews/context.md`: the design rules, the new captures, then a full design review. *Verify:* `visual-checker` (Sonnet, high) on the captures (more than four images); `design-reviewer` (Sonnet, high) report; the lead grades the findings and fixes P0 and P1. *Owner:* lead for the documents and the grading; agents as named. *Prompt:* prompts/T7-visual.md, reviews/context.md. *Par:* lane lead; after T6
+- [ ] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
+- [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (sideways scroll of the chart frame, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T8 or on a preview build
+
+Project obligations for phase 1:
+- [ ] **P1** Merge S1 to S7 into the standing Spec at acceptance: applies
+- [ ] **P2** "Current conclusions" of `docs/research/practice-strands-site.md` and `first-move-charts.md`: applies
+- [ ] **P3** README and `help.html` sync (C1): applies - T6
+- [ ] **P4** Version bump and What's new (C2): applies - T6
+- [ ] **P5** DESIGN.md and the design review (C3): applies, full review - T7
+- [ ] **P6** Deploy and live `/help` check (C6): applies - T8
+- [ ] **P7** iPhone check (C4): applies (touch scrolling of the chart, a dialog over the keyboard) - T9
+
+Project obligations of the documents-only part (done above): standing Spec bootstrap and merge; README and
+none applied: no file that a user sees changed.
 
 ## Acceptance
 

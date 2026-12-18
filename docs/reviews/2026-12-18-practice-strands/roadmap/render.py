@@ -1,7 +1,7 @@
 """Render the three first-move charts as one page for the teacher: a Mermaid flowchart per chart,
 then the full text of every node.
 
-Usage: uv run --with pyyaml python3 render.py
+Usage: uv run --with pyyaml python3 render.py [zh|en]
 Reads <chart>.yaml, <chart>-routes.json and labels-zh.yaml here.
 Writes roadmap.html and <chart>.zh.mmd (the Mermaid source of each flowchart) here.
 """
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -23,7 +24,7 @@ CHARTS = [
 CSS = """
 :root{--ink:#1c1c1a;--mute:#6b6a66;--line:#dcdad3;--paper:#faf9f5;--q:#eef0fb;--qb:#5a63c8;--leaf:#eaf5ef;--lb:#1d8a63}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
-main{max-width:1700px;margin:0 auto;padding:28px 22px 80px}
+main{max-width:1900px;margin:0 auto;padding:28px 22px 80px}
 ul.tree,.lede,table{max-width:1180px}
 h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:44px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
 h3{font-size:15px;margin:26px 0 8px;color:var(--mute);font-weight:600}
@@ -50,7 +51,8 @@ MERMAID_CLASSES = """  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
   classDef leaf fill:#eaf5ef,stroke:#1d8a63,color:#1c1c1a;
   classDef abs fill:#f7ecf4,stroke:#8a3d7c,color:#1c1c1a;
   classDef side fill:#fff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;"""
-LABELS = yaml.safe_load((HERE / "labels-zh.yaml").read_text())
+LANG = sys.argv[1] if len(sys.argv) > 1 else "zh"  # zh: the teacher's review copy; en: the student copy
+LABELS = yaml.safe_load((HERE / f"labels-{LANG}.yaml").read_text())
 
 
 def esc(s: object) -> str:
@@ -177,7 +179,7 @@ def render_chart(chart: str) -> tuple[str, str, dict]:
         body += (f'<h3>旁注</h3><ul class="tree"><li><div class="node q"><div class="en">{esc(side["en"])}</div>'
                  f'<div class="zh">{esc(side["zh"])}</div></div>{branches_html(side["branches"])}</li></ul>')
     source = mermaid_source(chart, data, nodes)
-    (HERE / f"{chart}.zh.mmd").write_text(mermaid_source(chart, data, nodes, links=False))
+    (HERE / f"{chart}.{LANG}.mmd").write_text(mermaid_source(chart, data, nodes, links=False))
     leaves = [n for n in nodes.values() if n["kind"] == "leaf"]
     stats = {
         "nodes": len(nodes), "leaves": len(leaves),
@@ -218,8 +220,9 @@ mermaid.initialize({{startOnLoad:true,securityLevel:'loose',theme:'base',
 <table><tr><th>图</th><th>节点</th><th>做法</th><th>走到做法的小题 / 清点的小题（重复的一套只算一次）</th></tr>{"".join(rows)}</table>
 {"".join(parts)}
 </main></body></html>"""
-    (HERE / "roadmap.html").write_text(page)
-    print("roadmap.html", len(page))
+    name = "roadmap.html" if LANG == "zh" else f"roadmap-{LANG}.html"
+    (HERE / name).write_text(page)
+    print(name, len(page))
 
 
 if __name__ == "__main__":
