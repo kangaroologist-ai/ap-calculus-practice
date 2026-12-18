@@ -1,0 +1,47 @@
+flowchart TD
+  S(["看当前这一块"]):::start
+  Q1{"是公式表里的<br>函数吗？"}:::q
+  E(["写出公式的导数"]):::done
+  Q2{"能先改写<br>得更简单吗？"}:::q
+  A2["改写"]:::act
+  Q3{"最后一步是<br>加减或乘常数？"}:::q
+  A3["逐项求导，常数留着"]:::act
+  Q4{"最后一步是<br>两块相乘？"}:::q
+  A4["乘积法则 u′v + uv′"]:::act
+  Q5{"最后一步是<br>相除？"}:::q
+  A5["商法则 (u′v − uv′)/v²"]:::act
+  A6["只剩：函数套着内层<br>链式法则：外层的导数 × 内层的导数"]:::act
+  L(["每一小块回到开头"]):::loop
+  S --> Q1
+  Q1 -->|是| E
+  Q1 -->|否| Q2
+  Q1 ~~~ E
+  Q1 ~~~ Q2
+  Q2 -->|是| A2
+  Q2 -->|否| Q3
+  Q2 ~~~ A2
+  Q2 ~~~ Q3
+  A2 --> L
+  Q3 -->|是| A3
+  Q3 -->|否| Q4
+  Q3 ~~~ A3
+  Q3 ~~~ Q4
+  A3 --> L
+  Q4 -->|是| A4
+  Q4 -->|否| Q5
+  Q4 ~~~ A4
+  Q4 ~~~ Q5
+  A4 --> L
+  Q5 -->|是| A5
+  Q5 -->|否| A6
+  Q5 ~~~ A5
+  Q5 ~~~ A6
+  A5 --> L
+  A6 --> L
+  L --> S
+  classDef start fill:#ffffff,stroke:#1c1c1a,color:#1c1c1a,stroke-width:1.5px;
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef act fill:#fdf3e3,stroke:#b9770e,color:#1c1c1a;
+  classDef done fill:#e3f4ea,stroke:#1d8a63,color:#1c1c1a,stroke-width:2px;
+  classDef stop fill:#f1efe9,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+  classDef loop fill:#ffffff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;

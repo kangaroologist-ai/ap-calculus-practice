@@ -1,0 +1,46 @@
+flowchart TD
+  S(["看被积函数"]):::start
+  Q1{"每一项都在<br>公式表里吗？"}:::q
+  E(["用公式逐项积分（+ C）"]):::done
+  Q2{"是几项<br>相加减吗？"}:::q
+  A2["拆开，一项一项来"]:::act
+  Q3{"换元行得通吗？"}:::q
+  A4["换元（凑微分）：把 □ 当作变量"]:::act
+  Q4{"是分式吗？"}:::q
+  A6["改写分式：<br>次数高先除；能分解就拆项；不能分解就配方"]:::act
+  Q5{"是两种函数相乘吗？"}:::q
+  A5["分部：交换<br>∫A d(B) = AB − ∫B d(A)"]:::act
+  X(["这些方法都不行（如 e^(x²)）<br>定积分：已知面积，或计算器"]):::stop
+  L(["得到更简单的积分，回到开头"]):::loop
+  S --> Q1
+  Q1 -->|是| E
+  Q1 -->|否| Q2
+  Q1 ~~~ E
+  Q1 ~~~ Q2
+  Q2 -->|是| A2
+  Q2 -->|否| Q3
+  Q2 ~~~ A2
+  Q2 ~~~ Q3
+  A2 --> L
+  Q3 -->|是| A4
+  Q3 -->|否| Q4
+  Q3 ~~~ A4
+  Q3 ~~~ Q4
+  A4 --> L
+  Q4 -->|是| A6
+  Q4 -->|否| Q5
+  Q4 ~~~ A6
+  Q4 ~~~ Q5
+  A6 --> L
+  Q5 -->|是| A5
+  Q5 -->|否| X
+  Q5 ~~~ A5
+  Q5 ~~~ X
+  A5 --> L
+  L --> S
+  classDef start fill:#ffffff,stroke:#1c1c1a,color:#1c1c1a,stroke-width:1.5px;
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef act fill:#fdf3e3,stroke:#b9770e,color:#1c1c1a;
+  classDef done fill:#e3f4ea,stroke:#1d8a63,color:#1c1c1a,stroke-width:2px;
+  classDef stop fill:#f1efe9,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+  classDef loop fill:#ffffff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;

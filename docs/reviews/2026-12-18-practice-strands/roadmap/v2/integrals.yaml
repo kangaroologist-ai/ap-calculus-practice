@@ -1,0 +1,28 @@
+# v2 (2026-12-18, after G15): the teacher's three-question card as a loop that always ends at the table formula.
+chart: integrals
+title: {zh: "积分", en: "Integrals"}
+motto: {zh: "先积会积的部分，最后都是公式积分", en: "Integrate the part you can; every integral ends at the table"}
+start: {id: S, zh: "看被积函数", en: "Look at the integrand"}
+nodes:
+  - {id: Q1, kind: decision, zh: "每一项都在<br>公式表里吗？", en: "Every term<br>in the table?", more_zh: "可以先展开，或逐项除以单项式", if_yes: E, if_no: Q2}
+  - {id: E, kind: end, zh: "用公式逐项积分（+ C）", en: "Integrate with the table (+ C)", from_v1: [I9]}
+  - {id: Q2, kind: decision, zh: "是几项<br>相加减吗？", en: "A sum<br>of terms?", more_zh: "", if_yes: A2, if_no: Q3}
+  - {id: A2, kind: action, zh: "拆开，一项一项来", en: "Split; one term at a time", next: L, from_v1: [I10]}
+  - {id: Q3, kind: decision, zh: "换元行得通吗？", en: "Does substitution fit?", more_zh: "把会积的因子放进 d(□)，剩下的正好是 □ 的公式表函数（1/□ 也算，得 ln|□|）。内层是 ax+b 时，dx 进 d(ax+b)，除以 a；只多出一个 x 时设 u = ax+b、反解 x 也行。tan x 先写成 sin x / cos x。", if_yes: A4, if_no: Q4}
+  - {id: A4, kind: action, zh: "换元（凑微分）：把 □ 当作变量", en: "Substitution: treat □ as the variable", next: L, from_v1: [I14, I15],
+     detail_zh: "不设 u 就不换限。□ = ax+b 的幂多出一个 x 时，也可以设 u = ax+b、反解 x（考试有时要求写 u）。"}
+  - {id: Q4, kind: decision, zh: "是分式吗？", en: "Is it a fraction?", more_zh: "多项式/多项式，或 常数/√二次式", if_yes: A6, if_no: Q5}
+  - {id: A6, kind: action, zh: "改写分式：<br>次数高先除；能分解就拆项；不能分解就配方", en: "Rewrite the fraction:<br>divide if the top is not lower; split if it factors; else complete the square", next: L, from_v1: [I17, I18, I19],
+     detail_zh: "老师三问卡的末句。拆项 = 部分分式（BC，只有互不相同的一次因式）；分母是完全平方时写成 (x+c)⁻²；分子有 x 项时拆成「分母导数的倍数 + 常数」；不能分解（或在根号下）就配方，得到 arctan / arcsin 的形式。"}
+  - {id: Q5, kind: decision, zh: "是两种函数相乘吗？", en: "A product of two kinds?", more_zh: "x·eˣ、x·sin x、xⁿ·ln x 这一类：换元不行的乘积", if_yes: A5, if_no: X}
+  - {id: A5, kind: action, zh: "分部：交换<br>∫A d(B) = AB − ∫B d(A)", en: "By parts: swap<br>∫A d(B) = AB − ∫B d(A)", next: L, from_v1: [I16],
+     detail_zh: "会积的因子进 d；两个都会积时，x、ln x 留在外面。同一个积分绕回来时移项。"}
+  - {id: X, kind: stop, zh: "这些方法都不行（如 e^(x²)）<br>定积分：已知面积，或计算器", en: "None of these works (e.g. e^(x²))<br>definite: a known area, or the calculator", from_v1: [I11],
+     detail_zh: "★ ∫ln x dx：把 dx 当作 d(x) 分部（题库没有要求）。"}
+  - {id: L, kind: loop, zh: "得到更简单的积分，回到开头", en: "A simpler integral: back to the top", next: S}
+side_title: {zh: "这几种积分先处理，再进上面的循环", en: "Handle these kinds first, then enter the loop"}
+side:
+  - {zh: "反常积分（上下限有 ∞，或区间里有无定义的点；BC）", do_zh: "先看这一条。在无定义的点拆开，坏的端点换成极限；用循环求原函数，再取极限", from_v1: [I7]}
+  - {zh: "定积分（上下限都是数，区间里处处有定义）", do_zh: "用循环求出原函数 F，再算 F(b) − F(a)；不设 u 就不换限", from_v1: [I8]}
+  - {zh: "对变限积分求导", do_zh: "FTC：f(上限)·上限′ − f(下限)·下限′，不用积分", from_v1: [I6]}
+  - {zh: "f 没有公式（图、表、给定值）", do_zh: "判断和循环一样，最后查值：∫f′ = f(b) − f(a)；x·f′ 用分部；f(内层)·内层′ 用换元并换限；由图求带符号的面积；拆区间、换限、线性、对称", from_v1: [I20, I21, I22, I23, I24]}

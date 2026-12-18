@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一步路线图 v2</title>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:true,securityLevel:'loose',theme:'base',
+  flowchart:{useMaxWidth:false,htmlLabels:true,curve:'basis',nodeSpacing:40,rankSpacing:44},
+  themeVariables:{fontSize:'14px',fontFamily:'-apple-system,"PingFang SC",sans-serif',lineColor:'#6b6a66',edgeLabelBackground:'#ffffff'}});
+</script><style>
+:root{--ink:#1c1c1a;--mute:#6b6a66;--line:#dcdad3;--paper:#faf9f5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+main{max-width:1500px;margin:0 auto;padding:28px 22px 80px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:44px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 8px;color:var(--mute);font-weight:600}
+.lede{color:var(--mute);margin:0 0 14px;max-width:980px}.motto{font-size:15px;color:#5a63c8;margin:0 0 14px;font-weight:600}
+.flow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}.flow svg{max-width:none;height:auto}
+table{border-collapse:collapse;margin:8px 0;font-size:14px;max-width:1100px}td,th{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top;background:#fff}
+th{font-weight:600}.n{color:#1d8a63;white-space:nowrap}
+</style></head><body><main>
+<h1>第一步路线图 v2：判断加循环</h1>
+<p class="lede">三张图是同一个形状：看一眼 → 已经是最基本的形式了吗？是，就用公式（或代入的结果）结束；不是，就问一个只有「是 / 否」的问题，做一步让它变简单，再回到开头。蓝色菱形是判断，橙色方框是做一步，绿色是终点。</p>
+<section id="limits"><h2>Limits</h2><p class="motto">Substitute; if no value comes out, simplify and substitute again</p><div class="flow" id="flow-limits"><pre class="mermaid">flowchart TD
+  S([&quot;Substitute x = a&lt;br&gt;x → ±∞: let x grow&quot;]):::start
+  Q1{&quot;A number?&quot;}:::q
+  E([&quot;That number is the limit&quot;]):::done
+  Q2{&quot;Nonzero&lt;br&gt;over 0?&quot;}:::q
+  E2([&quot;The limit is ±∞: check the sign on each side&lt;br&gt;different signs: no limit&quot;]):::done
+  Q3{&quot;0/0 or ∞/∞:&lt;br&gt;see a way to simplify?&quot;}:::q
+  A3[&quot;Simplify: cancel the trouble&quot;]:::act
+  A4[&quot;L&#x27;Hôpital: differentiate top and bottom&quot;]:::act
+  L([&quot;Substitute again&quot;]):::loop
+  S --&gt; Q1
+  Q1 --&gt;|yes| E
+  Q1 --&gt;|no| Q2
+  Q1 ~~~ E
+  Q1 ~~~ Q2
+  Q2 --&gt;|yes| E2
+  Q2 --&gt;|no| Q3
+  Q2 ~~~ E2
+  Q2 ~~~ Q3
+  Q3 --&gt;|yes| A3
+  Q3 --&gt;|no| A4
+  Q3 ~~~ A3
+  Q3 ~~~ A4
+  A3 --&gt; L
+  A4 --&gt; L
+  L --&gt; S
+  classDef start fill:#ffffff,stroke:#1c1c1a,color:#1c1c1a,stroke-width:1.5px;
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef act fill:#fdf3e3,stroke:#b9770e,color:#1c1c1a;
+  classDef done fill:#e3f4ea,stroke:#1d8a63,color:#1c1c1a,stroke-width:2px;
+  classDef stop fill:#f1efe9,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+  classDef loop fill:#ffffff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+</pre></div><p class="lede">主循环有 3 个判断，每个判断只有「是」和「否」。</p><h3>这几种情况先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>没有表达式（图、表、给定的极限值）</td><td>从左右两侧读趋势，实心点只是 f(a)；组合用极限运算法则</td><td class="n">33</td></tr><tr><td>表达式在 a 处换了（分段、|x−a|）</td><td>左右两侧各用自己那一段走循环；两侧相等才有极限。只问单侧时只做那一侧</td><td class="n">20</td></tr><tr><td>有一部分一直振荡（sin ∞、sin(1/0)）</td><td>分式先同除增长最快的项；振荡的部分被趋于 0 的因子压住：夹逼，得 0；压不住：极限不存在</td><td class="n">16</td></tr><tr><td>差商形式</td><td>这个极限就是 f′(a)，去导数图</td><td class="n">1</td></tr><tr><td>n 项求和，n → ∞</td><td>黎曼和的极限是定积分，去积分图</td><td class="n">0</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>Substitute x = a；x → ±∞: let x grow</td><td>tan、cot、sec、csc 先写成 sin、cos 再代入。复合函数从里到外代入。</td><td class="n"></td></tr><tr><td>A number?</td><td>k/∞ = 0、e^(−∞) = 0 也算；增长快慢 ln x &lt; xⁿ &lt; bˣ 可以直接用（如 x⁵/eˣ → 0）</td><td class="n"></td></tr><tr><td>That number is the limit</td><td>问连续或求常数：再让极限等于 f(a)。</td><td class="n">35</td></tr><tr><td>Nonzeroover 0?</td><td></td><td class="n"></td></tr><tr><td>The limit is ±∞: check the sign on each side different signs: no limit</td><td>外面还套着函数时（如 e^(1/x)），把 ±∞ 继续代进外层，回到开头。</td><td class="n">21</td></tr><tr><td>0/0 or ∞/∞:see a way to simplify?</td><td>多项式→分解约分；根号→乘共轭；sin u→凑 sin u/u；x→∞→同除增长最快的项</td><td class="n"></td></tr><tr><td>Simplify: cancel the trouble</td><td>多项式→分解约分；根号→乘共轭；sin u→凑 sin u/u（u→0 才行）；x→∞→同除增长最快的项。x→−∞ 时 √(x²) = −x。</td><td class="n">53</td></tr><tr><td>L'Hôpital: differentiate top and bottom</td><td></td><td class="n">5</td></tr></table></section><section id="derivatives"><h2>Derivatives</h2><p class="motto">Peel one layer at a time; every piece ends at the table</p><div class="flow" id="flow-derivatives"><pre class="mermaid">flowchart TD
+  S([&quot;Look at one piece&quot;]):::start
+  Q1{&quot;In the table?&quot;}:::q
+  E([&quot;Write the table derivative&quot;]):::done
+  Q2{&quot;Can you rewrite&lt;br&gt;it simpler?&quot;}:::q
+  A2[&quot;Rewrite&quot;]:::act
+  Q3{&quot;Last step: + or −,&lt;br&gt;or × a constant?&quot;}:::q
+  A3[&quot;Term by term; keep constants&quot;]:::act
+  Q4{&quot;Last step:&lt;br&gt;a product?&quot;}:::q
+  A4[&quot;Product rule u′v + uv′&quot;]:::act
+  Q5{&quot;Last step:&lt;br&gt;a division?&quot;}:::q
+  A5[&quot;Quotient rule (u′v − uv′)/v²&quot;]:::act
+  A6[&quot;What is left: a function of an inside&lt;br&gt;Chain rule: outer′ × inside′&quot;]:::act
+  L([&quot;Each new piece goes back to the top&quot;]):::loop
+  S --&gt; Q1
+  Q1 --&gt;|yes| E
+  Q1 --&gt;|no| Q2
+  Q1 ~~~ E
+  Q1 ~~~ Q2
+  Q2 --&gt;|yes| A2
+  Q2 --&gt;|no| Q3
+  Q2 ~~~ A2
+  Q2 ~~~ Q3
+  A2 --&gt; L
+  Q3 --&gt;|yes| A3
+  Q3 --&gt;|no| Q4
+  Q3 ~~~ A3
+  Q3 ~~~ Q4
+  A3 --&gt; L
+  Q4 --&gt;|yes| A4
+  Q4 --&gt;|no| Q5
+  Q4 ~~~ A4
+  Q4 ~~~ Q5
+  A4 --&gt; L
+  Q5 --&gt;|yes| A5
+  Q5 --&gt;|no| A6
+  Q5 ~~~ A5
+  Q5 ~~~ A6
+  A5 --&gt; L
+  A6 --&gt; L
+  L --&gt; S
+  classDef start fill:#ffffff,stroke:#1c1c1a,color:#1c1c1a,stroke-width:1.5px;
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef act fill:#fdf3e3,stroke:#b9770e,color:#1c1c1a;
+  classDef done fill:#e3f4ea,stroke:#1d8a63,color:#1c1c1a,stroke-width:2px;
+  classDef stop fill:#f1efe9,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+  classDef loop fill:#ffffff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+</pre></div><p class="lede">主循环有 5 个判断，每个判断只有「是」和「否」。</p><h3>这几种形式先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>x、y 混在一个方程里（隐函数）</td><td>把 y 当作 x 的函数，两边对 x 求导，每一项进循环；对 y 的函数求导时多乘 dy/dx（链式法则）；最后解出 dy/dx</td><td class="n">7</td></tr><tr><td>求二阶或更高阶导数</td><td>走完循环得到一阶导；把结果当新函数再走一遍</td><td class="n">8</td></tr><tr><td>反函数在一点的导数</td><td>先找 a 使 f(a) = 给定值，答案是 1/f′(a)；f′ 用循环求</td><td class="n">15</td></tr><tr><td>差商形式的极限</td><td>它就是 f′(a)：认出 f 和 a，f′ 用循环求</td><td class="n">3</td></tr><tr><td>只有 f 的数值表，要估计 f′</td><td>用最近两点的斜率（不能跨过间断点）</td><td class="n">2</td></tr><tr><td>对变限积分求导</td><td>FTC：f(上限)·上限′ − f(下限)·下限′，不用先积分</td><td class="n">0</td></tr><tr><td>参数方程、向量、极坐标（BC）</td><td>dy/dx = (dy/dt)/(dx/dt)；极坐标先写 x = r cos θ、y = r sin θ；每个分量进循环</td><td class="n">0</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>In the table?</td><td>xⁿ、sin x、eˣ、ln x、常数…；字母 f(x) 也算。变限积分 ∫ₐˣ f(t)dt 也是一块：导数是 f(x)</td><td class="n"></td></tr><tr><td>Write the table derivative</td><td>抽象函数 f：写 f′，题目给了表、图或 f′ 的式子就代入点查值。</td><td class="n">171</td></tr><tr><td>Can you rewriteit simpler?</td><td>根号、1/xⁿ、分母是单项式能逐项除；只含 x 的幂的小乘积才展开。有 sin、eˣ 的乘积不展开，(…)ⁿ 不展开</td><td class="n"></td></tr><tr><td>Rewrite</td><td>根号写成分数幂，c/(…)ⁿ 写成负幂，小的乘积展开，分母是单项式时逐项除，ln 的积商幂用对数法则拆开。</td><td class="n">17</td></tr><tr><td>Last step: + or −,or × a constant?</td><td>「最后一步」= 代入一个数计算时最后做的运算</td><td class="n"></td></tr><tr><td>Term by term; keep constants</td><td></td><td class="n">92</td></tr><tr><td>Last step:a product?</td><td>两块都含 x</td><td class="n"></td></tr><tr><td>Product rule u′v + uv′</td><td>三个因子相乘：先把两个看成一块。</td><td class="n">42</td></tr><tr><td>Last step:a division?</td><td>分母含 x</td><td class="n"></td></tr><tr><td>Quotient rule (u′v − uv′)/v²</td><td></td><td class="n">31</td></tr><tr><td>What is left: a function of an inside Chain rule: outer′ × inside′</td><td></td><td class="n">101</td></tr></table></section><section id="integrals"><h2>Integrals</h2><p class="motto">Integrate the part you can; every integral ends at the table</p><div class="flow" id="flow-integrals"><pre class="mermaid">flowchart TD
+  S([&quot;Look at the integrand&quot;]):::start
+  Q1{&quot;Every term&lt;br&gt;in the table?&quot;}:::q
+  E([&quot;Integrate with the table (+ C)&quot;]):::done
+  Q2{&quot;A sum&lt;br&gt;of terms?&quot;}:::q
+  A2[&quot;Split; one term at a time&quot;]:::act
+  Q3{&quot;Does substitution fit?&quot;}:::q
+  A4[&quot;Substitution: treat □ as the variable&quot;]:::act
+  Q4{&quot;Is it a fraction?&quot;}:::q
+  A6[&quot;Rewrite the fraction:&lt;br&gt;divide if the top is not lower; split if it factors; else complete the square&quot;]:::act
+  Q5{&quot;A product of two kinds?&quot;}:::q
+  A5[&quot;By parts: swap&lt;br&gt;∫A d(B) = AB − ∫B d(A)&quot;]:::act
+  X([&quot;None of these works (e.g. e^(x²))&lt;br&gt;definite: a known area, or the calculator&quot;]):::stop
+  L([&quot;A simpler integral: back to the top&quot;]):::loop
+  S --&gt; Q1
+  Q1 --&gt;|yes| E
+  Q1 --&gt;|no| Q2
+  Q1 ~~~ E
+  Q1 ~~~ Q2
+  Q2 --&gt;|yes| A2
+  Q2 --&gt;|no| Q3
+  Q2 ~~~ A2
+  Q2 ~~~ Q3
+  A2 --&gt; L
+  Q3 --&gt;|yes| A4
+  Q3 --&gt;|no| Q4
+  Q3 ~~~ A4
+  Q3 ~~~ Q4
+  A4 --&gt; L
+  Q4 --&gt;|yes| A6
+  Q4 --&gt;|no| Q5
+  Q4 ~~~ A6
+  Q4 ~~~ Q5
+  A6 --&gt; L
+  Q5 --&gt;|yes| A5
+  Q5 --&gt;|no| X
+  Q5 ~~~ A5
+  Q5 ~~~ X
+  A5 --&gt; L
+  L --&gt; S
+  classDef start fill:#ffffff,stroke:#1c1c1a,color:#1c1c1a,stroke-width:1.5px;
+  classDef q fill:#eef0fb,stroke:#5a63c8,color:#1c1c1a;
+  classDef act fill:#fdf3e3,stroke:#b9770e,color:#1c1c1a;
+  classDef done fill:#e3f4ea,stroke:#1d8a63,color:#1c1c1a,stroke-width:2px;
+  classDef stop fill:#f1efe9,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+  classDef loop fill:#ffffff,stroke:#6b6a66,color:#1c1c1a,stroke-dasharray:4 3;
+</pre></div><p class="lede">主循环有 5 个判断，每个判断只有「是」和「否」。</p><h3>这几种积分先处理，再进上面的循环</h3><table><tr><th>看到</th><th>做法</th><th>老师的练习里的小题数</th></tr><tr><td>反常积分（上下限有 ∞，或区间里有无定义的点；BC）</td><td>先看这一条。在无定义的点拆开，坏的端点换成极限；用循环求原函数，再取极限</td><td class="n">13</td></tr><tr><td>定积分（上下限都是数，区间里处处有定义）</td><td>用循环求出原函数 F，再算 F(b) − F(a)；不设 u 就不换限</td><td class="n">12</td></tr><tr><td>对变限积分求导</td><td>FTC：f(上限)·上限′ − f(下限)·下限′，不用积分</td><td class="n">0</td></tr><tr><td>f 没有公式（图、表、给定值）</td><td>判断和循环一样，最后查值：∫f′ = f(b) − f(a)；x·f′ 用分部；f(内层)·内层′ 用换元并换限；由图求带符号的面积；拆区间、换限、线性、对称</td><td class="n">4</td></tr></table><h3>循环里的每一步</h3><table><tr><th>这一步</th><th>补充</th><th>老师的练习里用到它的小题数</th></tr><tr><td>Every termin the table?</td><td>可以先展开，或逐项除以单项式</td><td class="n"></td></tr><tr><td>Integrate with the table (+ C)</td><td></td><td class="n">31</td></tr><tr><td>A sumof terms?</td><td></td><td class="n"></td></tr><tr><td>Split; one term at a time</td><td></td><td class="n">5</td></tr><tr><td>Does substitution fit?</td><td>把会积的因子放进 d(□)，剩下的正好是 □ 的公式表函数（1/□ 也算，得 ln|□|）。内层是 ax+b 时，dx 进 d(ax+b)，除以 a；只多出一个 x 时设 u = ax+b、反解 x 也行。tan x 先写成 sin x / cos x。</td><td class="n"></td></tr><tr><td>Substitution: treat □ as the variable</td><td>不设 u 就不换限。□ = ax+b 的幂多出一个 x 时，也可以设 u = ax+b、反解 x（考试有时要求写 u）。</td><td class="n">72</td></tr><tr><td>Is it a fraction?</td><td>多项式/多项式，或 常数/√二次式</td><td class="n"></td></tr><tr><td>Rewrite the fraction: divide if the top is not lower; split if it factors; else complete the square</td><td>老师三问卡的末句。拆项 = 部分分式（BC，只有互不相同的一次因式）；分母是完全平方时写成 (x+c)⁻²；分子有 x 项时拆成「分母导数的倍数 + 常数」；不能分解（或在根号下）就配方，得到 arctan / arcsin 的形式。</td><td class="n">23</td></tr><tr><td>A product of two kinds?</td><td>x·eˣ、x·sin x、xⁿ·ln x 这一类：换元不行的乘积</td><td class="n"></td></tr><tr><td>By parts: swap ∫A d(B) = AB − ∫B d(A)</td><td>会积的因子进 d；两个都会积时，x、ln x 留在外面。同一个积分绕回来时移项。</td><td class="n">26</td></tr><tr><td>None of these works (e.g. e^(x²)) definite: a known area, or the calculator</td><td>★ ∫ln x dx：把 dx 当作 d(x) 分部（题库没有要求）。</td><td class="n">1</td></tr></table></section>
+</main></body></html>

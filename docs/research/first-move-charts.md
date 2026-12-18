@@ -6,6 +6,8 @@ integral, and how the teacher's practice sets test them. Entries are marked [F] 
 
 ## Current conclusions (2026-12-18)
 
+- The owner rejected the tree form of v1.2 on 2026-12-18 (G15); v2 in `roadmap/v2/` is the
+  decision-and-loop form and waits for the owner's word. v1.2 stays as the content inventory.
 - Version 1.2 of the three charts (v1.1 plus the owner's answers G2 to G9 of 2026-12-18) exists as data in
   `docs/reviews/2026-12-18-practice-strands/roadmap/` (`limits.yaml`, `derivatives.yaml`,
   `integrals.yaml`, each with `-routes.json`). The owner answered the eight open questions; `roadmap/roadmap.html` shows
@@ -87,3 +89,21 @@ integral, and how the teacher's practice sets test them. Entries are marked [F] 
   integral) or D18 (estimate from a table): these are the site's gaps on the derivative side.
 - [I] Because every template routes, "first move" items for derivatives can be generated from the
   existing generator plus the route (site proposal, phase 1).
+
+### 2026-12-18, later: the form of the charts (owner, plan G15)
+
+- [F] The owner rejected v1.2 as a form: it is a classification tree (up to six branches at one
+  decision, one leaf per technique). Wanted: decisions and loops, taken bit by bit, every path ending
+  at the same place - the table formula. v1.2 stays as the content inventory (which techniques, which
+  examples, which items); its leaves map one to one into v2 places (`roadmap/render_v2.py`).
+- [F] v2 (`roadmap/v2/`): one skeleton three times - look; is it already the basic thing? yes: the
+  table formula (limits: the value); no: a short chain of yes/no questions, each with one step that
+  makes it simpler; back to the top. Limits: number? nonzero over zero? see a way to simplify, else
+  L'Hôpital. Derivatives: table? rewrite? sum? product? quotient? else chain. Integrals: table? sum?
+  substitution fits? fraction? product (parts)? else none of these works.
+- [I] The integrals loop asks "does substitution fit" (a factor into d(□) and the rest a table
+  function of □) as one question, then "a fraction", then parts. The teacher's card asks the two
+  halves in turn; asked in turn, (2x+3)/(x²+1) and 1/((x−1)(x+2)) fall to parts (Astra's walk).
+- [F] Rare and wrapper forms are a side list beside each loop (implicit, higher order, inverse value,
+  definite and improper integrals, graph and table items, piecewise limits, oscillation).
+- [F] Discussion with Astra: `reviews/astra-discussion-v2.md`, rulings in `reviews/rulings-v2.md`.

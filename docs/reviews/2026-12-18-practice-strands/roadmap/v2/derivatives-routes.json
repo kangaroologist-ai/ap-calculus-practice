@@ -1,0 +1,1342 @@
+{
+ "routes": {
+  "diff97-tex#1": [
+   "E"
+  ],
+  "diff97-tex#2": [
+   "E"
+  ],
+  "diff97-tex#3": [
+   "A2",
+   "E"
+  ],
+  "diff97-tex#4": [
+   "A2",
+   "E"
+  ],
+  "diff97-tex#5": [
+   "E"
+  ],
+  "diff97-tex#6": [
+   "E"
+  ],
+  "diff97-tex#7": [
+   "E"
+  ],
+  "diff97-tex#8": [
+   "E"
+  ],
+  "diff97-tex#9": [
+   "A3",
+   "E"
+  ],
+  "diff97-tex#10": [
+   "A3",
+   "E"
+  ],
+  "diff97-tex#11": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#12": [
+   "A3",
+   "E"
+  ],
+  "diff97-tex#13": [
+   "A3",
+   "E"
+  ],
+  "diff97-tex#14": [
+   "A3",
+   "E"
+  ],
+  "diff97-tex#15": [
+   "A3",
+   "E",
+   "A2"
+  ],
+  "diff97-tex#16": [
+   "E"
+  ],
+  "diff97-tex#17": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#18": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#19": [
+   "A4",
+   "E"
+  ],
+  "diff97-tex#20": [
+   "A4",
+   "E"
+  ],
+  "diff97-tex#21": [
+   "A4",
+   "E"
+  ],
+  "diff97-tex#22": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#23": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#24": [
+   "A5",
+   "E"
+  ],
+  "diff97-tex#25": [
+   "A3",
+   "A4",
+   "E"
+  ],
+  "diff97-tex#26": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#27": [
+   "A5",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#28": [
+   "A5",
+   "E"
+  ],
+  "diff97-tex#29": [
+   "A5",
+   "E",
+   "A2"
+  ],
+  "diff97-tex#30": [
+   "A5",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#31": [
+   "A5",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#32": [
+   "A5",
+   "E"
+  ],
+  "diff97-tex#33": [
+   "A5",
+   "E"
+  ],
+  "diff97-tex#34": [
+   "A5",
+   "E"
+  ],
+  "diff97-tex#35": [
+   "A5",
+   "E"
+  ],
+  "diff97-tex#36": [
+   "A5",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#37": [
+   "A5",
+   "A4",
+   "E"
+  ],
+  "diff97-tex#38": [
+   "A5",
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#39": [
+   "A5",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#40": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#41": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#42": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#43": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#44": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#45": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#46": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#47": [
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff97-tex#48": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#49": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#50": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#51": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#52": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#53": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#54": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#55": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#56": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff97-tex#57": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#58": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#59": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#60": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#61": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#62": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#63": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#64": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#65": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#66": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#67": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#68": [
+   "A4",
+   "E"
+  ],
+  "diff97-tex#69": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff97-tex#70": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff97-tex#71": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff97-tex#72": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff97-tex#73": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff97-tex#74": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff97-tex#75": [
+   "A6",
+   "E",
+   "A4"
+  ],
+  "diff97-tex#76": [
+   "A6",
+   "E",
+   "A4"
+  ],
+  "diff97-tex#77": [
+   "A6",
+   "E",
+   "A4"
+  ],
+  "diff97-tex#78": [
+   "A6",
+   "E"
+  ],
+  "diff97-tex#79": [
+   "A6",
+   "E"
+  ],
+  "diff97-tex#80": [
+   "A6",
+   "E"
+  ],
+  "diff97-tex#81": [
+   "A6",
+   "E"
+  ],
+  "diff97-tex#82": [
+   "A6",
+   "E"
+  ],
+  "diff97-tex#83": [
+   "A6",
+   "E"
+  ],
+  "diff97-tex#84": [
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff97-tex#85": [
+   "A4",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#86": [
+   "A4",
+   "E",
+   "A6",
+   "A3"
+  ],
+  "diff97-tex#87": [
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff97-tex#88": [
+   "A5",
+   "E",
+   "A6",
+   "A3"
+  ],
+  "diff97-tex#89": [
+   "A5",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#90": [
+   "A5",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#91": [
+   "A5",
+   "A4",
+   "E",
+   "A6",
+   "A3"
+  ],
+  "diff97-tex#92": [
+   "A5",
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff97-tex#93": [
+   "A5",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#94": [
+   "A5",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#95": [
+   "A5",
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff97-tex#96": [
+   "A5",
+   "A4",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff97-tex#97": [
+   "A5",
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff100v4-md#1": [
+   "E"
+  ],
+  "diff100v4-md#2": [
+   "E"
+  ],
+  "diff100v4-md#3": [
+   "A2",
+   "E"
+  ],
+  "diff100v4-md#4": [
+   "A2",
+   "E"
+  ],
+  "diff100v4-md#5": [
+   "E"
+  ],
+  "diff100v4-md#6": [
+   "E"
+  ],
+  "diff100v4-md#7": [
+   "E"
+  ],
+  "diff100v4-md#8": [
+   "E"
+  ],
+  "diff100v4-md#9": [
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#10": [
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#11": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#12": [
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#13": [
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#14": [
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#15": [
+   "A3",
+   "E",
+   "A2"
+  ],
+  "diff100v4-md#16": [
+   "E"
+  ],
+  "diff100v4-md#17": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#18": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#19": [
+   "A4",
+   "E"
+  ],
+  "diff100v4-md#20": [
+   "A4",
+   "E"
+  ],
+  "diff100v4-md#21": [
+   "A4",
+   "E"
+  ],
+  "diff100v4-md#22": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#23": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#24": [
+   "A5",
+   "E"
+  ],
+  "diff100v4-md#25": [
+   "A3",
+   "A4",
+   "E"
+  ],
+  "diff100v4-md#26": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#27": [
+   "A5",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#28": [
+   "A5",
+   "E"
+  ],
+  "diff100v4-md#29": [
+   "A5",
+   "E",
+   "A2"
+  ],
+  "diff100v4-md#30": [
+   "A5",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#31": [
+   "A5",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#32": [
+   "A5",
+   "E"
+  ],
+  "diff100v4-md#33": [
+   "A5",
+   "E"
+  ],
+  "diff100v4-md#34": [
+   "A5",
+   "E"
+  ],
+  "diff100v4-md#35": [
+   "A5",
+   "E"
+  ],
+  "diff100v4-md#36": [
+   "A5",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#37": [
+   "A5",
+   "A4",
+   "E"
+  ],
+  "diff100v4-md#38": [
+   "A5",
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#39": [
+   "A5",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#40": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#41": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#42": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#43": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#44": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#45": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#46": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#47": [
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff100v4-md#48": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#49": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#50": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#51": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#52": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#53": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#54": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#55": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#56": [
+   "A4",
+   "A3",
+   "E"
+  ],
+  "diff100v4-md#57": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#58": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#59": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#60": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#61": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#62": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#63": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#64": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#65": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#66": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#67": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#68": [
+   "A4",
+   "E"
+  ],
+  "diff100v4-md#69": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#70": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#71": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#72": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#73": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#74": [
+   "A4",
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#75": [
+   "A6",
+   "E",
+   "A4"
+  ],
+  "diff100v4-md#76": [
+   "A6",
+   "E",
+   "A4"
+  ],
+  "diff100v4-md#77": [
+   "A6",
+   "E",
+   "A4"
+  ],
+  "diff100v4-md#78": [
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#79": [
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#80": [
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#81": [
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#82": [
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#83": [
+   "A6",
+   "E"
+  ],
+  "diff100v4-md#84": [
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff100v4-md#85": [
+   "A4",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#86": [
+   "A4",
+   "E",
+   "A6",
+   "A3"
+  ],
+  "diff100v4-md#87": [
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff100v4-md#88": [
+   "A5",
+   "E",
+   "A6",
+   "A3"
+  ],
+  "diff100v4-md#89": [
+   "A5",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#90": [
+   "A5",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#91": [
+   "A5",
+   "A4",
+   "E",
+   "A6",
+   "A3"
+  ],
+  "diff100v4-md#92": [
+   "A5",
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff100v4-md#93": [
+   "A5",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#94": [
+   "A5",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#95": [
+   "A5",
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff100v4-md#96": [
+   "A5",
+   "A4",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff100v4-md#97": [
+   "A5",
+   "A4",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "diff-inclass3#1": [
+   "side1",
+   "A3",
+   "A4",
+   "E",
+   "A6"
+  ],
+  "diff-inclass3#2": [
+   "side1",
+   "A3",
+   "A6",
+   "E"
+  ],
+  "diff-inclass3#3": [
+   "side1",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff-inclass3#4": [
+   "side3",
+   "E"
+  ],
+  "diff-inclass3#5": [
+   "side3",
+   "E"
+  ],
+  "diff-inclass3#6": [
+   "side3",
+   "A3",
+   "E"
+  ],
+  "diff-inclass3#7": [
+   "side3",
+   "E"
+  ],
+  "diff-inclass3#8": [
+   "side3",
+   "E"
+  ],
+  "diff-inclass3#9": [
+   "E"
+  ],
+  "diff-inclass3#10": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "diff-inclass3#11": [
+   "A6",
+   "E"
+  ],
+  "diff-inclass3#12": [
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff-inclass3#13": [
+   "side3",
+   "A3",
+   "A6",
+   "E"
+  ],
+  "diff-inclass3#14": [
+   "side1",
+   "A6",
+   "E",
+   "A3",
+   "A2"
+  ],
+  "diff-inclass3#15": [
+   "side2",
+   "A6",
+   "E",
+   "A3",
+   "A4"
+  ],
+  "diff-inclass3#16": [
+   "side2",
+   "A2",
+   "A3",
+   "E"
+  ],
+  "diff-inclass3#17": [
+   "side2",
+   "A3",
+   "E",
+   "A6"
+  ],
+  "quiz1019#1a": [
+   "side2",
+   "A3",
+   "A6",
+   "E"
+  ],
+  "quiz1019#1b": [
+   "A5",
+   "E"
+  ],
+  "quiz1019#1c": [
+   "A6",
+   "E",
+   "A2",
+   "E",
+   "A3"
+  ],
+  "quiz1019#1d": [
+   "side3",
+   "E"
+  ],
+  "quiz1019#2a": [
+   "A5",
+   "A6",
+   "E"
+  ],
+  "quiz1019#2b": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "quiz1019#2c": [
+   "A4",
+   "E",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "quiz1019#3b": [
+   "A3",
+   "E"
+  ],
+  "quiz1019#3c": [
+   "side2",
+   "A3",
+   "E"
+  ],
+  "quiz1019#3d": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1a": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1b": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1c": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1d": [
+   "A2",
+   "A6",
+   "E"
+  ],
+  "abstract1020#1e": [
+   "A2",
+   "A6",
+   "E"
+  ],
+  "abstract1020#1f": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1g": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1h": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1i": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1j": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1k": [
+   "A4",
+   "E",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "abstract1020#1l": [
+   "A5",
+   "A6",
+   "E"
+  ],
+  "abstract1020#1m": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#1n": [
+   "A4",
+   "E",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "abstract1020#3a": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#3b": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#3c": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#3d": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#3e": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#3f": [
+   "A5",
+   "E"
+  ],
+  "abstract1020#3g": [
+   "A6",
+   "E",
+   "A3"
+  ],
+  "abstract1020#3h": [
+   "A5",
+   "A6",
+   "E"
+  ],
+  "abstract1020#3i": [
+   "A4",
+   "E",
+   "A6",
+   "E"
+  ],
+  "abstract1020#3j": [
+   "A4",
+   "E",
+   "A6",
+   "E",
+   "A3"
+  ],
+  "abstract1020#4a": [
+   "side3",
+   "E"
+  ],
+  "abstract1020#4b": [
+   "side3",
+   "E"
+  ],
+  "abstract1020#4d": [
+   "A6",
+   "side3",
+   "E",
+   "A3"
+  ],
+  "abstract1020#5a": [
+   "A4",
+   "E",
+   "A6",
+   "E"
+  ],
+  "abstract1020#5b": [
+   "A5",
+   "E",
+   "A6",
+   "E"
+  ],
+  "abstract1020#5c": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#5d": [
+   "side3",
+   "E"
+  ],
+  "abstract1020#6b": [
+   "side2",
+   "A3",
+   "A6",
+   "E"
+  ],
+  "abstract1020#7a": [
+   "E"
+  ],
+  "abstract1020#7b": [
+   "A6",
+   "E",
+   "A2",
+   "A3"
+  ],
+  "abstract1020#8a": [
+   "side3",
+   "A3",
+   "E"
+  ],
+  "abstract1020#8b": [
+   "side3",
+   "A3",
+   "A6",
+   "E"
+  ],
+  "abstract1020#8c": [
+   "side3",
+   "E"
+  ],
+  "abstract1020#9a": [
+   "side2",
+   "A3",
+   "A2",
+   "A6",
+   "E"
+  ],
+  "abstract1020#9b": [
+   "A6",
+   "E"
+  ],
+  "abstract1020#9c": [
+   "A6",
+   "E",
+   "A3",
+   "E"
+  ],
+  "abstract1020#9d": [
+   "side3",
+   "E"
+  ],
+  "frq-practice#2a": [
+   "side5"
+  ],
+  "frq-practice#2c-i": [
+   "side4",
+   "E"
+  ],
+  "frq-practice#2c-ii": [
+   "side4",
+   "E"
+  ],
+  "frq-practice#2c-iii": [
+   "side4",
+   "E"
+  ],
+  "frq-practice#3b": [
+   "side5"
+  ],
+  "frq-practice#3d": [
+   "A3",
+   "E"
+  ],
+  "frq-practice#4a": [
+   "side1",
+   "A3",
+   "A6",
+   "E",
+   "A4"
+  ],
+  "frq-practice#4b": [
+   "side1"
+  ],
+  "frq-practice#4d": [
+   "side1",
+   "side2",
+   "A5",
+   "A4",
+   "E",
+   "A3"
+  ]
+ },
+ "unrouted": {
+  "quiz1019#3a": "interpretation of F'(4) in context; no derivative computation",
+  "abstract1020#2a": "asks only a value read from the table; no derivative",
+  "abstract1020#2b": "asks only a value read from the table; no derivative",
+  "abstract1020#2c": "asks only a value read from the table; no derivative",
+  "abstract1020#2d": "asks only a value read from the table; no derivative",
+  "abstract1020#2e": "asks only a value read from the table; no derivative",
+  "abstract1020#2f": "asks only a value read from the table; no derivative",
+  "abstract1020#2g": "asks only a value read from the table; no derivative",
+  "abstract1020#2h": "asks only a value read from the table; no derivative",
+  "abstract1020#2i": "asks only a value read from the table; no derivative",
+  "abstract1020#4c": "error analysis (explain the error); no derivative computation",
+  "abstract1020#6a": "h' is given; asks only its value at 0",
+  "abstract1020#6c": "error analysis (h vs h'); no derivative computation",
+  "abstract1020#7c": "evaluates two given results at x=0; no derivative computation",
+  "frq-practice#1a": "belongs to the limits chart",
+  "frq-practice#1b": "belongs to the limits chart (continuity)",
+  "frq-practice#1c": "IVT justification; out of scope",
+  "frq-practice#2b": "existence argument (MVT/Rolle) is justification; first move would be D16",
+  "frq-practice#3a": "average rate of change, not a derivative",
+  "frq-practice#3c": "belongs to the limits chart (continuity justification)",
+  "frq-practice#4c": "dy/dx is given; asks where the tangent is horizontal; no derivative computation"
+ }
+}

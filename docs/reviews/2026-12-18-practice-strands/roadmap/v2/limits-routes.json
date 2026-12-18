@@ -1,0 +1,517 @@
+{
+ "routes": {
+  "infinity#1": [
+   "E2"
+  ],
+  "infinity#2": [
+   "E2"
+  ],
+  "infinity#3": [
+   "E2"
+  ],
+  "infinity#4": [
+   "side2",
+   "E2"
+  ],
+  "infinity#5": [
+   "E2"
+  ],
+  "infinity#6": [
+   "A3"
+  ],
+  "infinity#7": [
+   "E"
+  ],
+  "infinity#8": [
+   "E2"
+  ],
+  "infinity#9": [
+   "E2"
+  ],
+  "infinity#10": [
+   "E2"
+  ],
+  "infinity#11": [
+   "E2"
+  ],
+  "infinity#12": [
+   "E2"
+  ],
+  "infinity#13": [
+   "A3",
+   "E2"
+  ],
+  "infinity#14": [
+   "A3",
+   "E2"
+  ],
+  "infinity#15": [
+   "E2",
+   "E"
+  ],
+  "infinity#16": [
+   "E2",
+   "E"
+  ],
+  "infinity#17": [
+   "E2",
+   "E"
+  ],
+  "infinity#18": [
+   "side3"
+  ],
+  "infinity#19": [
+   "side3"
+  ],
+  "infinity#20": [
+   "side3"
+  ],
+  "infinity#21": [
+   "E"
+  ],
+  "infinity#22": [
+   "E"
+  ],
+  "infinity#23": [
+   "side2"
+  ],
+  "infinity#24": [
+   "E2",
+   "E",
+   "side2"
+  ],
+  "infinity#25": [
+   "E"
+  ],
+  "infinity#26": [
+   "E"
+  ],
+  "infinity#27": [
+   "side3"
+  ],
+  "infinity#28": [
+   "E"
+  ],
+  "infinity#29": [
+   "A3"
+  ],
+  "infinity#30": [
+   "A3"
+  ],
+  "infinity#31": [
+   "A3"
+  ],
+  "infinity#32": [
+   "A3"
+  ],
+  "infinity#33": [
+   "A3"
+  ],
+  "infinity#34": [
+   "A3"
+  ],
+  "infinity#35": [
+   "A3"
+  ],
+  "infinity#36": [
+   "A3"
+  ],
+  "infinity#37": [
+   "A3"
+  ],
+  "infinity#38": [
+   "A3"
+  ],
+  "infinity#39": [
+   "A3"
+  ],
+  "infinity#40": [
+   "A3"
+  ],
+  "infinity#41": [
+   "A3"
+  ],
+  "infinity#42": [
+   "A3"
+  ],
+  "infinity#43": [
+   "E"
+  ],
+  "infinity#44": [
+   "E"
+  ],
+  "infinity#45": [
+   "E"
+  ],
+  "infinity#47": [
+   "A3"
+  ],
+  "infinity#48": [
+   "side3"
+  ],
+  "infinity#49": [
+   "A3"
+  ],
+  "infinity#50": [
+   "side3"
+  ],
+  "infinity#51": [
+   "A3"
+  ],
+  "infinity#52": [
+   "side3"
+  ],
+  "infinity#53": [
+   "A3"
+  ],
+  "infinity#54": [
+   "A3"
+  ],
+  "infinity#55": [
+   "A3"
+  ],
+  "infinity#56": [
+   "A3"
+  ],
+  "infinity#57": [
+   "A3"
+  ],
+  "infinity#58": [
+   "A3"
+  ],
+  "infinity#59": [
+   "A3"
+  ],
+  "infinity#60": [
+   "A3"
+  ],
+  "infinity#61": [
+   "A3"
+  ],
+  "infinity#65": [
+   "A3",
+   "side3"
+  ],
+  "infinity#66": [
+   "A3",
+   "side3"
+  ],
+  "infinity#67": [
+   "A3",
+   "side3"
+  ],
+  "infinity#68": [
+   "side3"
+  ],
+  "limit-hw2#1": [
+   "side1"
+  ],
+  "limit-hw2#2": [
+   "side1"
+  ],
+  "limit-hw2#3": [
+   "side1"
+  ],
+  "limit-hw2#4": [
+   "side1"
+  ],
+  "limit-hw2#5": [
+   "side1"
+  ],
+  "limit-hw2#6": [
+   "side1"
+  ],
+  "limit-hw2#7": [
+   "side1"
+  ],
+  "limit-hw2#8": [
+   "side1"
+  ],
+  "limit-hw2#9": [
+   "side1"
+  ],
+  "limit-hw2#10": [
+   "side1"
+  ],
+  "limit-hw2#11": [
+   "side2"
+  ],
+  "limit-hw2#12": [
+   "side2"
+  ],
+  "limit-hw2#13": [
+   "side3"
+  ],
+  "limit-hw2#14": [
+   "side3"
+  ],
+  "limit-hw2#15": [
+   "side2",
+   "side1"
+  ],
+  "limit-hw2#16": [
+   "side1"
+  ],
+  "limit-hw2#17": [
+   "E"
+  ],
+  "limit-inclass2#1": [
+   "side1"
+  ],
+  "limit-inclass2#2": [
+   "A3"
+  ],
+  "limit-inclass2#3": [
+   "A3"
+  ],
+  "limit-inclass2#4": [
+   "A3"
+  ],
+  "limit-inclass2#5": [
+   "A3"
+  ],
+  "limit-inclass2#6": [
+   "A3"
+  ],
+  "limit-inclass2#7": [
+   "A4"
+  ],
+  "limit-inclass2#8": [
+   "A3"
+  ],
+  "limit-inclass2#9": [
+   "side2"
+  ],
+  "limit-inclass2#10": [
+   "A3"
+  ],
+  "limit-inclass2#11-I": [
+   "side2"
+  ],
+  "limit-inclass2#11-II": [
+   "A3"
+  ],
+  "limit-inclass2#11-III": [
+   "A3"
+  ],
+  "limit-quiz#1": [
+   "side1"
+  ],
+  "limit-quiz#2": [
+   "side1"
+  ],
+  "limit-quiz#3": [
+   "side1"
+  ],
+  "limit-quiz#4": [
+   "side1"
+  ],
+  "limit-quiz#5": [
+   "E"
+  ],
+  "limit-quiz#6": [
+   "side1"
+  ],
+  "limit-quiz#7": [
+   "side2"
+  ],
+  "limit-quiz#8": [
+   "A3"
+  ],
+  "limit-quiz#9": [
+   "A3"
+  ],
+  "limit-quiz#10": [
+   "A4"
+  ],
+  "limit-quiz#11": [
+   "side2"
+  ],
+  "limit-quiz#12": [
+   "A3"
+  ],
+  "limit-quiz#13": [
+   "side2"
+  ],
+  "limit-quiz#14": [
+   "side3"
+  ],
+  "limit-quiz#15": [
+   "A3",
+   "side1"
+  ],
+  "limit-hw3#1-I": [
+   "side1"
+  ],
+  "limit-hw3#1-II": [
+   "side1"
+  ],
+  "limit-hw3#1-III": [
+   "side1"
+  ],
+  "limit-hw3#2": [
+   "side1"
+  ],
+  "limit-hw3#3": [
+   "side1"
+  ],
+  "limit-hw3#4": [
+   "A3"
+  ],
+  "limit-hw3#5": [
+   "A4"
+  ],
+  "limit-hw3#6": [
+   "side1"
+  ],
+  "limit-hw3#7": [
+   "side3"
+  ],
+  "limit-hw3#8": [
+   "side3"
+  ],
+  "limit-hw3#9-I": [
+   "A3"
+  ],
+  "limit-hw3#9-II": [
+   "side1"
+  ],
+  "limit-hw3#9-III": [
+   "side1"
+  ],
+  "limit-hw3#10": [
+   "side1"
+  ],
+  "continuity-inclass1#1": [
+   "E"
+  ],
+  "continuity-inclass1#2": [
+   "E"
+  ],
+  "continuity-inclass1#3": [
+   "side1"
+  ],
+  "continuity-inclass1#4": [
+   "E"
+  ],
+  "continuity-inclass1#5": [
+   "A3",
+   "E2"
+  ],
+  "continuity-inclass1#6": [
+   "A3",
+   "E2"
+  ],
+  "continuity-inclass1#7": [
+   "A4",
+   "E"
+  ],
+  "continuity-inclass1#8": [
+   "side2",
+   "E"
+  ],
+  "continuity-inclass1#9": [
+   "side2",
+   "E"
+  ],
+  "continuity-inclass1#10": [
+   "A3",
+   "E"
+  ],
+  "continuity-inclass1#11": [
+   "side2",
+   "E"
+  ],
+  "continuity-inclass1#12": [
+   "E"
+  ],
+  "continuity-inclass1#13": [
+   "E"
+  ],
+  "continuity-inclass1#14": [
+   "side2",
+   "E"
+  ],
+  "continuity-hw1#1": [
+   "side1"
+  ],
+  "continuity-hw1#2": [
+   "side1"
+  ],
+  "continuity-hw1#3": [
+   "side2",
+   "E"
+  ],
+  "continuity-hw1#4": [
+   "E"
+  ],
+  "continuity-hw1#5": [
+   "E"
+  ],
+  "continuity-hw1#6": [
+   "side2",
+   "E"
+  ],
+  "continuity-hw1#7": [
+   "E"
+  ],
+  "continuity-hw1#8": [
+   "side2",
+   "E"
+  ],
+  "continuity-hw1#9": [
+   "A3",
+   "E"
+  ],
+  "continuity-hw1#10": [
+   "side1"
+  ],
+  "continuity-hw1#11": [
+   "side2",
+   "E2"
+  ],
+  "continuity-hw1#12": [
+   "side1"
+  ],
+  "continuity-hw1#13": [
+   "A3",
+   "E2"
+  ],
+  "continuity-hw1#14": [
+   "A3",
+   "E2"
+  ],
+  "continuity-hw1#15": [
+   "A4",
+   "E"
+  ],
+  "continuity-hw1#16": [
+   "side2",
+   "E"
+  ],
+  "continuity-inclass3#16": [
+   "side4"
+  ]
+ },
+ "unrouted": {
+  "continuity-inclass3#1": "IVT: existence argument, not a limit computation (out of scope)",
+  "continuity-inclass3#2": "IVT: existence argument, not a limit computation (out of scope)",
+  "continuity-inclass3#3": "IVT: existence argument, not a limit computation (out of scope)",
+  "continuity-inclass3#4": "belongs to the derivatives chart",
+  "continuity-inclass3#5": "belongs to the derivatives chart",
+  "continuity-inclass3#6": "belongs to the derivatives chart",
+  "continuity-inclass3#7": "belongs to the derivatives chart",
+  "continuity-inclass3#8": "belongs to the derivatives chart",
+  "continuity-inclass3#9": "belongs to the derivatives chart",
+  "continuity-inclass3#10": "belongs to the derivatives chart",
+  "continuity-inclass3#11": "belongs to the derivatives chart",
+  "continuity-inclass3#12": "belongs to the derivatives chart",
+  "continuity-inclass3#13": "belongs to the derivatives chart",
+  "continuity-inclass3#14": "belongs to the derivatives chart",
+  "continuity-inclass3#15": "continuity reasoning: which condition guarantees f(0) exists; no computation (out of scope)",
+  "infinity#46": "∞ − ∞ form: not assessed on the AP exam (CED LIM-4.A.1); the leaf was removed by the owner (G6)",
+  "infinity#62": "∞ − ∞ form: not assessed on the AP exam (CED LIM-4.A.1); the leaf was removed by the owner (G6)",
+  "infinity#63": "∞ − ∞ form: not assessed on the AP exam (CED LIM-4.A.1); the leaf was removed by the owner (G6)",
+  "infinity#64": "∞ − ∞ form: not assessed on the AP exam (CED LIM-4.A.1); the leaf was removed by the owner (G6)"
+ }
+}

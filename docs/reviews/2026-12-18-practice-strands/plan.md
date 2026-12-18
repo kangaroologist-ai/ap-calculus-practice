@@ -1,6 +1,6 @@
 ---
 task: 2026-12-18-practice-strands
-phase: spec           # site phase 1 (strands and roadmaps, 1.5.0): Spec written 2026-12-18, waiting for the owner's go-ahead
+phase: grill          # v2 charts (decision-and-loop form) drawn and discussed with Astra; shown to the owner for the form; phase 1 Spec not approved
 # phase values: grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (whole site: curriculum, question types, progress) + the teaching roadmap
 branch: docs/practice-strands (documents only so far; cut from main at 7b971bf)
@@ -85,6 +85,16 @@ Size class: large - four strands, new question and answer types, a progress form
 | G12 | In phase 1, how does a student reach the roadmap while practising? (standing F5, F14: a three-step hint ladder) | A button beside the question, hints unchanged / the first hint becomes the position on the chart | "题目旁加按钮，提示不变" | 2026-12-18 |
 | G13 | How do strands without practice yet (limits, integrals, graphs and tables) show on the home screen? | Show the strand and its roadmap, practice marked "Coming soon" / hide until built | "显示板块和路线图" | 2026-12-18 |
 | G14 | Commit the documents of this task now? | A new branch `docs/practice-strands`, local commit, `main` untouched, no push / not yet | "提交到新分支" | 2026-12-18 |
+| G15 | May the phase 1 Spec (S1 to S7) be implemented? | Agree and start / change the Spec first / pause the site work | Not approved. The owner rejected the form of the charts: "然后这也不是我想象中那种流程图，不是流程图应该是判断加循环吗？现在直接就是一下分出这么多类别，就很难说呀。我的比如说积分最后一定是变成公式积分，对不对？幂函数什么那几个，对吧？最后一定是公式积分，只不过前面是怎么拆过来的。然后比如说如果是相乘的几项，我们应该每一项去看看，然后该 substitution 做 substitution， 该 integration by parts 做 integration by parts， 对吧？然后求导也是这样，就是最后一定是公式求导，然后 sin cosine 这样的东西，只不过是怎么变成这些东西，是吧？就上来我们先要判断的是什么什么什么东西，所以它应该是一个相互联系的一张图，然后最后我们的结果都是一样的，就是那个公式。然后前几步也不要一上来就是7、8个判断分支，那谁做得出来呢？对吧？一定是一点一点去把它拆开，然后最后发现要做的就是那么几个 rules 和那个公式，对吧？这个你也好好想一下，然后和 Astra 讨论一下。" | 2026-12-18 |
+| G16 | Did the lead read G11 correctly (typed-answer items in every strand, no choice item)? | Yes, no choice items / typed items first, ask again at the integrals phase | "对，不要选择题" | 2026-12-18 |
+
+Lead's reading of G15 (2026-12-18): v1.2 is a classification tree (one decision fans out into up to six
+classes). The owner wants a procedure: a loop of small yes-or-no decisions, each followed by one step
+that makes the problem simpler, going back to the start until only a table formula is left; every
+path ends at the same place (the formula); the first step must not offer seven or eight branches. The
+charts are redone in that form (v2) and discussed with Astra before the owner sees them. S2 and S4 of
+the phase 1 Spec describe the tree form and are revised after the owner agrees to v2; S1, S3 and S5 to
+S7 do not depend on the form. `phase` goes back to `research`.
 
 Default assumptions (not answered): abstract functions are a layer on the three charts, not a fourth
 chart (lead's decision; the owner's answers G2 and G7 build on it and did not object). arcsec and arccsc
@@ -225,6 +235,10 @@ each); lead - the lead's own files. Items in different lanes can run at the same
 Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktree, one writer at a time
 (T2 to T4 share files); lead - documents, checks and commits.
 
+- [x] **V1** (-) `roadmap/v2/*.yaml`, `roadmap/render_v2.py`, `roadmap/roadmap-v2.html`, `roadmap/v2/*.mmd`: redo the three charts in the decision-and-loop form (G15): a start, yes/no decisions, one step after each, a loop back, one end; rare forms in a side list. *Verify:* `render_v2.py` (every v1.2 leaf has one place; routes map); the lead looks at the renders and walks 10 items per chart. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after G15
+  Result: limits 3 decisions, derivatives 5, integrals 5; 0 mapping errors; renders viewed.
+- [x] **A2** (-) `reviews/astra-discussion-v2.md`, `reviews/rulings-v2.md`: the discussion with Astra that the owner asked for. *Verify:* the lead walks the named items before accepting a point. *Owner:* Codex `gpt-6.3-astra` (high). *Prompt:* prompts/A2.md. *Par:* lane lead; after V1
+  Result: 14 points accepted (one a real error in the implicit side note), 2 rejected, Astra's own charts not adopted (`reviews/rulings-v2.md`).
 - [ ] **T1** (S1-S7) worktree `../ap-calculus-practice-strands`, branch `feat/strands-roadmaps` cut from `docs/practice-strands`: set up (symlink `node_modules`). *Verify:* `npm run build` and the unit tests pass before any change. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after the go-ahead
 - [ ] **T2** (S4) `scripts/build-roadmap-data.py` (task folder), `src/roadmap/charts.json`, `src/roadmap/data.ts`, `tests/roadmap-data.test.ts`: make the chart data by script from v1.2 and write the types and the integrity test. *Verify:* the unit test; node counts 22, 20, 21. *Owner:* lead for the script and the JSON (a copy by code), then role `implementer` through `code-loop` (Opus, medium) for the types and the test, reviewer role `codex-review`. *Prompt:* prompts/T2.md, prompts/T2-checks.txt. *Par:* lane code; after T1
 - [ ] **T3** (S2) `src/roadmap/chart.ts`, `src/roadmap/roadmap.css`, `src/roadmap-page.ts`, `roadmap.html`, `vite.config.ts`, `tests/roadmap-layout.test.ts`, `tests/roadmap.spec.ts`: the flowchart component (tree layout, connectors, marks, detail panel, keyboard) and the page. *Verify:* checks file (type check, unit tests, build); the lead runs the end-to-end tests and looks at the page. *Owner:* role `implementer` through `code-loop` (Opus, medium) - a new component with layout logic; reviewer role `codex-review`. *Prompt:* prompts/T3.md, prompts/T3-checks.txt. *Par:* lane code; after T2
