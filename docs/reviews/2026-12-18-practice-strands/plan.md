@@ -11,6 +11,50 @@ commits:
 
 # Practice strands: limits, derivatives, integrals, abstract functions, and the first-move roadmap
 
+## Handover (2026-12-18, from the Fable lead to an Opus session; owner: "任务记下来，让opus xhigh接手。你的工作到这里。新的opus先让astra看一眼改动。")
+
+State
+- Checkouts: `~/Developer/ap-calculus-practice` on `docs/practice-strands` (documents only) and the
+  worktree `~/Developer/ap-calculus-practice-strands` on `feat/strands-roadmaps` (code; the documents
+  branch is merged into it; tip 1189b2c). Nothing is pushed; `main` is untouched at 7b971bf.
+- Phase 1 (version 1.5.0) is implemented and committed: T1 to T7 are ticked below with their results;
+  `reviews/release-review.md` holds the design review. S3 was rewritten for G20 but its code is NOT
+  done yet.
+- Owner's last answers (G20 to G24): the Roadmap button goes to the right of the question title; the
+  side list stays under the chart on a phone; the Playwright browsers may be downloaded; push the
+  branches as they are (the repository is public); a Cloudflare preview deployment first, for the
+  owner's iPhone check, then the release.
+- Running or left behind by the lead: `npx playwright install chromium firefox webkit` was started
+  in the worktree (log: the lead's scratchpad; check `ls ~/Library/Caches/ms-playwright` for
+  `webkit-2359` before running WebKit tests, and run the install again if it is missing); a
+  `vite preview` of an older build may still listen on port 4174 (the lead's process; stop it by its
+  process id if it is in the way); `playwright.chrome.config.ts` in the worktree is local and
+  git-ignored.
+
+What is left, in order
+1. First, as the owner asked: let Astra (Codex `gpt-6.3-astra`, effort high; memory note
+   `astra-codex-model`: `CODEX_MODEL=gpt-6.3-astra CODEX_EFFORT=high ~/.claude/bin/codex-step <ws> <step> -C <ws> --skip-git-repo-check`,
+   read-only review) look at the change `git diff 7b971bf..feat/strands-roadmaps -- . ':!docs'`
+   against S1 to S7. Verify each finding before acting on it (its severities run high).
+2. G20: move the Roadmap button to the right of the question title (`src/main.ts` question view,
+   `src/style.css`); the button row under the answer goes back to Check, hint, Skip; update
+   `tests/strands.spec.ts` (S3 acceptance: visible and working at 390 px with the math keyboard
+   open; Check, hint and Skip on one row at 320 px), README, `help.html`, the What's new text and
+   DESIGN.md 5.5b where they say "beside Need a hint?".
+3. With the downloaded browsers: `npm run test:e2e` (three browsers) and `npm run design:capture`;
+   look at the new states 17 to 19; fix what they show. Unit tests: `npx vitest run` (653 pass now).
+4. Push `docs/practice-strands` and `feat/strands-roadmaps` (owner G23: as they are). Not `main`.
+5. Preview deployment for the owner's iPhone check (G24): `npm run build`, then
+   `npx wrangler pages deploy dist --project-name ap-calculus-practice --branch <a preview branch name>`
+   (README "Cloudflare Pages"; `npx wrangler whoami` first: only the owner can log in). Check whether
+   the preview shares the production D1 database before anyone signs in on it. Give the owner the
+   preview address and the list for T9.
+6. After the owner's iPhone check: T8 (fetch, fast-forward `main`, production deploy, live checks),
+   then the Acceptance walk and the merge of S1 to S7 into `docs/spec.md` (P1), and "Current
+   conclusions" of the research documents (P2).
+- Rules: `AGENTS.md`, `~/.claude/CLAUDE.md` (replies to the owner in Chinese by the ste-zh rules;
+  decisions as clicks), this plan (keep it current; every file change is a To Do item).
+
 GRSTA started by the lead: the request is a new user-visible feature set (needs a version bump) and
 work that is delegated to subagents.
 
