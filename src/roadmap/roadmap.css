@@ -1,0 +1,277 @@
+/* Roadmap chart component (S2) and the roadmap page. Built on the tokens of src/style.css. */
+
+main.roadmap-page {
+  max-width: 1080px;
+}
+.rm-motto {
+  color: var(--label-2);
+  margin: 0 0 var(--space-6);
+}
+
+/* The component: chart, then the aside (detail panel and side list); side by side when there is room. */
+.rm {
+  container: rm / inline-size;
+}
+.rm-body {
+  display: grid;
+  gap: var(--space-6);
+}
+@container rm (min-width: 701px) {
+  .rm-body {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    align-items: start;
+  }
+}
+.rm-aside {
+  min-width: 0;
+}
+
+/* The drawing: a two-column grid of nodes with an SVG layer for the lines. */
+.rm-diagram {
+  position: relative;
+  max-width: 600px;
+  min-width: 0;
+}
+.rm-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rm-line {
+  fill: none;
+  stroke: var(--label-2);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.rm-head {
+  fill: var(--label-2);
+}
+.rm-label {
+  fill: var(--label-2);
+  font-size: var(--t-caption);
+  font-weight: 600;
+}
+.rm-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--space-9);
+  row-gap: var(--space-7);
+  align-items: center;
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+}
+.rm-cell {
+  min-width: 0;
+}
+
+/* Nodes: one shape per kind. */
+.rm-node {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--label);
+  font-size: var(--t-footnote);
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: break-word;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-xs);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.rm-text {
+  min-width: 0;
+}
+.rm-text > span {
+  display: block;
+}
+.rm-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.rm-node.is-start {
+  font-weight: 600;
+  background: var(--fill);
+  border-radius: var(--radius-xl);
+}
+.rm-node.is-end {
+  font-weight: 600;
+  color: var(--label);
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+  border: 2px solid var(--success);
+  border-radius: var(--radius-xl);
+}
+.rm-node.is-end .rm-icon {
+  color: var(--success);
+}
+.rm-node.is-stop {
+  color: var(--label-2);
+  background: transparent;
+  border-style: dashed;
+  border-radius: var(--radius-xl);
+}
+.rm-node.is-loop {
+  background: var(--fill);
+  border-color: var(--separator);
+  border-radius: var(--radius-full);
+}
+.rm-node.is-loop .rm-icon {
+  color: var(--label-2);
+}
+
+/* A decision is a flattened hexagon: two clipped layers make its border and its fill. */
+.rm-node.is-decision {
+  padding: var(--space-2) 22px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-weight: 600;
+}
+.rm-node.is-decision::before,
+.rm-node.is-decision::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.rm-node.is-decision::before {
+  background: var(--control-border);
+}
+.rm-node.is-decision::after {
+  inset: 1.5px;
+  background: var(--surface);
+}
+
+/* The selected node. */
+.rm-node[aria-pressed="true"] {
+  border-color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 12%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--tint);
+}
+.rm-node.is-decision[aria-pressed="true"] {
+  background: none;
+  box-shadow: none;
+}
+.rm-node.is-decision[aria-pressed="true"]::before {
+  background: var(--tint);
+}
+.rm-node.is-decision[aria-pressed="true"]::after {
+  inset: 2.5px;
+  background: color-mix(in srgb, var(--tint) 12%, var(--surface));
+}
+@media (hover: hover) and (pointer: fine) {
+  .rm-node:not(.is-decision):hover {
+    border-color: var(--tint);
+  }
+  .rm-node.is-decision:hover::before {
+    background: var(--tint);
+  }
+}
+
+/* Text for screen readers only. */
+.rm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The detail panel. */
+.rm-detail {
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.rm-detail .rm-kind {
+  margin-bottom: var(--space-2);
+}
+.rm-detail-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--t-callout);
+  line-height: 1.4;
+}
+.rm-detail p {
+  margin: 0 0 var(--space-3);
+  font-size: var(--t-subhead);
+  line-height: 1.6;
+}
+.rm-detail p.rm-empty {
+  margin: 0;
+  color: var(--label-2);
+}
+.rm-detail p.rm-examples-title {
+  margin: var(--space-4) 0 0;
+  color: var(--label-2);
+  font-size: var(--t-caption);
+  font-weight: 600;
+}
+.rm-detail .formula {
+  font-size: var(--t-callout);
+}
+
+/* The side list. */
+.rm-side {
+  margin-top: var(--space-6);
+}
+.rm-side-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--t-callout);
+  line-height: 1.4;
+}
+.rm-side-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--t-footnote);
+  line-height: 1.5;
+}
+.rm-side-table th {
+  padding: 0 var(--space-3) var(--space-2) 0;
+  color: var(--label-2);
+  font-size: var(--t-caption);
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid var(--separator);
+}
+.rm-side-table td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  border-bottom: 1px solid var(--separator);
+}
+.rm-side-table th:first-child,
+.rm-side-table td:first-child {
+  width: 40%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-node,
+  .rm-node::before,
+  .rm-node::after {
+    transition: none;
+  }
+}

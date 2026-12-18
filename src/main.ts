@@ -1,10 +1,7 @@
 import { altFor, layoutsFor } from "./math-keyboard";
 import { celebrateFullScreen, stopCelebration } from "./celebration";
-import {
-  MathfieldElement,
-  convertLatexToMarkup,
-  convertLatexToSpeakableText,
-} from "mathlive";
+import { MathfieldElement, convertLatexToMarkup } from "mathlive";
+import { esc, math } from "./formula";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { SKILLS, validateConfig } from "./catalog";
@@ -255,16 +252,6 @@ document.addEventListener("visibilitychange", () => {
   } else if (state) updateActivity();
 });
 window.addEventListener("online", () => sync?.retry());
-const esc = (s: unknown) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
-const math = (s: string) =>
-  `<div class="formula-wrap"><div class="formula" tabindex="0" role="math" aria-label="${esc(convertLatexToSpeakableText(s))}">${convertLatexToMarkup(s)}</div><span class="formula-scroll" hidden>Scroll to see the full formula →</span></div>`;
 function refreshFormulaCues() {
   document.querySelectorAll<HTMLElement>(".formula").forEach((el) => {
     const cue = el.nextElementSibling as HTMLElement | null;
