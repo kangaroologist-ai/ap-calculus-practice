@@ -174,6 +174,16 @@ async function pressMathKey(page: Page, id: string): Promise<void> {
   await page.locator(`.ML__keyboard .MLK__layer.is-visible .${keyClass}`).click();
 }
 
+// Clicking "Math keyboard" blurs the answer field, and the app focuses it again. MathLive 0.110
+// connects a focused field to its keyboard 60 ms later (mathlive.mjs onFocus), in the same task
+// that gives the field DOM focus. A key pressed before that is dropped. A person can't tap that
+// fast, but a test can, so wait for the field's focus before the first key.
+async function openMathKeyboard(page: Page, field: ReturnType<Page['locator']>): Promise<void> {
+  await page.getByRole('button', { name: 'Math keyboard' }).click();
+  await expect(page.locator('.ML__keyboard .MLK__layer.is-visible')).toBeVisible();
+  await expect(field).toBeFocused();
+}
+
 async function holdMathKey(page: Page, id: string, duration = 600): Promise<void> {
   const key = page.locator(`.ML__keyboard .MLK__layer.is-visible .practice-key-${id}`);
   await expect(key).toBeVisible();
@@ -1295,8 +1305,7 @@ test('one-page math keyboard exposes y and inverse-trig through shift and long p
   await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
   const field = page.locator('math-field').first();
   await field.focus();
-  await page.getByRole('button', { name: 'Math keyboard' }).click();
-  await expect(page.locator('.ML__keyboard')).toBeVisible();
+  await openMathKeyboard(page, field);
   await expect(page.locator('.MLK__layer.is-visible')).toHaveCount(1);
   await expect(page.locator('.ML__keyboard .MLK__toolbar .layer-switch')).toHaveCount(0);
 
@@ -1342,8 +1351,7 @@ test('abstract questions replace tan, sec, csc, cot with f and g keys', async ({
 
   const field = page.locator('math-field').first();
   await field.focus();
-  await page.getByRole('button', { name: 'Math keyboard' }).click();
-  await expect(page.locator('.ML__keyboard .MLK__layer.is-visible')).toBeVisible();
+  await openMathKeyboard(page, field);
 
   const rows = await keyboardRows(page);
   expect(rows[0][2]).toEqual({ id: 'g', spoken: 'g of', face: `g(${KEY_PLACEHOLDER})` });
@@ -1377,8 +1385,7 @@ test('a slow checker download does not use up the calculation time', async ({ pa
 
   const field = page.locator('math-field').first();
   await field.focus();
-  await page.getByRole('button', { name: 'Math keyboard' }).click();
-  await expect(page.locator('.ML__keyboard .MLK__layer.is-visible')).toBeVisible();
+  await openMathKeyboard(page, field);
   // h(x)=f(5x) has derivative 5f'(5x), as in the keyboard test above.
   for (const id of ['5', 'multiply', 'fprime', '5', 'x']) await pressMathKey(page, id);
   await pressMathKey(page, 'check');
