@@ -74,6 +74,10 @@ let config: Config,
   replacing = false,
   saveTimer: ReturnType<typeof setTimeout> | undefined;
 let modalCleanup: () => void = () => {};
+// The first screen over a session that is still open (G27): the site logo shows it, and
+// "Continue practicing" goes back to the same question. Not stored: a reload shows the question.
+let showTopics = location.hash === "#topics";
+if (showTopics) history.replaceState(null, "", location.pathname + location.search);
 let sync: SyncController | undefined;
 let syncStatus: AccountStatus = "saved";
 let syncMessage: string | undefined;
@@ -398,16 +402,20 @@ function render() {
     cur = ses?.current;
   const account = sync?.account;
   const signedIn = !!account;
-  app.innerHTML = `<header class="site-header${signedIn ? " signed-in" : ""}"><h1 class="brand-heading"><a class="brand" href="/" aria-label="AP Calculus Practice">${icon}<span>AP Calculus<span class="brand-light"> Practice</span></span></a></h1><div class="header-tools">${headerTools()}</div></header>
+  app.innerHTML = `<header class="site-header${signedIn ? " signed-in" : ""}"><h1 class="brand-heading"><a class="brand" href="/" aria-label="AP Calculus Practice: all topics" title="All topics">${icon}<span>AP Calculus<span class="brand-light"> Practice</span></span></a></h1><div class="header-tools">${headerTools()}</div></header>
  <main>${location.hostname === "ap-derivative-practice.pages.dev" ? '<p class="notice">We’ve moved to <a href="https://ap-calculus-practice.pages.dev/">AP Calculus Practice</a>. Use Move progress to export here, then import at the new address.</p>' : ""}<div id="notice" class="notice" role="status" ${temporary ? "" : "hidden"}>${temporary ? "Temporary session: export progress before leaving." : ""}</div>
- <div class="workspace"><section class="practice-card" aria-label="Practice">${!ses ? welcome() : ses.finished ? summary() : questionView()}</section>
+ <div class="workspace"><section class="practice-card" aria-label="Practice">${!ses || showTopics ? welcome() : ses.finished ? summary() : questionView()}</section>
  <details class="journey" ${journeyOpen ? "open" : ""}><summary class="progress-summary">Progress <span>Level ${p.unlockedLevel} · ${readyCount()} ${readyCount() === 1 ? "skill" : "skills"} ready</span></summary><div class="aside-heading"><span class="eyebrow">YOUR LEARNING PATH</span><span class="count">${readyCount()} / ${SKILLS.filter((s) => !config.disabledFamilies.includes(s.id)).length}</span></div><div class="level-list">${Array.from({ length: 6 }, (_, i) => levelView(i + 1, expandedLevels.has(i + 1))).join("")}</div></details></div>
  <footer><span id="footer-note">${account ? `Signed in as ${esc(account.name)}` : "No account. No uploaded answers."}</span><div><a class="text-button" href="/help.html">How to use</a>${button("input-help", "Input guide", "text-button")}${button("whats-new", `What’s new · v${__APP_VERSION__}`, "text-button")}${button("restore", "Restore backup", "text-button")}${button("reset", "Reset progress", "text-button")}</div></footer></main><div id="modal-root"></div>`;
   on("signin", () => openSignIn());
   on("account", openAccountSheet);
   on("transfer", openTransfer);
-  on("start", startSession);
+  on("start", () => (state.session && !state.session.finished ? resumeSession() : startSession()));
   on("again", startSession);
+  document.querySelector<HTMLAnchorElement>(".site-header .brand")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    openTopics();
+  });
   on("submit", submit);
   on("hint", hint);
   on("next", next);
@@ -461,17 +469,20 @@ function welcome() {
         );
       })
     : undefined;
-  const nextSkillLine = nextSkill
-    ? `<p class="fine">Level ${nextSkill.level} · ${esc(nextSkill.label)}</p>`
+  const open = state.session && !state.session.finished ? state.session.current : undefined;
+  const openSkill = open ? SKILLS.find((skill) => skill.id === open.question.primarySkill) : undefined;
+  const lineSkill = openSkill ?? nextSkill;
+  const nextSkillLine = lineSkill
+    ? `<p class="fine">Level ${lineSkill.level} · ${esc(lineSkill.label)}</p>`
     : "";
-  const start = `${button("start", `${hasProgress ? "Continue practicing" : "Start practicing"} <span aria-hidden="true">→</span>`, "button primary large")}${nextSkillLine}`;
+  const start = `${button("start", `${hasProgress || open ? "Continue practicing" : "Start practicing"} <span aria-hidden="true">→</span>`, "button primary large")}${nextSkillLine}`;
   const rows = [
     strandRow("limits", "Limits", ""),
     strandRow("derivatives", "Derivatives", `<p class="strand-line">Practice the rules. Review what needs work.</p>${start}`),
     strandRow("integrals", "Integrals", ""),
     strandRow("graphs", "Graphs and tables", '<p class="strand-line">The table and graph questions from all three roadmaps</p>'),
   ].join("");
-  return `<div class="card-top"><span class="tag">ADAPTIVE PRACTICE</span><span class="muted">At your own pace</span></div><div class="welcome"><div class="welcome-equation">${math(`${ddx()}\\left[\\sin(x^2)\\right]`)}</div><h2>Choose a topic</h2><ul class="strands" role="list">${rows}</ul><p class="fine">${sync?.account ? "Your work is saved on this device and online." : "Your work is saved automatically in this browser."}</p></div>`;
+  return `<div class="card-top"><span class="tag">ADAPTIVE PRACTICE</span><span class="muted">At your own pace</span></div><div class="welcome"><div class="welcome-equation">${math(`${ddx()}\\left[\\sin(x^2)\\right]`)}</div><h2 tabindex="-1">Choose a topic</h2><ul class="strands" role="list">${rows}</ul><p class="fine">${sync?.account ? "Your work is saved on this device and online." : "Your work is saved automatically in this browser."}</p></div>`;
 }
 // A route through three stops: the roadmap mark on the strand rows and the practice card.
 const ROADMAP_ICON =
@@ -653,8 +664,23 @@ function updateControls() {
         busy || replacing || (id === "hint" && !!c && c.hintsUsed >= 3);
   }
 }
+/** Shows the first screen and keeps the session (G27). */
+function openTopics() {
+  if (busy || replacing) return;
+  window.mathVirtualKeyboard.hide();
+  showTopics = true;
+  render();
+  document.querySelector<HTMLElement>(".welcome h2")?.focus();
+}
+/** Leaves the first screen for the question that was open. */
+function resumeSession() {
+  showTopics = false;
+  render();
+  focusAnswer();
+}
 async function startSession() {
   if (busy || replacing) return;
+  showTopics = false;
   cancelAutoNext();
   busy = true;
   updateControls();

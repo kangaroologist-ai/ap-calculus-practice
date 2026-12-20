@@ -207,6 +207,8 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 首页卡片的标题是 “Choose a topic”，下面是一个列表，每个板块一行，行与行之间用分隔线（`src/style.css` 的 “strand rows” 一节）。顺序固定：Limits、Derivatives、Integrals、Graphs and tables。
 
+做题中途，网站标志（左上角）打开这个首页，本轮练习保留（G27）：开始按钮写 Continue practicing，下面一行是当前题目的技能；标志的提示和读屏名称是 “All topics”，不另加返回按钮。打开时焦点移到 “Choose a topic” 标题。路线图页和使用说明页的标志链接到 `/#topics`。
+
 - 能练的板块（现在只有 Derivatives）：标题用正文色，下面是一行说明和主按钮（Start practicing / Continue practicing），按钮占满行宽。一页仍然只有这一个主按钮。
 - 还没有练习的板块：标题用次要文字色，右侧是沙漏图标，`role="img"`，提示和读屏名称是 “Coming soon”；没有按钮。
 - 路线图链接：路线图标（三个点连成的一条路），提示和读屏名称是 “<板块> roadmap”，点按区域不小于 44 × 44 px。重复出现的 “Roadmap”“Coming soon” 不写成文字（负责人 2026-11-03 的界面规则：重复的文字先换成图标，文字放进提示和读屏名称）。做题页只有一个 Roadmap 按钮，所以它带文字。

@@ -196,4 +196,32 @@ test.describe('strands and roadmaps', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test('the site logo opens the topics during a session, and Continue practicing returns to the same question', async ({ page }) => {
+    await openApp(page, strandConfig());
+    await page.getByRole('button', { name: START }).click();
+    await expect(page.locator('math-field').first()).toBeVisible();
+    const before = (await readStoredState(page)).session?.current?.question;
+    expect(before).toBeTruthy();
+
+    await page.getByRole('link', { name: 'AP Calculus Practice: all topics' }).click();
+    await expect(page.locator('.strands > .strand')).toHaveCount(4);
+    await expect(page.getByRole('heading', { name: 'Choose a topic' })).toBeFocused();
+    await expect(page.locator('math-field')).toHaveCount(0);
+    // The open question is kept.
+    expect((await readStoredState(page)).session?.current?.question).toEqual(before);
+
+    await page.getByRole('button', { name: /Continue practicing/ }).click();
+    await expect(page.locator('math-field').first()).toBeVisible();
+    expect((await readStoredState(page)).session?.current?.question).toEqual(before);
+
+    // The logo on the roadmap page opens the topics too.
+    await page.goto('/roadmap.html');
+    await page.getByRole('link', { name: 'AP Calculus Practice' }).click();
+    await expect(page.locator('.strands > .strand')).toHaveCount(4);
+    await expect(page).not.toHaveURL(/#topics/);
+    // A reload goes back to the open question.
+    await page.reload();
+    await expect(page.locator('math-field').first()).toBeVisible();
+  });
 });
