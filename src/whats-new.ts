@@ -8,7 +8,7 @@ export type WhatsNewEntry = {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     version: "1.5.0",
-    date: "2026-12-18",
+    date: "2026-12-23",
     title: "Topics and roadmaps",
     items: [
       "The first screen now lists four topics: Limits, Derivatives, Integrals, and Graphs and tables. Derivatives is open for practice; the others are coming soon.",
