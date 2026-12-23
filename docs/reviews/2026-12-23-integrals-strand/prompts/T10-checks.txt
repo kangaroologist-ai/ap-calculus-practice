@@ -1,0 +1,6 @@
+# type check, the tests that read a question, the corpus and the independent check (SymPy of the local Anaconda)
+npx tsc --noEmit
+npx vitest run tests/integral-templates.test.ts tests/generator-golden.test.ts tests/curriculum.test.ts tests/templates.test.ts
+npx tsx scripts/math-corpus.ts --out=/private/tmp/claude-501/s/064844910297/scratchpad/int/corpus.json
+/opt/anaconda3/bin/python3.12 scripts/check_math.py --self-test
+/opt/anaconda3/bin/python3.12 scripts/check_math.py --corpus /private/tmp/claude-501/s/064844910297/scratchpad/int/corpus.json --strand integrals
