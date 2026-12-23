@@ -4,7 +4,11 @@ Topic: the decision charts that say what a student does first on seeing a limit,
 integral, and how the teacher's practice sets test them. Entries are marked [F] fact, [I] inference,
 [U] unknown, [P] pre-existing issue.
 
-## Current conclusions (2026-12-18)
+## Current conclusions (2026-12-23)
+
+- Students see the v2 charts with a formula in every box and 14 worked examples that go round the loop
+  (site version 1.5.0). The owner found the charts with words only hard to understand (2026-12-23); the
+  questions and their order did not change.
 
 - The charts are v2 (`roadmap/v2/`): loops of yes/no questions that end at the table formula; the
   owner approved the form on 2026-12-18 (G17) and set the order of the integrals loop (G18). Every

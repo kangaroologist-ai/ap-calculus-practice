@@ -4,17 +4,19 @@ Topic: how the site grows from one derivative path into several strands organise
 charts (`first-move-charts.md`). Entries are marked [F] fact, [I] inference, [U] unknown, [P]
 pre-existing issue.
 
-## Current conclusions (2026-12-18)
+## Current conclusions (2026-12-23)
 
-- Decided by the owner on 2026-12-18 (plan G7, G8, G10): the fourth strand takes lookup items from all
-  three charts; integrals is the first strand built after the shell and the chart pages; the charts
-  are flowcharts (Mermaid style) and are embedded in the site. The rest is the lead's proposal; the
-  code phase starts only after a Grill round on phase 1 and a Spec talk-through.
-- Recommended shape: four strands; three item types (first move, compute, lookup); the chart is a page
-  of its own and also the first hint; skills are namespaced by strand; the compact progress code needs
-  a new profile.
-- Recommended order: strand shell and chart pages first (small), then integrals (the class has just
-  finished Unit 6 and no full integral set exists), then limits, then graphs and tables.
+- Released in 1.5.0: four strands on the first screen (practice in Derivatives only), the roadmap page and
+  the roadmap dialog. The charts are loops of yes-or-no questions; a worked example goes round the loop
+  (standing Spec F12, F44).
+- Decided by the owner: items in every strand are typed-answer items, no choice items (G11); the hint ladder
+  stays as it is (G12); integrals is the next strand (G8). Its Grill, Spec and To Do are in
+  `docs/reviews/2026-12-23-integrals-strand/` on the branch `docs/integrals-strand`.
+- Still a proposal: numeric, DNE and ±∞ answers, the limits strand, and graphs and tables (P5, P7 below).
+- [F] A preview deployment uses the production D1 database (one top-level binding). Before the first preview
+  that changes the progress format, the preview needs a database of its own.
+- [F] The browser tests run on the dev server; two defects of 1.5.0 showed rarely there and every time, or on
+  slow connections, in the production build. Run the tests of a new page on the build too.
 
 ## 2026-12-18 practice-strands
 

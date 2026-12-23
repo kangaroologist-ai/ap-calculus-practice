@@ -6,12 +6,12 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-18 2026-12-18-practice-strands (bootstrap)
-Describes: branch `main` at commit `7b971bf` (2026-12-18); site version 1.4.0, generator 3.0.0, curriculum `ap-derivatives-3`
+Last merged: 2026-12-23 2026-12-18-practice-strands (site phase 1: S1 to S8)
+Describes: branch `main` at commit `62c3e99` (2026-12-23); site version 1.5.0, generator 3.0.0, curriculum `ap-derivatives-3`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
 `docs/reviews/`, by four reading workers (one per code area) and a join script
-(`docs/reviews/2026-12-18-practice-strands/bootstrap/`). Every flow is `draft`: none was checked against
+(`docs/reviews/2026-12-18-practice-strands/bootstrap/`). Every flow of F1 to F43 is `draft`: none was checked against
 the running product by this task. The drift between documents and code, the Spec history conflicts and
 the open unknowns that the reading found are in `docs/research/docs-and-code-drift.md`.
 
@@ -64,6 +64,7 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F41 | Teacher script (`npm run accounts`) | implemented | draft |
 | F42 | Class set-up double-click script | implemented | draft |
 | F43 | Local D1 and account end-to-end setup | implemented | draft |
+| F44 | Roadmap page and the interactive charts | implemented | verified |
 
 ## Project-wide requirements
 
@@ -417,18 +418,21 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F12.1** The welcome card shows "Start practicing", or "Continue practicing" when any skill has progress, plus a line "Level N · <skill>" naming the next skill when progress exists. *Accept:* `tests/app.spec.ts` "welcome resumes practice and names the next skill when progress exists". *From:* the code (bootstrap).
+- **F12.1** The welcome card has the title "Choose a topic" and lists four strands in this order: Limits, Derivatives, Integrals, Graphs and tables. The Derivatives row carries the start control: "Start practicing", or "Continue practicing" when any skill has progress or a question is open, with a line "Level N · <skill>" (the skill of the open question, otherwise the next skill). The other rows show "Coming soon" and have no start control. The Limits, Derivatives and Integrals rows each have a "Roadmap" link to that chart (F44); the Graphs and tables row says in one line that its items are the table and graph questions of the three roadmaps. *Accept:* `tests/strands.spec.ts` "the welcome card lists four strands with one start control and three roadmap links"; `tests/app.spec.ts` "welcome resumes practice and names the next skill when progress exists". *From:* `2026-12-18-practice-strands` S1.
 - **F12.2** Start fetches `/practice-config.json` (no-store), builds a fresh session and renders the first question with focus in the answer field; global buttons are disabled while it runs. *Accept:* `tests/app.spec.ts` "delayed start config keeps global actions disabled until session starts". *From:* the code (bootstrap).
 - **F12.3** Check answer (button, Enter in the field, or the keyboard's Check key) grades the visible field values, not the last draft. Enter with key repeat is ignored. *Accept:* `tests/flow.spec.ts` "immediate Enter grades the visible value before a delayed input event". *From:* the code (bootstrap).
 - **F12.4** Losing focus never grades. A wrong or unreadable answer returns focus to the field and keeps the phone keyboard open. *Accept:* `tests/flow.spec.ts` "an incorrect answer restores focus to its original math field". *From:* the code (bootstrap).
 - **F12.5** After a correct answer, Check answer and the hint button are hidden and "Next question →" is the only primary button and takes focus. Enter then continues. *Accept:* `tests/app.spec.ts` "correct answers make Next the sole primary action and Enter continues". *From:* 2026-09-26-design-system D1.
 - **F12.6** After a correct answer a countdown runs 1.5 s, then moves to the next question once. The countdown stops when a dialog opens, the page is hidden, the answer is edited, or the question changes. *Accept:* `tests/flow.spec.ts` "the 1.5-second countdown advances only once"; "opening a modal cancels an armed automatic advance"; "${interruption} cancels the countdown without restarting it". *From:* 2026-09-27-keyboard-polish G25 (was 3 s in 2026-09-26-design-system D1).
-- **F12.7** Skip (shown as "Next question →" once the worked solution is shown) finishes the question as skipped and loads the next. Next keeps the phone keyboard open. *Accept:* `tests/app.spec.ts` "phone keyboard tab-row controls preserve focus and skip to another question"; `tests/flow.spec.ts` "on a 390px viewport, the open math keyboard and input survive Next". *From:* 2026-09-26-keyboard-followups K9.
+- **F12.7** Skip (shown as "Next question →" once the worked solution is shown) finishes the question as skipped and loads the next. Next keeps the phone keyboard open. After Skip on the bar of the math keyboard, and after the site logo and Continue practicing (F12.13), the answer field of the question has the focus and takes the next key, in Chromium, Firefox and Safari. *Accept:* `tests/app.spec.ts` "phone keyboard tab-row controls preserve focus and skip to another question"; "after Skip on the phone keyboard the keys go into the new question"; `tests/flow.spec.ts` "on a 390px viewport, the open math keyboard and input survive Next". *From:* 2026-09-26-keyboard-followups K9; `2026-12-18-practice-strands` S8.
 - **F12.8** The next question scrolls the practice card to the top of the page. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F12.9** When the scheduler pauses ("PRACTICE_PAUSE") the card shows "All caught up" with Independent / With practice / Skipped counts and "Start another session". *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F12.10** After three failures on a skill a notice "Let's rebuild the idea..." appears under the actions. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F12.11** Answer labels render as math (dy/dx, d²y/dx², r′ components); the "Use radians." domain line is hidden. *Accept:* `tests/notation.test.ts`; `tests/app.spec.ts` "mobile vector layout has no horizontal clipping". *From:* the code (bootstrap).
 - **F12.12** A long formula shows the cue "Scroll to see the full formula →" only when it overflows. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F12.13** During a session the site logo opens the welcome card and keeps the session: "Continue practicing" returns to the same question. The logo on the roadmap and help pages opens the welcome card too. A reload shows the open question. *Accept:* `tests/strands.spec.ts` "the site logo opens the topics during a session, and Continue practicing returns to the same question". *From:* `2026-12-18-practice-strands` S1 (G27).
+- **F12.14** While a question is shown, a quiet "Roadmap" button at the right of the question title opens the Derivatives chart (F44) in a dialog: the same examples, chart and stage as on the page, without the side list, with one sentence that says how to use it and a link "All roadmaps" to the page. The examples do not depend on the current question. The button is in the same place at every width and stays reachable when the phone's math keyboard is open; at 700 px and narrower it shows its icon only (the word is its accessible name). The dialog follows F23.3. Opening it is not a hint: it writes nothing to progress, the next correct answer still counts as independent, and the hint steps are unchanged. *Accept:* `tests/strands.spec.ts` "the Roadmap dialog opens and closes, and is not a hint"; "on a small phone the dialog opens with the first question and its box in view"; "the Roadmap button sits at the right of the question title and works with the phone keyboard open". *From:* `2026-12-18-practice-strands` S3.
+- **F12.15** At 320 px Check, hint and Skip are on one row, also in a wide font. *Accept:* `tests/strands.spec.ts` "at 320 px Check, hint and Skip stay on one row". *From:* `2026-12-18-practice-strands` S3.
 
 Flow (status: draft):
 
@@ -440,7 +444,7 @@ Trigger: the student presses Start / Continue (or Another session).
    - Failure: a grader error shows in the notice line (`showError`); the field stays editable.
 4. Correct: countdown, then Next. Wrong: edit and retry, ask a hint (F14), or Skip.
 
-States: welcome → question (unchecked → correct | incorrect | invalid | inconclusive) → next question | All caught up
+States: welcome ⇄ question (the site logo goes back to welcome); question (unchecked → correct | incorrect | invalid | inconclusive) → next question | All caught up
 Result: the next question, or the summary card.
 Earlier live checks: 2026-09-26-release (production smoke, production-smoke.png); 2026-09-26-whats-new T-items (live returning-user check).
 
@@ -466,6 +470,8 @@ flowchart TD
 Shared with other features: the grader client (the checker worker (F7)), scheduling (progress and scheduling (F24 to F28)), session state in local storage (F29), header and footer buttons (account, transfer, restore, reset: other areas).
 
 Not doing, or rejected:
+- A "first move" choice item - dropped by the owner; items in every strand are typed-answer items like today's. *From:* `2026-12-18-practice-strands` S7 (G11).
+- Marking the path of the current question on the chart - that would be a hint. *From:* `2026-12-18-practice-strands` S7 (G12).
 - Fixed question count or Level / question-number bar - removed; streak and today count replace it. *From:* the code (bootstrap); `README.md` section 连对与今日题数.
 - 12-question session cap - removed. *From:* `docs/acceptance.md` 2026-09-19 update.
 
@@ -765,7 +771,7 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F21.1** A static English page "How to use" with sections Answering, Your path, Saving online, Move progress, and a link back to practice. It shares the site header and brand mark. *Accept:* `tests/ux-refresh.spec.ts` "help and integrated path at ${width}px"; `tests/visual-tokens.spec.ts` "brand mark geometry and favicon match on Main and Help". *From:* 2026-09-26-docs-sync U2.
+- **F21.1** A static English page "How to use" with sections Answering, Your path, Roadmaps, Saving online, Move progress, and a link back to practice. The section Roadmaps names the four topics, the three ways to use a roadmap (follow an example, watch it, ask a box), the Roadmap button, and that opening a roadmap is not a hint. It shares the site header and brand mark. *Accept:* `tests/ux-refresh.spec.ts` "help and integrated path at ${width}px"; `tests/visual-tokens.spec.ts` "brand mark geometry and favicon match on Main and Help". *From:* 2026-09-26-docs-sync U2.
 - **F21.2** The page describes the single-page keyboard, alts, ⇧, long press, the f / g keys, hints, streaks, and What's new. Page text is English only. *Accept:* no test found; check by hand. *From:* 2026-09-26-docs-sync U1, U3; 2026-09-27-keyboard-polish S7.
 - **F21.3** A user-visible change must update README and `help.html` in the same release. *Accept:* no test found; check by hand. *From:* 2026-09-26-docs-sync U3.
 - **F21.4** Footer "How to use" links to `/help.html`. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
@@ -831,6 +837,7 @@ Requirements:
 - **F23.6** Layout breakpoints: 900 px and 700 px (phone), further rules at 430 and 320 px; the header and footer respect the safe-area insets. *Accept:* `tests/app.spec.ts` "mobile visual representatives: 360, 390 keyboard, 430, landscape, and 200% zoom". *From:* 2026-09-26-design-system S1 (DESIGN.md section 4).
 - **F23.7** A release that raises the version runs `npm run design:capture`; a full review (new component, token or principle change) uses the `design-reviewer` agent; P0 and P1 findings must be cleared first; a finding in conflict with a task Spec goes back to Grill. *Accept:* no test found; check by hand. *From:* 2026-09-26-design-system S4; 2026-09-27-keyboard-polish S8.
 - **F23.8** A header notice moves users from the old host `ap-derivative-practice.pages.dev` to the new address. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F23.9** The design rules hold the roadmap chart (shapes, tokens, marks, the phone frame, the stage, the two piece colours, the motion that explains a step) and the strand rows. *Accept:* `tests/contrast.test.ts` "the pieces of a roadmap example stay readable on the mark and in the current box"; `npm run design:capture` covers the welcome card, the roadmap page and the dialog. *From:* `2026-12-18-practice-strands` S6.
 
 Flow (status: draft):
 
@@ -1638,3 +1645,42 @@ Shared with other features: `vite.config.ts` (three page inputs including `teach
 
 Not doing, or rejected:
 - `@cloudflare/vitest-plugin` - a `node:sqlite` adapter, no new dependency. *From:* `2026-10-22-accounts` R4.
+
+### F44 Roadmap page and the interactive charts
+
+Status: implemented
+
+Requirements:
+- **F44.1** A static English page "Roadmaps" (`/roadmap.html`) with the site header, a link back to practice, and three sections that `#limits`, `#derivatives` and `#integrals` open. *Accept:* `tests/roadmap.spec.ts` "the three anchors open their sections". *From:* `2026-12-18-practice-strands` S2.
+- **F44.2** Each section draws one chart as a flowchart with a loop: a start; the yes-or-no decisions one under the other; beside each decision the one step that its "yes" leads to; the last "no" leads to the last step; from every step a line goes back to the start; the end is where the first decision says yes. The limits chart has a second end, "the limit is ±∞". One exception: the decision "Can a factor go into d(□)?" has its "no" beside it (the quiet stop box) and its "yes" below. A decision, a step and an end have different shapes, and every decision shows the words "yes" and "no" on its two lines. *Accept:* `tests/roadmap-layout.test.ts`; `tests/roadmap.spec.ts` "each section shows every node of its chart, its formulas, its examples and its side list". *From:* `2026-12-18-practice-strands` S2 (G15, G17, G18).
+- **F44.3** Under its words, every box except the loop box shows a formula that has the look the box is about. In the rules, the first piece (u, or A) and the second piece (v, or B) have one colour each, and the same pieces have the same colours in the examples. *Accept:* `tests/roadmap-walks.test.ts` "every box of a chart is reached by an example, and every box has its algebra". *From:* `2026-12-18-practice-strands` S2 (G28).
+- **F44.4** Above each chart is a row of worked examples: 4 for limits, 5 for derivatives, 5 for integrals; one is always open. The stage (beside the chart; in one column at the bottom of the window, over the chart) shows its expression with the piece in question marked, and the question of the box that the example stands on. The student answers Yes or No. The right answer moves the example on, and its reason stays in view above the next question or step; a wrong answer shows the reason and stays. After a step, one button goes on: to the next question, or back to the top with what is left. "Round N" counts the trips round the loop. The last step offers Again and Next example. Back goes back one step. *Accept:* `tests/roadmap.spec.ts` "the right answers take the … example … to its end"; "a wrong answer gives the reason and keeps the example where it is"; "a right Yes keeps its reason in view above the step that it leads to". *From:* `2026-12-18-practice-strands` S2 (G28, G29).
+- **F44.5** Play goes through the rest of the example by itself. A pointer, a key that scrolls, a button of the stage, scrolling, or leaving the page stops it. *Accept:* `tests/roadmap.spec.ts` "Play goes through the example by itself, and anything else stops it". *From:* `2026-12-18-practice-strands` S2.
+- **F44.6** Choosing a box (click, tap, Enter or Space) opens an example at a step that stands on this box: the open example when it has one, otherwise the first that has, and then the stage says that the example is new. The start box starts the example again; the loop box shows the moment the example goes back to the top. Every box can take keyboard focus in the order of the loop. *Accept:* `tests/roadmap.spec.ts` "choosing a box opens an example that stands on it"; "Tab goes through the boxes in loop order, and Enter and Space choose one". *From:* `2026-12-18-practice-strands` S2.
+- **F44.7** The notes button shows the full words, the note and the finished examples of the current box. *Accept:* `tests/roadmap.spec.ts` "the notes give the full words, the note and the finished examples of the box". *From:* `2026-12-18-practice-strands` S2.
+- **F44.8** When the example moves on, the piece travels along the lines, and the line behind it takes the accent colour. Parts of the expression that stay move to their new place; a part that is used twice leaves from one place to both. The expression changes with the answer, not after the trip; a new action ends the motion at once in the final state. With reduced motion nothing moves. *Accept:* `tests/roadmap.spec.ts` "the piece travels, and nothing is left behind; with reduced motion nothing travels". *From:* `2026-12-18-practice-strands` S2.
+- **F44.9** The current box is never left under the stage: also when a chart is opened by its link, on a slow connection, in the dialog, after Notes, and for a box that gets the keyboard focus. At 390 px and at 320 px the whole chart fits the width and the page does not scroll sideways. *Accept:* `tests/roadmap.spec.ts` "at … px nothing scrolls sideways and the current box is never under the stage"; "at … px a chart that is opened by its link shows the first question and its box"; "on a phone the keyboard focus is never on a box under the stage". *From:* `2026-12-18-practice-strands` S2.
+- **F44.10** The chart is real text: a screen reader reads each chart as an ordered list (the start, then each decision with its yes step and its no step, then back to the start). The reason and the next question are read out when they change; the current box is marked as the current step. *Accept:* `tests/roadmap.spec.ts` "a decision describes its yes and no targets to keyboard users". *From:* `2026-12-18-practice-strands` S2.
+- **F44.11** Under the chart is its side list, "Handle these first, then enter the loop": what you see, and what to do. *Accept:* `tests/roadmap.spec.ts` "each section shows every node …". *From:* `2026-12-18-practice-strands` S2.
+- **F44.12** The page loads no third-party diagram library; formulas use the renderer that the site already has. *Accept:* `rg -n "mermaid" package.json src` finds nothing. *From:* `2026-12-18-practice-strands` S2.
+- **F44.13** The structure, the words and the notes of the charts are data that a script makes from that task's folder. The formulas of the boxes and the 14 examples (127 steps) are written for the site. A decision has a yes and a no target, every box is reached from the start, every step leads back, a chart has at most 6 decisions (limits 3, derivatives 5, integrals 5), and every line of an example has the same numeric value as the example as given. *Accept:* `tests/roadmap-data.test.ts`; `tests/roadmap-walks.test.ts`. *From:* `2026-12-18-practice-strands` S4.
+
+Flow (status: verified 2026-12-23, production build and preview in WebKit, Chromium and Firefox; iPhone check by the owner):
+
+Trigger: the student opens the page, a "Roadmap" link of the welcome card, or the Roadmap button of a question.
+1. The first example of the chart stands on the first question.
+2. The student answers Yes or No.
+   - Failure: a wrong answer shows "Look again." and the reason; the example stays.
+3. The example goes to the next question or to a step, and the expression changes.
+4. After a step, the button takes what is left back to the top (step 2), or the example ends.
+5. At the end: Again, or Next example.
+
+States: question ⇄ step → end; playing or resting
+Result: the student has seen every piece of the expression reach a table formula (or the value of the limit).
+
+Shared with other features: the welcome card and the dialog (F12), the dialog rules and the tokens (F23), the help page (F21).
+
+Not doing, or rejected:
+- A classification tree with up to six branches at one decision - the owner wants small yes-or-no decisions in a loop. *From:* `2026-12-18-practice-strands` G15.
+- A diagram library (Mermaid) - 2.6 MB, fixed colours, no focus order. *From:* `2026-12-18-practice-strands` S2.
+- Codex's guided walk without an expression (`exp/astra-roadmap`) - replaced by the worked examples. *From:* `2026-12-18-practice-strands` G29.
