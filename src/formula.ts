@@ -49,6 +49,41 @@ export function speakable(latex: string, speak: (tex: string) => string = conver
     .join(" ");
 }
 
+/**
+ * The places where a formula can go on the next line of a narrow screen: after a comma between two
+ * formulas, or else before each equals sign outside every bracket.
+ */
+export function formulaParts(latex: string): string[] {
+  const cut = (at: RegExp): string[] => {
+    const parts: string[] = [];
+    let depth = 0;
+    let start = 0;
+    for (const { 0: token, index } of latex.matchAll(/\\left(?![a-z])|\\right(?![a-z])|\\[a-z]+|\\.|,\\quad|[{}=]/gi)) {
+      if (token === "\\left" || token === "{") depth++;
+      else if (token === "\\right" || token === "}") depth--;
+      else if (depth === 0 && index > start && at.test(token)) {
+        const end = token === "=" ? index : index + 1;
+        parts.push(latex.slice(start, end));
+        start = token === "=" ? index : index + token.length;
+      }
+    }
+    return [...parts, latex.slice(start)];
+  };
+  const list = cut(/^,/);
+  return list.length > 1 ? list : cut(/^=$/);
+}
+
+const formula = (s: string, markup: string) =>
+  `<div class="formula-wrap"><div class="formula" tabindex="0" role="math" aria-label="${esc(speakable(s))}">${markup}</div><span class="formula-scroll" hidden>Scroll to see the full formula →</span></div>`;
+
 /** The markup of one rendered formula, with its spoken text as the accessible name. */
-export const math = (s: string) =>
-  `<div class="formula-wrap"><div class="formula" tabindex="0" role="math" aria-label="${esc(speakable(s))}">${convertLatexToMarkup(s)}</div><span class="formula-scroll" hidden>Scroll to see the full formula →</span></div>`;
+export const math = (s: string) => formula(s, convertLatexToMarkup(s));
+
+/** The same for a long formula: on a narrow screen it goes on below, not out of sight. */
+export const wrappingMath = (s: string) =>
+  formula(
+    s,
+    `<span class="formula-parts${s.includes(",\\quad") ? " is-list" : ""}">${formulaParts(s)
+      .map((part) => `<span>${convertLatexToMarkup(part)}</span>`)
+      .join("")}</span>`,
+  );

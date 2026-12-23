@@ -1,7 +1,7 @@
 import { altFor, layoutsFor } from "./math-keyboard";
 import { celebrateFullScreen, stopCelebration } from "./celebration";
 import { MathfieldElement, convertLatexToMarkup } from "mathlive";
-import { esc, math, speakable } from "./formula";
+import { esc, math, speakable, wrappingMath } from "./formula";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { SKILLS, STRANDS, STRAND_NAMES, disabledSkills, validateConfig } from "./catalog";
@@ -557,7 +557,9 @@ function hintContent() {
   const c = state.session?.current;
   if (!c?.hintsUsed) return "";
   const q = c.question;
-  return `<section class="hint-panel"><p class="eyebrow">${c.hintsUsed >= 3 ? "WORKED SOLUTION" : "HINT"}</p><p>${esc(q.hints[0])}</p>${c.hintsUsed >= 2 ? math(q.hintMath) : ""}${c.hintsUsed >= 3 ? q.steps.map((s) => `<p>${esc(s.text)}</p>${math(s.math)}`).join("") : ""}</section>`;
+  // The steps of an integral repeat the integral, so their lines are long.
+  const show = q.answerKind ? wrappingMath : math;
+  return `<section class="hint-panel"><p class="eyebrow">${c.hintsUsed >= 3 ? "WORKED SOLUTION" : "HINT"}</p><p>${esc(q.hints[0])}</p>${c.hintsUsed >= 2 ? show(q.hintMath) : ""}${c.hintsUsed >= 3 ? q.steps.map((s) => `<p>${esc(s.text)}</p>${show(s.math)}`).join("") : ""}</section>`;
 }
 function mountInputs() {
   const c = state.session!.current!;

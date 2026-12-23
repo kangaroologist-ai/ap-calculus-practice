@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { speakable } from "../src/formula";
+import { formulaParts, speakable } from "../src/formula";
 
 // MathLive's speech rules need a browser; a stand-in speaker shows what speakable() passes to it.
 const say = (tex: string) => `[${tex}]`;
@@ -29,5 +29,30 @@ describe("speakable", () => {
     expect(speakable("\\begin{cases}1 & \\text{if } x>0\\\\ 0 & \\text{otherwise}\\end{cases}", say)).toBe(
       "piecewise: [1] when [x>0]; [0] otherwise; end piecewise",
     );
+  });
+});
+
+describe("formulaParts", () => {
+  it("breaks before each equals sign outside the brackets", () => {
+    expect(formulaParts("\\int 2x\\,\\mathrm{d}x=\\left[x^{2}\\right]_{0}^{3}=9")).toEqual([
+      "\\int 2x\\,\\mathrm{d}x",
+      "=\\left[x^{2}\\right]_{0}^{3}",
+      "=9",
+    ]);
+    expect(formulaParts("\\lim_{n=1}\\left(a=b\\right)")).toHaveLength(1);
+    expect(formulaParts("x^{2}")).toEqual(["x^{2}"]);
+    expect(formulaParts("=\\frac{1}{2}")).toEqual(["=\\frac{1}{2}"]);
+  });
+
+  it("breaks between two formulas and leaves each one whole", () => {
+    expect(formulaParts("u=x^{2},\\quad \\mathrm{d}u=2x\\,\\mathrm{d}x")).toEqual([
+      "u=x^{2},",
+      " \\mathrm{d}u=2x\\,\\mathrm{d}x",
+    ]);
+  });
+
+  it("loses nothing", () => {
+    const tex = "\\leq=\\{a\\}=\\left|x\\right|";
+    expect(formulaParts(tex).join("")).toBe(tex);
   });
 });

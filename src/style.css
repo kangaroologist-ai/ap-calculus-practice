@@ -912,6 +912,19 @@ math-field:focus-within {
   outline-offset: 2px;
   outline-color: var(--focus);
 }
+/* The parts of a long formula stand side by side, or below each other when the line is full. */
+.formula-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 0.28em;
+}
+.formula-parts.is-list {
+  column-gap: 1em;
+}
+.formula-parts > span {
+  flex: none;
+}
 .formula-wrap {
   min-width: 0;
   max-width: 100%;
