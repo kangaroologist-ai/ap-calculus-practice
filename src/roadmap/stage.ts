@@ -463,6 +463,8 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
     let by = box.top - view.top - Math.max(20, (bottom - view.top - box.height) * 0.4);
     // Past the end of the chart the stage would leave the bottom of the window, and its buttons with it.
     if (covered && by > 0) by = Math.min(by, Math.max(0, diagram.parentElement!.getBoundingClientRect().bottom - view.bottom));
+    // The dialog opens with a scale: scroll in its own pixels.
+    if (scroller) by /= view.width / scroller.offsetWidth || 1;
     (scroller ?? window).scrollBy({ top: by, behavior: options.now || reducedMotion() ? "instant" : "smooth" });
   }
 

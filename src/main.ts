@@ -1263,12 +1263,14 @@ document.addEventListener("click", (event) => {
   if (target && (event as MouseEvent).detail === 0) runKeyboardControl(target);
 });
 
-function modal(title: string, body: string) {
+/** `kind` is a class of the dialog. It must be there from the start: a class that changes `display` later
+ *  would take effect only in the middle of the opening transition. */
+function modal(title: string, body: string, kind = "") {
   cancelAutoNext();
   window.mathVirtualKeyboard.hide();
   modalCleanup();
   document.getElementById("modal-root")!.innerHTML =
-    `<dialog id="dialog"><div class="modal-heading"><h2 tabindex="-1">${esc(title)}</h2><button id="close-modal" class="icon-button" aria-label="Close">✕</button></div><div class="modal-body">${body}<p id="modal-error" class="notice" role="status" hidden></p></div></dialog>`;
+    `<dialog id="dialog"${kind ? ` class="${kind}"` : ""}><div class="modal-heading"><h2 tabindex="-1">${esc(title)}</h2><button id="close-modal" class="icon-button" aria-label="Close">✕</button></div><div class="modal-body">${body}<p id="modal-error" class="notice" role="status" hidden></p></div></dialog>`;
   const d = document.querySelector<HTMLDialogElement>("#dialog")!;
   d.showModal();
   d.querySelector("h2")?.focus();
@@ -1307,8 +1309,8 @@ function openRoadmap() {
   const d = modal(
     "Derivatives roadmap",
     `<p>Answer yes or no, or select any box. “The table” means the basic formulas you already know.</p>${renderChart(chart, { side: false })}<p class="roadmap-all"><a href="/roadmap.html">All roadmaps</a></p>`,
+    "roadmap-dialog",
   );
-  d.classList.add("roadmap-dialog");
   // Name the dialog by its visible heading for assistive technology.
   const heading = d.querySelector<HTMLHeadingElement>(".modal-heading h2");
   if (heading) {
