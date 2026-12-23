@@ -55,13 +55,23 @@ export const plain = (tex: string) => expand(tex, "plain");
 export const spoken = (tex: string) => speakable(plain(tex));
 export const markup = (tex: string) => convertLatexToMarkup(expand(tex, "show"));
 
-/** A sentence with formulas between dollar signs. */
+/** The parts of a sentence: plain text, and the formulas between dollar signs, each with the mark after it. */
+export function sentence(text: string): ({ text: string } | { formula: string; mark: string })[] {
+  return text
+    .split(/(\$[^$]*\$[.,;:!?)]*)/)
+    .filter(Boolean)
+    .map((part) => {
+      const found = /^\$([^$]*)\$(.*)$/.exec(part);
+      return found ? { formula: found[1], mark: found[2] } : { text: part };
+    });
+}
+
+/** The HTML of a sentence. A mark after a formula stays on the line of the formula. */
 export const rich = (text: string) =>
-  text
-    .split("$")
-    .map((part, i) =>
-      i % 2
-        ? `<span role="math" aria-label="${esc(spoken(part))}">${convertLatexToMarkup(part, { defaultMode: "inline-math" })}</span>`
-        : esc(part),
-    )
+  sentence(text)
+    .map((part) => {
+      if ("text" in part) return esc(part.text);
+      const drawn = `<span role="math" aria-label="${esc(spoken(part.formula))}">${convertLatexToMarkup(part.formula, { defaultMode: "inline-math" })}</span>`;
+      return part.mark ? `<span class="rm-inline">${drawn}${esc(part.mark)}</span>` : drawn;
+    })
     .join("");

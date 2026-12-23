@@ -189,6 +189,9 @@ main.roadmap-page {
   font-size: var(--t-subhead);
   line-height: 1.5;
 }
+.rm-inline {
+  white-space: nowrap;
+}
 .rm-why + .rm-ask,
 .rm-why + .rm-did {
   margin-top: var(--space-1);

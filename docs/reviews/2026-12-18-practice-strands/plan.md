@@ -3,10 +3,12 @@ task: 2026-12-18-practice-strands
 phase: implement      # phase 1 (1.5.0): go-ahead G19 on 2026-12-18; loop-back G28, G29 on 2026-12-23
 # phase values: grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (whole site: curriculum, question types, progress) + the teaching roadmap
-branch: docs/practice-strands (documents only so far; cut from main at 7b971bf)
+branch: feat/strands-roadmaps (code and documents; `docs/practice-strands` and `exp/roadmap-interactive` are merged into it)
 version: 1.4.0 → 1.5.0 (site phase 1)
 commits:
   - 38c77f0: documents only on branch `docs/practice-strands` - roadmap v1.2 (check.py passes on three charts), standing Spec bootstrap (43 features, 243 requirements, 22 charts parse)
+  - 46b9eaf: interactive roadmap (G28, G29), 698 unit tests; 5801cf2: review fixes (23 findings, no P0)
+  - be05d4a: merged into `feat/strands-roadmaps` with 31a26fd and 96d7e63; a888a5f: the dialog opens in its final layout
 ---
 
 # Practice strands: limits, derivatives, integrals, abstract functions, and the first-move roadmap
@@ -416,16 +418,16 @@ none applied: no file that a user sees changed.
 
 ## Acceptance
 
-Site phase 1, state on 2026-12-18 (not released; the walk is not closed):
+Site phase 1, state on 2026-12-23 (not released; the walk is not closed):
 
 | Spec | To Do | Evidence | Result |
 |---|---|---|---|
 | S1 | T4, T11 | `tests/strands.spec.ts` "the welcome card lists four strands…"; `evidence/t7-welcome-390-light.png` | pass in Chromium, Firefox and WebKit |
-| S2 | T3, T7 | `tests/roadmap.spec.ts` (5 tests) pass in Chrome; captures at 1280 and 390 px, light and dark; no sideways scroll at 320, 390, 1280 px (reviewer's measurement); `rg -n mermaid package.json src` finds nothing | pass in Chrome; S2.2 position on a phone is open (G21) |
-| S3 | T4, T10, T11 | `tests/strands.spec.ts` (dialog and not a hint; 390 px with the keyboard open; 320 px one row); `evidence/g20-*.png` | pass in Chromium, Firefox and WebKit; iPhone check open (T9) |
-| S4 | T2, T3 | `tests/roadmap-data.test.ts` passes; regenerating `charts.json` gives no diff | pass |
+| S2 | T3, T7, T13, T15, T17 | `tests/roadmap.spec.ts` (19 tests: structure, three examples to their end, wrong answers, choosing a box, keyboard, Play, motion, anchors, 390 and 320 px); 127 steps at seven window sizes without a covered box or sideways scroll; `rg -n mermaid package.json src` finds nothing | pass in Chromium, Firefox and WebKit, on the dev server and on the production build; iPhone check open (T9) |
+| S3 | T4, T10, T11, T14, T15 | `tests/strands.spec.ts` (6 tests: the dialog is not a hint; on a small phone the first box is in view; the button at 390 px with the keyboard open; one row at 320 px, also in a wide font); `evidence/g20-*.png` | pass in Chromium, Firefox and WebKit; iPhone check open (T9) |
+| S4 | T2, T3, T13, T17 | `tests/roadmap-data.test.ts`, `tests/roadmap-walks.test.ts` (path and numeric value of every line of the 14 examples) | pass |
 | S5 | T6 | `tests/version-sync.test.ts` passes; documents written | not accepted yet: the live `/help` check needs the deploy (T8) |
-| S6 | T7, T11 | `reviews/release-review.md`: no P0, no P1 open; `npm run design:capture` 57 captures | pass |
+| S6 | T7, T11, T16, T17 | `reviews/release-review.md`, `reviews/release-review-2.md`: no P0, no P1 open; `npm run design:capture` 57 captures of 2026-12-23 from the production build, changed states viewed | pass |
 | S7 | T4 | no change under `src/progress.ts`, `src/storage.ts`, `src/sync.ts`, `src/compact-progress.ts`, `src/teacher*.ts` (`git diff --stat 7b971bf..3851c87 -- src`) | pass |
 
 

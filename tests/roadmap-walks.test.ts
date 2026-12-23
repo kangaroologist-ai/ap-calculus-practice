@@ -3,7 +3,7 @@ import Decimal from "decimal.js";
 import { chartById, flowNodes, type ChartId } from "../src/roadmap/data";
 import { parseAnswer } from "../src/grading";
 import { evaluator } from "../src/math";
-import { plain } from "../src/roadmap/tex";
+import { plain, sentence } from "../src/roadmap/tex";
 import { WALKS, type Walk } from "../src/roadmap/walks";
 import { BOXES } from "../src/roadmap/boxes";
 
@@ -143,4 +143,18 @@ describe("the value never changes on the way", () => {
       }
     }
   });
+});
+
+it("a sentence keeps the mark after a formula with the formula", () => {
+  expect(sentence("Swap: $AB$, with $x$. The end")).toEqual([
+    { text: "Swap: " },
+    { formula: "AB", mark: "," },
+    { text: " with " },
+    { formula: "x", mark: "." },
+    { text: " The end" },
+  ]);
+  // Every sentence of the examples closes its formulas.
+  for (const id of IDS)
+    for (const walk of WALKS[id])
+      for (const s of walk.steps) expect((s.say.match(/\$/g) ?? []).length % 2, s.say).toBe(0);
 });
