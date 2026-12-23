@@ -1,15 +1,16 @@
 ---
 task: 2026-12-18-practice-strands
-phase: implement      # phase 1 (1.5.0): go-ahead G19 on 2026-12-18; loop-back G28, G29 on 2026-12-23
+phase: done      # phase 1 (1.5.0): go-ahead G19 on 2026-12-18; loop-back G28 to G30 and release on 2026-12-23
 # phase values: grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (whole site: curriculum, question types, progress) + the teaching roadmap
 branch: feat/strands-roadmaps (code and documents; `docs/practice-strands` and `exp/roadmap-interactive` are merged into it)
-version: 1.4.0 → 1.5.0 (site phase 1)
+version: 1.4.0 → 1.5.0 (site phase 1), released 2026-12-23
 commits:
   - 38c77f0: documents only on branch `docs/practice-strands` - roadmap v1.2 (check.py passes on three charts), standing Spec bootstrap (43 features, 243 requirements, 22 charts parse)
   - 46b9eaf: interactive roadmap (G28, G29), 698 unit tests; 5801cf2: review fixes (23 findings, no P0)
   - be05d4a: merged into `feat/strands-roadmaps` with 31a26fd and 96d7e63; a888a5f: the dialog opens in its final layout; e9b0cfc: a mark stays on the line of its formula; 95addcb: a chart opened by its link stays in place on slow connections
   - 2bc3852: after Skip on the math keyboard the next question takes the keys (G30); CI green, 298 browser tests
+  - 62c3e99: release commit on `main`; CI green, production deployment fccff777
 ---
 
 # Practice strands: limits, derivatives, integrals, abstract functions, and the first-move roadmap
@@ -412,44 +413,59 @@ Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktre
   Result: commit 2bc3852. The new test failed before the change in Firefox and WebKit (question 1) and passes after it in three browsers. On the preview, with real taps in the Safari engine and in Chromium: 6 of 6 questions take the keys after Skip (before: 3 of 6 in the Safari engine). CI run 51238208421 on 2bc3852: success, 298 browser tests passed, 65 skipped. Preview: deployment c31cd408.
 - [x] **T18** (S1 to S6) merge `exp/roadmap-interactive`, `docs/practice-strands` (31a26fd) and `fix/keyboard-first-key` (96d7e63) into `feat/strands-roadmaps`; push; the CI run must pass; new preview deployment. `main` and production stay as they are. *Verify:* `gh run view`; the preview checked in WebKit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane code; after T17
   State 2026-12-23: merged and pushed (be05d4a, then a888a5f, e9b0cfc, 95addcb). The CI run of be05d4a passed the 320 px test that had failed in every earlier run, and failed three new tests: the dialog on a small phone (fixed in a888a5f: a real defect, 12 of 12 times in the production build) and a chart opened by its link in WebKit at two sizes (fixed in 95addcb: a real defect on slow connections, 6 of 30 cases with delayed files, 0 of 90 after the fix). Preview: deployment 4b2446cd. CI run 51233481464 on 95addcb: success, 295 browser tests passed, 65 skipped (Chromium-only), 698 unit tests and the math check passed: the first green run of this branch.
-- [ ] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
-- [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; BEFORE T8, on a preview build (corrected 2026-12-18: AGENTS.md puts the iPhone check before the release). Preview: https://preview-1-5-0.ap-calculus-practice.pages.dev (commit a3ecf1b; redeployed from 1c767fc on 2026-12-20 for G27); the check list is in the Opus lead's report of 2026-12-18 Updated 2026-12-23: the preview has commit 2bc3852 (deployment c31cd408, same address) with the interactive roadmap; the steps are: (1) the route icon beside Integrals on the first screen; answer three questions; choose a far box; Play, then Pause; (2) turn the phone on its side and back; (3) in practice, with the math keyboard open, the route icon at the right of the title: the dialog, one example to the end, close it, type an answer; (4) the site logo, then Continue practicing: the same question; (5) Skip on the keyboard bar, then a number key: the number must arrive (see the open point on Skip in the Acceptance part). Do not sign in on the preview: it uses the production database.
+- [x] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
+  Result: 2026-12-23. What's new dated (62c3e99); CI run 51302869520 on it: success, 298 browser tests passed, 65 skipped. The account and teacher tests, which CI does not run: 42 of 42 on a local D1. `main` fast-forwarded from 7b971bf to 62c3e99 and pushed; production deployment fccff777, bundle `main-DTQmMikX.js`. Live checks in WebKit (iPhone 13 profile) and Chromium: footer v1.5.0, four topics, the three charts by their links with the first box in view and no formula error, the dialog, the logo and Continue practicing, Skip and typing (4 of 4), `/help` with the new section and without the old wording, the notes of 1.5.0 once for a learner who comes back with the question kept, `/teacher` 200.
+- [x] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; BEFORE T8, on a preview build (corrected 2026-12-18: AGENTS.md puts the iPhone check before the release). Preview: https://preview-1-5-0.ap-calculus-practice.pages.dev (commit a3ecf1b; redeployed from 1c767fc on 2026-12-20 for G27); the check list is in the Opus lead's report of 2026-12-18 Updated 2026-12-23: the preview has commit 2bc3852 (deployment c31cd408, same address) with the interactive roadmap; the steps are: (1) the route icon beside Integrals on the first screen; answer three questions; choose a far box; Play, then Pause; (2) turn the phone on its side and back; (3) in practice, with the math keyboard open, the route icon at the right of the title: the dialog, one example to the end, close it, type an answer; (4) the site logo, then Continue practicing: the same question; (5) Skip on the keyboard bar, then a number key: the number must arrive (see the open point on Skip in the Acceptance part). Do not sign in on the preview: it uses the production database.
+  Result: the lead asked the owner to answer "可以发布" when all eight steps on the iPhone were right; the owner answered "可以发布" on 2026-12-23. No report for each step.
 
 Project obligations for phase 1:
-- [ ] **P1** Merge S1 to S7 into the standing Spec at acceptance: applies
-- [ ] **P2** "Current conclusions" of `docs/research/practice-strands-site.md` and `first-move-charts.md`: applies
-- [ ] **P3** README and `help.html` sync (C1): applies - T6
-- [ ] **P4** Version bump and What's new (C2): applies - T6
-- [ ] **P5** DESIGN.md and the design review (C3): applies, full review - T7
-- [ ] **P6** Deploy and live `/help` check (C6): applies - T8
-- [ ] **P7** iPhone check (C4): applies (a dialog over the keyboard; the chart at phone width) - T9
+- [x] **P1** Merge S1 to S7 into the standing Spec at acceptance: applies
+  Result: `docs/spec.md`: F12.1 and F12.7 changed, F12.13 to F12.15 new, F21.1 changed, F23.9 new, F44 new (13 requirements), "Not doing" lines of F12 and F44; `Last merged` was unchanged since the check.
+- [x] **P2** "Current conclusions" of `docs/research/practice-strands-site.md` and `first-move-charts.md`: applies
+  Result: both documents, "Current conclusions (2026-12-23)".
+- [x] **P3** README and `help.html` sync (C1): applies - T6
+- [x] **P4** Version bump and What's new (C2): applies - T6
+- [x] **P5** DESIGN.md and the design review (C3): applies, full review - T7
+- [x] **P6** Deploy and live `/help` check (C6): applies - T8
+  Result: see T8.
+- [x] **P7** iPhone check (C4): applies (a dialog over the keyboard; the chart at phone width) - T9
+  Result: see T9.
 
 Project obligations of the documents-only part (done above): standing Spec bootstrap and merge; README and
 none applied: no file that a user sees changed.
 
 ## Acceptance
 
-Site phase 1, state on 2026-12-23 (not released; the walk is not closed):
+Site phase 1, released on 2026-12-23 (1.5.0, commit 62c3e99). Every item passes:
 
 | Spec | To Do | Evidence | Result |
 |---|---|---|---|
-| S1 | T4, T11 | `tests/strands.spec.ts` "the welcome card lists four strands…"; `evidence/t7-welcome-390-light.png` | pass in Chromium, Firefox and WebKit |
-| S2 | T3, T7, T13, T15, T17 | `tests/roadmap.spec.ts` (19 tests: structure, three examples to their end, wrong answers, choosing a box, keyboard, Play, motion, anchors, 390 and 320 px); 127 steps at seven window sizes without a covered box or sideways scroll; `rg -n mermaid package.json src` finds nothing | pass in Chromium, Firefox and WebKit, on the dev server and on the production build; iPhone check open (T9) |
-| S3 | T4, T10, T11, T14, T15 | `tests/strands.spec.ts` (6 tests: the dialog is not a hint; on a small phone the first box is in view; the button at 390 px with the keyboard open; one row at 320 px, also in a wide font); `evidence/g20-*.png` | pass in Chromium, Firefox and WebKit; iPhone check open (T9) |
+| S1 | T4, T11, T12 | `tests/strands.spec.ts` "the welcome card lists four strands…", "the site logo opens the topics…"; live | pass in Chromium, Firefox and WebKit |
+| S2 | T3, T7, T13, T15, T17 | `tests/roadmap.spec.ts` (19 tests: structure, three examples to their end, wrong answers, choosing a box, keyboard, Play, motion, anchors, 390 and 320 px); 127 steps at seven window sizes without a covered box or sideways scroll; `rg -n mermaid package.json src` finds nothing | pass in Chromium, Firefox and WebKit, on the dev server and on the production build; iPhone check by the owner (T9) |
+| S3 | T4, T10, T11, T14, T15 | `tests/strands.spec.ts` (6 tests: the dialog is not a hint; on a small phone the first box is in view; the button at 390 px with the keyboard open; one row at 320 px, also in a wide font); `evidence/g20-*.png` | pass in Chromium, Firefox and WebKit; iPhone check by the owner (T9) |
 | S4 | T2, T3, T13, T17 | `tests/roadmap-data.test.ts`, `tests/roadmap-walks.test.ts` (path and numeric value of every line of the 14 examples) | pass |
-| S5 | T6 | `tests/version-sync.test.ts` passes; documents written | not accepted yet: the live `/help` check needs the deploy (T8) |
+| S5 | T6, T16, T8 | `tests/version-sync.test.ts`; live `/help` has the new section, the live notes show 1.5.0 | pass |
 | S6 | T7, T11, T16, T17 | `reviews/release-review.md`, `reviews/release-review-2.md`: no P0, no P1 open; `npm run design:capture` 57 captures of 2026-12-23 from the production build, changed states viewed | pass |
-| S7 | T4 | no change under `src/progress.ts`, `src/storage.ts`, `src/sync.ts`, `src/compact-progress.ts`, `src/teacher*.ts` (`git diff --stat 7b971bf..3851c87 -- src`) | pass |
+| S7 | T4 | `git diff --stat 7b971bf..62c3e99` over `src/progress.ts`, `src/storage.ts`, `src/sync.ts`, `src/compact-progress.ts`, `src/teacher*.ts`, `functions`, `migrations` is empty | pass |
+| S8 | T19 | `tests/app.spec.ts` "after Skip on the phone keyboard the keys go into the new question" in three browsers; live 4 of 4 | pass; iPhone check by the owner (T9) |
 
 
-Standing Spec merged: bootstrap recorded: B1 to B4, J1 (2026-12-18; `docs/spec.md` F1 to F43, C1 to C8).
-GRSTA findings: none yet.
-Open point, found 2026-12-23 while checking the preview, not from this task (1.4.0 has it): in the Safari
+Standing Spec merged: bootstrap B1 to B4, J1 (2026-12-18; `docs/spec.md` F1 to F43, C1 to C8); site phase 1,
+S1 to S8 (2026-12-23; F12, F21, F23, F44).
+GRSTA findings: none.
+Closed point, found 2026-12-23 while checking the preview, not from this task (1.4.0 has it): in the Safari
 engine (Playwright WebKit, iPhone 13 profile), after Skip on the bar of the math keyboard every second question
 starts without focus in the answer field, and every key is lost until the student taps the field. Trace:
 `next()` in `src/main.ts` moves the focus to `#next` before it replaces the field, but `updateControls()` has
 already disabled that button (`busy`), so the focus does not move, and MathLive then refuses the focus of the
 next field. Chromium is not affected; Firefox is. A real iPhone is not checked (T9, step 5). The owner took the fix
 into 1.5.0 (G30, S8, T19).
-Open / deferred / owner checks: every flow of the standing Spec is `draft`; the drift list in
-`docs/research/docs-and-code-drift.md` is not acted on; nothing is committed (the owner has not asked).
+Open or deferred, none blocks the task:
+- No screen reader was tried on the roadmap.
+- The flows of F1 to F43 are `draft`; the drift list in `docs/research/docs-and-code-drift.md` is not acted on.
+- Preview deployments use the production D1 database: a database of their own is due before the first preview of
+  the integrals phase.
+- Nothing checks the CI result before a deployment except the person who deploys (the owner has not answered G4 of
+  `origin/systemic-review`).
+- `npm run test:math` cannot run on this Mac: `.venv` points to a Python that is no longer installed. CI runs it.
+- `exp/astra-roadmap` (X1) is not used.
