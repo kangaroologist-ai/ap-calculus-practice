@@ -4,11 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { skillsOf } from '../src/catalog';
 import { GENERATOR_VERSION, generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
-import type { Question } from '../src/types';
-
-const SKILLS = skillsOf('derivatives');
+import type { Question, Skill } from '../src/types';
 
 const SEEDS_PER_TEMPLATE = 100;
+const INTEGRAL_SEEDS_PER_TEMPLATE = 20;
 
 interface CorpusQuestion extends Question {
   corpus: {
@@ -17,9 +16,7 @@ interface CorpusQuestion extends Question {
   };
 }
 
-interface MathCorpus {
-  schemaVersion: 1;
-  generatorVersion: string;
+interface CorpusPart {
   seedsPerTemplate: number;
   skillCount: number;
   questionCount: number;
@@ -28,6 +25,14 @@ interface MathCorpus {
   // validate corpus size without hardcoding "2 templates per skill".
   templateCounts: Record<string, number>;
   questions: CorpusQuestion[];
+}
+
+// The top level is the Derivatives part; `integrals` has the same shape and its
+// own counts.
+interface MathCorpus extends CorpusPart {
+  schemaVersion: 1;
+  generatorVersion: string;
+  integrals: CorpusPart;
 }
 
 function outputPath(): string {
@@ -40,17 +45,17 @@ function makeSeed(skillId: string, templateIndex: number, seedIndex: number): st
   return `${skillId}:template-${templateIndex}:seed-${String(seedIndex).padStart(3, '0')}`;
 }
 
-function generateCorpus(): MathCorpus {
+function generatePart(skills: Skill[], seedsPerTemplate: number): CorpusPart {
   const questions: CorpusQuestion[] = [];
   const counts: Record<string, number> = {};
   const templateCounts: Record<string, number> = {};
 
-  for (const skill of SKILLS) {
+  for (const skill of skills) {
     counts[skill.id] = 0;
     const templateCount = TEMPLATES[skill.id].length;
     templateCounts[skill.id] = templateCount;
     for (let templateIndex = 0; templateIndex < templateCount; templateIndex += 1) {
-      for (let seedIndex = 0; seedIndex < SEEDS_PER_TEMPLATE; seedIndex += 1) {
+      for (let seedIndex = 0; seedIndex < seedsPerTemplate; seedIndex += 1) {
         const seed = makeSeed(skill.id, templateIndex, seedIndex);
         const template = TEMPLATES[skill.id][templateIndex];
         const question = generateQuestion(skill.id, seed, {
@@ -76,22 +81,33 @@ function generateCorpus(): MathCorpus {
     }
   }
 
-  for (const skill of SKILLS) {
-    const expected = templateCounts[skill.id] * SEEDS_PER_TEMPLATE;
+  for (const skill of skills) {
+    const expected = templateCounts[skill.id] * seedsPerTemplate;
     if (counts[skill.id] !== expected) {
       throw new Error(`${skill.id} has ${counts[skill.id]} questions, expected ${expected}`);
     }
   }
 
   return {
-    schemaVersion: 1,
-    generatorVersion: GENERATOR_VERSION,
-    seedsPerTemplate: SEEDS_PER_TEMPLATE,
-    skillCount: SKILLS.length,
+    seedsPerTemplate,
+    skillCount: skills.length,
     questionCount: questions.length,
     counts,
     templateCounts,
     questions,
+  };
+}
+
+function generateCorpus(): MathCorpus {
+  return {
+    schemaVersion: 1,
+    generatorVersion: GENERATOR_VERSION,
+    ...generatePart(skillsOf('derivatives'), SEEDS_PER_TEMPLATE),
+    // A level that is not written yet has skills without templates.
+    integrals: generatePart(
+      skillsOf('integrals').filter((skill) => TEMPLATES[skill.id]?.length),
+      INTEGRAL_SEEDS_PER_TEMPLATE,
+    ),
   };
 }
 
@@ -107,6 +123,8 @@ console.log(
       generatorVersion: corpus.generatorVersion,
       skills: corpus.skillCount,
       questions: corpus.questionCount,
+      integralSkills: corpus.integrals.skillCount,
+      integralQuestions: corpus.integrals.questionCount,
     },
     null,
     2,

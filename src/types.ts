@@ -59,6 +59,9 @@ export type AnswerKind = "antiderivative" | "value" | "improper";
 export interface Question {
   // Absent means a derivative question.
   answerKind?: AnswerKind;
+  // The lower and upper limit of a "value" or "improper" question; "Infinity"
+  // and ["Negate", "Infinity"] stand for an infinite one.
+  limits?: [Expr, Expr];
   id: string;
   seed: string;
   generatorVersion: string;
