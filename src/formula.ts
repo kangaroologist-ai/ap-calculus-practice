@@ -10,13 +10,26 @@ export const esc = (s: unknown) =>
       ]!,
   );
 
+// An innermost pair of bars.
+const BARS = /\\left\|((?:(?!\\left\||\\right\|)[\s\S])*)\\right\|/;
+/** MathLive speaks |x| as "Vertical bar X Vertical bar"; name the absolute value instead. */
+function nameBars(latex: string): string {
+  const named = latex.replace(
+    BARS,
+    (_, inside: string) =>
+      `\\text{ the absolute value of }${inside}\\text{ end absolute value }`,
+  );
+  return named === latex ? latex : nameBars(named);
+}
+
 const CASES = /\\begin\{cases\}([\s\S]*?)\\end\{cases\}/;
 
 /**
- * Spoken text of a formula. MathLive drops a `cases` block from its spoken text, so each piece of
+ * Spoken text of a formula. Bars are named. MathLive drops a `cases` block from its spoken text, so each piece of
  * a piecewise function is spoken on its own: "piecewise: x squared when x < 2; ...; end piecewise".
  */
 export function speakable(latex: string, speak: (tex: string) => string = convertLatexToSpeakableText): string {
+  latex = nameBars(latex);
   const match = CASES.exec(latex);
   if (!match) return speak(latex);
   const pieces = match[1]

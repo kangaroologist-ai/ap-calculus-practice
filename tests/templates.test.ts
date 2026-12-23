@@ -9,6 +9,8 @@ describe('template registry keys', () => {
   it('covers every catalog skill with at least one template', () => {
     for (const skill of WRITTEN) expect(TEMPLATES[skill.id]?.length).toBeGreaterThan(0);
     for (const id of PENDING_SKILLS) expect(TEMPLATES[id], id).toBeUndefined();
+    const known = SKILLS.map((skill) => skill.id);
+    expect(Object.keys(TEMPLATES).filter((id) => !known.includes(id))).toEqual([]);
   });
 
   it('prefixes every template key with its own skill id, so keys never collide across skills', () => {

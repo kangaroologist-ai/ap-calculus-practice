@@ -1,4 +1,11 @@
-import type { Curve, Domain, Expr, QuestionMeta, Role } from "./types";
+import type {
+  AnswerKind,
+  Curve,
+  Domain,
+  Expr,
+  QuestionMeta,
+  Role,
+} from "./types";
 import {
   add as A,
   mul as M,
@@ -11,6 +18,7 @@ import {
   evaluator,
 } from "./math";
 import { dydx } from "./notation";
+import { INTEGRAL_TEMPLATES } from "./integral-templates";
 export type { QuestionMeta, Role };
 export interface Ctx {
   r: () => number;
@@ -52,6 +60,19 @@ export interface Built {
   // `source`/`e` (e.g. root.sqrt shows a radical but derives from its
   // rewritten x^(1/2) form). Defaults to `source[0]`.
   derivationBasis?: Expr;
+  // Integrals questions only. With an answer kind, finalize() uses no
+  // derivative default: source[0] is the integrand, and answers, intervals,
+  // steps and `hint` are all required.
+  answerKind?: AnswerKind;
+  // The lower and upper limit; "Infinity" and ["Negate", "Infinity"] can stand
+  // for an infinite one.
+  limits?: [Expr, Expr];
+  // Hint step 1, when the catalogue's rule of the skill does not fit the question.
+  rule?: string;
+  // Hint step 2: the parts of this question. Step 3 is `steps`.
+  hint?: { text: string; math: string };
+  // The skills that this question drew from the template's pools.
+  uses?: string[];
 }
 export interface Template {
   key: string;
@@ -1335,6 +1356,7 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
       build: (c) => polarBuilt(A(int(c, 1, 9), M(int(c, 1, 9), F("Cos", M(int(c, 2, 3), "theta")))), POLAR_INTERVALS),
     },
   ],
+  ...INTEGRAL_TEMPLATES,
 };
 
 for (const id of ["sin", "cos", "tan", "cot", "sec", "csc"] as const) {

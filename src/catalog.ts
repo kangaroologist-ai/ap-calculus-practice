@@ -216,13 +216,13 @@ export const SKILLS: Skill[] = [
     "int.exp",
     "Exponentials",
     1,
-    "The integral of eˣ is eˣ. For another base, divide by its natural logarithm.",
+    "The integral of eˣ is eˣ. The integral of aˣ is aˣ/ln a.",
   ),
   s(
     "int.log",
     "1/x",
     1,
-    "The integral of 1/x is ln|x|. The bars cover the negative values of x.",
+    "The integral of 1/x is ln|x|. The bars are needed because x can be negative.",
   ),
   s(
     "int.trig",

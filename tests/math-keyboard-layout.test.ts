@@ -5,6 +5,7 @@ import { altFor, KEYBOARD_COLUMNS, layoutsFor, MATH_KEYS } from '../src/math-key
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import type { Expr } from '../src/types';
+import { PENDING_SKILLS } from './helpers/pending-skills';
 
 const SKILLS = skillsOf('derivatives');
 
@@ -384,6 +385,10 @@ const ANSWER_HEAD_TO_KEY_ID: Record<string, string> = {
   Cot: 'cot',
   Ln: 'ln',
   Rational: 'fraction',
+  // Second symbols of their keys.
+  Abs: 'open',
+  Arcsin: 'sin',
+  Arctan: 'tan',
 };
 
 function fnKeyId(expr: Expr): string | undefined {
@@ -407,7 +412,8 @@ function collectAnswerHeads(expr: Expr, visit: (head: string, keyId: string | un
 
 it('can enter every answer operator head using a primary or alternate key', () => {
   const seedsPerTemplate = 10;
-  for (const skill of SKILLS) {
+  const integrals = skillsOf('integrals').filter(({ id }) => !PENDING_SKILLS.includes(id));
+  for (const skill of [...SKILLS, ...integrals]) {
     TEMPLATES[skill.id].forEach((template, templateIndex) => {
       for (let seedIndex = 0; seedIndex < seedsPerTemplate; seedIndex += 1) {
         const seed = `${skill.id}:template-${templateIndex}:seed-${String(seedIndex).padStart(3, '0')}`;

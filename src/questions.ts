@@ -9,6 +9,7 @@ import {
   type Built,
   type Template,
 } from "./templates";
+import { integralTex } from "./integral-templates";
 import { inferSkills } from "./skill-inference";
 export const GENERATOR_VERSION = "3.0.0";
 export interface QuestionOptions {
@@ -77,6 +78,7 @@ function finalize(
   seed: string,
   built: Built,
 ): Question {
+  if (built.answerKind) return finalizeIntegral(skill, template, v, seed, built);
   const variable: Domain["variable"] = built.variable ?? "x";
   // Source and answers can each be given independently (root.sqrt shows a
   // radical `e` but derives its answer from a rewritten fractional power), so
@@ -152,6 +154,77 @@ function finalize(
     hintMath,
     steps,
     signature: JSON.stringify([skill.id, template.key, source]),
+  };
+}
+// An Integrals question takes everything from its template: a missing part is an
+// error, because every default of finalize() is about derivatives.
+function finalizeIntegral(
+  skill: Skill,
+  template: Template,
+  v: number,
+  seed: string,
+  built: Built,
+): Question {
+  const { answerKind, answers, hint, intervals, limits, source, steps } = built;
+  const variable: Domain["variable"] = built.variable ?? "x";
+  if (
+    !answerKind ||
+    !source?.length ||
+    !answers?.length ||
+    !hint?.math ||
+    !steps?.length ||
+    !intervals?.length
+  )
+    throw Error(
+      `${template.key} needs an integrand, an answer, a hint formula, steps and intervals.`,
+    );
+  if ((answerKind === "antiderivative") === !!limits)
+    throw Error(`${template.key}: only a definite integral has limits.`);
+  const pooled = Object.values(template.pools ?? {}).flat();
+  const declared = new Set([...(template.requires ?? []), ...(built.uses ?? [])]);
+  for (const id of declared)
+    if (skillById(id).strand !== skill.strand)
+      throw Error(`${template.key} names a skill of another strand: ${id}.`);
+  if (built.uses?.some((id) => !pooled.includes(id)))
+    throw Error(`${template.key} uses a skill that is in none of its pools.`);
+  declared.delete(skill.id);
+  const requiredSkills = SKILLS.filter((s) => declared.has(s.id)).map(
+    (s) => s.id,
+  );
+  const indefinite = answerKind === "antiderivative";
+  return {
+    answerKind,
+    id: `${skill.id}:${v}:${seed}`,
+    seed,
+    generatorVersion: GENERATOR_VERSION,
+    template: v,
+    templateKey: template.key,
+    role: template.role,
+    meta: template.meta,
+    family: skill.id,
+    level: skill.level,
+    primarySkill: skill.id,
+    supportingSkills: requiredSkills,
+    requiredSkills,
+    title: indefinite ? "Integrate" : "Evaluate the integral",
+    prompt: integralTex(source[0], variable, limits),
+    source,
+    answers,
+    // The spoken name of the answer field; the screen shows only "=".
+    labels: [indefinite ? "Antiderivative" : "Value"],
+    domain: { variable, intervals, guards: built.guards ?? [] },
+    domainText: indefinite
+      ? "Use radians. Give the general antiderivative, with + C."
+      : "Use radians. Give the exact value.",
+    hints: [built.rule ?? skill.rule, hint.text],
+    hintMath: hint.math,
+    steps,
+    signature: JSON.stringify([
+      skill.id,
+      template.key,
+      source,
+      ...(limits ? [limits] : []),
+    ]),
   };
 }
 export function ruleFormula(id: string): string {

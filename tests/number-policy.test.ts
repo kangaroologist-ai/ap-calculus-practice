@@ -5,6 +5,7 @@ import { derivative, evaluator } from '../src/math';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES, type Template } from '../src/templates';
 import type { Expr, Question } from '../src/types';
+import { PENDING_SKILLS } from './helpers/pending-skills';
 
 const SKILLS = skillsOf('derivatives');
 
@@ -436,5 +437,53 @@ describe('number and natural-form policy', () => {
     expect(repeatedExponentFailure(repeated)).toMatch(/repeats an exponent/);
     expect(polynomialExponents(distinct)).toEqual([2, 1]);
     expect(repeatedExponentFailure(distinct)).toBeUndefined();
+  });
+});
+
+// Integrals (S3): coefficients 1 to 9; exponents 2 to 6, -1 to -4, or a fraction
+// with denominator 2 or 3; every whole number in the key below 100.
+describe('number policy of Integrals questions', () => {
+  function sourceFailure(node: Expr): string | undefined {
+    if (typeof node === 'number')
+      return Number.isInteger(node) && Math.abs(node) >= 1 && Math.abs(node) <= 9
+        ? undefined
+        : `number ${node}`;
+    if (!Array.isArray(node)) return undefined;
+    if (node[0] !== 'Power')
+      return (node.slice(1) as Expr[]).map(sourceFailure).find(Boolean);
+    const [, base, exponent] = node;
+    if (typeof base === 'number')
+      return BASE_VALUES.has(base) ? sourceFailure(exponent) : `base ${base}`;
+    const natural =
+      typeof exponent === 'number'
+        ? Number.isInteger(exponent) &&
+          ((exponent >= 2 && exponent <= 6) || (exponent >= -4 && exponent <= -1))
+        : Array.isArray(exponent) &&
+          exponent[0] === 'Divide' &&
+          (exponent[2] === 2 || exponent[2] === 3);
+    return natural ? sourceFailure(base) : `exponent ${JSON.stringify(exponent)}`;
+  }
+
+  it.each(
+    skillsOf('integrals')
+      .filter(({ id }) => !PENDING_SKILLS.includes(id))
+      .flatMap(({ id }) => TEMPLATES[id].map(({ key }) => [key, id])),
+  )('%s keeps natural numbers in the integrand and the key', (key, id) => {
+    for (let seed = 0; seed < 50; seed += 1) {
+      const question = generateQuestion(id, `number-policy:${key}:${seed}`, { key, ok: () => true });
+      expect(sourceFailure(question.source[0]), question.prompt).toBeUndefined();
+      const integers: number[] = [];
+      collectIntegers(question.answers[0], integers);
+      expect(Math.max(0, ...integers), question.steps.at(-1)!.math).toBeLessThan(100);
+      const numbers = JSON.stringify(question.answers[0]).match(/-?\d+(?:\.\d+)?/g) ?? [];
+      expect(numbers.every((value) => Number.isInteger(Number(value)))).toBe(true);
+    }
+  });
+
+  it('refuses an unnatural integrand', () => {
+    expect(sourceFailure(['Multiply', 12, 'x'])).toBe('number 12');
+    expect(sourceFailure(['Power', 'x', 7])).toBe('exponent 7');
+    expect(sourceFailure(['Power', 'x', ['Divide', 1, 4]])).toMatch(/exponent/);
+    expect(sourceFailure(['Multiply', 3, ['Power', 'x', ['Divide', 1, 2]]])).toBeUndefined();
   });
 });

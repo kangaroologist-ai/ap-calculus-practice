@@ -92,6 +92,18 @@ describe('natural display of products and negative terms', () => {
     expect(latex(neg(['Subtract', 'x', 1]))).toBe('-\\left(x-1\\right)');
   });
 
+  it('writes the logarithm of an absolute value without extra parentheses', () => {
+    const e = fn('Ln', fn('Abs', 'x'));
+    expect(latex(e)).toBe('\\ln\\left|x\\right|');
+    expect(parseAnswer(latex(e), ['x'])).toEqual(e);
+    expect(latex(mul(4, fn('Ln', fn('Abs', add(mul(5, 'x'), 1)))))).toBe(
+      '4\\ln\\left|5x+1\\right|',
+    );
+    expect(latex(fn('Ln', add(fn('Abs', 'x'), 1)))).toBe(
+      '\\ln\\left(\\left|x\\right|+1\\right)',
+    );
+  });
+
   it('reads absolute values, π and differences back as the same value', () => {
     const { calc } = evaluator(50);
     const expressions: Expr[] = [
@@ -171,7 +183,8 @@ describe('generated LaTeX round-trips through the grader parser', () => {
 describe('grading stays unchanged for canonical LaTeX', () => {
   it('grades the serialized answer of every generated question as correct', () => {
     const failures: string[] = [];
-    for (const q of questions()) {
+    // tests/integral-templates.test.ts grades the keys of the Integrals templates.
+    for (const q of questions().filter((question) => !question.answerKind)) {
       const verdict = grade(
         q,
         q.answers.map((answer) => latex(answer)),

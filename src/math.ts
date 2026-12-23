@@ -160,7 +160,8 @@ export function latex(e: Expr): string {
     case "Exp":
       return `e^{${latex(u)}}`;
     case "Ln":
-      return `\\ln${wrap(u)}`;
+      // The bars already group the argument: ln|u|, not ln(|u|).
+      return `\\ln${Array.isArray(u) && u[0] === "Abs" ? latex(u) : wrap(u)}`;
     case "Log":
       return `\\log${v === undefined ? "" : `_{${latex(v)}}`}${wrap(u)}`;
     case "Arcsin":
@@ -221,13 +222,27 @@ export function rationalExponent(e: Expr): [number, number] | undefined {
 export class NumericalUncertainty extends Error {}
 export class MathDomainError extends Error {}
 export type Values = Record<string, Decimal>;
+// Values of the slow functions (up to 1 ms each at 50 digits). Grading works out
+// the same ones many times: the key, the answer and each check share points.
+const known = new Map<string, Decimal>();
+function remember(key: string, work: () => Decimal): Decimal {
+  let value = known.get(key);
+  if (!value) {
+    if (known.size >= 4000) known.clear();
+    known.set(key, (value = work()));
+  }
+  return value;
+}
 export function evaluator(precision = 50) {
   const D = Decimal.clone({ precision });
+  const slow = (op: string, x: Decimal, work: () => Decimal) =>
+    remember(`${precision} ${op} ${x}`, work);
   const calc = (e: Expr, values: Values): Decimal => {
     if (typeof e === "number") return new D(e);
     if (typeof e === "string") {
-      if (e === "e" || e === "ExponentialE") return new D(1).exp();
-      if (e === "Pi") return D.acos(-1);
+      if (e === "e" || e === "ExponentialE")
+        return remember(`${precision} e`, () => new D(1).exp());
+      if (e === "Pi") return remember(`${precision} pi`, () => D.acos(-1));
       if (values[e] !== undefined) return new D(values[e]);
       throw Error("Unknown variable");
     }
@@ -285,10 +300,9 @@ export function evaluator(precision = 50) {
           rational &&
           rational[1] % 2 === 1
         ) {
-          r = u
-            .abs()
-            .pow(v)
-            .times(Math.abs(rational[0]) % 2 === 1 ? -1 : 1);
+          r = slow(`^${v}`, u.abs(), () => u.abs().pow(v)).times(
+            Math.abs(rational[0]) % 2 === 1 ? -1 : 1,
+          );
           break;
         }
         if (u.isNegative() && !v.isInteger()) {
@@ -299,7 +313,7 @@ export function evaluator(precision = 50) {
           cancellationBoundary(args[0]);
           throw new MathDomainError("Outside the real domain");
         }
-        r = u.pow(v);
+        r = v.isInteger() ? u.pow(v) : slow(`^${v}`, u, () => u.pow(v));
         break;
       }
       case "Sqrt":
@@ -310,7 +324,7 @@ export function evaluator(precision = 50) {
         r = u.sqrt();
         break;
       case "Exp":
-        r = u.exp();
+        r = slow("exp", u, () => u.exp());
         break;
       case "Ln":
         if (u.lte(0)) {
@@ -318,7 +332,7 @@ export function evaluator(precision = 50) {
           else negativeBoundary(u);
           throw new MathDomainError("Outside the real domain");
         }
-        r = u.ln();
+        r = slow("ln", u, () => u.ln());
         break;
       case "Log":
         if (u.lte(0)) {
@@ -353,14 +367,14 @@ export function evaluator(precision = 50) {
         break;
       case "Arcsin":
         if (u.abs().gt(1)) throw new MathDomainError("Outside the real domain");
-        r = u.asin();
+        r = slow("asin", u, () => u.asin());
         break;
       case "Arccos":
         if (u.abs().gt(1)) throw new MathDomainError("Outside the real domain");
-        r = u.acos();
+        r = slow("acos", u, () => u.acos());
         break;
       case "Arctan":
-        r = u.atan();
+        r = slow("atan", u, () => u.atan());
         break;
       case "Abs":
         r = u.abs();

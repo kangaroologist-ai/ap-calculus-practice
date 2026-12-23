@@ -387,6 +387,23 @@ const slope =
       }
     };
     const center = at(x);
+    // At a random point one small step is enough: both sides give one slope. At
+    // 0, ±1/2, ±1 and ±2 a power such as x^(5/3) is steep but symmetric, so equal
+    // slopes prove nothing there.
+    const step = new D("1e-16");
+    const random = !x.times(2).isInteger();
+    const before = random ? near(x.minus(step)) : undefined;
+    const after = before && near(x.plus(step));
+    if (before && after) {
+      const left = center.minus(before).div(step);
+      const right = after.minus(center).div(step);
+      const tolerance = new D("1e-14").plus(right.abs().times("1e-12"));
+      if (
+        left.minus(right).abs().lte(tolerance) &&
+        center.abs().times(new D(10).pow(-D.precision)).div(step).lte(tolerance)
+      )
+        return left.plus(right).div(2);
+    }
     let previous: { estimate: Values[string]; side: number } | undefined;
     let h = new D("1e-12");
     for (let i = 0; i < 28; i++, h = h.div(10)) {
