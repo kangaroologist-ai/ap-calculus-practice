@@ -8,7 +8,7 @@ import type { Config } from '../src/types';
 
 type StoreKey =
   | 'current' | 'backup' | 'pre-migration' | 'account'
-  | 'latest' | 'latest-backup' | 'latest-account' | 'older-page';
+  | 'latest' | 'latest-backup' | 'latest-account' | 'older-page' | 'signed-out';
 
 const fakeIdb = vi.hoisted(() => {
   const records = new Map<StoreKey, unknown>();
@@ -341,6 +341,109 @@ describe('serialized local persistence and backup replacement', () => {
       expect(own('latest-backup')).toEqual(state);
     });
 
+    it('gives its practice to the backup when the unused page starts over', async () => {
+      const old = format3();
+      const { state } = validateLocalState(old);
+      await storage.commitMigration(old, state, true);
+      const later = practisedOnOldPage(2_000);
+      fakeIdb.records.set('current', later);
+      await storage.saveState(state);
+      await storage.resetState(appState(freshProgress(config, NOW)));
+      expect(own('latest-backup')).toEqual(later);
+      expect((await storage.restoreBackup()).progress.sequence).toBe(later.progress.sequence);
+    });
+
+    it('gives its practice to the backup when an empty page imports a copy as its first change', async () => {
+      const later = practisedOnOldPage(2_000);
+      fakeIdb.records.set('current', later);
+      await storage.saveState(appState(freshProgress(config, NOW)));
+      await storage.replaceState(snapshot({ ...freshProgress(config, NOW), sequence: 3 }), 'first-import');
+      expect(own('latest-backup')).toEqual(later);
+    });
+
+    it('keeps the backup that an import on the old page made', async () => {
+      const old = format3();
+      await storage.commitMigration(old, validateLocalState(old).state, true);
+      const replaced = practisedOnOldPage(2_000);
+      fakeIdb.records.set('backup', replaced);
+      fakeIdb.records.set('current', practisedOnOldPage(-9_000, { lastImportedId: 'imported-there' }));
+      await storage.loadState();
+      expect(own('latest-backup')).toEqual(replaced);
+    });
+
+    it('goes on with an older state that was restored there, but not with one that another old tab still had', async () => {
+      const old = format3();
+      const { state } = validateLocalState(old);
+      await storage.commitMigration(old, state, true);
+      const stale = practisedOnOldPage(-9_000);
+      fakeIdb.records.set('current', stale);
+      expect(await storage.loadState()).toEqual(state);
+      expect(own('latest-backup')).toEqual(stale);
+
+      fakeIdb.records.clear();
+      await storage.commitMigration(old, state, true);
+      fakeIdb.records.set('backup', old);
+      fakeIdb.records.set('current', stale);
+      expect(await storage.loadState()).toEqual(stale);
+    });
+
+    it('goes on again after both pages came to the same state, as after a download', async () => {
+      const old = format3();
+      const { state } = validateLocalState(old);
+      await storage.commitMigration(old, state, true);
+      const online = practisedOnOldPage(2_000);
+      fakeIdb.records.set('current', online);
+      await storage.replaceState(snapshot(validateLocalState(online).state.progress), 'online-7', false);
+      const later = practisedOnOldPage(4_000);
+      fakeIdb.records.set('current', later);
+      expect(await storage.loadState()).toEqual(later);
+    });
+
+    it('does not undo a new start with a state that was dealt with', async () => {
+      await storage.saveState(appState(freshProgress(config, NOW)));
+      const practised = practisedOnOldPage(0);
+      const here = appState({ ...freshProgress(config, NOW + 1), sequence: 2 });
+      fakeIdb.records.set('current', practised);
+      await storage.saveState(here);
+      const fresh = appState(freshProgress(config, NOW + 2));
+      await storage.resetState(fresh);
+      fakeIdb.records.set('current', practised);
+      expect(await storage.loadState()).toEqual(fresh);
+      expect(own('latest-backup')).toEqual(here);
+    });
+
+    it('does not bring a student back who signed out here', async () => {
+      await upgradeAndPractise();
+      await storage.saveAccount(account(1));
+      await storage.clearDevice();
+      // The old page still holds the student, and saves on its own.
+      const theirs = practisedOnOldPage(2_000);
+      fakeIdb.records.set('current', theirs);
+      fakeIdb.records.set('account', account(theirs.progress.updatedAt));
+      expect(await storage.loadState()).toBeUndefined();
+      expect(await storage.loadAccount()).toBeUndefined();
+
+      const next = appState({ ...freshProgress(config, NOW), sequence: 1 });
+      await storage.saveState(next);
+      await storage.saveAccount(account(NOW, 'TESTB7QM4ZX9B2'));
+      fakeIdb.records.set('current', practisedOnOldPage(3_000));
+      fakeIdb.records.delete('account');
+      expect(await storage.loadState()).toEqual(next);
+      expect(own('latest-backup')).toBeUndefined();
+      expect((await storage.loadAccount())?.code).toBe('TESTB7QM4ZX9B2');
+    });
+
+    it('takes its practice out of the backup when another student signs in here', async () => {
+      const state = await upgradeAndPractise();
+      const later = practisedOnOldPage(2_000);
+      fakeIdb.records.set('current', later);
+      fakeIdb.records.set('account', account(later.progress.updatedAt));
+      await storage.saveState(state);
+      expect(own('latest-backup')).toEqual(later);
+      await storage.saveAccount(account(1, 'TESTB7QM4ZX9B2'));
+      expect(own('latest-backup')).toBeUndefined();
+    });
+
     it("does not offer another student's practice as the backup", async () => {
       await upgradeAndPractise();
       await storage.saveAccount(account(1));
@@ -371,6 +474,26 @@ describe('serialized local persistence and backup replacement', () => {
       fakeIdb.records.set('current', practisedOnOldPage(0));
       expect(await storage.loadState()).toEqual(state);
     });
+  });
+
+  it('keeps the backup of this page when it is the older one', async () => {
+    const state = appState(freshProgress(config, NOW));
+    const later = appState({ ...freshProgress(config, NOW), skillCount: state.progress.skillCount + 1 });
+    await storage.saveState(state);
+    await storage.commitMigration(state, later, false);
+    const practised = appState({ ...freshProgress(config, NOW + 5), sequence: 5 });
+    await storage.saveState(practised);
+    await storage.resetState(appState(freshProgress(config, NOW + 6)));
+    expect(fakeIdb.records.get('latest-backup')).toEqual(practised);
+    expect(fakeIdb.records.get('latest')).toEqual(later);
+  });
+
+  it('has record names that belong to format 4 with 48 skills', () => {
+    // An open page of this version writes "latest", "latest-backup", "latest-account", "older-page" and
+    // "signed-out". A version with a new format or more skills needs new names for them, and has to take the
+    // old ones over at its first start, as newestState() does with the names of 1.5.0 (S22).
+    const { formatVersion, skillCount } = freshProgress(config, NOW);
+    expect({ formatVersion, skillCount }).toEqual({ formatVersion: 4, skillCount: 48 });
   });
 
   it('does not write over the progress of a later page that has more skills', async () => {
@@ -560,7 +683,8 @@ describe('account record and sign-out clearing', () => {
 
     await storage.clearDevice();
 
-    expect(fakeIdb.records.size).toBe(0);
+    // The mark says that an older page can still hold the student (S22).
+    expect([...fakeIdb.records.keys()]).toEqual(['signed-out']);
     expect(await storage.loadState()).toBeUndefined();
     expect(await storage.loadAccount()).toBeUndefined();
   });

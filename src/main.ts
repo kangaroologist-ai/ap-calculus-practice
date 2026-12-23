@@ -34,6 +34,7 @@ import {
   commitMigration,
   requestPersistentStorage,
   loadAccount,
+  SignedOutElsewhereError,
   saveAccount,
   saveBackup,
   clearDevice,
@@ -387,12 +388,14 @@ async function persist() {
   try {
     await saveState(state);
     sync?.localSaved();
-  } catch {
+  } catch (error) {
     temporary = true;
     showError(
-      Error(
-        "Storage is unavailable. You can keep practicing, but export your progress before leaving.",
-      ),
+      error instanceof SignedOutElsewhereError
+        ? error
+        : Error(
+            "Storage is unavailable. You can keep practicing, but export your progress before leaving.",
+          ),
     );
   }
 }
