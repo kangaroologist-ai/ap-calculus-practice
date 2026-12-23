@@ -1,0 +1,4 @@
+# type check, unit tests, production build (no check binds a port)
+npx tsc --noEmit
+npx vitest run
+npx vite build
