@@ -207,6 +207,20 @@ function focusAnswer(keepKeyboard = false, retry = false) {
   if (keepKeyboard) window.mathVirtualKeyboard.show();
   requestAnimationFrame(keepAnswerVisible);
 }
+/**
+ * Takes the focus out of the answer field before the field is replaced. MathLive clears its record of
+ * the focused field only when real focus moves to another element (its own blur() does not), and
+ * focusing the next field fails if the recorded one is gone: in Safari and Firefox every key is then
+ * lost. Skip on the math keyboard and the site logo leave the answer focused. The buttons cannot take
+ * the focus here (they are disabled while the page is busy), so the practice card does.
+ */
+function leaveAnswer() {
+  if (!activeMathfield?.hasFocus()) return;
+  const card = document.querySelector<HTMLElement>(".practice-card");
+  if (!card) return;
+  card.tabIndex = -1;
+  card.focus({ preventScroll: true });
+}
 const AUTO_NEXT_MS = 1500;
 function startAutoNext() {
   cancelAutoNext();
@@ -667,6 +681,7 @@ function updateControls() {
 /** Shows the first screen and keeps the session (G27). */
 function openTopics() {
   if (busy || replacing) return;
+  leaveAnswer();
   window.mathVirtualKeyboard.hide();
   showTopics = true;
   render();
@@ -807,11 +822,7 @@ async function next() {
     finishQuestion(state, true);
     if (!state.session!.finished) setNext();
     await persist();
-    // MathLive clears its focused-field record only when real focus moves to another element
-    // (its own blur() does not), and focusing the next field fails if the recorded one is gone.
-    // In-keyboard Skip leaves the answer focused, so move focus to Next before replacing it.
-    if (activeMathfield?.hasFocus())
-      document.getElementById("next")?.focus({ preventScroll: true });
+    leaveAnswer();
     render();
     document
       .querySelector(".practice-card")

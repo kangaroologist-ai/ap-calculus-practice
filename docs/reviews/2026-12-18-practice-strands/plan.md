@@ -159,6 +159,7 @@ Size class: large - four strands, new question and answer types, a progress form
 | G27 | Found by the owner on the preview (T9): after a few questions there is no way back to the first screen; reload does not help and there is no back control. Cause: the first screen shows only when no practice session exists (`src/main.ts:403`; the same in 1.4.0 at `src/main.ts:414` of 7b971bf), and a session ends only at "All caught up". Fix it in 1.5.0? Where is the way back? | Fix in 1.5.0 / release 1.5.0 and fix in 1.5.1; the site logo / a back icon on the practice card / both | "放进 1.5.0 修"; "左上角标志" | 2026-12-20 |
 | G28 | (owner's own request, after looking at the roadmap again) | - | "roadmap感觉有点难懂，感觉可以配一些代数式？点一下还能看个例子啥的？多一些交互和动态。参考一个skill里的交互和解释推导，不用太照着来。" - reference: the owner's `lecture-notes` skill (step-by-step derivations in which parts of the same name fly to their new place; guess before you see). Lead: a prototype first, on the branch `exp/roadmap-interactive` (T13); the Spec change of S2 and S4 follows the owner's answer | 2026-12-23 |
 | G29 | Which version gets the new roadmap (prototype of T13, tried as a private page)? | Into 1.5.0: tests, documents, reviews and the CI fix first, then the preview for the iPhone check / 1.5.0 with the old chart, the new one as 1.5.1 / change the prototype first | "放进 1.5.0" - replaces G26; the experiment X1 (`exp/astra-roadmap`) is not used | 2026-12-23 |
+| G30 | Found while checking the preview, in 1.4.0 too: in the Safari engine, after Skip on the math keyboard, every second question starts without focus and all keys are lost. Fix it in 1.5.0? | Into 1.5.0 (fix, test, CI and preview again, then one iPhone check for everything) / not now, recorded for later | "放进 1.5.0" | 2026-12-23 |
 
 Standing Spec check for G28 and G29 (`docs/spec.md`, `Last merged: 2026-12-18 2026-12-18-practice-strands
 (bootstrap)`): touched items F12 (dialog, by S3), F21, F23.2 (reduced motion), F23.3 (dialogs), F23.7.
@@ -307,6 +308,12 @@ Grill round and its own change list in this document.
   (a new page and a new component) with no P0 or P1 finding open. *Accept:* the review report in
   `reviews/`; `npm run design:capture` covers the welcome card, the roadmap page and the dialog.
   *From:* C3
+- **S8 → F12 (change of F12.7)** (added 2026-12-23 by G30) Skip (shown as "Next question →" once the worked
+  solution is shown) finishes the question as skipped and loads the next. Next keeps the phone keyboard
+  open. After Skip on the bar of the math keyboard, and after the site logo and Continue practicing, the
+  answer field of the question has the focus and takes the next key, in Chromium, Firefox and Safari.
+  *Accept:* `tests/app.spec.ts` "after Skip on the phone keyboard the keys go into the new question" in all
+  three browsers; step 5 of T9. *From:* G30
 - **S7 (out of scope, recorded for the standing Spec's "Not doing" lists)** Phase 1 adds no item type
   and changes nothing in progress, the progress code, online save, the teacher page or the teacher
   configuration. The "first move" choice item is dropped: items in every strand are typed-answer
@@ -400,6 +407,7 @@ Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktre
   Result: commit 46b9eaf. README (two paragraphs of the roadmap page rewritten), `help.html` (three ways to use a roadmap), What's new 1.5.0 (two items), the page intro, DESIGN.md 3.1, 5.5b and 7. "Until you reach the formula" is gone from all of them. The date of the What's new entry is set in T8.
 - [x] **T17** (S2 to S6) code review and full design review (a new component and two new tokens). *Verify:* the lead checks each finding before acting; no P0 or P1 left. *Owner:* `reviewer` agent (Sonnet, high) for the code, `design-reviewer` agent for the design; grading by the lead. *Prompt:* prompts/T17-code.md, reviews/context-2.md. *Par:* lane review; after T15, T16
   Result: 8 code findings and 15 design findings, no P0, 6 given as P1; all fixed (`reviews/release-review-2.md`), 7 tests added or widened. No P0 or P1 open.
+- [ ] **T19** (S8, S5) `src/main.ts` (`leaveAnswer()`, used by `next()` and `openTopics()`), `src/whats-new.ts`, `tests/app.spec.ts`: the focus leaves the answer field before it is replaced. *Verify:* the new test fails before the change (Firefox, WebKit) and passes after it in three browsers; the tests of the keyboard, Skip and Next; CI; a new preview. *Owner:* lead (session model) - a small fix. *Prompt:* n/a. *Par:* lane code; after G30
 - [x] **T18** (S1 to S6) merge `exp/roadmap-interactive`, `docs/practice-strands` (31a26fd) and `fix/keyboard-first-key` (96d7e63) into `feat/strands-roadmaps`; push; the CI run must pass; new preview deployment. `main` and production stay as they are. *Verify:* `gh run view`; the preview checked in WebKit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane code; after T17
   State 2026-12-23: merged and pushed (be05d4a, then a888a5f, e9b0cfc, 95addcb). The CI run of be05d4a passed the 320 px test that had failed in every earlier run, and failed three new tests: the dialog on a small phone (fixed in a888a5f: a real defect, 12 of 12 times in the production build) and a chart opened by its link in WebKit at two sizes (fixed in 95addcb: a real defect on slow connections, 6 of 30 cases with delayed files, 0 of 90 after the fix). Preview: deployment 4b2446cd. CI run 51233481464 on 95addcb: success, 295 browser tests passed, 65 skipped (Chromium-only), 698 unit tests and the math check passed: the first green run of this branch.
 - [ ] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
@@ -439,6 +447,7 @@ engine (Playwright WebKit, iPhone 13 profile), after Skip on the bar of the math
 starts without focus in the answer field, and every key is lost until the student taps the field. Trace:
 `next()` in `src/main.ts` moves the focus to `#next` before it replaces the field, but `updateControls()` has
 already disabled that button (`busy`), so the focus does not move, and MathLive then refuses the focus of the
-next field. Chromium is not affected. A real iPhone is not checked (T9, step 5). Not fixed: the owner decides.
+next field. Chromium is not affected; Firefox is. A real iPhone is not checked (T9, step 5). The owner took the fix
+into 1.5.0 (G30, S8, T19).
 Open / deferred / owner checks: every flow of the standing Spec is `draft`; the drift list in
 `docs/research/docs-and-code-drift.md` is not acted on; nothing is committed (the owner has not asked).

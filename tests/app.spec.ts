@@ -1205,6 +1205,43 @@ test('phone keyboard shows in-field verdicts and clears them when the answer cha
   }
 });
 
+test('after Skip on the phone keyboard the keys go into the new question', async ({ browser }) => {
+  // In every browser: Safari refuses the focus of a new answer field when the old one was removed
+  // while it had the focus, and then every key is lost.
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    const pageErrors: Error[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error));
+    await openApp(page, configFor({ initialUnlockedLevel: 2, sessionLength: 12 }));
+    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    const field = page.locator('math-field').first();
+    await field.focus();
+    // On a touch screen the keyboard opens with the focus.
+    await page.evaluate(() => window.mathVirtualKeyboard.show());
+    await expect.poll(() => page.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(true);
+    const signature = async () => (await readStoredState(page)).session?.current?.question.signature;
+    for (let question = 1; question <= 4; question += 1) {
+      const before = await signature();
+      await page.locator('.MLK__layer.is-visible .kb-tool[data-act="skip"]:visible').tap();
+      await expect.poll(signature).not.toBe(before);
+      await expect(field, `question ${question}`).toBeFocused();
+      await expect.poll(() => page.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(true);
+      // MathLive connects a focused field to its keyboard after 60 ms (see openMathKeyboard).
+      await page.waitForTimeout(120);
+      await pressMathKey(page, '7');
+      await expect(field, `question ${question}`).toHaveJSProperty('value', '7');
+    }
+    // The same when the student goes to the topics and comes back.
+    await page.getByRole('link', { name: 'AP Calculus Practice: all topics' }).click();
+    await page.getByRole('button', { name: /Continue practicing/ }).click();
+    await expect(field).toBeFocused();
+    expect(pageErrors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 test('phone keyboard tab-row controls preserve focus and skip to another question', async ({ browser, browserName }) => {
   test.skip(browserName !== 'chromium', 'Mobile keyboard controls are verified once in Chromium.');
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });

@@ -16,6 +16,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       "New <strong>Roadmaps</strong> page: one loop each for limits, derivatives and integrals. Pick an example, answer yes or no at each box, and watch the expression go round until you reach the answer.",
       "Select any box in a roadmap to see an example use it, or press Play to watch a whole example.",
       "While you practice, <strong>Roadmap</strong> at the right of the question title opens the derivatives roadmap. It is not a hint.",
+      "Fixed: after you select Skip on the math keyboard, the next question takes your typing right away.",
     ],
   },
   {
