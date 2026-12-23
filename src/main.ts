@@ -550,6 +550,7 @@ function mountInputs() {
   window.mathVirtualKeyboard.layouts = layoutsFor(
     vars,
     c.question.domain.functions ?? [],
+    c.question.answerKind,
   ) as import("mathlive").VirtualKeyboardLayout[];
   renderAnswerVerdict();
   on("keyboard", () => {

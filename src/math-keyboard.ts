@@ -1,4 +1,5 @@
 import type { VirtualKeyboardKeycap } from 'mathlive';
+import type { AnswerKind } from './types';
 
 type Command = VirtualKeyboardKeycap['command'];
 const typed = (text: string): Command => ['typedText', text, { focus: true, feedback: true, simulateKeystroke: true }];
@@ -31,6 +32,14 @@ export const MATH_KEYS = [
   { id: 'log', physical: 'log', latex: '\\log_{\\placeholder{}}', command: insert('\\log_{#?}') },
   { id: 'theta', physical: 'theta', latex: '\\theta', command: insert('\\theta', 'after') },
   { id: 'pi', physical: 'pi', latex: '\\pi', command: insert('\\pi', 'after') },
+  { id: 'constant', physical: 'C', latex: 'C', command: typed('C') },
+  // The word is a whole answer, so its key replaces what is in the field.
+  {
+    id: 'diverges',
+    physical: 'diverges',
+    latex: '\\text{diverges}',
+    command: ['insert', '\\text{diverges}', { focus: true, mode: 'math', format: 'latex', insertionMode: 'replaceAll', selectionMode: 'after' }] as Command,
+  },
 ];
 
 export const KEYBOARD_COLUMNS = 9;
@@ -73,7 +82,7 @@ export function altFor(id: string, vars: string[] = ['x']): { latex: string; spo
   if (id === 'exponential') return { latex: 'e', spoken: 'e' };
   if (id === 'ln') return { latex: '\\log_{\\placeholder{}}', spoken: 'log base' };
   if (id === '0') return { latex: '\\theta', spoken: 'theta' };
-  if (id === 'decimal') return { latex: '\\pi', spoken: 'pi' };
+  if (id === 'decimal' || id === 'constant') return { latex: '\\pi', spoken: 'pi' };
   return undefined;
 }
 
@@ -133,11 +142,12 @@ function alternateCommand(id: string, vars: string[]): Command {
   if (id === 'exponential') return insert('e', 'after');
   if (id === 'ln') return insert('\\log_{#?}');
   if (id === '0') return MATH_KEYS.find(item => item.id === 'theta')!.command;
-  if (id === 'decimal') return MATH_KEYS.find(item => item.id === 'pi')!.command;
+  if (id === 'decimal' || id === 'constant') return MATH_KEYS.find(item => item.id === 'pi')!.command;
   return insert(alternate.latex, 'after');
 }
 
-const templateKeyIds = new Set(['f', 'fprime', 'g', 'gprime']);
+// Faces too wide for the normal key size; the class makes them smaller.
+const templateKeyIds = new Set(['f', 'fprime', 'g', 'gprime', 'diverges']);
 
 function key(id: string, vars: string[], width = 1): KeyboardKeycap {
   const item = MATH_KEYS.find(item => item.id === id)!;
@@ -159,6 +169,7 @@ function key(id: string, vars: string[], width = 1): KeyboardKeycap {
       sin: 'sine', cos: 'cosine', tan: 'tangent', sec: 'secant', csc: 'cosecant',
       cot: 'cotangent', f: 'f of', fprime: 'f prime of', g: 'g of', gprime: 'g prime of',
       ln: 'natural log', log: 'log base', theta: 'theta', pi: 'pi',
+      constant: 'constant C',
     } as Record<string, string>)[id] ?? id,
   };
 
@@ -188,16 +199,19 @@ const shiftKey = (): KeyboardKeycap => ({
   width: 1,
 });
 
-export function layoutsFor(vars: string[], functions: string[] = []): KeyboardLayout[] {
+export function layoutsFor(vars: string[], functions: string[] = [], answerKind?: AnswerKind): KeyboardLayout[] {
   const variable = questionVariable(vars);
   const abstract = functions.length > 0;
+  const secAndCsc = answerKind === 'improper'
+    ? [key('diverges', vars, 2)]
+    : [key(abstract ? 'f' : 'sec', vars), key(abstract ? 'fprime' : 'csc', vars)];
   return [{
     displayEditToolbar: true,
     rows: [
       [key('sin', vars), key('cos', vars), key(abstract ? 'g' : 'tan', vars), key('7', vars), key('8', vars), key('9', vars), key('fraction', vars), key(variable, vars), shiftKey()],
-      [key(abstract ? 'f' : 'sec', vars), key(abstract ? 'fprime' : 'csc', vars), key(abstract ? 'gprime' : 'cot', vars), key('4', vars), key('5', vars), key('6', vars), key('multiply', vars), key('power', vars), key('sqrt', vars)],
+      [...secAndCsc, key(abstract ? 'gprime' : 'cot', vars), key('4', vars), key('5', vars), key('6', vars), key('multiply', vars), key('power', vars), key('sqrt', vars)],
       [key('open', vars), key('close', vars), key('exponential', vars), key('1', vars), key('2', vars), key('3', vars), key('minus', vars), action('backspace', 'delete', 2)],
-      [action('left', 'move left'), action('right', 'move right'), key('ln', vars), key('0', vars, 2), key('decimal', vars), key('plus', vars), enter()],
+      [action('left', 'move left'), action('right', 'move right'), key('ln', vars), key('0', vars, 2), key(answerKind === 'antiderivative' ? 'constant' : 'decimal', vars), key('plus', vars), enter()],
     ],
   }];
 }
