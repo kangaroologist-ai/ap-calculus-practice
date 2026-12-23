@@ -10,7 +10,7 @@ import "./roadmap.css";
  * The roadmap chart component (S2): the examples to choose from, the loop drawing with a formula in
  * every box, the stage that moves an example through the loop (`stage.ts`), and (optionally) the
  * side list. It keeps no page-level state, so several charts can share one page. `renderChart`
- * returns the HTML; `wireChart` makes one rendered chart work and returns a function that stops it.
+ * returns the HTML; `wireChart` makes one rendered chart work.
  */
 
 const KIND_NAME: Record<FlowNode["kind"], string> = {
@@ -72,8 +72,15 @@ export function renderChart(chart: Chart, options: ChartOptions = {}): string {
   return `<div class="rm" data-chart="${esc(chart.id)}">${renderPicker(chart)}<div class="rm-body"><div class="rm-diagram"><svg class="rm-lines" aria-hidden="true" focusable="false"></svg><ol class="rm-flow" role="list" aria-label="${esc(chart.title)} loop">${items}</ol></div>${renderStage(chart)}</div>${side}</div>`;
 }
 
+export interface WiredChart {
+  /** Bring the current box into view, for a page or a dialog that opens at this chart. */
+  reveal(): void;
+  /** Stop the example and remove every listener. */
+  stop(): void;
+}
+
 /** Makes one chart rendered by `renderChart` work: the lines, the example, the choice of a box. */
-export function wireChart(root: HTMLElement, chart: Chart): () => void {
+export function wireChart(root: HTMLElement, chart: Chart): WiredChart {
   const diagram = root.querySelector<HTMLElement>(".rm-diagram");
   const svg = root.querySelector<SVGSVGElement>(".rm-lines");
   if (!diagram || !svg) throw new Error(`Roadmap "${chart.id}" is not rendered`);
@@ -162,9 +169,12 @@ export function wireChart(root: HTMLElement, chart: Chart): () => void {
     fitAlgebra();
     again();
   });
-  return () => {
-    observer.disconnect();
-    stage.stop();
-    root.removeEventListener("click", onClick);
+  return {
+    reveal: stage.reveal,
+    stop: () => {
+      observer.disconnect();
+      stage.stop();
+      root.removeEventListener("click", onClick);
+    },
   };
 }

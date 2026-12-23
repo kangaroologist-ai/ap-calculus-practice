@@ -1306,7 +1306,7 @@ function openRoadmap() {
   const chart = chartById("derivatives");
   const d = modal(
     "Derivatives roadmap",
-    `${renderChart(chart, { side: false })}<p class="roadmap-all"><a href="/roadmap.html">All roadmaps</a></p>`,
+    `<p>Answer yes or no, or select any box. “The table” means the basic formulas you already know.</p>${renderChart(chart, { side: false })}<p class="roadmap-all"><a href="/roadmap.html">All roadmaps</a></p>`,
   );
   d.classList.add("roadmap-dialog");
   // Name the dialog by its visible heading for assistive technology.
@@ -1319,8 +1319,9 @@ function openRoadmap() {
   if (!root) return;
   // The chart measures in its own layout coordinates, so the dialog's opening scale cannot offset
   // the lines: wire it once, and stop it when the dialog closes.
-  const stop = wireChart(root, chart);
-  modalCleanup = stop;
+  const wired = wireChart(root, chart);
+  modalCleanup = wired.stop;
+  wired.reveal();
 }
 const SEEN_KEY = "apcalc.whatsNewSeen";
 /** The last version whose notes were shown; undefined when storage is unavailable. */

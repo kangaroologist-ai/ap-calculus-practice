@@ -50,6 +50,8 @@ export interface Stage {
   jump(node: string): void;
   /** Fit and draw again after the chart was measured. */
   redraw(): void;
+  /** Bring the current box into view at once, for example when the page opens at this chart. */
+  reveal(): void;
   stop(): void;
 }
 
@@ -157,18 +159,11 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
   // ---------- motion ----------
   let running: Animation[] = [];
   let cleanups: (() => void)[] = [];
-  let pending: { id: ReturnType<typeof setTimeout>; run: () => void } | null = null;
   function settle() {
     for (const a of running) a.cancel();
     running = [];
     for (const done of cleanups) done();
     cleanups = [];
-    if (pending) {
-      clearTimeout(pending.id);
-      const { run } = pending;
-      pending = null;
-      run();
-    }
   }
   const play = (el: Element, frames: Keyframe[], options: KeyframeAnimationOptions) => {
     const a = el.animate(frames, { fill: "both", ...options });
@@ -208,11 +203,16 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
     diagram.append(token);
     const half = token.offsetWidth / 2;
     const width = diagram.clientWidth;
+    // In one column the stage covers the lower part of the chart: the piece passes above it.
+    const floor = oneColumn()
+      ? stage.getBoundingClientRect().top - diagram.getBoundingClientRect().top - 18
+      : Infinity;
     let run = 0;
     const frames = points.map(([x, y], i) => {
       run += lengths[i];
       const cx = Math.min(width - half, Math.max(half, x));
-      return { transform: `translate(${cx}px, ${y}px) translate(-50%, -50%)`, offset: total ? run / total : 0 };
+      const cy = Math.min(y, floor);
+      return { transform: `translate(${cx}px, ${cy}px) translate(-50%, -50%)`, offset: total ? run / total : 0 };
     });
     play(token, frames, { duration, easing: EASE });
     play(token, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration });
@@ -264,11 +264,13 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
     spot.hidden = !box;
     if (!box) return;
     const base = expr.getBoundingClientRect();
+    // The dialog opens with a scale: count in the stage's own pixels.
+    const scale = base.width / expr.offsetWidth || 1;
     Object.assign(spot.style, {
-      left: `${box.left - base.left + expr.scrollLeft - 6}px`,
-      top: `${box.top - base.top - 3}px`,
-      width: `${box.width + 12}px`,
-      height: `${box.height + 6}px`,
+      left: `${(box.left - base.left) / scale - 6}px`,
+      top: `${(box.top - base.top) / scale - 3}px`,
+      width: `${box.width / scale + 12}px`,
+      height: `${box.height / scale + 6}px`,
     });
   }
 
@@ -289,6 +291,7 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
 
   /** Changes the expression; the parts with the same name fly from their old place to the new one. */
   function morph(tex: string) {
+    if (tex === written) return;
     const oldSpot = spot.hidden ? null : spot.getBoundingClientRect();
     if (look(tex) === look(written)) {
       writeExpression(tex);
@@ -372,25 +375,26 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
       )
       .join("");
   }
+  /** The name of a box in the stage: its own words, or the lines of the chart data as one phrase. */
   const wordsOf = (node: FlowNode) => {
-    const text = (BOXES[chart.id][node.id]?.words ?? node.lines).join(" ").replace(/^Otherwise: /, "");
+    const text = (BOXES[chart.id][node.id]?.words?.[0] ?? node.lines.join(" ")).replace(/^Otherwise: /, "");
     return text[0].toUpperCase() + text.slice(1);
   };
 
   function paintWords() {
     const at = walk.steps[pos];
     const node = nodes.get(at.at)!;
-    const asks = node.kind === "decision";
     const why = reason
       ? `<p class="rm-why${reason.wrong ? " is-wrong" : ""}"><strong>${reason.label}</strong> ${rich(reason.say)}</p>`
       : "";
-    words.innerHTML = asks
-      ? `${why}<p class="rm-ask">${esc(wordsOf(node))}</p>`
-      : `<p class="rm-ask">${esc(wordsOf(node))}</p><p class="rm-why">${rich(at.say)}</p>`;
+    words.innerHTML =
+      node.kind === "decision"
+        ? `${why}<p class="rm-ask">${esc(wordsOf(node))}</p>`
+        : `${why}<p class="rm-did"><strong>${esc(wordsOf(node))}.</strong> ${rich(at.say)}</p>`;
     // The box may show shorter words: the notes begin with the full ones.
     notes.innerHTML = [
       `<p><strong>${esc(node.lines.join(" "))}</strong></p>`,
-      node.note ? `<p>${esc(node.note)}</p>` : "",
+      node.note ? `<p>${rich(node.note)}</p>` : "",
       ...(node.examples ?? []).map(math),
     ].join("");
     cueNotes();
@@ -405,7 +409,9 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
     }
   }
   function paintControls() {
-    const held = answers.contains(document.activeElement);
+    const held = answers.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset.answer
+      : undefined;
     const node = nodes.get(walk.steps[pos].at)!;
     const last = pos === walk.steps.length - 1;
     if (node.kind === "decision") {
@@ -419,8 +425,14 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
       const inside = node.kind === "action" && walk.steps[pos + 1].at === node.id ? "Next" : label;
       answers.innerHTML = `<button type="button" class="button primary" data-answer="next">${inside}</button>`;
     }
-    if (held) answers.querySelector<HTMLButtonElement>("button:last-child")?.focus({ preventScroll: true });
-    tool("back").disabled = pos === 0;
+    if (held !== undefined)
+      (
+        answers.querySelector<HTMLButtonElement>(`[data-answer="${held}"]`) ??
+        answers.querySelector<HTMLButtonElement>("button:last-child")
+      )?.focus({ preventScroll: true });
+    const back = tool("back");
+    if (pos === 0 && document.activeElement === back) tool("play").focus({ preventScroll: true });
+    back.disabled = pos === 0;
   }
   function paintNodes(delay = 0) {
     for (const button of root.querySelectorAll<HTMLElement>(".rm-node")) {
@@ -431,24 +443,27 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
       else button.removeAttribute("aria-current");
     }
   }
-  /** Keeps the current box in the part of the window that the stage does not cover. */
-  function reveal(delay = 0) {
-    if (delay) {
-      const id = setTimeout(() => reveal(), delay);
+  /** One column: the stage rides at the bottom of the window, over the lower part of the chart. */
+  const oneColumn = () => getComputedStyle(diagram.parentElement!).display !== "grid";
+  /** Keeps a box (the current one, or the focused one) in the part of the window that the stage leaves free. */
+  function reveal(options: { box?: HTMLElement | null; delay?: number; now?: boolean } = {}) {
+    if (options.delay) {
+      const id = setTimeout(() => reveal({ ...options, delay: 0 }), options.delay);
       cleanups.push(() => clearTimeout(id));
       return;
     }
-    const button = root.querySelector<HTMLElement>(".rm-node.is-on");
-    if (!button) return;
+    const target = options.box ?? root.querySelector<HTMLElement>(".rm-node.is-on");
+    if (!target) return;
     const scroller = scrollingAncestor(root);
     const view = scroller ? scroller.getBoundingClientRect() : new DOMRect(0, 0, innerWidth, innerHeight);
-    // In one column the stage rides over the lower part of the chart.
-    const under = getComputedStyle(diagram.parentElement!).display !== "grid";
-    const bottom = view.bottom - (under ? stage.offsetHeight : 0);
-    const box = button.getBoundingClientRect();
+    const covered = oneColumn() && getComputedStyle(stage).position === "sticky";
+    const bottom = view.bottom - (covered ? stage.offsetHeight : 0);
+    const box = target.getBoundingClientRect();
     if (box.top >= view.top + 20 && box.bottom <= bottom - 20) return;
-    const goal = view.top + Math.max(20, (bottom - view.top - box.height) * 0.4);
-    (scroller ?? window).scrollBy({ top: box.top - goal, behavior: reducedMotion() ? "auto" : "smooth" });
+    let by = box.top - view.top - Math.max(20, (bottom - view.top - box.height) * 0.4);
+    // Past the end of the chart the stage would leave the bottom of the window, and its buttons with it.
+    if (covered && by > 0) by = Math.min(by, Math.max(0, diagram.parentElement!.getBoundingClientRect().bottom - view.bottom));
+    (scroller ?? window).scrollBy({ top: by, behavior: options.now || reducedMotion() ? "instant" : "smooth" });
   }
 
   function paint(options: { motion?: Edge[]; scroll?: boolean } = {}) {
@@ -465,24 +480,17 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
       // What travels: the piece of the last question, or, after a step, the piece that comes next.
       const next = document.createElement("span");
       next.innerHTML = markup(tex);
-      const piece = exprTex.querySelector(".rm-now") ?? next.querySelector(".rm-now");
+      const now = pos > 0 ? exprTex.querySelector(".rm-now") : null;
+      const piece = now ?? next.querySelector(".rm-now");
       if (pos > 0) paintRoute(pos - 1);
       else root.querySelector(".rm-route")?.replaceChildren();
       const arrives = travel(moves, piece);
       // Round the loop: first the piece leaves, then the view goes up to the top with it.
       if (moves.some((edge) => edge.kind === "return")) turn = arrives * 0.42;
-      const swap = () => morph(tex);
       paintNodes(Math.round(arrives * 0.75));
-      if (tex !== written) {
-        const id = setTimeout(() => {
-          pending = null;
-          swap();
-        }, arrives * 0.7);
-        // When a new step cuts this one short, the expression still has to change.
-        pending = { id, run: () => writeExpression(tex) };
-      }
+      morph(tex);
     }
-    if (options.scroll) reveal(turn);
+    if (options.scroll) reveal({ delay: turn });
   }
 
   // ---------- moves ----------
@@ -510,6 +518,7 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
       reason = { label: "Look again.", say, wrong: true };
       paintWords();
       answers.querySelector(`[data-answer="${given}"]`)?.classList.add("is-off");
+      reveal();
       return;
     }
     reason = { label: given === "yes" ? "Yes." : "No.", say };
@@ -566,11 +575,13 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
     const target = here >= 0 ? walk : walks.find((w) => at(w) >= 0);
     if (!target) return;
     const index = here >= 0 ? here : at(target);
+    const switched = target !== walk;
     choose(target.id, Math.max(0, index - 1));
     paint();
     if (index === 0) return reveal();
     const before = nodes.get(target.steps[index - 1].at)!;
-    if (before.kind === "decision")
+    if (switched) reason = { label: "New example:", say: `$${target.given}$ goes through this box.` };
+    else if (before.kind === "decision")
       reason = { label: answerOf(index - 1) === "yes" ? "Yes." : "No.", say: target.steps[index - 1].say };
     go(index);
   }
@@ -607,9 +618,11 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
       }
       setPlaying(!playing);
     } else if (does === "notes") {
+      setPlaying(false);
       notes.hidden = !notes.hidden;
       tool("notes").setAttribute("aria-expanded", String(!notes.hidden));
       cueNotes();
+      reveal();
     }
   };
   root.addEventListener("click", onClick);
@@ -617,12 +630,25 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
     if (document.hidden) setPlaying(false);
   };
   document.addEventListener("visibilitychange", onHide);
-  // A reader who scrolls has stopped watching: Play must not pull the page back.
-  const onScroll = () => {
-    if (playing) setPlaying(false);
+  // A reader who scrolls or uses something else has stopped watching: Play must not pull the page
+  // back. The buttons of this stage answer for themselves (a finger moves a little on Pause, too).
+  const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+  const onOther = (event: Event) => {
+    if (!playing) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest(".rm-controls") && root.contains(target)) {
+      if (!(event instanceof KeyboardEvent) || event.key === " " || !SCROLL_KEYS.has(event.key)) return;
+    } else if (event instanceof KeyboardEvent && !SCROLL_KEYS.has(event.key)) return;
+    setPlaying(false);
   };
-  window.addEventListener("wheel", onScroll, { passive: true });
-  window.addEventListener("touchmove", onScroll, { passive: true });
+  const OTHER = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
+  for (const type of OTHER) window.addEventListener(type, onOther, { passive: true });
+  // Keyboard focus on a box that the stage covers brings the box into view.
+  const onFocus = (event: FocusEvent) => {
+    const target = event.target as HTMLElement;
+    if (target.matches(".rm-node:focus-visible")) reveal({ box: target });
+  };
+  root.addEventListener("focusin", onFocus);
 
   choose(walk.id);
   paint();
@@ -634,13 +660,14 @@ export function wireStage(root: HTMLElement, chart: Chart, geo: Geometry): Stage
       placeSpot();
       cueNotes();
     },
+    reveal: () => reveal({ now: true }),
     stop: () => {
       setPlaying(false);
       settle();
       root.removeEventListener("click", onClick);
       document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("wheel", onScroll);
-      window.removeEventListener("touchmove", onScroll);
+      for (const type of OTHER) window.removeEventListener(type, onOther);
+      root.removeEventListener("focusin", onFocus);
     },
   };
 }

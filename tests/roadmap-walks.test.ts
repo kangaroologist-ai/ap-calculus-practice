@@ -109,11 +109,17 @@ describe("the value never changes on the way", () => {
     close(grows(`\\I{${given}}`), want, `${walk.id} as given`);
     for (const s of strip(walk)) close(grows(s.tex), want, s.where);
   });
-  it("limits: every line has the same limit", () => {
+  it("limits: every line has the same limit, and the last one states it", () => {
+    expect(WALKS.limits.every((w) => w.steps.at(-1)!.tex.includes("="))).toBe(true);
     const goes = { factor: [2 + 1e-5, 4 / 5], hospital: [1e-3, 1 / 2], infinity: [1e7, 5 / 2] } as const;
     for (const walk of WALKS.limits) {
       for (const s of strip(walk)) {
-        const [line] = plain(s.tex).replace(/\\lim_\{[^}]*\}+\s*/, "").split(/\\;\\to|=/);
+        const [line, answer] = plain(s.tex).replace(/\\lim_\{[^}]*\}+\s*/, "").split(/\\;\\to.*|=/);
+        // The last line also states the limit.
+        if (answer) {
+          if (walk.id === "oneside") expect(answer.replace(/[{}]/g, ""), s.where).toBe("-\\infty");
+          else close(number(answer, 1), goes[walk.id as keyof typeof goes][1], `${s.where}: the answer`);
+        }
         if (walk.id === "oneside") expect(number(line, 2 - 1e-6), s.where).toBeLessThan(-1e6);
         else {
           const [x, want] = goes[walk.id as keyof typeof goes];

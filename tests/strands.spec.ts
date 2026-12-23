@@ -152,6 +152,21 @@ test.describe('strands and roadmaps', () => {
     await expect(page.locator('#streak')).toContainText('1 in a row');
   });
 
+  test('on a small phone the dialog opens with the first question and its box in view', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openApp(page, strandConfig());
+    await page.getByRole('button', { name: START }).click();
+    await page.getByRole('button', { name: 'Roadmap', exact: true }).click();
+    const dialog = page.locator('dialog#dialog');
+    await expect(dialog).toContainText('Answer yes or no, or select any box.');
+    await expect.poll(() => dialog.evaluate((el) => {
+      const box = el.querySelector('.rm-node.is-on')!.getBoundingClientRect();
+      const top = el.querySelector('.modal-body')!.getBoundingClientRect().top;
+      return Math.min(box.top - top, el.querySelector('.rm-stage')!.getBoundingClientRect().top - box.bottom);
+    })).toBeGreaterThanOrEqual(-1);
+    await expect(dialog.locator('[data-answer="yes"]')).toBeInViewport();
+  });
+
   test('the Roadmap button sits at the right of the question title and works with the phone keyboard open', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openApp(page, strandConfig());

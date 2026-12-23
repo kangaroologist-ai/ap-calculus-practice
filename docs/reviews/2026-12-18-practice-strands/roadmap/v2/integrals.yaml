@@ -17,7 +17,7 @@ nodes:
      detail_zh: "不设 u 就不换限。□ = ax+b 的幂多出一个 x 时，也可以设 u = ax+b、反解 x（考试有时要求写 u）。"}
   - {id: A5, kind: action, zh: "分部：交换<br>∫A d(B) = AB − ∫B d(A)", en: "By parts: swap<br>∫A d(B) = AB − ∫B d(A)", next: L, from_v1: [I16],
      detail_zh: "两个因子都会积时，x、ln x 留在外面。★ 绕回原来的积分（eˣ sin x）：移项解出。"}
-  - {id: X, kind: stop, zh: "这些方法都不行（如 e^(x²)）<br>定积分：已知面积，或计算器", en: "None of these works, for example e^(x²)<br>(definite: a known area, or the calculator)", from_v1: [I11],
+  - {id: X, kind: stop, zh: "这些方法都不行（如 e^(x²)）<br>定积分：已知面积，或计算器", en: "None of these works, for example e to the x²<br>(definite: a known area, or the calculator)", from_v1: [I11],
      detail_zh: "★ ∫ln x dx：把 dx 当作 d(x) 分部（题库没有要求）。"}
   - {id: L, kind: loop, zh: "得到更简单的积分，回到开头", en: "A simpler integral: back to the top", next: S}
 side_title: {zh: "这几种积分先处理，再进上面的循环", en: "Handle these kinds first, then enter the loop"}

@@ -4,10 +4,10 @@ limits:
   side_title: "Handle these cases first, then enter the loop"
   notes:
     S: "Write tan, cot, sec, csc as sin and cos before you substitute. For a function inside a function, substitute from the inside out."
-    Q1: "k/∞ = 0 and e^(−∞) = 0 count. You may use the order of growth ln x < xⁿ < bˣ directly (x⁵/eˣ → 0)."
+    Q1: "k/∞ = 0 and $e^{-\\infty}=0$ count. You may use the order of growth ln x < xⁿ < bˣ directly (x⁵/eˣ → 0)."
     E: "Asked about continuity, or to find a constant: set the limit equal to f(a)."
     Q2: "ln 0⁺ = −∞, ln ∞ = ∞ and e^∞ = ∞ give infinity directly. For nonzero over 0, check the sign of the bottom on that side."
-    E2: "If the part sits inside another function (e^(1/x)), carry ±∞ outward and go back to the top. Different results on the two sides: no limit."
+    E2: "If the part sits inside another function, as in $e^{1/x}$, carry ±∞ outward and go back to the top. Different results on the two sides: no limit."
     Q3: "polynomials → factor and cancel; a fraction inside a fraction → common denominator; a difference of roots → conjugate; sin u → build sin u/u; x → ±∞ → divide by the largest term of the bottom."
     A3: "Polynomials: factor and cancel. A fraction inside a fraction: common denominator first. A difference of roots: multiply by the conjugate. sin u: build sin u/u (only when u → 0). x → ±∞: divide by the largest term of the bottom (take x² out of a root; at −∞, √(x²) = −x and eˣ → 0). Trig at a non-zero angle: use an identity and cancel, or use L'Hôpital."
   side:
@@ -44,8 +44,8 @@ integrals:
     Q4: "Integrate the part you can: put it into d(□). Write tan x as sin x / cos x first."
     Q5: "1/□ counts: it gives ln|□|. When □ = ax + b, a leftover x may be written as (□ − b)/a and expanded into powers of □; that counts too (name u = ax + b and solve for x)."
     A4: "Keep the x-limits unless you name u. When a power of ax + b has one extra x, you may name u = ax + b and solve for x (an exam question may ask for u)."
-    A5: "When both factors can be integrated, keep x or ln x outside. ★ If the original integral comes back (eˣ sin x), move it across and solve."
-    X: "★ ∫ln x dx: treat dx as d(x) and use parts."
+    A5: "When both factors can be integrated, keep x or ln x outside. If the original integral comes back (eˣ sin x), move it across and solve."
+    X: "For ∫ln x dx, treat dx as d(x) and use parts."
   side:
     - {see: "Improper (a limit is ∞, or the integrand is undefined inside the interval; BC)", do: "Check this first. Split at each bad point and replace the bad end by a limit; use the loop for the antiderivative, then take the limit."}
     - {see: "Definite (both limits are numbers, defined on the whole interval)", do: "Use the loop for the antiderivative F, then F(b) − F(a). Keep the x-limits unless you name u."}

@@ -73,6 +73,15 @@ test('a wrong answer gives the reason and keeps the example where it is', async 
   await expect(root.locator('.rm-why')).toContainText('No.');
 });
 
+test('a right Yes keeps its reason in view above the step that it leads to', async ({ page }) => {
+  await page.goto('/roadmap.html#derivatives');
+  const root = section(page, 'derivatives');
+  for (const what of ['no', 'no', 'no', 'yes']) await press(root, what);
+  await expect(root.locator('.rm-why')).toContainText('Yes.');
+  await expect(root.locator('.rm-why')).toContainText('The last step multiplies');
+  await expect(root.locator('.rm-did')).toContainText('Product rule.');
+});
+
 test('choosing a box opens an example that stands on it', async ({ page }) => {
   await page.goto('/roadmap.html');
   const limits = section(page, 'limits');
@@ -80,6 +89,7 @@ test('choosing a box opens an example that stands on it', async ({ page }) => {
   await node(limits, 'A4').click();
   await expect(node(limits, 'A4')).toHaveAttribute('aria-current', 'step');
   await expect(limits.locator('[data-walk="hospital"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(limits.locator('.rm-why')).toContainText('New example:');
   // The loop box: the example goes back to the top. The start box: it starts again.
   await node(limits, 'L').click();
   await expect(node(limits, 'S')).toHaveAttribute('aria-current', 'step');
@@ -111,15 +121,25 @@ test('Tab goes through the boxes in loop order, and Enter and Space choose one',
 test('the answer buttons keep the keyboard focus from step to step', async ({ page }) => {
   await page.goto('/roadmap.html#derivatives');
   const root = section(page, 'derivatives');
-  for (const what of ['no', 'no', 'no', 'yes']) {
-    await root.locator(`[data-answer="${what}"]`).focus();
+  // No, No, No: the focus stays on the same answer.
+  await root.locator('[data-answer="no"]').focus();
+  for (const at of ['Q2', 'Q3', 'Q4']) {
     await page.keyboard.press('Enter');
+    await expect(node(root, at)).toHaveAttribute('aria-current', 'step');
+    await expect(root.locator('[data-answer="no"]')).toBeFocused();
   }
+  await root.locator('[data-answer="yes"]').focus();
+  await page.keyboard.press('Enter');
   await expect(node(root, 'A4')).toHaveAttribute('aria-current', 'step');
   await expect(root.locator('[data-answer="next"]')).toBeFocused();
+  // Back to the first step: the button turns off, and the focus does not fall out of the stage.
+  await root.getByRole('button', { name: 'Back', exact: true }).focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Enter');
+  await expect(node(root, 'Q1')).toHaveAttribute('aria-current', 'step');
+  await expect(root.getByRole('button', { name: 'Play' })).toBeFocused();
 });
 
-test('Play goes through the example by itself, and scrolling stops it', async ({ page }) => {
+test('Play goes through the example by itself, and anything else stops it', async ({ page }) => {
   await page.clock.install();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/roadmap.html#limits');
@@ -131,11 +151,29 @@ test('Play goes through the example by itself, and scrolling stops it', async ({
   await expect(node(root, 'E2')).toHaveAttribute('aria-current', 'step');
   await expect(root.getByRole('button', { name: 'Play' })).toBeVisible();
 
-  await root.locator('[data-walk="factor"]').click();
-  await root.getByRole('button', { name: 'Play' }).click();
-  await page.mouse.move(300, 300);
-  await page.mouse.wheel(0, 40);
-  await expect(root.getByRole('button', { name: 'Play' })).toBeVisible();
+  const play = root.getByRole('button', { name: 'Play' });
+  const others: [string, () => Promise<void>][] = [
+    ['the wheel', async () => { await page.mouse.move(300, 300); await page.mouse.wheel(0, 40); }],
+    ['a scroll key', () => page.keyboard.press('PageDown')],
+    ['the notes', () => root.getByRole('button', { name: 'Notes on this box' }).click()],
+    ['another chart', () => node(section(page, 'integrals'), 'Q1').click()],
+    // A finger that moves a little on Pause: the click still means Pause.
+    ['Pause with a small move', async () => {
+      const pause = root.getByRole('button', { name: 'Pause' });
+      await pause.evaluate((el) => el.dispatchEvent(new Event('touchmove', { bubbles: true })));
+      await pause.click();
+    }],
+  ];
+  for (const [what, act] of others) {
+    await root.locator('[data-walk="factor"]').click();
+    await play.click();
+    await expect(root.getByRole('button', { name: 'Pause' }), what).toBeVisible();
+    await act();
+    await expect(play, what).toBeVisible();
+    const at = await root.locator('.rm-node[aria-current]').getAttribute('data-node');
+    await page.clock.runFor(8_000);
+    await expect(node(root, at!), `${what}: the example rests`).toHaveAttribute('aria-current', 'step');
+  }
 });
 
 test('the piece travels, and nothing is left behind; with reduced motion nothing travels', async ({ page }) => {
@@ -197,6 +235,44 @@ for (const [width, height] of [[390, 844], [320, 568]]) {
   });
 }
 
+/** How far a box of a chart is inside the part of the window that the stage leaves free (negative: covered). */
+const freeRoom = (root: Locator, selector: string) =>
+  root.evaluate((el, s) => {
+    const box = el.querySelector(s)!.getBoundingClientRect();
+    return Math.min(box.top, el.querySelector('.rm-stage')!.getBoundingClientRect().top - box.bottom);
+  }, selector);
+
+for (const [width, height] of [[390, 664], [320, 568]]) {
+  test(`at ${width} x ${height} px a chart that is opened by its link shows the first question and its box`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const id of ['limits', 'derivatives', 'integrals'] as const) {
+      await page.goto('/help.html');
+      await page.goto(`/roadmap.html#${id}`);
+      await expect.poll(() => freeRoom(section(page, id), '.rm-node.is-on'), id).toBeGreaterThanOrEqual(-1);
+    }
+    // The notes make the stage taller: the box stays in view.
+    const root = section(page, 'integrals');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await root.getByRole('button', { name: 'Notes on this box' }).click();
+    await expect.poll(() => freeRoom(root, '.rm-node.is-on')).toBeGreaterThanOrEqual(-1);
+    await expect(root.getByRole('button', { name: 'Notes on this box' })).toBeInViewport();
+  });
+}
+
+test('on a phone the keyboard focus is never on a box under the stage', async ({ page, browserName }) => {
+  const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/roadmap.html#derivatives');
+  const root = section(page, 'derivatives');
+  await root.locator('.rm-chip').last().focus();
+  for (let i = 0; i < 1 + chartById('derivatives').nodes.length; i++) {
+    await page.keyboard.press(tab);
+    await expect(root.locator('.rm-node:focus')).toHaveCount(1);
+    expect(await freeRoom(root, '.rm-node:focus'), `box ${i + 1}`).toBeGreaterThanOrEqual(-1);
+  }
+});
+
 test('a decision describes its yes and no targets to keyboard users', async ({ page }) => {
   await page.goto('/roadmap.html');
   await expect(node(section(page, 'integrals'), 'Q4')).toHaveAccessibleDescription(
@@ -215,6 +291,11 @@ test('the notes give the full words, the note and the finished examples of the b
   const data = chartById('limits').nodes.find((n) => n.id === 'E')!;
   await expect(notes).toContainText(data.lines.join(' '));
   await expect(notes).toContainText(data.note!.slice(0, 40));
+  // A formula inside a note is typeset, not shown as code.
+  await node(root, 'Q1').click();
+  await expect(notes.locator('p [role="math"]')).toHaveCount(1);
+  await expect(notes).not.toContainText('$');
+  await node(root, 'E').click();
   const wraps = notes.locator('.formula-wrap');
   await expect(wraps).toHaveCount(3);
   // The piecewise example is wider than the panel at this width; the two short ones are not.
