@@ -1,8 +1,8 @@
 ---
 task: 2026-12-23-integrals-strand
-phase: todo          # grill | research | spec | todo | implement | acceptance | done
+phase: implement     # grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice, phase 2 of the practice strands (Integrals)
-branch: `feat/integrals`, to be cut from `main` after the release of 1.5.0 (T0); these documents are on `docs/integrals-strand` (cut from 30953cb)
+branch: `feat/integrals`, cut from `main` at 84869a1 after the release of 1.5.0 (T0); `docs/integrals-strand` is merged into it
 version: 1.5.0 → 1.6.0
 commits:
   - 9af8879: documents only - Grill G1 to G14, approved Spec S1 to S28, To Do and prompts
@@ -50,7 +50,9 @@ Default assumptions (not asked; shown to the owner in the Spec talk-through):
 - D5. An improper integral that does not converge has the one answer "diverges"; ∞ is not accepted.
 - D6. The teacher page shows one topic at a time.
 
-Owner agrees with this understanding: 2026-12-23, "批准全部 28 条" (G13). This approves the Spec; the owner said nothing about a start date for the code.
+Owner agrees with this understanding: 2026-12-23, "批准全部 28 条" (G13). Start of the code: 2026-12-23, "开始", after the release of 1.5.0.
+
+Standing Spec check, repeated 2026-12-23 after the 1.5.0 merge (`Last merged: 2026-12-23 2026-12-18-practice-strands (site phase 1: S1 to S8)`): F12.1 now holds the topic card, F12.13 the way back to it, F12.14 the Roadmap button (S14 and S16 build on them), F12.7 the focus after Skip. New since the Grill: F44, the interactive charts, which this task does not change. Conflicts: none.
 
 ## Research
 
@@ -132,7 +134,8 @@ Start condition for every code item: T0. Prompts are in `prompts/`; each code st
 Lanes: **core** - grading, progress and content, one after the other; **screen** - `src/main.ts`, the card, the panel, the keyboard; **teacher** - the teacher page and script; **lead** - set-up, documents, release. Two lanes never share a file at the same time. At most three workers run at once. A lane that runs beside another one uses its own worktree and branch, cut from `feat/integrals`; the lead merges it back after its review item.
 
 Set-up
-- [ ] **T0** (none) git: check that 1.5.0 is released and that its change list is merged into `docs/spec.md`; in the worktree `../ap-calculus-practice-integrals` (now on `docs/integrals-strand`) make `feat/integrals` from `main` and merge `docs/integrals-strand` into it. *Verify:* `npm test` and `npm run build` pass on the new branch; `git log main..` shows only the documents commits and their merge. *Owner:* lead (session model) - git and a release state. *Prompt:* n/a. *Par:* lane lead; after the release of 1.5.0
+- [x] **T0** (none) git: check that 1.5.0 is released and that its change list is merged into `docs/spec.md`; in the worktree `../ap-calculus-practice-integrals` (now on `docs/integrals-strand`) make `feat/integrals` from `main` and merge `docs/integrals-strand` into it. *Verify:* `npm test` and `npm run build` pass on the new branch; `git log main..` shows only the documents commits and their merge. *Owner:* lead (session model) - git and a release state. *Prompt:* n/a. *Par:* lane lead; after the release of 1.5.0
+  Result: 2026-12-23. 1.5.0 is live (62c3e99) and its change list is in `docs/spec.md` (F12, F21, F23, F44; `Last merged` 2026-12-23). `feat/integrals` cut from `main` at 84869a1, documents merged (b3598ec); 699 unit tests in 45 files and the build pass; `git diff main -- . :!docs` is empty.
 
 Code
 - [ ] **T1** (S7, S8, S9, S10, S11, S12, S13) `src/grading.ts`, `src/domains.ts`, `src/math.ts`, `src/types.ts`, `src/feedback.ts`, `feedback()` in `src/main.ts`, four test files: the grader for antiderivatives, exact numbers and "diverges". *Verify:* the checks; the 24 prototype cases are tests. *Owner:* implementer (Opus, medium) - bounded files, a working prototype. *Prompt:* prompts/T1.md. *Par:* lane core; after T0
