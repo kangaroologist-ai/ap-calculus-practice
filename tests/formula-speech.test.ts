@@ -59,6 +59,7 @@ describe("formulaParts", () => {
     ]);
     expect(termParts("2\\cdot x^{-2}")).toEqual(["2", "\\cdot x^{-2}"]);
     expect(termParts("-x")).toEqual(["-x"]);
+    expect(termParts("x=5:\\quad -2=A")).toEqual(["x=5:\\quad -2=A"]);
     expect(termParts("2\\cdot -3")).toEqual(["2", "\\cdot -3"]);
   });
 

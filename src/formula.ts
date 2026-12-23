@@ -61,7 +61,7 @@ function cut(latex: string, tokens: readonly string[]): string[] {
   )) {
     if (token === "\\left" || token === "{") depth++;
     else if (token === "\\right" || token === "}") depth--;
-    else if (depth === 0 && index > start && tokens.includes(token) && !["", "=", "+", "-", "\\cdot"].includes(after)) {
+    else if (depth === 0 && index > start && tokens.includes(token) && !["", "=", "+", "-", "\\cdot", "\\to", "\\quad", ":", ","].includes(after)) {
       const comma = token.startsWith(",");
       parts.push(latex.slice(start, comma ? index + 1 : index));
       start = comma ? index + token.length : index;
@@ -80,6 +80,8 @@ export function formulaParts(latex: string): string[] {
 }
 /** Where one of those parts can break when it is wider than the screen itself. */
 export const termParts = (part: string): string[] => cut(part, ["+", "-", "\\cdot"]);
+const spaced = (term: string, i: number) =>
+  i ? term.replace(/^(\\cdot|[+-])\s*/, "$1\\:") : term;
 
 const formula = (s: string, markup: string) =>
   `<div class="formula-wrap"><div class="formula" tabindex="0" role="math" aria-label="${esc(speakable(s))}">${markup}</div><span class="formula-scroll" hidden>Scroll to see the full formula →</span></div>`;
@@ -92,6 +94,7 @@ export const wrappingMath = (s: string) =>
   formula(
     s,
     `<span class="formula-parts${s.includes(",\\quad") ? " is-list" : ""}">${formulaParts(s)
-      .map((part) => `<span>${termParts(part).map((term) => `<span>${convertLatexToMarkup(term)}</span>`).join("")}</span>`)
+      // At the start of a piece an operator loses its spaces: one comes back here, one in the style.
+      .map((part) => `<span>${termParts(part).map((term, i) => `<span>${convertLatexToMarkup(spaced(term, i))}</span>`).join("")}</span>`)
       .join("")}</span>`,
   );
