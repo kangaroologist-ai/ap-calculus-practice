@@ -1,7 +1,14 @@
 import { checkExtraDomains } from "./domains";
 import { ComputeEngine } from "@cortex-js/compute-engine";
 import type { Expr, Question, Verdict } from "./types";
-import { evaluator, random, latex, MathDomainError, type Values } from "./math";
+import {
+  evaluator,
+  random,
+  latex,
+  MathDomainError,
+  NumericalUncertainty,
+  type Values,
+} from "./math";
 const ce = new ComputeEngine();
 // Abstract-function questions need f and g declared so the engine reads f(x)
 // as an application instead of the product f·x. A separate engine keeps every
@@ -59,6 +66,8 @@ export function parseAnswer(
       if (abstract && (e === "f" || e === "g"))
         throw Error(`Write ${e}(...) with its argument.`);
       if ([...variables, "e", "ExponentialE", "Pi"].includes(e)) return e;
+      if (variables.length === 0)
+        throw Error("Use an evaluated expression with supported functions.");
       throw Error(`Use only ${variables.join(", ")} and supported functions.`);
     }
     if (e && typeof e === "object" && !Array.isArray(e) && "num" in e) {
@@ -127,7 +136,17 @@ export function parseAnswer(
     return [op, ...args];
   };
   // Raw form preserves holes in the student's domain before any simplification.
-  return walk(engineFor(functions).parse(raw, { form: "raw" }).json);
+  const tree: unknown = engineFor(functions).parse(raw, { form: "raw" }).json;
+  // No variables: the answer has to be a number. Looked for first, so that no
+  // other message hides this one.
+  if (variables.length === 0 && hasVariableOrC(tree))
+    throw Error("The answer is a number: leave out x and C.");
+  return walk(tree);
+}
+function hasVariableOrC(tree: unknown): boolean {
+  return Array.isArray(tree)
+    ? tree.slice(1).some(hasVariableOrC)
+    : typeof tree === "string" && ["x", "t", "theta", "C"].includes(tree);
 }
 export function sampleValues(q: Question, i: number, precision = 50): Values {
   const { D, calc } = evaluator(precision);
@@ -223,32 +242,50 @@ export function instantiate(e: Expr, choice: AbstractChoice): Expr {
   }
   return [e[0], ...e.slice(1).map((x) => instantiate(x, choice))];
 }
-// The numeric sampling loop, shared by normal and instantiated questions.
-function numericMismatch(q: Question, answers: Expr[]): Verdict | undefined {
+const UNVERIFIED: Verdict = {
+  status: "inconclusive",
+  message:
+    "We could not verify this form reliably. Try an equivalent expression.",
+};
+type Evaluator = ReturnType<typeof evaluator>;
+type Side = (ev: Evaluator, values: Values) => ReturnType<Evaluator["calc"]>;
+const valueOf =
+  (e: Expr): Side =>
+  ({ calc }, values) =>
+    calc(e, values);
+// The numeric sampling loop, shared by normal, instantiated and antiderivative
+// questions. By default it compares the answers with the keys.
+function numericMismatch(
+  q: Question,
+  answers: Expr[],
+  expectedSides: Side[] = q.answers.map(valueOf),
+  actualSides: Side[] = answers.map(valueOf),
+): Verdict | undefined {
   let valid = 0;
   const counts = q.domain.intervals.map(() => 0);
-  const { calc, D } = evaluator(50);
+  const ev = evaluator(50);
+  const { calc, D } = ev;
   for (let i = 0; i < 200 && valid < 24; i++) {
     const values = sampleValues(q, i);
     let expected;
     try {
       q.source.forEach((x) => calc(x, values));
       q.domain.guards.forEach((x) => calc(x, values));
-      expected = q.answers.map((x) => calc(x, values));
+      expected = expectedSides.map((side) => side(ev, values));
     } catch {
       continue;
     }
     let actual;
     try {
-      actual = answers.map((x) => calc(x, values));
+      actual = actualSides.map((side) => side(ev, values));
     } catch (error) {
       if (!(error instanceof MathDomainError)) continue;
       // Recheck at higher precision before classifying an undefined answer.
       try {
         const hi = evaluator(80),
           p = sampleValues(q, i, 80);
-        q.answers.forEach((x) => hi.calc(x, p));
-        answers.forEach((x) => hi.calc(x, p));
+        expectedSides.forEach((side) => side(hi, p));
+        actualSides.forEach((side) => side(hi, p));
       } catch (error) {
         if (!(error instanceof MathDomainError)) continue;
         return { status: "incorrect", feedbackCode: "domain" };
@@ -264,8 +301,8 @@ function numericMismatch(q: Question, answers: Expr[]): Verdict | undefined {
         try {
           const hi = evaluator(80),
             p = sampleValues(q, i, 80),
-            a = hi.calc(answers[j], p),
-            b = hi.calc(q.answers[j], p);
+            a = actualSides[j](hi, p),
+            b = expectedSides[j](hi, p);
           if (
             a
               .minus(b)
@@ -278,11 +315,7 @@ function numericMismatch(q: Question, answers: Expr[]): Verdict | undefined {
           )
             return { status: "incorrect", feedbackCode: "different" };
         } catch {
-          return {
-            status: "inconclusive",
-            message:
-              "We could not verify this form reliably. Try an equivalent expression.",
-          };
+          return UNVERIFIED;
         }
       }
     }
@@ -329,9 +362,288 @@ function finish(q: Question, answers: Expr[], functions: string[]): Verdict {
   );
   return { status: "correct", evidence: identical ? "symbolic" : "numeric" };
 }
+// Values for the constant C, of both signs and several sizes: some answers exist
+// only for some C (ln C, √(−C)), and two values can agree by accident.
+const C_VALUES = [0.7390851, -1.6180339, 0, 1, -1, 3, -3, 100, -100];
+const withC = (e: Expr, c: number) => substitute(e, "C", c);
+const contains = (e: Expr, name: string): boolean =>
+  Array.isArray(e) ? e.slice(1).some((x) => contains(x, name)) : e === name;
+// The numeric derivative of an antiderivative, which must also exist at the
+// point itself. The step shrinks until two estimates agree, which copes with
+// steep parts and with x^(5/3) at 0; at the end of the domain it looks to one
+// side only.
+const slope =
+  (antiderivative: Expr, variable: string): Side =>
+  ({ calc, D }, values) => {
+    const x = values[variable];
+    const at = (point: Values[string]) =>
+      calc(antiderivative, { ...values, [variable]: point });
+    const near = (point: Values[string]) => {
+      try {
+        return at(point);
+      } catch (error) {
+        if (error instanceof MathDomainError) return undefined;
+        throw error;
+      }
+    };
+    const center = at(x);
+    let previous: { estimate: Values[string]; side: number } | undefined;
+    let h = new D("1e-12");
+    for (let i = 0; i < 28; i++, h = h.div(10)) {
+      const left = near(x.minus(h));
+      const right = near(x.plus(h));
+      let estimate;
+      let side = 0;
+      if (left && right) estimate = right.minus(left).div(h.times(2));
+      else if (left || right) {
+        side = right ? 1 : -1;
+        const step = h.times(side);
+        const far = near(x.plus(step.times(2)));
+        if (!far) continue;
+        estimate = (left ?? right)!
+          .minus(center)
+          .times(4)
+          .minus(far.minus(center))
+          .div(step.times(2));
+      } else continue;
+      if (previous?.side === side) {
+        const tolerance = new D("1e-14").plus(estimate.abs().times("1e-12"));
+        // Values too large for this step leave only rounding errors.
+        if (center.abs().times(new D(10).pow(-D.precision)).div(h).gt(tolerance))
+          break;
+        if (estimate.minus(previous.estimate).abs().lte(tolerance))
+          return estimate;
+      }
+      previous = { estimate, side };
+    }
+    throw new NumericalUncertainty("The numeric derivative did not settle");
+  };
+// The integrand, at points where the key exists too.
+const integrandSide =
+  (q: Question): Side =>
+  ({ calc }, values) => {
+    calc(q.answers[0], values);
+    return calc(q.source[0], values);
+  };
+function comparisonPoints(q: Question, side: Side): Values[] {
+  const ev = evaluator(50);
+  const points: Values[] = [];
+  for (let i = 0; i < 200 && points.length < 24; i++) {
+    const values = sampleValues(q, i);
+    try {
+      q.domain.guards.forEach((x) => ev.calc(x, values));
+      side(ev, values);
+      points.push(values);
+    } catch {
+      continue;
+    }
+  }
+  return points;
+}
+// Puts bars into each logarithm that has none and that `needs` picks. It gets
+// the student's own argument, and the same argument with its inner bars.
+function withBars(
+  e: Expr,
+  needs: (own: Expr, argument: Expr) => boolean,
+): Expr {
+  if (!Array.isArray(e)) return e;
+  const args = e.slice(1).map((x) => withBars(x, needs));
+  const argument = args[0];
+  if (
+    (e[0] === "Ln" || e[0] === "Log") &&
+    !(Array.isArray(argument) && argument[0] === "Abs") &&
+    needs(e[1], argument)
+  )
+    args[0] = ["Abs", argument];
+  return [e[0], ...args];
+}
+// Whether the answer exists at the points for this C. Points that cannot be
+// evaluated reliably do not count.
+function existsFor(e: Expr, c: number, points: Values[]): boolean {
+  const { calc } = evaluator(50);
+  const expression = withC(e, c);
+  let evaluated = false;
+  for (const values of points) {
+    try {
+      calc(expression, values);
+      evaluated = true;
+    } catch (error) {
+      if (error instanceof MathDomainError) return false;
+    }
+  }
+  return evaluated;
+}
+// The terms of a sum that contain C, each with its sign.
+function constantTerms(e: Expr): Expr[] {
+  if (!contains(e, "C")) return [];
+  if (!Array.isArray(e)) return [e];
+  if (e[0] === "Add") return e.slice(1).flatMap((x) => constantTerms(x));
+  if (e[0] === "Negate")
+    return constantTerms(e[1]).map((x): Expr => ["Negate", x]);
+  if (e[0] === "Subtract")
+    return [
+      ...constantTerms(e[1]),
+      ...constantTerms(e[2]).map((x): Expr => ["Negate", x]),
+    ];
+  return [e];
+}
+// A constant term changes the answer by the same amount at every point, and by
+// a non-zero amount for some C. Only the terms with C are looked at: a small one
+// such as C/10^22 is not lost beside a large x term, and the rest of the answer
+// is not worked out again for every C. Three values of C that the terms exist
+// for are enough.
+function constantMismatch(
+  answer: Expr,
+  points: Values[],
+  reference: number,
+): Verdict | undefined {
+  const terms = constantTerms(answer);
+  if (!terms.length) return { status: "incorrect", feedbackCode: "constant" };
+  const { calc, D } = evaluator(50);
+  const base = terms.map((x) => withC(x, reference));
+  let compared = 0;
+  let changes = false;
+  for (const c of C_VALUES) {
+    if (c === reference || compared === 3) continue;
+    const other = terms.map((x) => withC(x, c));
+    const found: { change: Values[string]; error: Values[string] }[] = [];
+    let exists = true;
+    for (const values of points) {
+      let change = new D(0);
+      let size = new D(0);
+      try {
+        for (let i = 0; i < terms.length; i++) {
+          const a = calc(base[i], values);
+          const b = calc(other[i], values);
+          change = change.plus(a).minus(b);
+          size = size.plus(a.abs()).plus(b.abs());
+        }
+      } catch (error) {
+        if (!(error instanceof MathDomainError)) continue;
+        exists = false;
+        break;
+      }
+      found.push({ change, error: size.times("1e-40") });
+    }
+    if (!exists || !found.length) continue;
+    compared += 1;
+    const [first] = found;
+    for (const { change, error } of found) {
+      if (change.minus(first.change).abs().gt(error.plus(first.error)))
+        return { status: "incorrect", feedbackCode: "different" };
+      if (change.abs().gt(error)) changes = true;
+    }
+  }
+  if (!compared) return UNVERIFIED;
+  return changes
+    ? undefined
+    : { status: "incorrect", feedbackCode: "constant" };
+}
+function gradeAntiderivative(q: Question, raw: string): Verdict {
+  const variable = q.domain.variable;
+  let answer: Expr;
+  try {
+    answer = parseAnswer(raw, [variable, "C"]);
+  } catch (e) {
+    return { status: "invalid", message: (e as Error).message };
+  }
+  const integrand = integrandSide(q);
+  const points = comparisonPoints(q, integrand);
+  const everywhere = withBars(answer, () => true);
+  const reference =
+    C_VALUES.find((c) => existsFor(answer, c, points)) ??
+    C_VALUES.find((c) => existsFor(everywhere, c, points)) ??
+    C_VALUES[0];
+  const compare = (e: Expr) =>
+    numericMismatch(
+      q,
+      [e],
+      [integrand],
+      [slope(withC(e, reference), variable)],
+    );
+  let graded = answer;
+  const barred: Expr[] = [];
+  let mismatch = compare(answer);
+  if (mismatch?.status === "incorrect" && mismatch.feedbackCode === "domain") {
+    // Only a logarithm whose argument is negative somewhere needs bars, so
+    // ln(x^2+1) gets none and the note names the right argument.
+    const { calc } = evaluator(50);
+    graded = withBars(answer, (own, argument) => {
+      const negative = points.some((values) => {
+        try {
+          return calc(withC(argument, reference), values).lt(0);
+        } catch {
+          return false;
+        }
+      });
+      if (negative) barred.push(own);
+      return negative;
+    });
+    if (barred.length) mismatch = compare(graded);
+  }
+  mismatch ??= constantMismatch(graded, points, reference);
+  if (mismatch) return mismatch;
+  const verdict = finish(q, [withC(graded, reference)], []);
+  const argument = barred.find((x) => contains(x, variable)) ?? barred[0];
+  return verdict.status === "correct" && argument !== undefined
+    ? { ...verdict, note: { code: "bars", argument: latex(argument) } }
+    : verdict;
+}
+function gradeNumber(q: Question, raw: string): Verdict {
+  // parseAnswer() has the same limit, but it does not see the word "diverges".
+  if (raw.length > 2000)
+    return { status: "invalid", message: "Your expression is too long." };
+  const key = q.answers[0];
+  if (q.answerKind === "improper") {
+    // Read before the parser, which would take the word for a product of letters.
+    const word = raw
+      .replace(/\\(?:text|mathrm|operatorname)\s*\{([^{}]*)\}/g, "$1")
+      .replace(/\\[ ,:;!]|~|\s/g, "")
+      .toLowerCase();
+    if (word === "diverges")
+      return key === "Diverges"
+        ? { status: "correct", evidence: "symbolic" }
+        : { status: "incorrect", feedbackCode: "different" };
+    if (/diverg|\\infty|∞/.test(word))
+      return {
+        status: "invalid",
+        message: "Write diverges when the integral has no finite value.",
+      };
+  }
+  let answer: Expr;
+  try {
+    answer = parseAnswer(raw, []);
+  } catch (e) {
+    return { status: "invalid", message: (e as Error).message };
+  }
+  if (key === "Diverges")
+    return { status: "incorrect", feedbackCode: "different" };
+  const { calc } = evaluator(50);
+  let difference;
+  try {
+    difference = calc(answer, {}).minus(calc(key, {})).abs();
+  } catch (error) {
+    return error instanceof MathDomainError
+      ? { status: "incorrect", feedbackCode: "domain" }
+      : UNVERIFIED;
+  }
+  if (difference.lt("1e-30"))
+    return {
+      status: "correct",
+      evidence:
+        JSON.stringify(answer) === JSON.stringify(key) ? "symbolic" : "numeric",
+    };
+  const decimal = /\d\.|\.\d/.test(raw);
+  return {
+    status: "incorrect",
+    feedbackCode: decimal && difference.lt("0.001") ? "exact" : "different",
+  };
+}
 export function grade(q: Question, raw: string[]): Verdict {
   if (raw.length !== q.answers.length)
     return { status: "invalid", message: "Complete every answer field." };
+  if (q.answerKind === "antiderivative") return gradeAntiderivative(q, raw[0]);
+  if (q.answerKind) return gradeNumber(q, raw[0]);
   const functions = q.domain.functions ?? [];
   let answers: Expr[];
   try {

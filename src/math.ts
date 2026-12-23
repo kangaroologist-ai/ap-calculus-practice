@@ -85,13 +85,19 @@ export function derivative(e: Expr, v = "x"): Expr {
 export function latex(e: Expr): string {
   if (typeof e === "number") return String(e);
   if (typeof e === "string")
-    return e === "theta" ? "\\theta" : e === "ExponentialE" ? "e" : e;
+    return e === "theta"
+      ? "\\theta"
+      : e === "Pi"
+        ? "\\pi"
+        : e === "ExponentialE"
+          ? "e"
+          : e;
   const [op, ...a] = e,
     u = a[0],
     v = a[1];
   const wrap = (x: Expr) => `\\left(${latex(x)}\\right)`;
   const factor = (x: Expr) =>
-    (Array.isArray(x) && ["Add", "Negate"].includes(x[0])) ||
+    (Array.isArray(x) && ["Add", "Subtract", "Negate"].includes(x[0])) ||
     (typeof x === "number" && x < 0)
       ? wrap(x)
       : latex(x);
@@ -130,8 +136,18 @@ export function latex(e: Expr): string {
         .join("");
       return negativeLead ? `-${body}` : body;
     }
+    case "Subtract": {
+      const right = latex(v);
+      const grouped =
+        right.startsWith("-") ||
+        (Array.isArray(v) && ["Add", "Subtract"].includes(v[0]));
+      return `${latex(u)}-${grouped ? wrap(v) : right}`;
+    }
+    case "Abs":
+      return `\\left|${latex(u)}\\right|`;
     case "Negate":
-      return (Array.isArray(u) && ["Add", "Negate"].includes(u[0])) ||
+      return (Array.isArray(u) &&
+        ["Add", "Subtract", "Negate"].includes(u[0])) ||
         (typeof u === "number" && u < 0)
         ? `-${wrap(u)}`
         : `-${latex(u)}`;
@@ -145,6 +161,8 @@ export function latex(e: Expr): string {
       return `e^{${latex(u)}}`;
     case "Ln":
       return `\\ln${wrap(u)}`;
+    case "Log":
+      return `\\log${v === undefined ? "" : `_{${latex(v)}}`}${wrap(u)}`;
     case "Arcsin":
     case "Arccos":
     case "Arctan":

@@ -93,15 +93,54 @@ function key(e: Expr, nonzero: boolean): string {
   }
   return JSON.stringify(e);
 }
+// The factors whose being non-zero is all that a positive `e` asks for, when `e`
+// is built from |u|, even powers of u and positive numbers; undefined otherwise.
+function nonzeroFactors(e: Expr): Expr[] | undefined {
+  if (typeof e === "number") return e > 0 ? [] : undefined;
+  if (!Array.isArray(e)) return;
+  const [op, u, v] = e;
+  if (op === "Abs") return [u];
+  if (op === "Power") {
+    const r = rationalExponent(v);
+    return r && r[0] !== 0 && r[0] % 2 === 0 ? [u] : undefined;
+  }
+  if (op === "Multiply" || op === "Divide") {
+    const result: Expr[] = [];
+    for (const arg of e.slice(1)) {
+      const factors = nonzeroFactors(arg);
+      if (!factors) return;
+      result.push(...factors);
+    }
+    return result;
+  }
+}
 function conditions(expressions: Expr[]): Condition[] {
   const result: Condition[] = [];
   function add(kind: Condition["kind"], expr: Expr) {
+    if (kind === "positive") {
+      // √u is positive exactly where u is.
+      if (Array.isArray(expr) && expr[0] === "Sqrt") {
+        add(kind, expr[1]);
+        return;
+      }
+      const factors = nonzeroFactors(expr);
+      // A bare number keeps its own check in checkExtraDomains().
+      if (factors && typeof expr !== "number") {
+        factors.forEach((x) => add("nonzero", x));
+        return;
+      }
+    }
     if (kind === "nonzero" && Array.isArray(expr)) {
+      // 1/cos and 1/sin are never zero; visit() asks for their denominators.
+      if (expr[0] === "Sec" || expr[0] === "Csc") return;
+      // The evaluator takes u^0 as 1 wherever u exists.
+      if (expr[0] === "Power" && rationalExponent(expr[2])?.[0] === 0) return;
       if (expr[0] === "Multiply" || expr[0] === "Divide") {
         expr.slice(1).forEach((x) => add(kind, x));
         return;
       }
-      if (expr[0] === "Negate" || expr[0] === "Power") {
+      // |u| is zero exactly where u is, as in ln(|u|/|v|).
+      if (["Negate", "Power", "Abs"].includes(expr[0])) {
         add(kind, expr[1]);
         return;
       }
@@ -139,6 +178,30 @@ function conditions(expressions: Expr[]): Condition[] {
   expressions.forEach(visit);
   return result;
 }
+// A number that the expression never goes below; undefined when none is known.
+// It proves that a sum such as 2 + sin x is positive.
+function lowerBound(e: Expr): number | undefined {
+  if (typeof e === "number") return e;
+  if (!Array.isArray(e)) return;
+  const [op, u, v] = e;
+  if (op === "Sin" || op === "Cos") return -1;
+  const wave = (x: Expr) => Array.isArray(x) && (x[0] === "Sin" || x[0] === "Cos");
+  if (op === "Negate" && wave(u)) return -1;
+  if (op === "Multiply" && e.length === 3) {
+    if (typeof u === "number" && wave(v)) return -Math.abs(u);
+    if (typeof v === "number" && wave(u)) return -Math.abs(v);
+  }
+  if (op === "Add" || op === "Subtract") {
+    let sum = 0;
+    for (const [i, term] of e.slice(1).entries()) {
+      const least = lowerBound(op === "Subtract" && i === 1 ? ["Negate", term] : term);
+      if (least === undefined) return;
+      sum += least;
+    }
+    return sum;
+  }
+  return sign(e) > 0 ? 0 : undefined;
+}
 // 2 means strictly positive, 1 nonnegative, 0 unknown.
 function sign(e: Expr): number {
   if (typeof e === "number") return e > 0 ? 2 : e === 0 ? 1 : 0;
@@ -165,8 +228,11 @@ function sign(e: Expr): number {
     )
       return 2;
     const signs = e.slice(1).map(sign);
-    return signs.every(Boolean) ? (signs.some((x) => x === 2) ? 2 : 1) : 0;
+    if (signs.every(Boolean)) return signs.some((x) => x === 2) ? 2 : 1;
+    return (lowerBound(e) ?? 0) > 0 ? 2 : 0;
   }
+  if (op === "Subtract") return (lowerBound(e) ?? 0) > 0 ? 2 : 0;
+  if (op === "Divide") return sign(v) === 2 ? sign(u) : 0;
   if (op === "Multiply") {
     const signs = e.slice(1).map(sign);
     return signs.every((x) => x === 2) ? 2 : signs.every(Boolean) ? 1 : 0;
@@ -231,7 +297,9 @@ export function checkExtraDomains(
         );
         return "invalid";
       } catch {
-        /* This root may already be outside the question domain. */
+        // The root lies outside the domain of the integrand, as in
+        // ln|x-2|+ln|x+2| for 2x/(x^2-4): the factor adds no restriction.
+        if (q.answerKind === "antiderivative") continue;
       }
     }
     unknown = true;

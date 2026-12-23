@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SKILLS } from '../src/catalog';
+import { checkExtraDomains } from '../src/domains';
 import { grade, sampleValues } from '../src/grading';
 import { evaluator, fn as F, latex, mul as M } from '../src/math';
 import { generateQuestion } from '../src/questions';
@@ -266,6 +267,84 @@ describe('grading regressions for generated calculus questions', () => {
     } finally {
       TEMPLATES.product = original;
     }
+  });
+
+  it('reads a logarithm of |u| or of an even power of u as u is not zero', () => {
+    const fraction: Question = {
+      ...polynomialQuestion(),
+      answerKind: 'antiderivative',
+      source: [['Divide', 1, M(['Add', 'x', -1], ['Add', 'x', 2])]],
+      answers: [
+        [
+          'Divide',
+          F('Ln', F('Abs', ['Divide', ['Add', 'x', -1], ['Add', 'x', 2]])),
+          3,
+        ],
+      ],
+      domain: {
+        variable: 'x',
+        intervals: [
+          [-4, -2.2],
+          [-1.8, 0.8],
+          [1.2, 3],
+        ],
+        guards: [],
+      },
+    };
+    expect(
+      grade(fraction, ['\\frac13\\ln|x-1|-\\frac13\\ln|x+2|+C']),
+    ).toMatchObject({ status: 'correct' });
+    expect(
+      grade(fraction, ['\\frac13\\ln\\frac{|x-1|}{|x+2|}+C']),
+    ).toMatchObject({ status: 'correct' });
+
+    const reciprocal: Question = {
+      ...polynomialQuestion(),
+      answerKind: 'antiderivative',
+      source: [['Divide', 1, 'x']],
+      answers: [F('Ln', F('Abs', 'x'))],
+    };
+    expect(grade(reciprocal, ['\\frac12\\ln(x^2)+C'])).toMatchObject({
+      status: 'correct',
+    });
+  });
+
+  it('proves a logarithm positive only when it is', () => {
+    const plain = polynomialQuestion();
+    const check = (argument: Expr) => checkExtraDomains(plain, [F('Ln', argument)]);
+    const sin: Expr = F('Sin', 'x');
+    const cos: Expr = F('Cos', 'x');
+    const square: Expr = ['Power', 'x', 2];
+    for (const proven of [
+      ['Add', 2, sin],
+      ['Add', 3, M(2, cos)],
+      ['Subtract', 2, sin],
+      ['Divide', ['Add', square, 1], ['Add', square, 4]],
+      F('Sqrt', ['Add', square, 1]),
+    ] as Expr[])
+      expect(check(proven), JSON.stringify(proven)).toBe('safe');
+    for (const open of [
+      ['Add', 1, sin],
+      ['Add', 1, M(2, sin)],
+      ['Add', 1, M(-2, cos)],
+      ['Subtract', 1, M(3, cos)],
+      ['Add', sin, square],
+      ['Divide', sin, ['Add', square, 1]],
+      ['Divide', ['Add', square, 1], cos],
+      F('Sqrt', 'x'),
+    ] as Expr[])
+      expect(check(open), JSON.stringify(open)).toBe('unknown');
+  });
+
+  it('accepts π/4 for the key π/4', () => {
+    const question: Question = {
+      ...polynomialQuestion(),
+      answerKind: 'value',
+      answers: [['Divide', 'Pi', 4]],
+    };
+    expect(grade(question, [latex(question.answers[0])])).toMatchObject({
+      status: 'correct',
+    });
   });
 
   it('samples implicit graph branches with y as the free variable on the curve', () => {

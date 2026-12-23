@@ -1,12 +1,12 @@
 import { altFor, layoutsFor } from "./math-keyboard";
 import { celebrateFullScreen, stopCelebration } from "./celebration";
 import { MathfieldElement, convertLatexToMarkup } from "mathlive";
-import { esc, math } from "./formula";
+import { esc, math, speakable } from "./formula";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { SKILLS, validateConfig } from "./catalog";
 import type { Config, Question, Verdict } from "./types";
-import { incorrectFeedbackText } from "./feedback";
+import { barsNote, incorrectFeedback } from "./feedback";
 import {
   freshProgress,
   chooseNext,
@@ -553,12 +553,23 @@ function questionView() {
 }
 function feedback(v: Verdict, q: Question) {
   switch (v.status) {
-    case "correct":
-      return "<strong>✓ Correct.</strong>";
-    case "incorrect":
-      return v.feedbackCode === "domain"
-        ? "<strong>Check the domain.</strong> Your expression is undefined at a point where the derivative exists."
-        : `<strong>Not quite.</strong> ${incorrectFeedbackText(q)}`;
+    case "correct": {
+      const correct = "<strong>✓ Correct.</strong>";
+      if (!v.note) return correct;
+      const note = barsNote(v.note.argument)
+        .split("$")
+        .map((part, i) =>
+          i % 2
+            ? `<span role="math" aria-label="${esc(speakable(part))}">${convertLatexToMarkup(part)}</span>`
+            : esc(part),
+        )
+        .join("");
+      return `${correct} ${note}`;
+    }
+    case "incorrect": {
+      const { lead, text } = incorrectFeedback(q, v.feedbackCode);
+      return `<strong>${esc(lead)}</strong>${text ? ` ${esc(text)}` : ""}`;
+    }
     default:
       return esc(v.message);
   }

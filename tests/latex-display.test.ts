@@ -77,6 +77,46 @@ describe('natural display of products and negative terms', () => {
     expect(latex(['Negate', -3] as Expr)).toBe('-\\left(-3\\right)');
   });
 
+  it('writes absolute values, π and differences', () => {
+    expect(latex(fn('Abs', 'x'))).toBe('\\left|x\\right|');
+    expect(latex(div('Pi', 4))).toBe('\\frac{\\pi}{4}');
+    expect(latex(mul(2, 'Pi'))).toBe('2\\pi');
+    expect(latex(['Subtract', 'x', 1])).toBe('x-1');
+    expect(latex(['Subtract', 'x', ['Subtract', 'x', 1]])).toBe(
+      'x-\\left(x-1\\right)',
+    );
+    expect(latex(['Subtract', 'x', mul(-4, 'x')])).toBe(
+      'x-\\left(-4x\\right)',
+    );
+    expect(latex(mul(2, ['Subtract', 'x', 1]))).toBe('2\\left(x-1\\right)');
+    expect(latex(neg(['Subtract', 'x', 1]))).toBe('-\\left(x-1\\right)');
+  });
+
+  it('reads absolute values, π and differences back as the same value', () => {
+    const { calc } = evaluator(50);
+    const expressions: Expr[] = [
+      fn('Abs', 'x'),
+      mul(2, fn('Abs', 'x')),
+      fn('Ln', fn('Abs', add('x', -1))),
+      mul(div(1, 3), fn('Ln', fn('Abs', div(add('x', -1), add('x', 2))))),
+      div('Pi', 4),
+      ['Log', fn('Abs', 'x'), 'Pi'],
+      mul(2, 'Pi', 'x'),
+      pow('Pi', 2),
+      ['Subtract', 'x', ['Subtract', 3, 'x']],
+    ];
+    for (const e of expressions) {
+      const parsed = parseAnswer(latex(e), ['x']);
+      for (const x of [-1.3, 0.4, 2.7]) {
+        const values = { x: new (evaluator(50).D)(x) };
+        expect(
+          calc(e, values).minus(calc(parsed, values)).abs().lt('1e-40'),
+          latex(e),
+        ).toBe(true);
+      }
+    }
+  });
+
   it('writes abstract function applications without a gap', () => {
     expect(latex(['Fn', 'f', 0, ['Multiply', 5, 'x']] as Expr)).toBe('f(5x)');
     expect(latex(['Fn', 'f', 1, ['Power', 'x', 2]] as Expr)).toBe("f'(x^{2})");

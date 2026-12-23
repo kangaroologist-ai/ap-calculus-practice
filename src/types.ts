@@ -41,7 +41,13 @@ export interface Domain {
   // function names, and grading replaces them with concrete functions.
   functions?: ("f" | "g")[];
 }
+// What an Integrals question asks for. "antiderivative": source[0] is the
+// integrand and answers[0] the key without C. "value" and "improper": answers[0]
+// is an exact number, or "Diverges" for a divergent improper integral.
+export type AnswerKind = "antiderivative" | "value" | "improper";
 export interface Question {
+  // Absent means a derivative question.
+  answerKind?: AnswerKind;
   id: string;
   seed: string;
   generatorVersion: string;
@@ -72,6 +78,12 @@ export interface Question {
   signature: string;
 }
 export type Verdict =
-  | { status: "correct"; evidence: "symbolic" | "numeric" }
+  | {
+      status: "correct";
+      evidence: "symbolic" | "numeric";
+      // A correct antiderivative without the bars it needs; `argument` is the
+      // LaTeX of the student's own logarithm argument.
+      note?: { code: "bars"; argument: string };
+    }
   | { status: "incorrect"; feedbackCode: string }
   | { status: "invalid" | "inconclusive"; message: string };
