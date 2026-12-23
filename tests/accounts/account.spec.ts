@@ -22,7 +22,7 @@ test.afterAll(seedDatabase);
 
 async function readStored(
   page: Page,
-  key: "current" | "backup" | "account",
+  key: "current" | "latest-backup" | "latest-account",
 ): Promise<unknown> {
   return page.evaluate(
     (requested) =>
@@ -327,9 +327,9 @@ test("sign out clears the code and this device's progress", async ({ page }) => 
   await expect(page.locator("#footer-note")).toHaveText(
     "No account. No uploaded answers.",
   );
-  expect(await readStored(page, "account")).toBeUndefined();
+  expect(await readStored(page, "latest-account")).toBeUndefined();
   expect(await readStored(page, "current")).toBeUndefined();
-  expect(await readStored(page, "backup")).toBeUndefined();
+  expect(await readStored(page, "latest-backup")).toBeUndefined();
 });
 
 test("offline sign out keeps the account and progress on this device", async ({
@@ -348,7 +348,7 @@ test("offline sign out keeps the account and progress on this device", async ({
   await expect(dialog.locator("#modal-error")).toHaveText(
     "You're offline. Your latest progress isn't saved online yet. Connect to the internet, then sign out.",
   );
-  expect(await readStored(page, "account")).toBeDefined();
+  expect(await readStored(page, "latest-account")).toBeDefined();
 });
 
 test("practice waits while sign out saves, then sign out finishes", async ({
@@ -387,7 +387,7 @@ test("practice waits while sign out saves, then sign out finishes", async ({
 
   releaseSave();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-  expect(await readStored(page, "account")).toBeUndefined();
+  expect(await readStored(page, "latest-account")).toBeUndefined();
 });
 
 test("at 390 px the signed-in header is one line without page scroll", async ({

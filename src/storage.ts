@@ -11,22 +11,29 @@ const db = () =>
       db.createObjectStore("state");
     },
   }));
-// Every save writes the state twice, under "current" and "latest". A page of an
-// older version that is still open in another tab knows only "current" and saves
-// its own state there. Then "latest" still holds the newer progress, and the next
-// start decides which of the two goes on (newestState).
+// A page of an older version can still be open in another tab, and it cannot be
+// changed. It reads and writes "current", "backup", "pre-migration" and "account".
+// This version keeps its own state, backup and account under names that the older
+// page does not know. It writes "current" too, so that an older page that starts
+// later refuses it; an older state in "current" is therefore news from an older page.
 const LATEST = "latest";
-// The state from before the last update, or the first saved state of a new
-// device. Every page clears it at sign-out, so without it "latest" is a leftover.
+const BACKUP = "latest-backup";
+const ACCOUNT = "latest-account";
+// The state from before the last update, or the first saved state on a new device.
 const BEFORE = "pre-migration";
+// The last state of an older page that this version has dealt with.
+const OLDER = "older-page";
+type Stored = AppState | AccountRecord;
 type Store = {
   get(key: string): Promise<unknown>;
-  put(value: AppState | AccountRecord, key: string): Promise<unknown>;
+  put(value: Stored, key: string): Promise<unknown>;
   delete(key: string): Promise<unknown>;
 };
 const stateIn = async (store: Store, key: string) =>
   (await store.get(key)) as AppState | undefined;
-const practisedAt = (s: AppState | undefined) => s?.progress?.updatedAt;
+const practisedAt = (s: AppState | undefined) => s?.progress?.updatedAt ?? 0;
+const hasLearned = (s: AppState) =>
+  !!s.progress && hasLearningProgress(s.progress);
 // Written by an older version: a lower format, or the same format with fewer skills.
 function isOlder(a: AppState, b: AppState): boolean {
   const format = (s: AppState) => s.progress?.formatVersion ?? 0,
@@ -35,82 +42,125 @@ function isOlder(a: AppState, b: AppState): boolean {
     format(a) < format(b) || (format(a) === format(b) && skills(a) < skills(b))
   );
 }
-// Practice on an older page after the update stays as the backup. An empty state
-// does not: that page has put what it replaced there itself.
-async function backUpOlderPage(store: Store, current: AppState) {
-  if (
-    practisedAt(current) !== practisedAt(await stateIn(store, BEFORE)) &&
-    current.progress &&
-    hasLearningProgress(current.progress)
-  )
-    await store.put(current, "backup");
+// Whether only the older page was used since the update, so that its state goes on.
+async function olderPageGoesOn(
+  store: Store,
+  older: AppState,
+  before: AppState,
+  own: AppState,
+): Promise<boolean> {
+  if (isOlder(before, own))
+    return (
+      practisedAt(own) === practisedAt(before) &&
+      (practisedAt(older) > practisedAt(before) ||
+        // An imported copy can be older than the progress that it replaced.
+        (!!older.lastImportedId &&
+          older.lastImportedId !== before.lastImportedId))
+    );
+  // This version was the first one to save something here.
+  return !hasLearned(own) && hasLearned(older) && !(await store.get(ACCOUNT));
+}
+// New practice on an older page becomes the backup, once.
+async function keepOlderPage(store: Store, older: AppState, own: AppState) {
+  for (const known of [
+    own,
+    await stateIn(store, BEFORE),
+    await stateIn(store, OLDER),
+  ])
+    if (known && practisedAt(known) === practisedAt(older)) return;
+  await store.put(older, OLDER);
+  // Not when another student is signed in there: "Restore backup" is for this one.
+  const [theirs, ours] = (await Promise.all(
+    ["account", ACCOUNT].map((key) => store.get(key)),
+  )) as (AccountRecord | undefined)[];
+  if (hasLearned(older) && (!theirs || !ours || theirs.code === ours.code))
+    await store.put(older, BACKUP);
+}
+// Every page clears BEFORE at sign-out, and an older page leaves LATEST behind.
+async function refuseAfterSignOut(store: Store) {
+  if ((await store.get(LATEST)) && !(await store.get(BEFORE)))
+    throw Error("You signed out in another tab. Reload this page.");
+}
+// The state that this version saved last; an older page can have replaced "current".
+async function ownState(store: Store): Promise<AppState | undefined> {
+  const current = await stateIn(store, "current"),
+    latest = await stateIn(store, LATEST);
+  return latest && (!current || isOlder(current, latest)) ? latest : current;
 }
 async function putState(store: Store, s: AppState) {
   const current = await stateIn(store, "current"),
     latest = await stateIn(store, LATEST);
-  if (current && isOlder(current, s)) await backUpOlderPage(store, current);
+  if (current && isOlder(current, s)) await keepOlderPage(store, current, s);
   if (!(await store.get(BEFORE))) await store.put(s, BEFORE);
   await store.put(s, "current");
-  // This page can be the older one, after a later update.
+  // This page can itself be the older one, after a later update.
   if (!latest || !isOlder(s, latest)) await store.put(s, LATEST);
+}
+// Puts `next` in the place of this version's state, which becomes the backup.
+async function replaceWith(store: Store, next: AppState, backUp = true) {
+  const own = await ownState(store),
+    current = await stateIn(store, "current");
+  if (current && own && isOlder(current, own))
+    await keepOlderPage(store, current, own);
+  if (own && backUp) await store.put(own, BACKUP);
+  await putState(store, next);
 }
 async function newestState(store: Store): Promise<AppState | undefined> {
   const current = await stateIn(store, "current"),
     latest = await stateIn(store, LATEST),
-    before = await stateIn(store, BEFORE);
-  if (!latest) return current;
-  // An older page signed out here; it does not know "latest".
-  if (!current || !before) {
-    await store.delete(LATEST);
-    return current;
-  }
-  if (!isOlder(current, latest)) return current;
-  const updated = practisedAt(before) ?? 0;
-  // Only the older page was used after the update, so its state goes on.
-  if (
-    isOlder(before, latest) &&
-    practisedAt(latest) === updated &&
-    (practisedAt(current) ?? 0) > updated
-  )
-    return current;
-  await backUpOlderPage(store, current);
-  if (practisedAt(current) !== updated) {
-    // The older page can have saved its practice online. The mark then speaks of
-    // that copy, and `latest` would replace it without a question.
-    const account = (await store.get("account")) as AccountRecord | undefined;
-    if (account?.mark && account.mark.updatedAt !== practisedAt(latest)) {
-      const { mark: _, ...unmarked } = account;
-      await store.put(unmarked, "account");
+    before = await stateIn(store, BEFORE),
+    account = (await store.get("account")) as AccountRecord | undefined,
+    ownAccount = (await store.get(ACCOUNT)) as AccountRecord | undefined;
+  const ownBackup = await stateIn(store, BACKUP);
+  let backup = await stateIn(store, "backup");
+  if (latest && current && before) {
+    if (!isOlder(current, latest)) return current;
+    if (!(await olderPageGoesOn(store, current, before, latest))) {
+      await keepOlderPage(store, current, latest);
+      await store.put(latest, "current");
+      // A sign-in on the older page holds here too. Its mark speaks of the older
+      // page's progress, so the first sync compares the two copies.
+      if (!ownAccount && account) {
+        const { mark: _, ...unmarked } = account;
+        await store.put(unmarked, ACCOUNT);
+      }
+      return latest;
     }
+    if (practisedAt(current) < practisedAt(before)) backup = latest;
   }
-  await store.put(latest, "current");
-  return latest;
+  // The first start of this version, or the older page goes on: its records are
+  // taken over. After a sign-out there nothing of this version stays.
+  const signedOut = !!latest && (!current || !before);
+  const records: [string, Stored | undefined][] = [
+    [LATEST, undefined],
+    [OLDER, undefined],
+    [BACKUP, backup ?? (signedOut ? undefined : ownBackup)],
+    [ACCOUNT, account ?? (signedOut ? undefined : ownAccount)],
+  ];
+  for (const [key, value] of records)
+    await (value ? store.put(value, key) : store.delete(key));
+  return current;
 }
 export function loadState(): Promise<AppState | undefined> {
-  return enqueue(async () => {
-    const tx = (await db()).transaction("state", "readwrite");
-    const state = await newestState(tx.store);
-    await tx.done;
-    return state;
-  });
+  return write(newestState);
 }
+// loadState() comes first: it decides whose account goes on.
 export function loadAccount(): Promise<AccountRecord | undefined> {
-  return enqueue(async () => (await db()).get("state", "account"));
+  return enqueue(async () => (await db()).get("state", ACCOUNT));
 }
 export function saveAccount(record: AccountRecord) {
   const snapshot = structuredClone(record);
-  return enqueue(async () => {
-    await (await db()).put("state", snapshot, "account");
+  return write(async (store) => {
+    await refuseAfterSignOut(store);
+    await store.put(snapshot, ACCOUNT);
   });
 }
 // Sign-out removes every local trace of the account and its progress.
 export function clearDevice() {
-  return enqueue(async () => {
-    const d = await db(),
-      tx = d.transaction("state", "readwrite");
-    for (const key of ["current", LATEST, "backup", BEFORE, "account"])
-      await tx.store.delete(key);
-    await tx.done;
+  return write(async (store) => {
+    for (const key of ["current", "backup", "account", BEFORE])
+      await store.delete(key);
+    for (const key of [LATEST, BACKUP, ACCOUNT, OLDER]) await store.delete(key);
   });
 }
 type StorageNavigator = {
@@ -137,6 +187,26 @@ function enqueue<T>(operation: () => Promise<T>): Promise<T> {
   const next = writes.then(operation);
   writes = next.catch(() => {});
   return next;
+}
+// One change of the stored records: all of it, or nothing when it throws.
+function write<T>(operation: (store: Store) => Promise<T>): Promise<T> {
+  return enqueue(async () => {
+    const tx = (await db()).transaction("state", "readwrite");
+    let result: T;
+    try {
+      result = await operation(tx.store);
+    } catch (error) {
+      try {
+        tx.abort();
+      } catch {
+        /* A failed write has ended the transaction already. */
+      }
+      await tx.done.catch(() => {});
+      throw error;
+    }
+    await tx.done;
+    return result;
+  });
 }
 export function validateLocalState(s: AppState): {
   state: AppState;
@@ -165,29 +235,36 @@ export function commitMigration(
   after: AppState,
   formatUpgrade: boolean,
 ) {
-  return enqueue(async () => {
-    const tx = (await db()).transaction("state", "readwrite");
-    const original = await tx.store.get(BEFORE);
+  return write(async (store) => {
+    const original = await store.get(BEFORE);
     if (formatUpgrade || original === undefined || isOlder(before, after))
-      await tx.store.put(before, BEFORE);
-    await putState(tx.store, after);
-    await tx.done;
+      await store.put(before, BEFORE);
+    await putState(store, after);
   });
 }
 export function saveState(s: AppState) {
   const snapshot = structuredClone(s);
-  return enqueue(async () => {
-    const tx = (await db()).transaction("state", "readwrite");
-    await putState(tx.store, snapshot);
-    await tx.done;
+  return write(async (store) => {
+    await refuseAfterSignOut(store);
+    const current = await stateIn(store, "current"),
+      before = await stateIn(store, BEFORE);
+    // This page was not used, so the practice of the older page stays for the next start.
+    if (
+      current &&
+      before &&
+      isOlder(current, snapshot) &&
+      (await olderPageGoesOn(store, current, before, snapshot))
+    )
+      return;
+    await putState(store, snapshot);
   });
 }
-// The conflict prompt keeps the copy that loses in `backup`.
+// The conflict prompt keeps the copy that loses as the backup.
 export function saveBackup(p: PortableProgress) {
   const { exportedAt, ...progress } = p;
   const snapshot: AppState = { version: 1, progress };
-  return enqueue(async () => {
-    await (await db()).put("state", snapshot, "backup");
+  return write(async (store) => {
+    await store.put(snapshot, BACKUP);
   });
 }
 // `keepBackup` false: the replaced state is already online (or empty), so the
@@ -197,59 +274,36 @@ export function replaceState(
   id: string,
   keepBackup = true,
 ): Promise<AppState> {
-  return enqueue(async () => {
-    const d = await db(),
-      tx = d.transaction("state", "readwrite"),
-      old = (await tx.store.get("current")) as AppState | undefined;
+  return write(async (store) => {
+    await refuseAfterSignOut(store);
+    const old = await ownState(store);
     const { exportedAt, ...progress } = p;
     if (
       old?.lastImportedId === id &&
       !old.session &&
       !old.parked &&
       JSON.stringify(old.progress) === JSON.stringify(progress)
-    ) {
-      await tx.done;
+    )
       return old;
-    }
     const next: AppState = { version: 1, progress, lastImportedId: id };
-    if (old && keepBackup) await tx.store.put(old, "backup");
-    await putState(tx.store, next);
-    await tx.done;
+    await replaceWith(store, next, keepBackup);
     return next;
   });
 }
 export function restoreBackup(): Promise<AppState> {
-  return enqueue(async () => {
-    const d = await db(),
-      tx = d.transaction("state", "readwrite"),
-      backup = (await tx.store.get("backup")) as AppState | undefined;
-    if (!backup) {
-      await tx.done;
-      throw Error("There is no saved backup to restore.");
-    }
-    let restored: AppState;
-    try {
-      restored = validateLocalState(backup).state;
-    } catch (error) {
-      tx.abort();
-      await tx.done.catch(() => {});
-      throw error;
-    }
-    const current = await tx.store.get("current");
-    await putState(tx.store, restored);
-    if (current) await tx.store.put(current, "backup");
-    await tx.done;
+  return write(async (store) => {
+    await refuseAfterSignOut(store);
+    const backup = await stateIn(store, BACKUP);
+    if (!backup) throw Error("There is no saved backup to restore.");
+    const restored = validateLocalState(backup).state;
+    await replaceWith(store, restored);
     return restored;
   });
 }
 export function resetState(s: AppState) {
   const snapshot = structuredClone(s);
-  return enqueue(async () => {
-    const d = await db(),
-      tx = d.transaction("state", "readwrite"),
-      old = await tx.store.get("current");
-    if (old) await tx.store.put(old, "backup");
-    await putState(tx.store, snapshot);
-    await tx.done;
+  return write(async (store) => {
+    await refuseAfterSignOut(store);
+    await replaceWith(store, snapshot);
   });
 }
