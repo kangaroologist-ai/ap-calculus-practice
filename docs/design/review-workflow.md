@@ -8,7 +8,7 @@
 |---|---|---|
 | 何时做 | 每次要提升 `package.json` 版本号（`AGENTS.md` 定义的用户可见改动） | 只在以下情况：新增界面或组件；修改 DESIGN.md 的原则或令牌；较大改版；用户要求 |
 | 范围 | 只看本次与设计相关的改动（第 2 节确定范围） | 本次改动影响的界面状态及其相邻状态；修改 DESIGN.md 的原则或令牌时为整个网站 |
-| 谁做 | Claude；改动范围大、需要看的状态多时，可以另派一个 Sonnet 只读评审者做前后截图对比 | 全局子代理 `design-reviewer`（Sonnet、medium，预载全局技能 `design-review`，第 4 节），一次完成三个视角；Claude 核实与定级 |
+| 谁做 | Claude；改动范围大、需要看的状态多时，可以另派一个 Sonnet 只读评审者做前后截图对比 | 全局子代理 `design-reviewer`（模型和强度见 `~/.claude/models.toml`，预载全局技能 `design-review`，第 4 节），一次完成三个视角；Claude 核实与定级 |
 | 是否调用评审技能 | 不调用 | 调用 |
 | 产出 | 任务文档里的一节“发布前审核”，或同目录的 `release-review.md` | `release-review.md` 加评审原文 |
 
@@ -55,7 +55,7 @@
 
 ## 4. 评审子代理与技能（仅完整审核）
 
-完整审核派全局子代理 **`design-reviewer`**（`~/.claude/agents/design-reviewer.md`：`model: sonnet`、`effort: medium`、预载技能 `design-review`、禁用编辑工具）。技能在 `~/.claude/skills/design-review/SKILL.md`，是全局通用的；本项目的细节（范围、截图、DESIGN.md 路径、开发服务器地址）由第 5 节的 `reviews/context.md` 提供。技能不复制评审技能的内容，而是让评审者在一次评审中依次调用三套已安装的技能，合并重复项，并逐条标注是否与任务 Spec 冲突：
+完整审核派全局子代理 **`design-reviewer`**（`~/.claude/agents/design-reviewer.md`：模型和强度见 `~/.claude/models.toml`，预载技能 `design-review`、禁用编辑工具）。技能在 `~/.claude/skills/design-review/SKILL.md`，是全局通用的；本项目的细节（范围、截图、DESIGN.md 路径、开发服务器地址）由第 5 节的 `reviews/context.md` 提供。技能不复制评审技能的内容，而是让评审者在一次评审中依次调用三套已安装的技能，合并重复项，并逐条标注是否与任务 Spec 冲突：
 
 | 视角 | 技能 | 重点 |
 |---|---|---|

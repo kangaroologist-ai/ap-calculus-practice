@@ -23,7 +23,7 @@ Exception (teacher 2026-11-01): the teacher copy of a lesson-prep handout (`<les
 - Photographs must add context, scale, motivation, or evidence. Do not add decorative stock imagery when a mathematical visual would teach the idea better.
 - Inspect the final crop and rendering at full-slide size. Public samples must exclude classroom join codes, account data, and other private course information.
 
-> 注：本文件放在 `ap-calculus-practice` 仓库根目录，随仓库提交。下面讲义、幻灯片部分提到的 `资料/`、`slides/` 路径位于仓库的上一级 `AP Calculus/` 文件夹，不在仓库里；从上一级目录工作时，由那里的 `CLAUDE.md` 指向本文件。
+> 注：本文件放在 `ap-calculus-practice` 仓库根目录，随仓库提交。下面讲义、幻灯片部分提到的 `资料/`、`slides/` 路径位于课程文件夹 `~/Documents/20_Study/AP Calculus/`，不在仓库里；在课程文件夹工作时，由那里的 `CLAUDE.md` 指向本文件。
 
 ## 讲解风格
 
