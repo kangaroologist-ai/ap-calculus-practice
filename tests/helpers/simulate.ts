@@ -9,7 +9,7 @@ import {
   type Progress,
   type Session,
 } from '../../src/progress';
-import type { Config, Question, Verdict } from '../../src/types';
+import type { Config, Question, Strand, Verdict } from '../../src/types';
 
 // Fixed so a simulation run is fully reproducible across machines and CI.
 const NOW = Date.parse('2026-01-01T00:00:00.000Z');
@@ -17,9 +17,9 @@ const NOW = Date.parse('2026-01-01T00:00:00.000Z');
 const CORRECT: Verdict = { status: 'correct', evidence: 'symbolic' };
 const INCORRECT: Verdict = { status: 'incorrect', feedbackCode: 'wrong-rule' };
 
-function emptySession(config: Config): Session {
+function emptySession(config: Config, strand: Strand): Session {
   return {
-    strand: 'derivatives',
+    strand,
     config,
     completed: 0,
     independent: 0,
@@ -49,6 +49,7 @@ export interface SimulateOptions {
   onQuestion?: (question: Question, reason: string, progressBefore: Progress) => void;
   // Simulated time between questions. The mastery simulation uses 45 s.
   stepMs?: number;
+  strand?: Strand;
 }
 
 export interface SimulateResult {
@@ -68,13 +69,14 @@ export function simulate(
   opts: SimulateOptions = {},
 ): SimulateResult {
   let now = NOW;
+  const strand = opts.strand ?? 'derivatives';
   const p = freshProgress(c, now);
-  const state: AppState = { version: 1, progress: p, session: emptySession(c) };
+  const state: AppState = { version: 1, progress: p, session: emptySession(c, strand) };
   for (let i = 0; i < maxQuestions; i++) {
-    if (allEnabledReady(p, c, 'derivatives')) return { p, questions: i, now };
+    if (allEnabledReady(p, c, strand)) return { p, questions: i, now };
     let picked: { question: Question; reason: string };
     try {
-      picked = chooseNext(p, c, 'derivatives', now);
+      picked = chooseNext(p, c, strand, now);
     } catch (e) {
       if ((e as Error).message !== 'PRACTICE_PAUSE') throw e;
       const due = Object.values(p.skills)
