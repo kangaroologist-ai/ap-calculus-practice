@@ -7,6 +7,19 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.6.0",
+    date: "2026-12-24",
+    title: "Integrals",
+    items: [
+      "<strong>Integrals</strong> is open for practice: 20 skills in 7 levels, from the table to substitution, definite integrals, integration by parts, polynomial fractions and improper integrals. Your derivatives progress stays as it is.",
+      "Change the topic at any time from the first screen. Your open question in the other topic waits for you.",
+      "Integrals answers need a capital <strong>C</strong> when you integrate, and the exact value when there are limits. If an improper integral has no finite value, answer <strong>diverges</strong>. The math keyboard has a key for each.",
+      "<strong>Progress</strong> shows one topic at a time, with a switch when you have practiced both.",
+      "<strong>Roadmap</strong> beside a question now opens the roadmap of your topic.",
+      "Fixed: an answer like 7e − 7 is read as 7·e − 7, no longer as a very small number.",
+    ],
+  },
+  {
     version: "1.5.0",
     date: "2026-12-23",
     title: "Topics and roadmaps",
