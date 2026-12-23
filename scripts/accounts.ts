@@ -518,6 +518,19 @@ const REPORT_CSS = `
   .report-grid { overflow: visible; border: 0; }
   .teacher-table thead th,
   .teacher-name-cell { position: static; }
+  /* Every skill fits on the width of the page: narrow columns, headings that read upwards. */
+  .teacher-table { width: 100% !important; font-size: 10px; }
+  .teacher-table th, .teacher-table td { padding: var(--space-1) 2px; }
+  .teacher-col-name { width: 112px; }
+  .teacher-col-last { width: 104px; }
+  .teacher-last-practice { font-size: inherit; white-space: nowrap; }
+  .teacher-col-level { width: 44px; }
+  .teacher-col-skill { width: auto; }
+  .teacher-cell { text-align: center; }
+  .teacher-level-group { white-space: nowrap; overflow: hidden; }
+  .teacher-table thead .teacher-skill-heading { height: 104px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; line-height: 1.15; }
+  .teacher-student-row { break-inside: avoid; }
+  .report-grid + .report-topic { break-before: page; }
 }
 `;
 
