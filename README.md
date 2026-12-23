@@ -257,7 +257,16 @@ npx wrangler pages project create ap-calculus-practice --production-branch main 
 npx wrangler pages deploy dist --project-name ap-calculus-practice --branch main
 ```
 
-若 Pages 项目已存在，跳过 create。GitHub 私有仓库用于源码和 CI；当前使用 CLI 直接上传，提交代码不会自动触发生产部署。后续需要自动部署可在 Cloudflare 连接该 GitHub 仓库。
+预览版（发布前在真机上检查用）：
+
+```sh
+npm run build
+npx wrangler pages deploy dist --project-name ap-calculus-practice --branch <分支名>
+```
+
+除 `main` 以外的分支都是预览，网址是 `https://<分支名>.ap-calculus-practice.pages.dev/`（分支名里的 `/` 变成 `-`）。预览版用自己的 D1 数据库 `ap-calculus-practice-preview`（`wrangler.toml` 的 `[[env.preview.d1_databases]]`，2026-12-24 创建），里面只有测试班级 TEST 和编造的学生，登录码与本机测试相同（`tests/helpers/account-seed.ts`）；学生的真实登录码在预览版上无效，预览版也读写不到班级数据库。`npm run db:preview` 把预览库恢复成初始的测试数据；它先删除全部行，所以脚本里写死了只对预览库执行。
+
+若 Pages 项目已存在，跳过 create。GitHub 仓库（公开）用于源码和 CI；当前使用 CLI 直接上传，提交代码不会自动触发生产部署。后续需要自动部署可在 Cloudflare 连接该 GitHub 仓库。
 
 ## 项目改名与旧进度
 

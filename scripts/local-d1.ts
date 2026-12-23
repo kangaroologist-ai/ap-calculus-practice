@@ -4,21 +4,29 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { seedSql } from "../tests/helpers/account-seed";
 
-const DATABASE = "ap-calculus-practice";
+// The seed deletes every row first, so it never goes to the class database: only
+// to the local one, or with --preview to the database of the preview deployments.
+const TARGET = process.argv.includes("--preview")
+  ? ["ap-calculus-practice-preview", "--env", "preview", "--remote"]
+  : ["ap-calculus-practice", "--local"];
 
-function run(args: string[]): void {
-  execFileSync("npx", ["wrangler", ...args], { stdio: "inherit" });
+function execute(file: string): void {
+  execFileSync(
+    "npx",
+    ["wrangler", "d1", "execute", ...TARGET, "--yes", "--file", file],
+    { stdio: "inherit" },
+  );
 }
 
 async function main(): Promise<void> {
   // `d1 migrations apply` waits for a confirmation that a test server cannot
   // give. The migration only uses CREATE ... IF NOT EXISTS, so run it directly.
-  run(["d1", "execute", DATABASE, "--local", "--file", "migrations/0001_accounts.sql"]);
+  execute("migrations/0001_accounts.sql");
   const directory = mkdtempSync(path.join(tmpdir(), "ap-calculus-db-"));
   try {
     const file = path.join(directory, "seed.sql");
     writeFileSync(file, await seedSql(), "utf8");
-    run(["d1", "execute", DATABASE, "--local", "--file", file]);
+    execute(file);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
