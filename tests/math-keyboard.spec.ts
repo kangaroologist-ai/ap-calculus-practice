@@ -281,6 +281,10 @@ test('the diverges key replaces the whole answer and is graded as the word', asy
   for (const id of ['1', 'plus', '2', 'fraction', '3', 'shift', 'diverges']) await pointerPressKey(page, id);
   expect(await valueOf(page)).toBe('\\text{diverges}');
   expect(await shiftPressCount(page)).toBe(0);
+  // One press of the delete key takes the whole word away.
+  await pointerPressKey(page, 'backspace');
+  expect(await valueOf(page)).toBe('');
+  await pointerPressKey(page, 'diverges');
   await pointerPressKey(page, 'check');
   await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
 });

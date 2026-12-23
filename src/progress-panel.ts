@@ -23,7 +23,7 @@ function strandSwitch(state: AppState, shown: Strand) {
 export function progressPanel(state: AppState, config: Config, strand: Strand, journeyOpen: boolean, expandedLevels: ReadonlySet<number>) {
   const enabled = enabledSkills(config, strand);
   const ready = enabled.filter((s) => isReady(state.progress.skills[s.id])).length;
-  return `<details class="journey" ${journeyOpen ? "open" : ""}><summary class="progress-summary">Progress <span>Level ${state.progress.unlocked[strand]} · ${ready} ${ready === 1 ? "skill" : "skills"} ready</span></summary>${strandSwitch(state, strand)}<div class="aside-heading"><span class="eyebrow">YOUR LEARNING PATH</span><span class="count">${ready} / ${enabled.length}</span></div><div class="level-list">${LEVEL_NAMES[strand].map((name, i) => levelView(state, strand, enabled, name, i + 1, expandedLevels.has(i + 1))).join("")}</div></details>`;
+  return `<details class="journey" ${journeyOpen ? "open" : ""}><summary class="progress-summary">Progress <span>${strandSwitch(state, strand) ? `${STRAND_NAMES[strand]} · ` : ""}Level ${state.progress.unlocked[strand]} · ${ready} ${ready === 1 ? "skill" : "skills"} ready</span></summary>${strandSwitch(state, strand)}<div class="aside-heading"><span class="eyebrow">YOUR LEARNING PATH</span><span class="count">${ready} / ${enabled.length}</span></div><div class="level-list">${LEVEL_NAMES[strand].map((name, i) => levelView(state, strand, enabled, name, i + 1, expandedLevels.has(i + 1))).join("")}</div></details>`;
 }
 function levelView(state: AppState, strand: Strand, enabled: Skill[], name: string, level: number, expanded: boolean) {
   const skills = enabled.filter(s => s.level === level);

@@ -128,6 +128,7 @@ test('changing the topic keeps the open question of each strand and records noth
 
   await openTopics(page);
   await expect(integralsStart(page)).toHaveText(/^Start practicing/);
+  await expect(page.locator('.strand[data-strand="integrals"]')).toContainText('Level 1 · 1/x');
   await expect(derivativesStart(page)).toHaveText(/^Continue practicing/);
   await integralsStart(page).click();
   const integral = await questionOf(page, 'integrals');
@@ -293,6 +294,7 @@ test('a rounded decimal shows that the exact value is needed', async ({ page }) 
   await openApp(page, integralsSession({
     current: { question, draft: [''], hintsUsed: 0, recorded: false, closed: false, reason: 'New skill' },
   }));
+  await expect(page.locator('.input-caption')).toContainText('Give an exact value, not a decimal.');
   await check(page, '0.3333');
   await expect(page.locator('.answer-verdict')).toHaveText('! Not quite');
   await expect(message(page)).toHaveText('Give the exact value, not a decimal.');
@@ -362,11 +364,11 @@ test('each strand shows its own level, and the last one practised is in front', 
   stateFor(progress, 'int.log', FIXED_NOW).lastSeen = 2;
   await openApp(page, undefined, progress);
   await expect(integralsStart(page)).toHaveClass(/\bprimary\b/);
-  await expect(page.locator('.progress-summary')).toContainText('Level 3');
+  await expect(page.locator('.progress-summary')).toContainText('Integrals · Level 3');
   await page.locator('.progress-summary').click();
   await expect(page.locator('.path-level.unlocked')).toHaveCount(1);
   await page.getByRole('group', { name: 'Topic' }).getByRole('button', { name: 'Derivatives' }).click();
-  await expect(page.locator('.progress-summary')).toContainText('Level 1');
+  await expect(page.locator('.progress-summary')).toContainText('Derivatives · Level 1');
 
   // The panel shows Derivatives, but the roadmap belongs to the question.
   await integralsStart(page).click();

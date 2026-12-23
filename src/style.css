@@ -923,7 +923,12 @@ math-field:focus-within {
   column-gap: 1em;
 }
 .formula-parts > span {
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 0.2em;
+  max-width: 100%;
 }
 .formula-wrap {
   min-width: 0;
@@ -1097,6 +1102,7 @@ math-field:focus-within {
 }
 .progress-summary span {
   margin-left: auto;
+  text-align: right;
   font-size: var(--t-caption);
   font-weight: 400;
   color: var(--label-2);
@@ -1964,6 +1970,11 @@ body > .ML__keyboard {
   }
   .input-caption {
     flex-wrap: wrap;
+  }
+  /* A narrower fade, so that the end of an answer such as "+ C" stays readable. */
+  .answer-verdict {
+    padding-left: var(--space-5);
+    background: linear-gradient(to right, transparent, var(--surface) var(--space-4));
   }
   .progress-summary {
     flex-wrap: wrap;

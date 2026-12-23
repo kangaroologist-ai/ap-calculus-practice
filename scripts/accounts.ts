@@ -460,7 +460,7 @@ export function renderReportHtml(
         classFilter: filter ?? ALL_CLASSES,
         now,
       });
-      return `<h2 class="report-topic">${STRAND_NAMES[entry.strand]}</h2>
+      return `<h2 class="report-topic">${STRAND_NAMES[entry.strand]}<span class="report-print-only"> · ${escapeHtml(scope)} · ${escapeHtml(generated)}</span></h2>
 <div class="teacher-grid-scroll report-grid">${grid}</div>`;
     })
     .join("\n");
@@ -509,6 +509,7 @@ const REPORT_CSS = `
 .report-heading h1 { margin: var(--space-2) 0; font-size: var(--t-help-title); font-weight: 400; letter-spacing: -1.4px; line-height: 1.15; }
 .report-meta { margin: 0; color: var(--label-2); font-size: var(--t-subhead); line-height: 1.6; }
 .report-topic { margin: var(--space-6) 0 var(--space-3); font-size: var(--t-title2); letter-spacing: -0.4px; break-after: avoid; }
+.report-print-only { display: none; }
 .report-grid { max-height: none; overflow: auto; }
 @media print {
   @page { size: A4 landscape; margin: 6mm; }
@@ -531,6 +532,7 @@ const REPORT_CSS = `
   .teacher-table thead .teacher-skill-heading { height: 104px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; line-height: 1.15; }
   .teacher-student-row { break-inside: avoid; }
   .report-grid + .report-topic { break-before: page; }
+  .report-grid + .report-topic .report-print-only { display: inline; font-size: var(--t-subhead); font-weight: 400; }
 }
 `;
 

@@ -187,6 +187,8 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 - 颜色之外的区分（WCAG 1.4.1）：答对、答错靠 ✓ / ! 符号，无法判分的两种情况靠文字本身（“Check your input” 加框下原因）。
 - 框内文字下垫一层 `--surface` 底色，向左约 32 px 渐变为透明，长答案的末尾淡出但仍可见。修改答案后，答错类标签和框下小字随即清除，换板块再回来也不会再出现。
 - 有提醒时不自动前进（1.5 秒读不完）：Next question → 获得焦点，学生按 Enter 继续（1.6.0，S15）。框下小字里放不下的公式在行内左右滚动，不撑宽卡片。
+- 积分题的题目和解答公式在窄屏上自动换行（1.6.0）：先在括号外的等号前断开，仍放不下时在括号外的 +、−、· 前断开，列在一起的几个公式在逗号后断开；宽屏上仍是一行。求导题的公式不换行，放不下时左右滚动。
+- 答题框下方的小字：能写成多种形式的题写 “Equivalent forms are welcome.”，要精确值的积分题写 “Give an exact value, not a decimal.”。
 - 积分题答题框前只写 “=”；标题已经说明要求（Integrate / Evaluate the integral），答题框的读屏名称是 Antiderivative 或 Value。
 - 页面下方的反馈框 `#feedback` 与倒计时条 `#auto-next` 在所有情况下**视觉隐藏**：元素仍在页面中，`#feedback` 是 `aria-live` 区域，读屏软件照常读出结果和答错说明句。不能用 `display: none`。
 - 键盘收起时（包括桌面），答题框下方是操作区：答对后 `Check answer` 与 `Need a hint?` 隐藏，`Next question →` 显示为主按钮并获得焦点；1.5 秒自动前进（2026-09-27 起，此前 3 秒）与 Enter 继续保持不变（`updateControls()`；`tests/app.spec.ts`）。
@@ -208,7 +210,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 技能状态文字（2026-10-21 起，掌握度模型）：Locked、Not started、Learning · NN%、Basic ✓ · NN%、Ready、Rebuilding；NN 为掌握度估计的百分比。教师设置关闭的等级显示 “Not included”（当前第 6 级），这一行不可展开、没有箭头（审核 F4）。“1 skill ready” 用单数。
 
-面板一次显示一个板块（1.6.0，S18）：当前练习的板块，没有练习时是最近练过的。两个板块都练过时，面板顶部有一个两段开关 Derivatives | Integrals：`role="group"`，两个按钮用 `aria-pressed`，底色 `--fill`，选中的一段用 `--surface` 底加 `--tint` 描边，高 44 px。开关只换面板，不影响练习；开始练习或进入下一题后，面板回到当前板块。
+面板一次显示一个板块（1.6.0，S18）：当前练习的板块，没有练习时是最近练过的。两个板块都练过时，面板顶部有一个两段开关 Derivatives | Integrals：`role="group"`，两个按钮用 `aria-pressed`，底色 `--fill`，选中的一段用 `--surface` 底加 `--tint` 描边，高 44 px。开关只换面板，不影响练习；开始练习或进入下一题后，面板回到当前板块。出现开关时，收起的一行也写板块名（“Integrals · Level 3 · …”）。
 
 ### 5.5a 板块行（首页，1.5.0）
 
@@ -216,7 +218,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 做题中途，网站标志（左上角）打开这个首页，本轮练习保留（G27）：开始按钮写 Continue practicing，下面一行是当前题目的技能；标志的提示和读屏名称是 “All topics”，不另加返回按钮。打开时焦点移到 “Choose a topic” 标题。路线图页和使用说明页的标志链接到 `/#topics`。
 
-- 能练的板块（Derivatives、Integrals）：标题用正文色，下面是开始按钮（Start practicing / Continue practicing），按钮占满行宽，再下面一行是接下来的技能。一页只有一个主按钮：最近练的板块用主按钮，另一个用次要按钮；新学生的主按钮在 Derivatives。两个按钮文字相同，所以 Integrals 的读屏名称带板块名。教师关闭了整个板块时，这一行写 “Not included”，没有按钮。
+- 能练的板块（Derivatives、Integrals）：标题用正文色，下面是开始按钮（Start practicing / Continue practicing），按钮占满行宽，再下面一行是接下来的技能。一页只有一个主按钮：最近练的板块用主按钮，另一个用次要按钮；新学生的主按钮在 Derivatives。两个按钮文字相同，所以 Integrals 的读屏名称带板块名。Integrals 对新学生也显示第一个技能（“Level 1 · Powers of x”）；Derivatives 对新学生显示一行说明。教师关闭了整个板块时，这一行写 “Not included”，没有按钮。
 - 还没有练习的板块：标题用次要文字色，右侧是沙漏图标，`role="img"`，提示和读屏名称是 “Coming soon”；没有按钮。
 - 路线图链接：路线图标（三个点连成的一条路），提示和读屏名称是 “<板块> roadmap”，点按区域不小于 44 × 44 px。重复出现的 “Roadmap”“Coming soon” 不写成文字（负责人 2026-11-03 的界面规则：重复的文字先换成图标，文字放进提示和读屏名称）。做题页只有一个 Roadmap 按钮，所以它带文字。
 
@@ -293,7 +295,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 - sin⁻¹、cos⁻¹、tan⁻¹ 只是键帽，输入的是 `\arcsin` 等：判分器接受 arcsin，不接受 `\sin^{-1}`。
 - **抽象函数题**（题目的 `domain.functions` 非空，2026-10-21 起）：行 1 第 3 列 tan 换成 `g(▫)`，行 2 第 1–3 列 sec、csc、cot 换成 `f(▫)`、`f′(▫)`、`g′(▫)`；这四个键没有 alt，其他键与位置不变。这类题用不到 tan、sec、csc、cot；f 与 f′ 左右相邻，g 在 g′ 正上方（`layoutsFor(vars, functions)`，任务文档 `2026-10-21-practice-quality` S6）。键帽画空框，单按插入 `f\left(▫\right)` 等并选中空框；打字等价检查（`tests/math-keyboard.spec.ts`）跳过这四个模板键。四个键帽用同一个缩小字号（类 `practice-key-template`），390 px 与 320 px 下键面宽度不超过键宽减 4 px（2026-10-22 设计审核 F1，`tests/math-keyboard.spec.ts` 实测）。首次提示 “Hold a key or tap ⇧ for more” 在这类题里照常显示，这四个键按住或点 ⇧ 都不变（审核 F2，接受）。
-- **积分题**（1.6.0，S17）：键盘随题目的答案类型换键，其他键的位置、alt 和读屏名称不变。不定积分：行 4 的小数点键换成 C，alt 仍是 π。反常积分：行 2 的 sec、csc 合成一个两格宽的 diverges 键，没有 alt；它替换答题框里的全部内容。收敛和发散的题键盘相同，不泄露答案。定积分用原来的键盘。
+- **积分题**（1.6.0，S17）：键盘随题目的答案类型换键，其他键的位置、alt 和读屏名称不变。不定积分：行 4 的小数点键换成 C，alt 仍是 π。反常积分：行 2 的 sec、csc 合成一个两格宽的 diverges 键，没有 alt；它替换答题框里的全部内容，按一次 ⌫ 就整个删掉。收敛和发散的题键盘相同，不泄露答案。定积分用原来的键盘。
 - **取得 alt 的两种方式**：① 按住有 alt 的键 450 ms，键上方弹出气泡显示将输入的内容，松手输入；手指移动超过约 8 px 或移出键外则取消。② 点 ⇧：点一次只对下一个键生效，然后自动恢复；连点两次锁定，再点一次解除。⇧ 打开时，有 alt 的键换成 alt 并变为 `--tint` 色，没有 alt 的键保持原样（不变淡：它们仍然可以按，变淡会低于 4.5:1）。
 - **手机上键上不印 alt**（负责人试过角标小字后否决：太挤）；**宽度 ≥ 700 px 时在键的右上角印淡蓝小字**（11 px、`--tint`、60% 不透明；← → ⌫ 与确认键不印），此时键宽约 60 px 以上，放得下（2026-09-27 第 14 轮）。发现方式：键盘第一次打开时，顶栏中间显示一行 “Hold a key or tap ⇧ for more”，第一次用过长按或 ⇧ 后不再显示（本机记录 `apcalc.keyboardAltTipSeen`）；帮助页与 What's new 说明。
 - **顶栏**（原页签行）：左侧 **Hint?**、**Skip**，右侧收起键盘图标按钮，触控高度 44 px。提示用完时隐藏 Hint?；答对后隐藏 Hint? 与 Skip。MathLive 每次重建键盘都会清空这一行，由 `src/main.ts` 用 `MutationObserver` 自动补回。

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formulaParts, speakable } from "../src/formula";
+import { formulaParts, speakable, termParts } from "../src/formula";
 
 // MathLive's speech rules need a browser; a stand-in speaker shows what speakable() passes to it.
 const say = (tex: string) => `[${tex}]`;
@@ -49,6 +49,17 @@ describe("formulaParts", () => {
       "u=x^{2},",
       " \\mathrm{d}u=2x\\,\\mathrm{d}x",
     ]);
+  });
+
+  it("breaks a part between its terms and factors, but not after a sign", () => {
+    expect(termParts("=-\\frac{a+b}{2}-\\left(c+d\\right)+7")).toEqual([
+      "=-\\frac{a+b}{2}",
+      "-\\left(c+d\\right)",
+      "+7",
+    ]);
+    expect(termParts("2\\cdot x^{-2}")).toEqual(["2", "\\cdot x^{-2}"]);
+    expect(termParts("-x")).toEqual(["-x"]);
+    expect(termParts("2\\cdot -3")).toEqual(["2", "\\cdot -3"]);
   });
 
   it("loses nothing", () => {
