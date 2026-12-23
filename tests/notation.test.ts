@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { generateQuestion, ruleFormula } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import { ddx, dydx } from '../src/notation';
+
+const SKILLS = skillsOf('derivatives');
 
 // An italic \frac{d...}{d...} is the ISO 80000-2 violation this step removes:
 // the differential d must always be upright (\mathrm{d}), like sin or ln.

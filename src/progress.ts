@@ -8,7 +8,16 @@ import {
   type Card,
   type FSRSParameters,
 } from "ts-fsrs";
-import { SKILLS, skillById, CURRICULUM_VERSION } from "./catalog";
+import {
+  SKILLS,
+  STRANDS,
+  skillById,
+  skillsOf,
+  disabledSkills,
+  lastLevel,
+  startLevel,
+  CURRICULUM_VERSION,
+} from "./catalog";
 import { generateQuestion } from "./questions";
 import { TEMPLATES, open } from "./templates";
 import {
@@ -20,7 +29,14 @@ import {
   staysInRepair,
   updateMasteries,
 } from "./mastery";
-import type { Question, Config, Role, Skill, Verdict } from "./types";
+import type {
+  Question,
+  Config,
+  Role,
+  Skill,
+  Strand,
+  Verdict,
+} from "./types";
 export const SCHEDULER_VERSION = "5.4.2";
 export const ALGORITHM_VERSION = FSRSVersion;
 export const PARAMETERS = generatorParameters({
@@ -60,12 +76,16 @@ export interface SkillState {
   lastTemplate?: string;
 }
 export interface Progress {
-  formatVersion: 3;
+  formatVersion: 4;
   curriculumVersion: string;
+  // The length of the skill list of the page that wrote this copy. The list
+  // only grows at its end, so a larger number means a newer page.
+  skillCount: number;
   schedulerPackageVersion: string;
   fsrsAlgorithmVersion: string;
   fsrsParameters: FSRSParameters;
-  unlockedLevel: number;
+  // The highest open level of each strand.
+  unlocked: Record<Strand, number>;
   streak?: number;
   practiceDays?: Record<string, number>;
   skills: Record<string, SkillState>;
@@ -85,6 +105,7 @@ export interface Current {
   firstOutcome?: "good" | "again";
 }
 export interface Session {
+  strand: Strand;
   config: Config;
   completed: number;
   independent: number;
@@ -96,7 +117,9 @@ export interface Session {
 export interface AppState {
   version: 1;
   progress: Progress;
+  // The open session. An open session of another strand waits in `parked`.
   session?: Session;
+  parked?: Partial<Record<Strand, Session>>;
   lastImportedId?: string;
 }
 export const storeCard = (c: Card): StoredCard => {
@@ -115,12 +138,15 @@ export const reviveCard = (c: StoredCard): Card => ({
 });
 export function freshProgress(config: Config, now = Date.now()): Progress {
   return {
-    formatVersion: 3,
+    formatVersion: 4,
     curriculumVersion: CURRICULUM_VERSION,
+    skillCount: SKILLS.length,
     schedulerPackageVersion: SCHEDULER_VERSION,
     fsrsAlgorithmVersion: ALGORITHM_VERSION,
     fsrsParameters: structuredClone(PARAMETERS),
-    unlockedLevel: config.initialUnlockedLevel,
+    unlocked: Object.fromEntries(
+      STRANDS.map((strand) => [strand, startLevel(config, strand)]),
+    ) as Record<Strand, number>,
     streak: 0,
     practiceDays: {},
     skills: {},
@@ -166,7 +192,7 @@ export function needsRemediation(s?: SkillState) {
 }
 // A disabled skill never blocks anything that depends on it.
 export const basicPassed = (p: Progress, c: Config, id: string) =>
-  c.disabledFamilies.includes(id) || !!p.skills[id]?.basic.passed;
+  disabledSkills(c).includes(id) || !!p.skills[id]?.basic.passed;
 // Read the mastery estimate, seeding old saves from their line state.
 export function masteryOf(p: Progress, id: string): number {
   const t = p.skills[id];
@@ -191,29 +217,37 @@ export function masteryOf(p: Progress, id: string): number {
   return t.mastery;
 }
 export function unlock(p: Progress, c: Config) {
-  p.unlockedLevel = Math.max(p.unlockedLevel, c.initialUnlockedLevel);
-  while (
-    p.unlockedLevel < 6 &&
-    SKILLS.filter((s) => s.level === p.unlockedLevel).every((s) =>
-      basicPassed(p, c, s.id),
+  for (const strand of STRANDS) {
+    let level = Math.max(p.unlocked[strand], startLevel(c, strand));
+    while (
+      level < lastLevel(strand) &&
+      skillsOf(strand)
+        .filter((s) => s.level === level)
+        .every((s) => basicPassed(p, c, s.id))
     )
-  )
-    p.unlockedLevel++;
+      level++;
+    p.unlocked[strand] = level;
+  }
 }
 export const baseOpen = (p: Progress, c: Config, s: Skill) =>
-  s.level <= p.unlockedLevel &&
+  s.level <= p.unlocked[s.strand] &&
   s.prerequisites.every((k) => basicPassed(p, c, k));
 const openTemplates = (p: Progress, c: Config, id: string, role: Role) =>
-  TEMPLATES[id].filter(
+  (TEMPLATES[id] ?? []).filter(
     (t) => t.role === role && open(t, (k) => basicPassed(p, c, k)),
   );
 export const mixOpen = (p: Progress, c: Config, s: Skill) =>
   !!p.skills[s.id]?.basic.passed &&
   openTemplates(p, c, s.id, "mix").length > 0;
-export function allEnabledReady(p: Progress, c: Config): boolean {
-  return SKILLS.filter((s) => !c.disabledFamilies.includes(s.id)).every((s) =>
-    isReady(p.skills[s.id]),
-  );
+export function allEnabledReady(
+  p: Progress,
+  c: Config,
+  strand: Strand,
+): boolean {
+  const disabled = disabledSkills(c);
+  return skillsOf(strand)
+    .filter((s) => !disabled.includes(s.id))
+    .every((s) => isReady(p.skills[s.id]));
 }
 function updateStreak(l: LineState, fingerprint: string, good: boolean) {
   if (!good) {
@@ -266,7 +300,11 @@ export function recordOutcome(
       ).card,
     );
   }
-  const skills = questionSkills(q, c.disabledFamilies),
+  // A question moves only the skills of its own strand, whatever it declares.
+  const { strand } = skillById(q.primarySkill);
+  const skills = questionSkills(q, disabledSkills(c)).filter(
+      (id) => skillById(id).strand === strand,
+    ),
     states = skills.map((id) => stateFor(p, id, now)),
     masteries = skills.map((id) => masteryOf(p, id)),
     wasRepair = states.map((t) => !!t.basic.repair),
@@ -347,11 +385,13 @@ export function recordHint(
 export function chooseNext(
   p: Progress,
   c: Config,
+  strand: Strand,
   now = Date.now(),
 ): { question: Question; reason: string } {
   unlock(p, c);
-  const available = SKILLS.filter(
-    (s) => s.level <= p.unlockedLevel && !c.disabledFamilies.includes(s.id),
+  const disabled = disabledSkills(c);
+  const available = skillsOf(strand).filter(
+    (s) => s.level <= p.unlocked[strand] && !disabled.includes(s.id),
   );
   if (!available.length)
     throw Error("No enabled skills. Please contact your teacher.");
@@ -489,9 +529,12 @@ export function finishQuestion(state: AppState, skip = false) {
   )
     ses.independent++;
   else ses.assisted++;
-  for (const [id, s] of Object.entries(state.progress.skills))
+  // A question of another strand does not count as "another question" here.
+  for (const { id } of skillsOf(ses.strand)) {
+    const s = state.progress.skills[id];
     if (id !== cur.question.primarySkill && needsRemediation(s))
       s.otherSinceFailure++;
+  }
   state.progress.sequence++;
   state.progress.updatedAt = Date.now();
   // Continuous practice ends only when no eligible work is currently available.

@@ -182,16 +182,16 @@ describe('portable progress encoding and QR transfer', () => {
     let assembled: string | undefined;
     for (const frame of splitIntoQrFrames(code)) assembled = collector.add(frame).code ?? assembled;
     expect(assembled).toBe(code);
-    expect(decodeProgress(assembled!)).toEqual(expect.objectContaining({ formatVersion: 3 }));
+    expect(decodeProgress(assembled!)).toEqual(expect.objectContaining({ formatVersion: 4 }));
   });
 });
 
- it('imports DSP1 transport snapshots as current format-3 progress', () => {
+ it('imports DSP1 transport snapshots as current format-4 progress', () => {
    const snapshot = portable();
    const body = base64Url(zlibSync(strToU8(JSON.stringify(snapshot))));
    const decoded = decodeProgress(`DSP1.${checksum(body)}.${body}`);
    expect(decoded).toEqual(snapshot);
-   expect(decoded.formatVersion).toBe(3);
+   expect(decoded.formatVersion).toBe(4);
  });
  it('uses one direct QR for compact progress and validates it on collection', () => {
    const code = encodeProgress(portable());

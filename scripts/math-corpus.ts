@@ -1,10 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { GENERATOR_VERSION, generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import type { Question } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 const SEEDS_PER_TEMPLATE = 100;
 

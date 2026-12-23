@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { strToU8, zlibSync } from 'fflate';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { chooseNext, freshProgress, stateFor } from '../src/progress';
 import {
   checksum,
@@ -17,6 +17,8 @@ import {
   type TeacherStudent,
 } from '../src/teacher-grid';
 import type { Config } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 const NOW = Date.now() - 10 * 60_000;
 const config: Config = {
@@ -38,7 +40,7 @@ function code(
 ): string {
   const progress = freshProgress(config, updatedAt);
   progress.updatedAt = updatedAt;
-  progress.unlockedLevel = unlockedLevel;
+  progress.unlocked.derivatives = unlockedLevel;
   for (const [id, mastery] of Object.entries(masteries)) {
     const skill = stateFor(progress, id, updatedAt);
     skill.mastery = mastery;
@@ -82,7 +84,7 @@ function cell(row: { cells: TeacherGridCell[] }, skillId: string) {
 function newerCode(): string {
   const body = Buffer.from(
     zlibSync(
-      strToU8(JSON.stringify({ formatVersion: 4, exportedAt: NOW })),
+      strToU8(JSON.stringify({ formatVersion: 5, exportedAt: NOW })),
     ),
   ).toString('base64url');
   return `DSP1.${checksum(body)}.${body}`;
@@ -171,7 +173,7 @@ describe('teacher grid model', () => {
 
   it('leaves a chosen but unpracticed skill empty', () => {
     const progress = freshProgress(config, NOW);
-    chooseNext(progress, config, NOW);
+    chooseNext(progress, config, 'derivatives', NOW);
     expect(Object.keys(progress.skills).length).toBeGreaterThan(0);
     expect(
       Object.values(progress.skills).every((skill) => skill.lastSeen === 0),

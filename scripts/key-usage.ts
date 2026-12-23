@@ -1,7 +1,9 @@
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import type { Expr } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 function requestedSeeds(): number {
   const option = process.argv.find((arg) => arg.startsWith('--seeds='));

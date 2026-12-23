@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { convertLatexToMarkup } from "mathlive/ssr";
-import { SKILLS } from "../src/catalog";
+import { skillsOf } from "../src/catalog";
 import {
   GENERATOR_VERSION,
   generateQuestion,
@@ -19,6 +19,8 @@ import {
 } from "../src/math";
 import type { Expr, Question, Skill } from "../src/types";
 import { dydx } from "../src/notation";
+
+const SKILLS = skillsOf("derivatives");
 
 /**
  * This script intentionally uses the production generator. The generated

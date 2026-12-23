@@ -20,10 +20,12 @@ import {
   type Progress,
   type SkillState,
 } from '../src/progress';
-import { SKILLS, CURRICULUM_VERSION } from '../src/catalog';
+import { skillsOf, CURRICULUM_VERSION } from '../src/catalog';
 import { questionFingerprint } from '../src/question-identity';
 import { decodeProgress, encodeProgress, makePortableProgress, validateSnapshot } from '../src/transfer';
 import type { Config, Question, Role, Verdict } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 const NOW = Date.parse('2026-09-18T00:00:00.000Z');
 const config = (overrides: Partial<Config> = {}): Config => ({
@@ -108,7 +110,7 @@ function readyState(templateOffset = 0, now = NOW): SkillState {
 describe('local progress and FSRS boundaries', () => {
   it('creates an unmastered progress snapshot with the locked scheduler identity', () => {
     const p = freshProgress(config(), NOW);
-    expect(p.unlockedLevel).toBe(1);
+    expect(p.unlocked.derivatives).toBe(1);
     expect(p.skills).toEqual({});
     expect(p.curriculumVersion).toBe(CURRICULUM_VERSION);
     expect(p.schedulerPackageVersion).toBe(SCHEDULER_VERSION);
@@ -204,7 +206,7 @@ describe('local progress and FSRS boundaries', () => {
     expect(state.basic.repair).toBe(false);
     expect(needsRemediation(state)).toBe(false);
 
-    const next = chooseNext(p, c, NOW);
+    const next = chooseNext(p, c, 'derivatives', NOW);
     expect(next.reason).toBe('Keep building');
     expect(next.question.role).toBe('basic');
     expect(next.question.primarySkill).toBe('power');
@@ -263,7 +265,7 @@ describe('local progress and FSRS boundaries', () => {
     expect(p.skills.sum.card.reps).toBe(0);
     expect(p.skills.power.card.reps).toBe(0);
     expect(p.skills.sum.mastery!).toBeLessThan(0.92);
-    expect(chooseNext(p, config(), NOW).reason).not.toBe('Targeted check');
+    expect(chooseNext(p, config(), 'derivatives', NOW).reason).not.toBe('Targeted check');
     expect(p.pendingDiagnostics).toEqual(['sum']);
   });
 
@@ -355,6 +357,7 @@ describe('local progress and FSRS boundaries', () => {
         version: 1,
         progress: p,
         session: {
+          strand: 'derivatives',
           config: c,
           completed: 0,
           independent: 0,
@@ -368,12 +371,12 @@ describe('local progress and FSRS boundaries', () => {
 
     completeOther('other-opportunity-1', NOW);
     expect(state.otherSinceFailure).toBe(1);
-    expect(chooseNext(p, c, NOW + 1).question.primarySkill).toBe('constant');
+    expect(chooseNext(p, c, 'derivatives', NOW + 1).question.primarySkill).toBe('constant');
     expect(p.skills.power.extraPracticeGiven).toBe(false);
 
     completeOther('other-opportunity-2', NOW + 2);
     expect(state.otherSinceFailure).toBe(2);
-    const picked = chooseNext(p, c, NOW + 3);
+    const picked = chooseNext(p, c, 'derivatives', NOW + 3);
     expect(picked.question.primarySkill).toBe('power');
     expect(picked.reason).toBe('Rebuild this skill');
     expect(p.skills.power.extraPracticeGiven).toBe(true);
@@ -393,7 +396,7 @@ describe('local progress and FSRS boundaries', () => {
       state.card.last_review = NOW;
     }
 
-    expect(() => chooseNext(p, c, NOW)).toThrow('PRACTICE_PAUSE');
+    expect(() => chooseNext(p, c, 'derivatives', NOW)).toThrow('PRACTICE_PAUSE');
   });
 
   it('allows the only enabled skill to resume at the exact one-minute Again due time', () => {
@@ -407,9 +410,9 @@ describe('local progress and FSRS boundaries', () => {
     expect(recordOutcome(p, current(question('only-power-again')), onlyPower, incorrect, NOW)).toBe(true);
     expect(state.basic.repair).toBe(true);
     expect(reviveCard(state.card).due.getTime()).toBe(NOW + 60_000);
-    expect(() => chooseNext(p, onlyPower, NOW)).toThrow('PRACTICE_PAUSE');
+    expect(() => chooseNext(p, onlyPower, 'derivatives', NOW)).toThrow('PRACTICE_PAUSE');
 
-    const resumed = chooseNext(p, onlyPower, NOW + 60_000);
+    const resumed = chooseNext(p, onlyPower, 'derivatives', NOW + 60_000);
     expect(resumed.question.primarySkill).toBe('power');
     expect(resumed.reason).toBe('Keep building');
     expect(resumed.question.role).toBe('basic');
@@ -422,14 +425,14 @@ describe('local progress and FSRS boundaries', () => {
       p.skills[skill.id].mix = { streak: 0, passed: false, repair: false };
     }
     unlock(p, config());
-    expect(p.unlockedLevel).toBe(2);
+    expect(p.unlocked.derivatives).toBe(2);
     expect(SKILLS.filter((item) => item.level === 1).every((item) => p.skills[item.id].mix.passed)).toBe(false);
     expect(SKILLS.filter((item) => item.level === 1).every((item) => isReady(p.skills[item.id]))).toBe(false);
   });
 
   it('does not synthesize mastery merely because initialUnlockedLevel is higher', () => {
     const p = freshProgress(config({ initialUnlockedLevel: 3 }), NOW);
-    expect(p.unlockedLevel).toBe(3);
+    expect(p.unlocked.derivatives).toBe(3);
     expect(Object.keys(p.skills)).toHaveLength(0);
   });
 
@@ -438,17 +441,17 @@ describe('local progress and FSRS boundaries', () => {
     const c = config({ disabledFamilies: disabled });
     const p = freshProgress(c, NOW);
     unlock(p, c);
-    expect(p.unlockedLevel).toBe(2);
+    expect(p.unlocked.derivatives).toBe(2);
     expect(Object.keys(p.skills)).toHaveLength(0);
   });
 
   it('keeps an already unlocked level open after a later error', () => {
     const p = freshProgress(config(), NOW);
-    p.unlockedLevel = 2;
+    p.unlocked.derivatives = 2;
     p.skills.power = readyState(0, NOW);
     const cur = current(question('regression-1'));
     expect(recordOutcome(p, cur, config(), incorrect, NOW)).toBe(true);
-    expect(p.unlockedLevel).toBe(2);
+    expect(p.unlocked.derivatives).toBe(2);
     expect(p.skills.power.basic.passed).toBe(true);
     expect(p.skills.power.basic.streak).toBe(2);
     expect(p.skills.power.basic.repair).toBe(true);
@@ -459,7 +462,7 @@ describe('local progress and FSRS boundaries', () => {
 
   it('keeps a passed basic line and unlocked level after a mixed-line miss', () => {
     const p = freshProgress(config(), NOW);
-    p.unlockedLevel = 4;
+    p.unlocked.derivatives = 4;
     p.skills.power = readyState(0, NOW);
 
     expect(
@@ -477,7 +480,7 @@ describe('local progress and FSRS boundaries', () => {
     expect(p.skills.power.basic.passed).toBe(true);
     expect(p.skills.power.basic.repair).toBe(true);
     expect(p.skills.power.mix).toMatchObject({ streak: 2, passed: true, repair: false });
-    expect(p.unlockedLevel).toBe(4);
+    expect(p.unlocked.derivatives).toBe(4);
     expect(needsRemediation(p.skills.power)).toBe(true);
   });
 
@@ -536,7 +539,7 @@ describe('local progress and FSRS boundaries', () => {
     s.otherSinceFailure = 2;
     s.card.due = NOW;
 
-    const picked = chooseNext(p, c, NOW);
+    const picked = chooseNext(p, c, 'derivatives', NOW);
 
     expect(picked.reason).toBe('Rebuild this skill');
     expect(picked.question.role).toBe('basic');
@@ -549,13 +552,13 @@ describe('local progress and FSRS boundaries', () => {
       disabledFamilies: SKILLS.filter((item) => item.id !== 'power').map((item) => item.id),
     });
     const p = freshProgress(c, NOW);
-    const first = chooseNext(p, c, NOW);
+    const first = chooseNext(p, c, 'derivatives', NOW);
     expect(first.reason).toBe('New skill');
     expect(first.question.role).toBe('basic');
     expect(recordOutcome(p, current(question('basic-one')), c, correct, NOW)).toBe(true);
 
     // One correct answer passes a level 1 skill but leaves it below Ready.
-    const mixed = chooseNext(p, c, NOW + 1);
+    const mixed = chooseNext(p, c, 'derivatives', NOW + 1);
     expect(mixed.reason).toBe('Mix it up');
     expect(mixed.question.role).toBe('mix');
 
@@ -564,13 +567,13 @@ describe('local progress and FSRS boundaries', () => {
     repairState.mastery = 0.55;
     repairState.basic.repair = true;
     repairState.otherSinceFailure = 2;
-    const repair = chooseNext(repairing, c, NOW + 1);
+    const repair = chooseNext(repairing, c, 'derivatives', NOW + 1);
     expect(repair.reason).toBe('Rebuild this skill');
     expect(repair.question.role).toBe('basic');
 
     const reviewing = freshProgress(c, NOW);
     reviewing.skills.power = readyState(0, NOW);
-    const review = chooseNext(reviewing, c, NOW + 1);
+    const review = chooseNext(reviewing, c, 'derivatives', NOW + 1);
     expect(review.reason).toBe('Spaced review');
     expect(review.question.role).toBe('mix');
 
@@ -584,7 +587,7 @@ describe('local progress and FSRS boundaries', () => {
     const reviewingBasic = freshProgress(basicConfig, NOW);
     const basicReviewState = (reviewingBasic.skills.constant = readyState(0, NOW));
     basicReviewState.mastery = 0.9;
-    const basicReview = chooseNext(reviewingBasic, basicConfig, NOW + 1);
+    const basicReview = chooseNext(reviewingBasic, basicConfig, 'derivatives', NOW + 1);
     expect(basicReview.reason).toBe('Spaced review');
     expect(basicReview.question.role).toBe('basic');
   });
@@ -676,13 +679,13 @@ describe('local progress and FSRS boundaries', () => {
     expect(p.skills.constant.basic.passed).toBe(true);
     expect(lineReady(p.skills.constant.basic)).toBe(true);
     expect(isReady(p.skills.constant)).toBe(false);
-    expect(chooseNext(p, config(), NOW + 1).question.primarySkill).toBe('power');
+    expect(chooseNext(p, config(), 'derivatives', NOW + 1).question.primarySkill).toBe('power');
     const card = structuredClone(p.skills.constant.card);
     recordOutcome(p, current(question('constant-second', 'constant', 1)), config(), correct, NOW + 2);
     expect(p.skills.constant.card).toEqual(card);
     expect(p.skills.constant.basic.passed).toBe(true);
     expect(isReady(p.skills.constant)).toBe(true);
-    expect(chooseNext(p, config(), NOW + 3).question.primarySkill).toBe('power');
+    expect(chooseNext(p, config(), 'derivatives', NOW + 3).question.primarySkill).toBe('power');
   });
 
   it('passes a level 4 skill after two correct answers and permits the same template', () => {
@@ -707,8 +710,8 @@ describe('local progress and FSRS boundaries', () => {
     recordOutcome(p, current(question('c3', 'constant', 0, [], undefined, 'mix')), c, correct, NOW + 2);
     recordOutcome(p, current(question('c4', 'constant', 1, [], undefined, 'mix')), c, correct, NOW + 3);
     expect(isReady(p.skills.constant)).toBe(true);
-    expect(() => chooseNext(p, c, NOW + 4)).toThrow('PRACTICE_PAUSE');
-    const review = chooseNext(p, c, p.skills.constant.card.due);
+    expect(() => chooseNext(p, c, 'derivatives', NOW + 4)).toThrow('PRACTICE_PAUSE');
+    const review = chooseNext(p, c, 'derivatives', p.skills.constant.card.due);
     expect(review.reason).toBe('Spaced review');
     expect(review.question.role).toBe('mix');
   });
@@ -749,7 +752,7 @@ describe('local progress and FSRS boundaries', () => {
   });
 
   it.each([
-    ['format version', (p: Progress) => ({ ...p, formatVersion: 4 })],
+    ['format version', (p: Progress) => ({ ...p, formatVersion: 5 })],
     ['curriculum version', (p: Progress) => ({ ...p, curriculumVersion: 'future-curriculum' })],
     ['package version', (p: Progress) => ({ ...p, schedulerPackageVersion: '6.0.0' })],
     ['algorithm version', (p: Progress) => ({ ...p, fsrsAlgorithmVersion: 'future-fsrs' })],

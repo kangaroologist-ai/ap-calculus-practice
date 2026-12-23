@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { ABSTRACT_CHOICES, instantiate } from '../src/grading';
 import { evaluator } from '../src/math';
 import { questionFingerprint } from '../src/question-identity';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import type { Question } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 // SPEC-G1: every template, sampled over 200 seeds, must produce enough
 // distinct questions (>= 10 distinct fingerprints) and, except for the

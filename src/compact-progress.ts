@@ -1,4 +1,4 @@
-import { skillById } from "./catalog";
+import { STRANDS, skillById } from "./catalog";
 import { seedMastery } from "./mastery";
 import { NewerProgressError } from "./migrate";
 import { lineReady, type LineState, type Progress, type SkillState } from "./progress";
@@ -141,6 +141,36 @@ const PROFILE4_IDENTITY = Object.freeze({
     '{"request_retention":0.9,"maximum_interval":180,"w":[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542],"enable_fuzz":false,"enable_short_term":true,"learning_steps":["1m","10m"],"relearning_steps":["10m"]}',
 });
 
+// Profile 5 carries the length of this list. A later page adds skills at the
+// end only: a longer list is refused as newer, and a shorter one stays readable.
+const PROFILE5_SKILLS: readonly string[] = Object.freeze([
+  ...PROFILE4_SKILLS,
+  "int.power",
+  "int.exp",
+  "int.log",
+  "int.trig",
+  "int.arc",
+  "int.sum",
+  "int.linear",
+  "int.sub",
+  "int.sub-fn",
+  "int.sub-log",
+  "int.sub-back",
+  "int.def",
+  "int.def-sub",
+  "int.parts",
+  "int.parts-ln",
+  "int.divide",
+  "int.square",
+  "int.partial",
+  "int.imp-inf",
+  "int.imp-point",
+]);
+const PROFILE5_IDENTITY = Object.freeze({
+  ...PROFILE4_IDENTITY,
+  curriculumVersion: "ap-calculus-1",
+});
+
 interface ProfileIdentity {
   curriculumVersion: string;
   schedulerPackageVersion: string;
@@ -150,9 +180,7 @@ interface ProfileIdentity {
 interface Profile {
   skills: readonly string[];
   identity: ProfileIdentity;
-  format: "full" | "q2-hex" | "lines" | "mastery";
-  decode(value: unknown[]): unknown;
-  encode?(progress: PortableProgress): unknown[];
+  format: "full" | "q2-hex" | "lines" | "mastery" | "strands";
 }
 
 function arr(value: unknown, length?: number): unknown[] {
@@ -240,8 +268,24 @@ function encodeDays(days?: Record<string, number>): unknown {
   }
   return flat;
 }
+// The progress format that each kind of profile decodes to.
+const PROFILE_FORMATS = {
+  full: 1,
+  "q2-hex": 1,
+  lines: 2,
+  mastery: 3,
+  strands: 4,
+} as const;
+// One level for each strand, in the order of STRANDS. A code from a page with
+// fewer strands is shorter; the migration fills in the rest.
+function decodeLevels(value: unknown): Record<string, unknown> {
+  const levels = arr(value);
+  if (levels.length < 1 || levels.length > STRANDS.length)
+    throw Error("Invalid compact levels.");
+  return Object.fromEntries(levels.map((level, i) => [STRANDS[i], level]));
+}
 function decodeProfile(value: unknown[], profile: Profile): unknown {
-  const a = arr(value, 11);
+  const a = arr(value, profile.format === "strands" ? 12 : 11);
   const exportedAt = a[1];
   if (
     typeof exportedAt !== "number" ||
@@ -252,7 +296,9 @@ function decodeProfile(value: unknown[], profile: Profile): unknown {
     throw Error("Invalid compact timestamps.");
   const dictionary = arr(a[7]);
   if (
-    dictionary.length > 140 ||
+    // One signature for each line of each skill, and the recent questions.
+    dictionary.length >
+      (profile.format === "strands" ? 2 * profile.skills.length + 10 : 140) ||
     dictionary.some(
       (entry) =>
         typeof entry !== "string" ||
@@ -270,9 +316,11 @@ function decodeProfile(value: unknown[], profile: Profile): unknown {
   const skills: Progress["skills"] = {};
   const rows = arr(a[10]);
   if (rows.length > profile.skills.length) throw Error("Too many skills.");
-  const lineFormat = profile.format === "lines" || profile.format === "mastery";
+  const masteryFormat =
+    profile.format === "mastery" || profile.format === "strands";
+  const lineFormat = profile.format === "lines" || masteryFormat;
   for (const raw of rows) {
-    const row = arr(raw, lineFormat ? (profile.format === "mastery" ? 10 : 8) : 9),
+    const row = arr(raw, lineFormat ? (masteryFormat ? 10 : 8) : 9),
       id = skill(row[0]);
     if (skills[id]) throw Error("Duplicate skill.");
     const cardValues = arr(row[1], 10),
@@ -305,7 +353,7 @@ function decodeProfile(value: unknown[], profile: Profile): unknown {
         extraPracticeGiven: bool(row[6]),
         lastSeen: row[7],
       };
-      if (profile.format === "mastery") {
+      if (masteryFormat) {
         state.mastery = int(row[8], 1000) / 1000;
         state.observations = int(row[9], 1e9);
       }
@@ -335,14 +383,16 @@ function decodeProfile(value: unknown[], profile: Profile): unknown {
   }
   const identity = profile.identity;
   const progress: Record<string, unknown> = {
-    formatVersion: lineFormat ? (profile.format === "mastery" ? 3 : 2) : 1,
+    formatVersion: PROFILE_FORMATS[profile.format],
     curriculumVersion: identity.curriculumVersion,
     schedulerPackageVersion: identity.schedulerPackageVersion,
     fsrsAlgorithmVersion: identity.fsrsAlgorithmVersion,
     fsrsParameters: JSON.parse(identity.parametersJson),
     exportedAt,
     updatedAt: a[2],
-    unlockedLevel: a[3],
+    ...(profile.format === "strands"
+      ? { unlocked: decodeLevels(a[3]), skillCount: a[11] }
+      : { unlockedLevel: a[3] }),
     sequence: a[4],
     skills,
     recentQuestionSignatures: arr(a[8]).map(signature),
@@ -354,10 +404,13 @@ function decodeProfile(value: unknown[], profile: Profile): unknown {
       profile.format === "full" ? a[6] : decodeDays(a[6]);
   return progress;
 }
-// Profile 4 row: [skill, card[10], basic, mix, failureStreak,
+// Row of profiles 4 and 5: [skill, card[10], basic, mix, failureStreak,
 // otherSinceFailure, extraPracticeGiven, lastSeen, mastery‰, observations];
 // a line is [streak, passed, repair, legacy, lastQ index or -1].
-function encodeProfile4(progress: PortableProgress): unknown[] {
+function encodeProfile5(
+  progress: PortableProgress,
+  list: readonly string[],
+): unknown[] {
   const signatures: string[] = [];
   const signature = (value: string) => {
     if (!/^q2:[a-f0-9]{8}$/.test(value))
@@ -378,7 +431,7 @@ function encodeProfile4(progress: PortableProgress): unknown[] {
     l.lastQ === undefined ? -1 : signature(l.lastQ),
   ];
   const skills = Object.entries(progress.skills).map(([id, state]) => {
-    const skillIndex = PROFILE4_SKILLS.indexOf(id);
+    const skillIndex = list.indexOf(id);
     if (skillIndex < 0) throw Error("Unknown skill in compact progress.");
     // An old in-memory state without an estimate seeds by the same rule as
     // the migration, so an export never drops a skill's mastery.
@@ -405,49 +458,30 @@ function encodeProfile4(progress: PortableProgress): unknown[] {
   });
   const recent = progress.recentQuestionSignatures.map(signature);
   return [
-    4,
+    LATEST_PROFILE,
     progress.exportedAt,
     progress.updatedAt,
-    progress.unlockedLevel,
+    STRANDS.map((strand) => progress.unlocked[strand]),
     progress.sequence,
     progress.streak ?? null,
     encodeDays(progress.practiceDays),
     signatures,
     recent,
-    progress.pendingDiagnostics.map((id) => PROFILE4_SKILLS.indexOf(id)),
+    progress.pendingDiagnostics.map((id) => list.indexOf(id)),
     skills,
+    list.length,
   ];
 }
 
-const PROFILES: Record<number, Profile> = Object.freeze({
-  1: Object.freeze({
-    skills: PROFILE1_SKILLS,
-    identity: PROFILE1_IDENTITY,
-    format: "full",
-    decode: (value: unknown[]) => decodeProfile(value, PROFILES[1]),
-  }),
-  2: Object.freeze({
-    skills: PROFILE2_SKILLS,
-    identity: PROFILE2_IDENTITY,
-    format: "q2-hex",
-    decode: (value: unknown[]) => decodeProfile(value, PROFILES[2]),
-  }),
-  3: Object.freeze({
-    skills: PROFILE3_SKILLS,
-    identity: PROFILE3_IDENTITY,
-    format: "lines",
-    decode: (value: unknown[]) => decodeProfile(value, PROFILES[3]),
-  }),
-  4: Object.freeze({
-    skills: PROFILE4_SKILLS,
-    identity: PROFILE4_IDENTITY,
-    format: "mastery",
-    decode: (value: unknown[]) => decodeProfile(value, PROFILES[4]),
-    encode: encodeProfile4,
-  }),
+export const LATEST_PROFILE = 5;
+export const LATEST_PROFILE_SKILLS = PROFILE5_SKILLS;
+const PROFILES = Object.freeze<Record<number, Profile>>({
+  1: { skills: PROFILE1_SKILLS, identity: PROFILE1_IDENTITY, format: "full" },
+  2: { skills: PROFILE2_SKILLS, identity: PROFILE2_IDENTITY, format: "q2-hex" },
+  3: { skills: PROFILE3_SKILLS, identity: PROFILE3_IDENTITY, format: "lines" },
+  4: { skills: PROFILE4_SKILLS, identity: PROFILE4_IDENTITY, format: "mastery" },
+  5: { skills: PROFILE5_SKILLS, identity: PROFILE5_IDENTITY, format: "strands" },
 });
-export const LATEST_PROFILE = 4;
-export const LATEST_PROFILE_SKILLS = PROFILES[LATEST_PROFILE].skills;
 
 function assertProfileIdentity(progress: PortableProgress, profile: Profile) {
   const identity = profile.identity;
@@ -460,23 +494,34 @@ function assertProfileIdentity(progress: PortableProgress, profile: Profile) {
     throw Error(`Progress identity does not match compact profile ${LATEST_PROFILE}.`);
 }
 
-export function packProgress(progress: PortableProgress): unknown[] {
-  const profile = PROFILES[LATEST_PROFILE];
-  assertProfileIdentity(progress, profile);
-  if (!profile.encode) throw Error("Compact progress profile cannot encode.");
-  return profile.encode(progress);
+// Only the latest profile encodes. A test passes a longer list, to measure the
+// code of a page with more skills.
+export function packProgress(
+  progress: PortableProgress,
+  list: readonly string[] = PROFILE5_SKILLS,
+): unknown[] {
+  assertProfileIdentity(progress, PROFILES[LATEST_PROFILE]);
+  return encodeProfile5(progress, list);
 }
 
-export function unpackProgress(value: unknown): unknown {
+export function unpackProgress(
+  value: unknown,
+  list: readonly string[] = PROFILE5_SKILLS,
+): unknown {
   const a = arr(value);
   const version = a[0];
   const profile = typeof version === "number" ? PROFILES[version] : undefined;
-  if (!profile) {
-    if (typeof version === "number" && version > LATEST_PROFILE)
-      throw new NewerProgressError(
-        "This code was made by a newer version of the app. Reload the page to update, then try again.",
-      );
-    throw Error("Unsupported compact progress profile.");
-  }
-  return profile.decode(a);
+  const newer =
+    typeof version === "number" &&
+    (version > LATEST_PROFILE ||
+      (version === LATEST_PROFILE && int(a[11], 1e4) > list.length));
+  if (newer)
+    throw new NewerProgressError(
+      "This code was made by a newer version of the app. Reload the page to update, then try again.",
+    );
+  if (!profile) throw Error("Unsupported compact progress profile.");
+  return decodeProfile(
+    a,
+    version === LATEST_PROFILE ? { ...profile, skills: list } : profile,
+  );
 }

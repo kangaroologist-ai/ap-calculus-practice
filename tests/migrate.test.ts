@@ -43,7 +43,7 @@ function v2ProgressWithoutPasses(unlockedLevel = 3): LegacyProgress {
 }
 
 describe('versioned progress migration', () => {
-  it('migrates all frozen v1 progress inputs to format 3', () => {
+  it('migrates all frozen v1 progress inputs to the latest format', () => {
     const compact = migrateProgress(rawSnapshot).progress;
     const dsp1 = decodeProgress(fixture('dsp1.txt'));
     const profile1 = decodeProgress(fixture('dsp2-profile1.txt'));
@@ -116,7 +116,7 @@ describe('versioned progress migration', () => {
     );
     const migrated = migrateProgress(input).progress;
 
-    expect(migrated.unlockedLevel).toBe(6);
+    expect(migrated.unlocked.derivatives).toBe(6);
     expect(migrated.skills.power.basic).toEqual({
       streak: 2,
       lastQ: 'q2:00000022',
@@ -129,7 +129,7 @@ describe('versioned progress migration', () => {
 
   it('preserves every FSRS card field and monotonic progress counters', () => {
     const migrated = migrateProgress(rawSnapshot).progress;
-    expect(migrated.unlockedLevel).toBe(rawSnapshot.unlockedLevel);
+    expect(migrated.unlocked.derivatives).toBe(rawSnapshot.unlockedLevel);
     expect(migrated.sequence).toBe(rawSnapshot.sequence);
     expect(migrated.streak).toBe(rawSnapshot.streak);
     expect(migrated.practiceDays).toEqual(rawSnapshot.practiceDays);
@@ -145,9 +145,9 @@ describe('versioned progress migration', () => {
 
     expect(result.from).toBe(2);
     expect(result.migrated).toBe(true);
-    expect(progress.formatVersion).toBe(3);
-    expect(progress.curriculumVersion).toBe('ap-derivatives-3');
-    expect(progress.unlockedLevel).toBe(6);
+    expect(progress.formatVersion).toBe(LATEST_FORMAT);
+    expect(progress.curriculumVersion).toBe('ap-calculus-1');
+    expect(progress.unlocked.derivatives).toBe(6);
     expect(progress.pendingDiagnostics).toEqual([]);
     expect(progress.skills.constant.mastery).toBe(0.82);
     expect(progress.skills.power.mastery).toBe(0.92);
@@ -181,7 +181,7 @@ describe('versioned progress migration', () => {
     input.skills[id].basic = { streak: 2, passed: true, repair: false };
     const migrated = migrateProgress(input).progress;
 
-    expect(migrated.unlockedLevel).toBeGreaterThanOrEqual(level);
+    expect(migrated.unlocked.derivatives).toBeGreaterThanOrEqual(level);
     expect(migrated.skills[id].mastery).toBe(0.82);
   });
 
@@ -203,6 +203,61 @@ describe('versioned progress migration', () => {
       questionFingerprint(middle),
       'q2:12345678',
     ]);
+  });
+
+  const format3 = () =>
+    (JSON.parse(fixture('local-state-v3.json')) as { progress: LegacyProgress }).progress;
+  const format4 = () => migrateProgress(format3()).progress as unknown as LegacyProgress;
+
+  it.each([
+    ['no level', (p: LegacyProgress) => { delete p.unlockedLevel; }],
+    ['level 0', (p: LegacyProgress) => { p.unlockedLevel = 0; }],
+    ['level 7', (p: LegacyProgress) => { p.unlockedLevel = 7; }],
+    ['a level for each strand', (p: LegacyProgress) => { p.unlockedLevel = { derivatives: 2 }; }],
+    ['an Integrals skill', (p: LegacyProgress) => { p.skills['int.power'] = p.skills.power; }],
+    ['a broken card', (p: LegacyProgress) => { p.skills.power.card.due = null; }],
+  ])('refuses format 3 progress with %s', (_name, corrupt) => {
+    const progress = format3();
+    corrupt(progress);
+    expect(() => migrateProgress(progress)).toThrow();
+  });
+
+  it.each([
+    ['no levels', (p: LegacyProgress) => { delete p.unlocked; }],
+    ['one level', (p: LegacyProgress) => { p.unlocked = 3; }],
+    ['a missing strand', (p: LegacyProgress) => { delete p.unlocked.integrals; }],
+    ['an unknown strand', (p: LegacyProgress) => { p.unlocked.limits = 1; }],
+    ['Derivatives level 7', (p: LegacyProgress) => { p.unlocked.derivatives = 7; }],
+    ['Integrals level 8', (p: LegacyProgress) => { p.unlocked.integrals = 8; }],
+    ['no skill count', (p: LegacyProgress) => { delete p.skillCount; }],
+    ['an unknown skill', (p: LegacyProgress) => { p.skills['int.none'] = p.skills.power; }],
+  ])('refuses format 4 progress with %s', (_name, corrupt) => {
+    const progress = format4();
+    corrupt(progress);
+    expect(() => migrateProgress(progress)).toThrow();
+  });
+
+  it('accepts level 7 in Integrals', () => {
+    const progress = format4();
+    progress.unlocked.integrals = 7;
+    expect(migrateProgress(progress).progress.unlocked).toEqual({ derivatives: 4, integrals: 7 });
+  });
+
+  // A later page adds a strand without a new format number.
+  it('gives a copy from a page with fewer strands the new strand at level 1', () => {
+    const progress = format4();
+    progress.skillCount = 28;
+    delete progress.unlocked.integrals;
+    expect(migrateProgress(progress).progress).toEqual(format4());
+  });
+
+  it('refuses a copy from a page with more skills, with the update instruction', () => {
+    const progress = format4();
+    progress.skillCount += 1;
+    progress.unlocked.limits = 2;
+    progress.skills['lim.new'] = progress.skills.power;
+    expect(() => migrateProgress(progress)).toThrow(NewerProgressError);
+    expect(() => migrateProgress(progress)).toThrow(/reload the page to update/i);
   });
 
   it('reports data from a newer format with an update instruction', () => {

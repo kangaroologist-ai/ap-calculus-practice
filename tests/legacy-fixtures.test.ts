@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { LATEST_FORMAT, migrateProgress } from '../src/migrate';
 import { decodeProgress } from '../src/transfer';
 import { validateLocalState } from '../src/storage';
+import { SKILLS } from '../src/catalog';
+import { decideSync, sameProgress } from '../src/sync';
 import type { AppState } from '../src/progress';
 
 // These fixtures freeze old formats and the migration inputs. Keep every later
@@ -30,7 +32,7 @@ function expectCurrent(value: unknown) {
     skills: Record<string, any>;
   };
   expect(progress.formatVersion).toBe(LATEST_FORMAT);
-  expect(progress.curriculumVersion).toBe('ap-derivatives-3');
+  expect(progress.curriculumVersion).toBe('ap-calculus-1');
   expect(progress.pendingDiagnostics).toEqual([]);
   expect(Object.values(progress.skills).every((skill) => !('recent' in skill))).toBe(true);
   for (const skill of Object.values(progress.skills)) {
@@ -53,7 +55,7 @@ describe('frozen fixtures stay readable by the current code', () => {
     [migratedSnapshot, dsp1, profile1, profile2, profile3].forEach(expectCurrent);
     expect(dsp1).toEqual({ ...migratedSnapshot, exportedAt: rawSnapshot.exportedAt });
     expect(profile3).toEqual({ ...migratedSnapshot, exportedAt: rawSnapshot.exportedAt });
-    expect(dsp1.unlockedLevel).toBe(rawSnapshot.unlockedLevel);
+    expect(dsp1.unlocked.derivatives).toBe(rawSnapshot.unlockedLevel);
     expect(dsp1.sequence).toBe(rawSnapshot.sequence);
     expect(Object.keys(dsp1.skills).sort()).toEqual(Object.keys(rawSnapshot.skills).sort());
     for (const id of Object.keys(rawSnapshot.skills))
@@ -96,6 +98,57 @@ describe('frozen fixtures stay readable by the current code', () => {
     // intentionally discarded when the progress is migrated.
     expect(q2Local.session?.current?.question.templateKey).toBe('implicit.ellipse');
     expect(q2Local.session?.current?.question.domain.curve?.type).toBe('graph');
+  });
+
+  // `readings-1.5.0.json` holds what the released version 1.5.0 made of each
+  // fixture (format 3). Format 4 may change four fields and nothing else.
+  it('keeps every value that version 1.5.0 read from each frozen fixture', () => {
+    const readings = JSON.parse(fixture('readings-1.5.0.json')) as Record<string, any>;
+    expect(Object.keys(readings)).toHaveLength(10);
+    for (const [name, old] of Object.entries(readings)) {
+      const text = fixture(name);
+      const now = name.endsWith('.txt')
+        ? decodeProgress(text)
+        : migrateProgress(
+            name === 'compact-full-snapshot.json' ? JSON.parse(text) : JSON.parse(text).progress,
+          ).progress;
+      const { unlockedLevel, ...rest } = old;
+      expect(now, name).toEqual({
+        ...rest,
+        formatVersion: 4,
+        curriculumVersion: 'ap-calculus-1',
+        skillCount: SKILLS.length,
+        unlocked: { derivatives: unlockedLevel, integrals: 1 },
+      });
+      expect(Object.keys(now.skills), name).toEqual(Object.keys(old.skills));
+    }
+  });
+
+  it('keeps the open question of a format 3 state, as a Derivatives session', () => {
+    const saved = JSON.parse(fixture('local-state-v3.json'));
+    const { state, migrated, from } = validateLocalState(structuredClone(saved));
+    expect(from).toBe(3);
+    expect(migrated).toBe(true);
+    expect(saved.session.current.question.templateKey).toBe('product.mix.tangent_secant');
+    expect(state).toEqual({
+      ...saved,
+      progress: state.progress,
+      session: { ...saved.session, strand: 'derivatives' },
+    });
+    // The migration is not practice, so sync sees no new work on this device.
+    expect(state.progress.updatedAt).toBe(saved.progress.updatedAt);
+    const again = validateLocalState(structuredClone(state));
+    expect(again.migrated).toBe(false);
+    expect(again.state).toEqual(state);
+  });
+
+  it('reads the profile 4 code of that state as the same progress', () => {
+    const { state } = validateLocalState(JSON.parse(fixture('local-state-v3.json')));
+    const online = decodeProgress(fixture('dsp2-profile4.txt'));
+    expect(sameProgress(state.progress, online)).toBe(true);
+    const mark = { revision: 7, updatedAt: state.progress.updatedAt };
+    expect(decideSync(mark, state.progress, { revision: 7, progress: online })).toBe('none');
+    expect(decideSync(undefined, state.progress, { revision: 7, progress: online })).toBe('adopt');
   });
 
   it('loads the frozen golden generator output at its full size', () => {

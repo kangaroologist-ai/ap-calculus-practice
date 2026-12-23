@@ -2,11 +2,13 @@ import { WHATS_NEW } from '../src/whats-new';
 import { test as base, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { freshProgress, localPracticeDay } from '../src/progress';
 import { latex } from '../src/math';
 import type { AppState, Progress } from '../src/progress';
 import type { Config } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 const appDir = path.resolve(process.cwd());
 const screenshotDir = path.resolve(appDir, 'artifacts/e2e');

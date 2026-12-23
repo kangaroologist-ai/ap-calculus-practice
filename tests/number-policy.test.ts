@@ -1,10 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ComputeEngine } from '@cortex-js/compute-engine';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { derivative, evaluator } from '../src/math';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES, type Template } from '../src/templates';
 import type { Expr, Question } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 const SEEDS = 200;
 const BASE_VALUES = new Set([2, 3, 5, 10]);

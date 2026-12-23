@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { SKILLS, skillById } from "../src/catalog";
+import { LEVEL_NAMES, SKILLS, STRANDS, skillById, skillsOf } from "../src/catalog";
 import { generateQuestion } from "../src/questions";
 import { TEMPLATES } from "../src/templates";
+import { PENDING_SKILLS } from "./helpers/pending-skills";
+
+const WRITTEN = SKILLS.filter((skill) => !PENDING_SKILLS.includes(skill.id));
 
 const allowAll = () => true;
 
@@ -20,7 +23,7 @@ function poolMembers(template: (typeof TEMPLATES)[string][number]): Set<string> 
 
 describe("Phase 2 curriculum constraints", () => {
   it("provides basic and mix templates for every skill", () => {
-    for (const skill of SKILLS) {
+    for (const skill of WRITTEN) {
       const templates = TEMPLATES[skill.id];
       expect(templates.some((template) => template.role === "basic"), skill.id).toBe(true);
       expect(templates.some((template) => template.role === "mix"), skill.id).toBe(true);
@@ -29,11 +32,11 @@ describe("Phase 2 curriculum constraints", () => {
 
   it("keeps basic questions within their course prerequisites", () => {
     const violations: string[] = [];
-    for (const skill of SKILLS) {
+    for (const skill of WRITTEN) {
       const allowed = new Set([
         skill.id,
         ...prereqClosure(skill.id),
-        ...SKILLS.filter((other) => other.level < skill.level).map((other) => other.id),
+        ...skillsOf(skill.strand).filter((other) => other.level < skill.level).map((other) => other.id),
       ]);
       for (const template of TEMPLATES[skill.id].filter((item) => item.role === "basic")) {
         for (let seedIndex = 0; seedIndex < 50; seedIndex += 1) {
@@ -55,7 +58,7 @@ describe("Phase 2 curriculum constraints", () => {
 
   it("declares every same-level mix dependency and keeps combinations at or below the skill level", () => {
     const violations: string[] = [];
-    for (const skill of SKILLS) {
+    for (const skill of WRITTEN) {
       const closure = prereqClosure(skill.id);
       for (const template of TEMPLATES[skill.id].filter((item) => item.role === "mix")) {
         const pools = poolMembers(template);
@@ -90,6 +93,7 @@ describe("Phase 2 curriculum constraints", () => {
     for (const skill of SKILLS) {
       for (const id of skill.prerequisites) {
         expect(skillById(id).level, `${skill.id} depends on ${id}`).toBeLessThanOrEqual(skill.level);
+        expect(skillById(id).strand, `${skill.id} depends on ${id}`).toBe(skill.strand);
       }
     }
 
@@ -108,5 +112,33 @@ describe("Phase 2 curriculum constraints", () => {
     };
 
     for (const skill of SKILLS) expect(visit(skill.id), `cycle through ${skill.id}`).toBe(true);
+  });
+
+  it("holds the Integrals skills of the Spec, level by level, after the Derivatives skills", () => {
+    expect(STRANDS).toEqual(["derivatives", "integrals"]);
+    expect(SKILLS.map((skill) => skill.strand)).toEqual([
+      ...Array(28).fill("derivatives"),
+      ...Array(20).fill("integrals"),
+    ]);
+    const levels = LEVEL_NAMES.integrals.map((name, i) => [
+      name,
+      ...skillsOf("integrals")
+        .filter((skill) => skill.level === i + 1)
+        .map((skill) => `${skill.id}: ${skill.label}`),
+    ]);
+    expect(levels).toEqual([
+      ["The table", "int.power: Powers of x", "int.exp: Exponentials", "int.log: 1/x", "int.trig: Trig pairs", "int.arc: arctan and arcsin forms"],
+      ["Rewrite first", "int.sum: Split, expand, divide", "int.linear: Linear inside"],
+      ["Substitution", "int.sub: Polynomial inside", "int.sub-fn: eˣ, ln x, trig or √x inside", "int.sub-log: Results with ln", "int.sub-back: An extra x"],
+      ["Definite integrals", "int.def: From the table", "int.def-sub: With substitution"],
+      ["By parts", "int.parts: x times eˣ or trig", "int.parts-ln: With ln x"],
+      ["Polynomial fractions", "int.divide: Divide first", "int.square: Complete the square", "int.partial: Partial fractions"],
+      ["Improper integrals", "int.imp-inf: To infinity", "int.imp-point: Unbounded integrand"],
+    ]);
+    for (const strand of STRANDS) {
+      const order = skillsOf(strand).map((skill) => skill.level);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+      expect(new Set(order).size).toBe(LEVEL_NAMES[strand].length);
+    }
   });
 });

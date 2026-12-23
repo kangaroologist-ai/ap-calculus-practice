@@ -1,4 +1,4 @@
-import { SKILLS } from "./catalog";
+import { SKILLS, disabledSkills, skillsOf } from "./catalog";
 import { esc, math } from "./formula";
 import { ddx } from "./notation";
 import { baseOpen, isReady, mixOpen, type AppState } from "./progress";
@@ -6,10 +6,11 @@ import type { Config } from "./types";
 
 export function welcome(state: AppState, config: Config, signedIn: boolean) {
   const hasProgress = Object.keys(state.progress.skills).length > 0;
-  const available = SKILLS.filter(
+  const disabled = disabledSkills(config);
+  const available = skillsOf("derivatives").filter(
     (skill) =>
-      skill.level <= state.progress.unlockedLevel &&
-      !config.disabledFamilies.includes(skill.id),
+      skill.level <= state.progress.unlocked.derivatives &&
+      !disabled.includes(skill.id),
   );
   const nextSkill = hasProgress
     ? available.find((skill) => {

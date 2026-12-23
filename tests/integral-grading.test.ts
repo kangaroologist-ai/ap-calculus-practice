@@ -366,7 +366,7 @@ describe('improper questions', () => {
     expect(grade(divergent, ['1'])).toEqual(wrong('different'));
   });
 
-  it.each(['\\infty', '-\\infty', '\\text{diverges}+1', 'diverges \\infty'])(
+  it.each(['\\infty', '-\\infty', '\\text{diverges}+1', 'diverges \\infty', 'diverge', 'DNE'])(
     'does not grade %s',
     (answer) => {
       for (const q of [convergent, divergent])

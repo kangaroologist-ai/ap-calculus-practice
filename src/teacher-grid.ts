@@ -1,4 +1,4 @@
-import { SKILLS } from "./catalog";
+import { disabledSkills, skillsOf } from "./catalog";
 import { PASS_THRESHOLD, READY_THRESHOLD, WEAK_THRESHOLD } from "./mastery";
 import { NewerProgressError } from "./migrate";
 import { masteryOf } from "./progress";
@@ -86,9 +86,10 @@ export function buildTeacherGridModel(
   answer: TeacherAnswer,
   config: Config,
 ): TeacherGridModel {
-  const columns: TeacherGridColumn[] = SKILLS.filter(
-    (skill) => !config.disabledFamilies.includes(skill.id),
-  ).map(({ id, label, level }) => ({ id, label, level }));
+  const disabled = disabledSkills(config);
+  const columns: TeacherGridColumn[] = skillsOf("derivatives")
+    .filter((skill) => !disabled.includes(skill.id))
+    .map(({ id, label, level }) => ({ id, label, level }));
   const classNames = new Map<string, string>(
     answer.classes.map((entry) => [entry.prefix, entry.name] as const),
   );
@@ -128,7 +129,7 @@ export function buildTeacherGridModel(
       return {
         ...base,
         updatedAt: base.updatedAt ?? progress.updatedAt,
-        unlockedLevel: progress.unlockedLevel,
+        unlockedLevel: progress.unlocked.derivatives,
         state: "ok" as const,
         cells,
       };

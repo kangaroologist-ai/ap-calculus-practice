@@ -604,7 +604,8 @@ function gradeNumber(q: Question, raw: string): Verdict {
       return key === "Diverges"
         ? { status: "correct", evidence: "symbolic" }
         : { status: "incorrect", feedbackCode: "different" };
-    if (/diverg|\\infty|∞/.test(word))
+    // "DNE" is a common way to write it; the same message helps.
+    if (/diverg|\\infty|∞|^dne$|^doesnotexist$/.test(word))
       return {
         status: "invalid",
         message: "Write diverges when the integral has no finite value.",

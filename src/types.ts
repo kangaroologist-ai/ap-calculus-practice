@@ -1,6 +1,10 @@
 export type Expr = number | string | [string, ...Expr[]];
+// A strand is one topic with its own skills, levels and sessions. Its name is
+// part of saved progress: never rename one.
+export type Strand = "derivatives" | "integrals";
 export interface Skill {
   id: string;
+  strand: Strand;
   label: string;
   level: number;
   rule: string;
@@ -16,12 +20,19 @@ export interface QuestionMeta {
   derivativeOrder?: number;
   oddRoot?: boolean;
 }
+export interface StrandConfig {
+  initialUnlockedLevel: number;
+  disabledSkills: string[];
+}
 export interface Config {
   schemaVersion: 1;
   revision: string;
+  // These two fields are for Derivatives; `strands` holds the later strands.
+  // Without an entry, a strand starts at level 1 with every skill on.
   initialUnlockedLevel: number;
   disabledFamilies: string[];
   sessionLength: number;
+  strands?: Partial<Record<Exclude<Strand, "derivatives">, StrandConfig>>;
 }
 // A curve constrains a two-variable implicit question's sample points.
 // `circle`/`hyperbola` are the original single-parameter shapes (kept forever

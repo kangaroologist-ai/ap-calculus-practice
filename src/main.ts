@@ -4,7 +4,7 @@ import { MathfieldElement, convertLatexToMarkup } from "mathlive";
 import { esc, math, speakable } from "./formula";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
-import { SKILLS, validateConfig } from "./catalog";
+import { disabledSkills, skillsOf, validateConfig } from "./catalog";
 import type { Config, Question, Verdict } from "./types";
 import { barsNote, incorrectFeedback } from "./feedback";
 import {
@@ -636,6 +636,7 @@ async function startSession() {
     if (!response.ok) throw Error("Configuration is unavailable.");
     config = validateConfig(await response.json());
     state.session = {
+      strand: "derivatives",
       config: structuredClone(config),
       completed: 0,
       independent: 0,
@@ -656,7 +657,7 @@ async function startSession() {
 function setNext() {
   const s = state.session!;
   try {
-    const picked = chooseNext(state.progress, s.config);
+    const picked = chooseNext(state.progress, s.config, s.strand);
     s.current = {
       ...picked,
       draft: picked.question.answers.map(() => ""),
@@ -1410,7 +1411,7 @@ function openConflict(online: ConflictCopy) {
   const onlineWhen = online.updatedAt === null ? "Unknown" : when(online.updatedAt);
   modal(
     "Two copies of your progress",
-    `<p>This device and the online copy both changed since the last sync. Choose the copy to keep.</p><div class="conflict-copies"><section class="conflict-copy"><h3>This device</h3><p>Last practice: ${esc(when(local.updatedAt))}</p><p>Unlocked through Level ${local.unlockedLevel} · ${Object.keys(local.skills).length} skills started</p></section><section class="conflict-copy"><h3>Online copy</h3><p>Last practice: ${esc(onlineWhen)}</p><p>Unlocked through Level ${online.progress.unlockedLevel} · ${Object.keys(online.progress.skills).length} skills started</p></section></div><div class="conflict-actions">${button("use-online", "Use the online copy", "button primary")}${button("keep-local", "Keep this device's copy", "button subtle")}</div><p class="fine">The other copy is kept as a local backup. Restore backup brings it back.</p>`,
+    `<p>This device and the online copy both changed since the last sync. Choose the copy to keep.</p><div class="conflict-copies"><section class="conflict-copy"><h3>This device</h3><p>Last practice: ${esc(when(local.updatedAt))}</p><p>Unlocked through Level ${local.unlocked.derivatives} · ${Object.keys(local.skills).length} skills started</p></section><section class="conflict-copy"><h3>Online copy</h3><p>Last practice: ${esc(onlineWhen)}</p><p>Unlocked through Level ${online.progress.unlocked.derivatives} · ${Object.keys(online.progress.skills).length} skills started</p></section></div><div class="conflict-actions">${button("use-online", "Use the online copy", "button primary")}${button("keep-local", "Keep this device's copy", "button subtle")}</div><p class="fine">The other copy is kept as a local backup. Restore backup brings it back.</p>`,
   );
   const close = () => document.getElementById("close-modal")?.click();
   const disableChoices = () => {
@@ -1663,18 +1664,16 @@ function importView() {
 }
 function showImportPreview(p: PortableProgress, id: string, resume = false) {
   const existing = state.progress.updatedAt;
-  const basicPassedCount = SKILLS.filter(
-    (skill) =>
-      !config.disabledFamilies.includes(skill.id) &&
-      basicPassed(p, config, skill.id),
+  const disabled = disabledSkills(config);
+  const skills = skillsOf("derivatives").filter(
+    (skill) => !disabled.includes(skill.id),
+  );
+  const basicPassedCount = skills.filter((skill) =>
+    basicPassed(p, config, skill.id),
   ).length;
-  const ready = SKILLS.filter(
-    (skill) =>
-      !config.disabledFamilies.includes(skill.id) &&
-      isReady(p.skills[skill.id]),
-  ).length;
+  const ready = skills.filter((skill) => isReady(p.skills[skill.id])).length;
   document.getElementById("import-preview")!.innerHTML =
-    `<section class="hint-panel"><h3>Review this snapshot</h3><p>Exported: ${esc(new Date(p.exportedAt).toLocaleString())}</p><p>Unlocked through Level ${p.unlockedLevel} · ${Object.keys(p.skills).length} skills started</p><p>Basic passed ${basicPassedCount} · Ready ${ready}</p><p>${p.streak ?? 0} in a row · ${todayCount(p)} practiced today</p>${p.updatedAt < existing ? '<p class="notice">This snapshot has older learning activity than this device. Importing will replace your current progress.</p>' : ""}<p>Your current progress will be saved as a local backup. The two histories will not be merged.</p>${signedInNote()}${button("confirm-import", "Replace with this progress", "button primary")}</section>`;
+    `<section class="hint-panel"><h3>Review this snapshot</h3><p>Exported: ${esc(new Date(p.exportedAt).toLocaleString())}</p><p>Unlocked through Level ${p.unlocked.derivatives} · ${Object.keys(p.skills).length} skills started</p><p>Basic passed ${basicPassedCount} · Ready ${ready}</p><p>${p.streak ?? 0} in a row · ${todayCount(p)} practiced today</p>${p.updatedAt < existing ? '<p class="notice">This snapshot has older learning activity than this device. Importing will replace your current progress.</p>' : ""}<p>Your current progress will be saved as a local backup. The two histories will not be merged.</p>${signedInNote()}${button("confirm-import", "Replace with this progress", "button primary")}</section>`;
   on("confirm-import", async () => {
     if (replacing) return;
     replacing = true;

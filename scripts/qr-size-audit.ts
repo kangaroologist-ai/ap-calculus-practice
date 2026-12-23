@@ -3,7 +3,7 @@ import jsQR from "jsqr";
 import { strToU8, zlibSync } from "fflate";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { SKILLS } from "../src/catalog";
+import { skillsOf } from "../src/catalog";
 import {
   chooseNext,
   finishQuestion,
@@ -25,6 +25,8 @@ import {
 } from "../src/transfer";
 import { packProgress } from "../src/compact-progress";
 import { migrateProgress } from "../src/migrate";
+
+const SKILLS = skillsOf("derivatives");
 
 const config = (initialUnlockedLevel: number) => ({
   schemaVersion: 1 as const,
@@ -70,11 +72,11 @@ function makeTenQuestionProgress(): PortableProgress {
   const state: AppState = {
     version: 1,
     progress: p,
-    session: { config: c, completed: 0, independent: 0, assisted: 0, skipped: 0, finished: false },
+    session: { strand: "derivatives", config: c, completed: 0, independent: 0, assisted: 0, skipped: 0, finished: false },
   };
   for (let i = 0; i < 10; i += 1) {
     const t = anchor - day + i * 60_000;
-    const next = chooseNext(p, c, t);
+    const next = chooseNext(p, c, "derivatives", t);
     const current: Current = {
       question: next.question,
       draft: [],
@@ -99,7 +101,7 @@ function makeFullProgress(): PortableProgress {
   const state: AppState = {
     version: 1,
     progress: p,
-    session: { config: c, completed: 0, independent: 0, assisted: 0, skipped: 0, finished: false },
+    session: { strand: "derivatives", config: c, completed: 0, independent: 0, assisted: 0, skipped: 0, finished: false },
   };
   const patterns = [
     ["correct", "correct", "correct", "correct", "correct"],

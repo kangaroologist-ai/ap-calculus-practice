@@ -1,6 +1,6 @@
 import { openDB } from "idb";
 import type { AccountRecord } from "./account";
-import type { AppState } from "./progress";
+import type { AppState, Session } from "./progress";
 import { migrateProgress, LATEST_FORMAT } from "./migrate";
 import type { PortableProgress } from "./transfer";
 let dbPromise: ReturnType<typeof openDB> | undefined;
@@ -10,8 +10,35 @@ const db = () =>
       db.createObjectStore("state");
     },
   }));
+// Every save writes the state twice, under "current" and "latest". A page of an
+// older version that is still open in another tab knows only "current", and
+// saves its old state there when it is hidden. Then "latest" still holds the
+// newer format, and the next start takes it back.
+const LATEST = "latest";
+const formatOf = (s: AppState) => s.progress?.formatVersion ?? 0;
+type StateStore = {
+  put(value: AppState, key: string): Promise<unknown>;
+};
+async function putState(store: StateStore, s: AppState) {
+  await store.put(s, "current");
+  await store.put(s, LATEST);
+}
 export async function loadState(): Promise<AppState | undefined> {
-  return (await db()).get("state", "current");
+  const d = await db();
+  const current: AppState | undefined = await d.get("state", "current");
+  const latest: AppState | undefined = await d.get("state", LATEST);
+  // Without "current" an older page signed out and cleared the device.
+  if (!current || !latest || formatOf(current) >= formatOf(latest))
+    return current;
+  await enqueue(async () => {
+    const tx = d.transaction("state", "readwrite");
+    // Practice done on the old page after the update stays as the backup.
+    if (current.progress.updatedAt > latest.progress.updatedAt)
+      await tx.store.put(current, "backup");
+    await tx.store.put(latest, "current");
+    await tx.done;
+  });
+  return latest;
 }
 export function loadAccount(): Promise<AccountRecord | undefined> {
   return enqueue(async () => (await db()).get("state", "account"));
@@ -27,7 +54,7 @@ export function clearDevice() {
   return enqueue(async () => {
     const d = await db(),
       tx = d.transaction("state", "readwrite");
-    for (const key of ["current", "backup", "pre-migration", "account"])
+    for (const key of ["current", LATEST, "backup", "pre-migration", "account"])
       await tx.store.delete(key);
     await tx.done;
   });
@@ -68,7 +95,11 @@ export function validateLocalState(s: AppState): {
     );
   const { progress, from } = migrateProgress(s.progress);
   const state = { ...s, progress };
-  if (from !== LATEST_FORMAT) delete state.session;
+  // Format 3 had the same questions, all of them Derivatives. The sessions of
+  // older formats have other questions and rules, so they end.
+  if (from === 3 && s.session)
+    state.session = { ...(s.session as Session), strand: "derivatives" };
+  else if (from !== LATEST_FORMAT) delete state.session;
   return {
     state,
     migrated: JSON.stringify(state) !== JSON.stringify(s),
@@ -85,14 +116,16 @@ export function commitMigration(
     const original = await tx.store.get("pre-migration");
     if (formatUpgrade || original === undefined)
       await tx.store.put(before, "pre-migration");
-    await tx.store.put(after, "current");
+    await putState(tx.store, after);
     await tx.done;
   });
 }
 export function saveState(s: AppState) {
   const snapshot = structuredClone(s);
   return enqueue(async () => {
-    await (await db()).put("state", snapshot, "current");
+    const tx = (await db()).transaction("state", "readwrite");
+    await putState(tx.store, snapshot);
+    await tx.done;
   });
 }
 // The conflict prompt keeps the copy that loses in `backup`.
@@ -118,6 +151,7 @@ export function replaceState(
     if (
       old?.lastImportedId === id &&
       !old.session &&
+      !old.parked &&
       JSON.stringify(old.progress) === JSON.stringify(progress)
     ) {
       await tx.done;
@@ -125,7 +159,7 @@ export function replaceState(
     }
     const next: AppState = { version: 1, progress, lastImportedId: id };
     if (old && keepBackup) await tx.store.put(old, "backup");
-    await tx.store.put(next, "current");
+    await putState(tx.store, next);
     await tx.done;
     return next;
   });
@@ -148,7 +182,7 @@ export function restoreBackup(): Promise<AppState> {
       throw error;
     }
     const current = await tx.store.get("current");
-    await tx.store.put(restored, "current");
+    await putState(tx.store, restored);
     if (current) await tx.store.put(current, "backup");
     await tx.done;
     return restored;
@@ -161,7 +195,7 @@ export function resetState(s: AppState) {
       tx = d.transaction("state", "readwrite"),
       old = await tx.store.get("current");
     if (old) await tx.store.put(old, "backup");
-    await tx.store.put(snapshot, "current");
+    await putState(tx.store, snapshot);
     await tx.done;
   });
 }

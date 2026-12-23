@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
+import { strToU8, zlibSync } from "fflate";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
@@ -17,6 +18,7 @@ import {
   encodeProgress,
   qrErrorCorrection,
   QrCollector,
+  checksum,
   splitIntoQrFrames,
   validateSnapshot,
   type PortableProgress,
@@ -66,7 +68,7 @@ describe("full compact progress transfer fixture", () => {
     }
   });
 
-  it("migrates the 26-skill fixture into format 3 lines and retains its 31-day boundary", () => {
+  it("migrates the 26-skill fixture into line states and retains its 31-day boundary", () => {
     validateSnapshot(snapshot);
     expect(Object.keys(snapshot.skills)).toHaveLength(26);
     expect(Object.values(snapshot.skills).every((s) => !("recent" in s))).toBe(true);
@@ -82,7 +84,7 @@ describe("full compact progress transfer fixture", () => {
     expect(portable.recentQuestionSignatures.every((q) => /^q2:[a-f0-9]{8}$/.test(q))).toBe(true);
   });
 
-  it("round-trips all FSRS fields and the full format-3 line fixture through DSP2", () => {
+  it("round-trips all FSRS fields and the full line fixture through DSP2", () => {
     const code = encodeProgress(snapshot);
     const decoded = decodeProgress(code);
     expect(isDeepStrictEqual(decoded, snapshot)).toBe(true);
@@ -90,19 +92,19 @@ describe("full compact progress transfer fixture", () => {
   });
 
   it("keeps the latest profile skill table in curriculum order", () => {
-    expect(LATEST_PROFILE).toBe(4);
+    expect(LATEST_PROFILE).toBe(5);
     expect(LATEST_PROFILE_SKILLS).toEqual(SKILLS.map((skill) => skill.id));
   });
 
-  it("imports the frozen DSP1 and profile 1, 2 and 3 fixtures as format-3 snapshots", () => {
+  it("imports the frozen DSP1 and profile 1, 2 and 3 fixtures as format-4 snapshots", () => {
     const direct = decodeProgress(fixture("dsp1.txt"));
     const profile1 = decodeProgress(fixture("dsp2-profile1.txt"));
     const profile2 = decodeProgress(fixture("dsp2-profile2.txt"));
     const profile3 = decodeProgress(fixture("dsp2-profile3.txt"));
-    expect(direct.formatVersion).toBe(3);
-    expect(profile1.formatVersion).toBe(3);
-    expect(profile2.formatVersion).toBe(3);
-    expect(profile3.formatVersion).toBe(3);
+    expect(direct.formatVersion).toBe(4);
+    expect(profile1.formatVersion).toBe(4);
+    expect(profile2.formatVersion).toBe(4);
+    expect(profile3.formatVersion).toBe(4);
     expect(direct.skills.constant.basic.passed).toBe(true);
     expect(profile1.skills.constant.basic.passed).toBe(true);
     expect(profile2.skills.constant.basic.passed).toBe(true);
@@ -116,9 +118,9 @@ describe("full compact progress transfer fixture", () => {
     expect(direct).toEqual(expectedFromFixture);
   });
 
-  it("round-trips profile 4 and rejects newer or malformed profile data", () => {
+  it("round-trips profile 5 and rejects newer or malformed profile data", () => {
     const tuple = packProgress(snapshot);
-    expect(tuple[0]).toBe(4);
+    expect(tuple[0]).toBe(5);
     expect(decodeProgress(encodeProgress(snapshot))).toEqual(snapshot);
 
     expect(() => unpackProgress([99])).toThrow(NewerProgressError);
@@ -186,5 +188,111 @@ describe("full compact progress transfer fixture", () => {
     const result = new QrCollector().add(scanned);
     expect(result.code).toBe(code);
     expect(isDeepStrictEqual(decodeProgress(result.code!), snapshot)).toBe(true);
+  });
+
+  // Every skill practised, with values that compress as badly as real ones.
+  function fullProgress(ids: readonly string[]): PortableProgress {
+    let seed = 7;
+    const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const hash = () => `q2:${Math.floor(r() * 2 ** 32).toString(16).padStart(8, "0")}`;
+    const at = Date.parse("2026-12-20T08:00:00.000Z");
+    const skills = Object.fromEntries(
+      ids.map((id) => {
+        const review = at - Math.floor(r() * 30 * 86_400_000);
+        const days = 1 + Math.floor(r() * 120);
+        return [
+          id,
+          {
+            card: {
+              due: review + days * 86_400_000,
+              stability: Math.round(r() * 1e10) / 1e8,
+              difficulty: Math.round((1 + r() * 9) * 1e8) / 1e8,
+              elapsed_days: Math.floor(r() * 40),
+              scheduled_days: days,
+              reps: 5 + Math.floor(r() * 40),
+              lapses: Math.floor(r() * 9),
+              learning_steps: 0,
+              state: 2,
+              last_review: review,
+            },
+            basic: { streak: 2, passed: true, repair: r() < 0.2, lastQ: hash() },
+            mix: { streak: 2, passed: true, repair: false, lastQ: hash() },
+            failureStreak: Math.floor(r() * 3),
+            otherSinceFailure: Math.floor(r() * 30),
+            extraPracticeGiven: r() < 0.5,
+            lastSeen: 1 + Math.floor(r() * 4000),
+            mastery: Math.round(r() * 1000) / 1000,
+            observations: 5 + Math.floor(r() * 60),
+          },
+        ];
+      }),
+    );
+    return {
+      ...snapshot,
+      exportedAt: at,
+      updatedAt: at - 1000,
+      sequence: 4321,
+      unlocked: { derivatives: 6, integrals: 7 },
+      recentQuestionSignatures: Array.from({ length: 10 }, hash),
+      skills,
+    } as unknown as PortableProgress;
+  }
+  const wrap = (tuple: unknown) => {
+    const body = Buffer.from(
+      zlibSync(strToU8(JSON.stringify(tuple)), { level: 9 }),
+    ).toString("base64url");
+    return `DSP2.${checksum(body)}.${body}`;
+  };
+  const longList = [
+    ...LATEST_PROFILE_SKILLS,
+    ...Array.from({ length: 95 - LATEST_PROFILE_SKILLS.length }, (_, i) => `later.${i}`),
+  ];
+
+  it("round-trips all 48 skills and both levels, in several QR pictures", () => {
+    const full = fullProgress(LATEST_PROFILE_SKILLS);
+    const code = encodeProgress(full);
+    expect(decodeProgress(code)).toEqual(full);
+    const frames = splitIntoQrFrames(code);
+    expect(frames.length).toBeLessThanOrEqual(8);
+    const collector = new QrCollector();
+    const results = frames.map((frame) => collector.add(frame));
+    expect(results.at(-1)!.code).toBe(code);
+  });
+
+  it("holds 95 fully started skills in less than 10,000 characters", () => {
+    const full = fullProgress(longList);
+    const tuple = packProgress(full, longList);
+    expect(unpackProgress(tuple, longList)).toEqual({ ...full, skillCount: 95 });
+    expect(wrap(tuple).length).toBeLessThan(10_000);
+  });
+
+  it("refuses the code of a page with a longer skill list as newer", () => {
+    const code = wrap(packProgress(fullProgress(longList), longList));
+    expect(() => decodeProgress(code)).toThrow(NewerProgressError);
+    expect(() => decodeProgress(code)).toThrow(/reload the page to update/i);
+  });
+
+  it("reads the code of a page with a shorter skill list", () => {
+    const list = LATEST_PROFILE_SKILLS.slice(0, 28);
+    const full = fullProgress(list);
+    const tuple = packProgress(full, list);
+    (tuple[3] as number[]).length = 1;
+    const read = migrateProgress(unpackProgress(tuple)).progress;
+    expect(read.unlocked).toEqual({ derivatives: 6, integrals: 1 });
+    expect(read.skills).toEqual(full.skills);
+    expect(read.skillCount).toBe(SKILLS.length);
+  });
+
+  it.each([
+    ["no levels", (t: unknown[]) => { t[3] = []; }],
+    ["one level as a number", (t: unknown[]) => { t[3] = 6; }],
+    ["too many levels", (t: unknown[]) => { t[3] = [1, 1, 1]; }],
+    ["a level that does not exist", (t: unknown[]) => { t[3] = [7, 1]; }],
+    ["no list length", (t: unknown[]) => { t.length = 11; }],
+    ["a text as list length", (t: unknown[]) => { t[11] = "48"; }],
+  ])("refuses a profile 5 code with %s", (_name, corrupt) => {
+    const tuple = packProgress(snapshot);
+    corrupt(tuple);
+    expect(() => decodeProgress(wrap(tuple))).toThrow(/can’t be read/);
   });
 });

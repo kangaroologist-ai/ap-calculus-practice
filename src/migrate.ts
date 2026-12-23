@@ -1,4 +1,11 @@
-import { SKILLS, CURRICULUM_VERSION, skillById } from "./catalog";
+import {
+  SKILLS,
+  STRANDS,
+  CURRICULUM_VERSION,
+  lastLevel,
+  skillById,
+  skillsOf,
+} from "./catalog";
 import { seedMastery } from "./mastery";
 import { questionFingerprint } from "./question-identity";
 import {
@@ -12,7 +19,7 @@ import {
 const PROFILE1_PARAMETERS_JSON =
   '{"request_retention":0.9,"maximum_interval":180,"w":[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542],"enable_fuzz":false,"enable_short_term":true,"learning_steps":["1m","10m"],"relearning_steps":["10m"]}';
 
-export const LATEST_FORMAT = 3;
+export const LATEST_FORMAT = 4;
 
 export class NewerProgressError extends Error {
   constructor(message: string) {
@@ -55,11 +62,18 @@ const KNOWN_IDENTITIES: Record<
     algorithm: ["v5.4.2 using FSRS-6.0"],
     parameters: [PROFILE1_PARAMETERS_JSON],
   },
+  4: {
+    curriculum: ["ap-calculus-1"],
+    scheduler: ["5.4.2"],
+    algorithm: ["v5.4.2 using FSRS-6.0"],
+    parameters: [PROFILE1_PARAMETERS_JSON],
+  },
 };
 
 const STEPS: MigrationStep[] = [
   { from: 1, to: 2, run: migrateV1toV2 },
   { from: 2, to: 3, run: migrateV2toV3 },
+  { from: 3, to: 4, run: migrateV3toV4 },
 ];
 
 function unsupportedVersion() {
@@ -212,7 +226,7 @@ function migrateV1toV2(p: MutableProgress): MutableProgress {
 function migrateV2toV3(p: MutableProgress): MutableProgress {
   // Check the v2 fields before conversion overwrites them: seeding and queue
   // clearing must not turn invalid input into a plausible state.
-  validateStructure(p);
+  validateStructure(p, 2);
   const skills: Record<string, unknown> = {};
   let unlockedLevel = p.unlockedLevel;
   for (const [id, s] of Object.entries(p.skills ?? {}) as [string, any][]) {
@@ -250,10 +264,36 @@ function migrateV2toV3(p: MutableProgress): MutableProgress {
   };
 }
 
+// v3 → v4 gives each strand its own level. The one old level belongs to
+// Derivatives; Integrals starts at level 1 with nothing practised. Every other
+// field carries over unchanged.
+function migrateV3toV4(p: MutableProgress): MutableProgress {
+  validateStructure(p, 3);
+  const { unlockedLevel, ...rest } = p;
+  return {
+    ...rest,
+    formatVersion: 4,
+    unlocked: { ...FIRST_LEVELS, derivatives: unlockedLevel },
+  };
+}
+const FIRST_LEVELS = Object.fromEntries(STRANDS.map((strand) => [strand, 1]));
+
+// Format 4 grows without a new number: a later page adds skills at the end of
+// the list, and strands. A copy from before that gets the new strands at level
+// 1; a copy from after it is refused.
+function growSkillList(p: MutableProgress): MutableProgress {
+  return p.skillCount < SKILLS.length && isRecord(p.unlocked)
+    ? { ...p, unlocked: { ...FIRST_LEVELS, ...p.unlocked } }
+    : p;
+}
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+
 function currentIdentity() {
   return {
     formatVersion: LATEST_FORMAT,
     curriculumVersion: CURRICULUM_VERSION,
+    skillCount: SKILLS.length,
     schedulerPackageVersion: SCHEDULER_VERSION,
     fsrsAlgorithmVersion: ALGORITHM_VERSION,
     fsrsParameters: structuredClone(PARAMETERS),
@@ -270,7 +310,12 @@ export function migrateProgress(raw: unknown): {
   const from = source.formatVersion;
   if (typeof from !== "number" || !Number.isInteger(from) || from < 1)
     throw Error("Invalid progress data.");
-  if (from > LATEST_FORMAT)
+  if (from === LATEST_FORMAT && !integer(source.skillCount, 1))
+    throw Error("Invalid progress data.");
+  if (
+    from > LATEST_FORMAT ||
+    (from === LATEST_FORMAT && source.skillCount > SKILLS.length)
+  )
     throw new NewerProgressError(
       "This progress was saved by a newer version of the app. Reload the page to update, then try again.",
     );
@@ -284,6 +329,7 @@ export function migrateProgress(raw: unknown): {
       version = step.to;
     }
   }
+  if (from === LATEST_FORMAT) current = growSkillList(current);
   Object.assign(current, currentIdentity());
   return { progress: validateCurrent(current), from };
 }
@@ -303,22 +349,35 @@ export function validateCurrent(value: unknown): Progress {
   if (
     p.formatVersion !== LATEST_FORMAT ||
     p.curriculumVersion !== CURRICULUM_VERSION ||
+    p.skillCount !== SKILLS.length ||
     p.schedulerPackageVersion !== SCHEDULER_VERSION ||
     p.fsrsAlgorithmVersion !== ALGORITHM_VERSION
   )
     unsupportedVersion();
   if (JSON.stringify(p.fsrsParameters) !== JSON.stringify(PARAMETERS))
     throw Error("Unsupported review settings. No progress was changed.");
-  return validateStructure(p);
+  return validateStructure(p, LATEST_FORMAT);
 }
 
-function validateStructure(value: unknown): Progress {
+function validLevels(p: MutableProgress, format: number): boolean {
+  if (format < 4) return integer(p.unlockedLevel, 1, 6);
+  return (
+    isRecord(p.unlocked) &&
+    Object.keys(p.unlocked).length === STRANDS.length &&
+    STRANDS.every((strand) => integer(p.unlocked[strand], 1, lastLevel(strand)))
+  );
+}
+function validateStructure(value: unknown, format: number): Progress {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw Error("Invalid progress data.");
   const p = value as Progress;
+  // Before format 4 the only strand was Derivatives.
+  const known = new Set(
+    (format < 4 ? skillsOf("derivatives") : SKILLS).map((skill) => skill.id),
+  );
   if (
     !finite(p.updatedAt, 946684800000, Date.now() + 86400000) ||
-    !integer(p.unlockedLevel, 1, 6) ||
+    !validLevels(p, format) ||
     !integer(p.sequence) ||
     !p.skills ||
     typeof p.skills !== "object" ||
@@ -348,11 +407,11 @@ function validateStructure(value: unknown): Progress {
         throw Error("Invalid daily practice counts.");
     }
   }
-  if (Object.keys(p.skills).length > SKILLS.length)
+  if (Object.keys(p.skills).length > known.size)
     throw Error("Too many skills.");
   for (const [id, s] of Object.entries(p.skills)) {
     if (
-      !SKILLS.some((skill) => skill.id === id) ||
+      !known.has(id) ||
       !s ||
       typeof s !== "object" ||
       !s.card
@@ -414,10 +473,8 @@ function validateStructure(value: unknown): Progress {
   }
   if (
     !Array.isArray(p.pendingDiagnostics) ||
-    p.pendingDiagnostics.length > SKILLS.length ||
-    p.pendingDiagnostics.some((id) =>
-      !SKILLS.some((skill) => skill.id === id),
-    ) ||
+    p.pendingDiagnostics.length > known.size ||
+    p.pendingDiagnostics.some((id) => !known.has(id)) ||
     !Array.isArray(p.recentQuestionSignatures) ||
     p.recentQuestionSignatures.length > 10 ||
     p.recentQuestionSignatures.some(

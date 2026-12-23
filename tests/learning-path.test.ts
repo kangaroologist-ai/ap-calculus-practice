@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SKILLS, skillById, validateConfig } from '../src/catalog';
+import { skillsOf, skillById, validateConfig } from '../src/catalog';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import type { Expr } from '../src/types';
 import { simulate } from './helpers/simulate';
+
+const SKILLS = skillsOf('derivatives');
 
 // SPEC S8: the path the owner accepted in R8/R9. The order inside a level is
 // the catalog order and the order students meet new skills.

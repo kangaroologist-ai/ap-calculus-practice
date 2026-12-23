@@ -6,7 +6,7 @@ import { makePortableProgress } from '../src/transfer';
 import type { AppState, Progress } from '../src/progress';
 import type { Config } from '../src/types';
 
-type StoreKey = 'current' | 'backup' | 'pre-migration' | 'account';
+type StoreKey = 'current' | 'latest' | 'backup' | 'pre-migration' | 'account';
 
 const fakeIdb = vi.hoisted(() => {
   const records = new Map<StoreKey, unknown>();
@@ -139,7 +139,7 @@ describe('serialized local persistence and backup replacement', () => {
 
     expect(fakeIdb.records.get('pre-migration')).toEqual(before);
     expect(await storage.loadState()).toEqual(after);
-    expect(after.progress.formatVersion).toBe(3);
+    expect(after.progress.formatVersion).toBe(4);
     expect(after.session).toBeUndefined();
     expect(fakeIdb.records.get('backup')).toEqual(backup);
   });
@@ -158,6 +158,71 @@ describe('serialized local persistence and backup replacement', () => {
     await storage.saveState(practiced);
     expect(await storage.loadState()).toEqual(practiced);
     expect(fakeIdb.records.get('backup')).toEqual(first);
+  });
+
+  it('keeps the parked session of another strand, and drops it when progress is replaced', async () => {
+    const session = (strand: 'derivatives' | 'integrals') => ({
+      strand, config, completed: 0, independent: 0, assisted: 0, skipped: 0, finished: false,
+    });
+    const state: AppState = {
+      ...appState(freshProgress(config, NOW)),
+      session: session('integrals'),
+      parked: { derivatives: session('derivatives') },
+    };
+    await storage.saveState(state);
+    const loaded = validateLocalState((await storage.loadState())!);
+    expect(loaded.migrated).toBe(false);
+    expect(loaded.state).toEqual(state);
+
+    const same = snapshot(freshProgress(config, NOW));
+    const replaced = await storage.replaceState(same, 'import-parked');
+    expect(replaced.session).toBeUndefined();
+    expect(replaced.parked).toBeUndefined();
+
+    // The same import again, with only a parked session left.
+    const { exportedAt: _, ...progress } = same;
+    await storage.saveState({
+      version: 1, progress, lastImportedId: 'import-parked', parked: { derivatives: session('derivatives') },
+    });
+    expect((await storage.replaceState(same, 'import-parked')).parked).toBeUndefined();
+  });
+
+  describe('a tab of version 1.5.0 that is still open', () => {
+    const format3 = () =>
+      JSON.parse(readFileSync(new URL('./fixtures/local-state-v3.json', import.meta.url), 'utf8')) as AppState;
+    async function upgradeAndPractise() {
+      const old = format3();
+      fakeIdb.records.set('current', old);
+      const { state } = validateLocalState((await storage.loadState())!);
+      await storage.commitMigration(old, state, true);
+      state.progress.unlocked.integrals = 3;
+      state.progress.updatedAt += 60_000;
+      await storage.saveState(state);
+      return state;
+    }
+
+    it('cannot replace the newer progress when it saves its old state', async () => {
+      const state = await upgradeAndPractise();
+      fakeIdb.records.set('current', format3());
+      expect(await storage.loadState()).toEqual(state);
+      expect(fakeIdb.records.get('current')).toEqual(state);
+      expect(fakeIdb.records.get('backup')).toBeUndefined();
+    });
+
+    it('leaves its later practice as the backup', async () => {
+      const state = await upgradeAndPractise();
+      const later = format3();
+      later.progress.updatedAt = state.progress.updatedAt + 1;
+      fakeIdb.records.set('current', later);
+      expect(await storage.loadState()).toEqual(state);
+      expect(fakeIdb.records.get('backup')).toEqual(later);
+    });
+
+    it('clears the device when it signs out', async () => {
+      await upgradeAndPractise();
+      for (const key of ['current', 'backup', 'pre-migration', 'account'] as const) fakeIdb.records.delete(key);
+      expect(await storage.loadState()).toBeUndefined();
+    });
   });
 
   it('can replace the current state without touching the backup', async () => {

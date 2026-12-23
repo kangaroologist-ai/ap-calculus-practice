@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { allEnabledReady, basicPassed, type Progress } from '../src/progress';
 import type { Question } from '../src/types';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { random } from '../src/math';
 import type { Config } from '../src/types';
 import { simulate } from './helpers/simulate';
 import { student } from './helpers/truth-student';
+
+const SKILLS = skillsOf('derivatives');
 
 const baseConfig = (disabledFamilies: string[] = []): Config => ({
   schemaVersion: 1,
@@ -30,8 +32,8 @@ describe('scheduler convergence (SPEC-C7-style, Phase 1 scheduler)', () => {
   it('reaches Ready on every skill and unlockedLevel 6 from fresh progress when every answer is correct', () => {
     const c = baseConfig();
     const { p, questions } = simulate(c, () => true);
-    expect(allEnabledReady(p, c)).toBe(true);
-    expect(p.unlockedLevel).toBe(6);
+    expect(allEnabledReady(p, c, 'derivatives')).toBe(true);
+    expect(p.unlocked.derivatives).toBe(6);
     expect(questions).toBeLessThan(3000);
   });
 
@@ -40,8 +42,8 @@ describe('scheduler convergence (SPEC-C7-style, Phase 1 scheduler)', () => {
     expect(disabledFamilies.length).toBeLessThan(SKILLS.length);
     const c = baseConfig(disabledFamilies);
     const { p, questions } = simulate(c, () => true);
-    expect(allEnabledReady(p, c)).toBe(true);
-    expect(p.unlockedLevel).toBe(6);
+    expect(allEnabledReady(p, c, 'derivatives')).toBe(true);
+    expect(p.unlocked.derivatives).toBe(6);
     expect(questions).toBeLessThan(3000);
   });
 
@@ -52,10 +54,10 @@ describe('scheduler convergence (SPEC-C7-style, Phase 1 scheduler)', () => {
       const drops: string[] = [];
       simulate(c, () => true, 3000, {
         onQuestion: (_q, _reason, progressBefore: Progress) => {
-          if (progressBefore.unlockedLevel < maxSeen) {
-            drops.push(`${seed}: dropped from ${maxSeen} to ${progressBefore.unlockedLevel}`);
+          if (progressBefore.unlocked.derivatives < maxSeen) {
+            drops.push(`${seed}: dropped from ${maxSeen} to ${progressBefore.unlocked.derivatives}`);
           }
-          maxSeen = Math.max(maxSeen, progressBefore.unlockedLevel);
+          maxSeen = Math.max(maxSeen, progressBefore.unlocked.derivatives);
         },
       });
       expect(drops).toEqual([]);
@@ -77,8 +79,8 @@ describe('scheduler convergence (SPEC-C7-style, Phase 1 scheduler)', () => {
     const violations: string[] = [];
     const { p } = simulate(c, isRight, 3000, {
       onQuestion: (q, _reason, before: Progress) => {
-        if (before.unlockedLevel < level) violations.push(`level dropped at ${q.id}`);
-        level = before.unlockedLevel;
+        if (before.unlocked.derivatives < level) violations.push(`level dropped at ${q.id}`);
+        level = before.unlocked.derivatives;
         if (q.role !== 'mix') return;
         if (!before.skills[q.primarySkill]?.basic.passed)
           violations.push(`mix before basic: ${q.templateKey}`);
@@ -87,8 +89,8 @@ describe('scheduler convergence (SPEC-C7-style, Phase 1 scheduler)', () => {
       },
     });
     expect(violations).toEqual([]);
-    expect(allEnabledReady(p, c)).toBe(true);
-    expect(p.unlockedLevel).toBe(6);
+    expect(allEnabledReady(p, c, 'derivatives')).toBe(true);
+    expect(p.unlocked.derivatives).toBe(6);
   });
 });
 

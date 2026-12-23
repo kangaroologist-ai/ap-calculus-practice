@@ -1,12 +1,42 @@
-import type { Config, Skill } from "./types";
-export const CURRICULUM_VERSION = "ap-derivatives-3";
+import type { Config, Skill, Strand } from "./types";
+export const CURRICULUM_VERSION = "ap-calculus-1";
+/** The strands in the order of saved progress; a later strand goes to the end. */
+export const STRANDS: readonly Strand[] = ["derivatives", "integrals"];
+/** Level names, level 1 first. */
+export const LEVEL_NAMES: Readonly<Record<Strand, readonly string[]>> = {
+  derivatives: [
+    "The foundations",
+    "Essential functions",
+    "Products & quotients",
+    "The chain rule",
+    "Beyond the basics",
+    "Curves & coordinates",
+  ],
+  integrals: [
+    "The table",
+    "Rewrite first",
+    "Substitution",
+    "Definite integrals",
+    "By parts",
+    "Polynomial fractions",
+    "Improper integrals",
+  ],
+};
+export const lastLevel = (strand: Strand): number => LEVEL_NAMES[strand].length;
 const s = (
   id: string,
   label: string,
   level: number,
   rule: string,
   prerequisites: string[] = [],
-): Skill => ({ id, label, level, rule, prerequisites });
+): Skill => ({
+  id,
+  strand: id.startsWith("int.") ? "integrals" : "derivatives",
+  label,
+  level,
+  rule,
+  prerequisites,
+});
 const functionLabels: Record<string, string> = {
   sin: "Sine",
   cos: "Cosine",
@@ -18,6 +48,10 @@ const functionLabels: Record<string, string> = {
   acos: "Arccosine",
   atan: "Arctangent",
 };
+/**
+ * Every skill of every strand. Saved progress counts this list and the compact
+ * code uses its order: add a skill only at the end.
+ */
 export const SKILLS: Skill[] = [
   s("constant", "Constants", 1, "The derivative of a constant is zero."),
   s(
@@ -172,26 +206,190 @@ export const SKILLS: Skill[] = [
     "Write x=r cos(θ), y=r sin(θ), then use (dy/dθ)/(dx/dθ).",
     ["product", "parametric"],
   ),
+  s(
+    "int.power",
+    "Powers of x",
+    1,
+    "Add one to the exponent, then divide by the new exponent. This works for every exponent except −1.",
+  ),
+  s(
+    "int.exp",
+    "Exponentials",
+    1,
+    "The integral of eˣ is eˣ. For another base, divide by its natural logarithm.",
+  ),
+  s(
+    "int.log",
+    "1/x",
+    1,
+    "The integral of 1/x is ln|x|. The bars cover the negative values of x.",
+  ),
+  s(
+    "int.trig",
+    "Trig pairs",
+    1,
+    "Read the derivative table backwards: which trig function has this derivative?",
+  ),
+  s(
+    "int.arc",
+    "arctan and arcsin forms",
+    1,
+    "1/(1+x²) is the derivative of arctan x, and 1/√(1−x²) is the derivative of arcsin x.",
+  ),
+  s(
+    "int.sum",
+    "Split, expand, divide",
+    2,
+    "Write the integrand as a sum of table terms: split it, expand it, or divide each term by the bottom. Then integrate term by term.",
+    ["int.power", "int.log"],
+  ),
+  s(
+    "int.linear",
+    "Linear inside",
+    2,
+    "When ax+b stands in the place of x, use the table and divide by a.",
+    ["int.power", "int.exp", "int.trig"],
+  ),
+  s(
+    "int.sub",
+    "Polynomial inside",
+    3,
+    "Let u be the inside function. Its derivative, up to a constant, is the other factor.",
+    ["int.linear"],
+  ),
+  s(
+    "int.sub-fn",
+    "eˣ, ln x, trig or √x inside",
+    3,
+    "Find a function whose derivative is also a factor: eˣ, ln x, a trig function or √x. Call it u.",
+    ["int.sub", "int.exp", "int.trig"],
+  ),
+  s(
+    "int.sub-log",
+    "Results with ln",
+    3,
+    "When the top is the derivative of the bottom, up to a constant, the integral is a multiple of ln|bottom|.",
+    ["int.sub", "int.log"],
+  ),
+  s(
+    "int.sub-back",
+    "An extra x",
+    3,
+    "When an x is left after the substitution, write it with u. Then expand.",
+    ["int.sub", "int.sum"],
+  ),
+  s(
+    "int.def",
+    "From the table",
+    4,
+    "Find an antiderivative F, then work out F(b) − F(a).",
+    ["int.sum"],
+  ),
+  s(
+    "int.def-sub",
+    "With substitution",
+    4,
+    "Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).",
+    ["int.def", "int.sub"],
+  ),
+  s(
+    "int.parts",
+    "x times eˣ or trig",
+    5,
+    "Use ∫u dv = uv − ∫v du. Let u be the power of x, because its derivative is simpler.",
+    ["int.linear"],
+  ),
+  s(
+    "int.parts-ln",
+    "With ln x",
+    5,
+    "Use ∫u dv = uv − ∫v du. Let u be ln x, because you know its derivative.",
+    ["int.parts", "int.power"],
+  ),
+  s(
+    "int.divide",
+    "Divide first",
+    6,
+    "When the degree of the top is not less than the degree of the bottom, divide first.",
+    ["int.sum", "int.linear"],
+  ),
+  s(
+    "int.square",
+    "Complete the square",
+    6,
+    "When the bottom does not factor, complete the square. Then use arctan or arcsin.",
+    ["int.arc", "int.linear"],
+  ),
+  s(
+    "int.partial",
+    "Partial fractions",
+    6,
+    "Factor the bottom and write one simple fraction for each factor. Then integrate each fraction.",
+    ["int.log", "int.linear"],
+  ),
+  s(
+    "int.imp-inf",
+    "To infinity",
+    7,
+    "Put b in the place of ∞, integrate, then let b go to ∞. When there is no finite limit, the integral diverges.",
+    ["int.def"],
+  ),
+  s(
+    "int.imp-point",
+    "Unbounded integrand",
+    7,
+    "Find the point where the integrand has no bound. Integrate up to b near that point, then take the limit.",
+    ["int.def", "int.imp-inf"],
+  ),
 ];
 export const skillById = (id: string) => {
   const v = SKILLS.find((s) => s.id === id);
   if (!v) throw Error("Unknown skill");
   return v;
 };
+export const skillsOf = (strand: Strand): Skill[] =>
+  SKILLS.filter((skill) => skill.strand === strand);
+/** The skills that the teacher turned off, in every strand. */
+export const disabledSkills = (config: Config): string[] =>
+  STRANDS.flatMap((strand) =>
+    strand === "derivatives"
+      ? config.disabledFamilies
+      : (config.strands?.[strand]?.disabledSkills ?? []),
+  );
+export const startLevel = (config: Config, strand: Strand): number =>
+  strand === "derivatives"
+    ? config.initialUnlockedLevel
+    : (config.strands?.[strand]?.initialUnlockedLevel ?? 1);
+const validStrand = (strand: Strand, level: unknown, disabled: unknown) =>
+  Number.isInteger(level) &&
+  (level as number) >= 1 &&
+  (level as number) <= lastLevel(strand) &&
+  Array.isArray(disabled) &&
+  disabled.every((id) => skillsOf(strand).some((s) => s.id === id));
+/** Accepts a strand that this page does not know: a newer page can need it. */
 export function validateConfig(v: unknown): Config {
   const c = v as Config;
+  const strands: unknown = c?.strands ?? {};
   if (
     !c ||
     c.schemaVersion !== 1 ||
     typeof c.revision !== "string" ||
-    !Number.isInteger(c.initialUnlockedLevel) ||
-    c.initialUnlockedLevel < 1 ||
-    c.initialUnlockedLevel > 6 ||
+    !validStrand("derivatives", c.initialUnlockedLevel, c.disabledFamilies) ||
     !Number.isInteger(c.sessionLength) ||
     c.sessionLength < 1 ||
     c.sessionLength > 100 ||
-    !Array.isArray(c.disabledFamilies) ||
-    c.disabledFamilies.some((id) => !SKILLS.some((s) => s.id === id))
+    typeof strands !== "object" ||
+    Array.isArray(strands) ||
+    Object.entries(strands as object).some(
+      ([strand, s]) =>
+        STRANDS.includes(strand as Strand) &&
+        (strand === "derivatives" ||
+          !validStrand(
+            strand as Strand,
+            s?.initialUnlockedLevel,
+            s?.disabledSkills,
+          )),
+    )
   )
     throw Error("Invalid practice configuration. Please contact your teacher.");
   return c;

@@ -1,10 +1,12 @@
 import { WHATS_NEW } from '../src/whats-new';
 import { test, expect, type Page } from '@playwright/test';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { freshProgress } from '../src/progress';
 import { latex } from '../src/math';
 import type { AppState } from '../src/progress';
 import type { Config } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 // S1 (strand rows on the welcome card) and S3 (the Roadmap button and its dialog).
 

@@ -19,6 +19,7 @@ const INCORRECT: Verdict = { status: 'incorrect', feedbackCode: 'wrong-rule' };
 
 function emptySession(config: Config): Session {
   return {
+    strand: 'derivatives',
     config,
     completed: 0,
     independent: 0,
@@ -70,10 +71,10 @@ export function simulate(
   const p = freshProgress(c, now);
   const state: AppState = { version: 1, progress: p, session: emptySession(c) };
   for (let i = 0; i < maxQuestions; i++) {
-    if (allEnabledReady(p, c)) return { p, questions: i, now };
+    if (allEnabledReady(p, c, 'derivatives')) return { p, questions: i, now };
     let picked: { question: Question; reason: string };
     try {
-      picked = chooseNext(p, c, now);
+      picked = chooseNext(p, c, 'derivatives', now);
     } catch (e) {
       if ((e as Error).message !== 'PRACTICE_PAUSE') throw e;
       const due = Object.values(p.skills)

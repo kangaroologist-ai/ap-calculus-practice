@@ -1,8 +1,10 @@
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
+
+const SKILLS = skillsOf('derivatives');
 
 // Frozen output of every skill x both v1.1.0 templates x 20 seeds. Keep this
 // archive loadable even when a later generator intentionally replaces its recipes.

@@ -70,6 +70,7 @@ describe("continuous activity counters", () => {
       version: 1,
       progress: p,
       session: {
+        strand: "derivatives",
         config,
         completed: 0,
         independent: 0,
@@ -101,6 +102,7 @@ describe("continuous activity counters", () => {
       version: 1,
       progress: p,
       session: {
+        strand: "derivatives",
         config,
         completed: 12,
         independent: 0,

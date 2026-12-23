@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { strToU8, zlibSync } from "fflate";
-import { SKILLS } from "../src/catalog";
+import { skillsOf } from "../src/catalog";
 import { generateQuestion } from "../src/questions";
 import {
   checksum,
@@ -11,6 +11,8 @@ import {
 import { migrateProgress } from "../src/migrate";
 import { questionFingerprint } from "../src/question-identity";
 import type { Question } from "../src/types";
+
+const SKILLS = skillsOf("derivatives");
 
 /**
  * Runs once, by hand, to freeze samples of formats the CURRENT code produces.

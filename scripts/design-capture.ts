@@ -9,11 +9,13 @@ import {
   type BrowserContextOptions,
   type Page,
 } from "@playwright/test";
-import { SKILLS } from "../src/catalog";
+import { skillsOf } from "../src/catalog";
 import { grade } from "../src/grading";
 import { latex } from "../src/math";
 import type { AppState } from "../src/progress";
 import type { Config, Question } from "../src/types";
+
+const SKILLS = skillsOf("derivatives");
 
 type Scheme = "light" | "dark";
 type FeedbackState = "correct" | "incorrect" | "invalid";

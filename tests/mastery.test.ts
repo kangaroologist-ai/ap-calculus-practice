@@ -184,7 +184,7 @@ describe('mastery thresholds and seeding', () => {
     const legacy = stateFor(p, 'sum', NOW);
     legacy.basic = { streak: 0, passed: false, repair: true };
 
-    chooseNext(p, config(), NOW);
+    chooseNext(p, config(), 'derivatives', NOW);
     expect(masteryOf(p, 'sum')).toBe(0.55);
     expect(legacy.basic.repair).toBe(false);
   });

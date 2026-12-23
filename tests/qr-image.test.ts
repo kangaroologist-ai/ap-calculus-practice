@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
 import { freshProgress, stateFor } from '../src/progress';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import {
   makePortableProgress,
   encodeProgress,
@@ -11,6 +11,8 @@ import {
   QrCollector,
   decodeProgress,
 } from '../src/transfer';
+
+const SKILLS = skillsOf('derivatives');
 
 test('full-curriculum snapshot survives raster QR encoding and local image decoding', () => {
   const now = Date.now();

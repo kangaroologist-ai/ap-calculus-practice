@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { checkExtraDomains } from '../src/domains';
 import { grade, sampleValues } from '../src/grading';
 import { evaluator, fn as F, latex, mul as M } from '../src/math';
 import { generateQuestion } from '../src/questions';
 import { SKILL_FN, TEMPLATES } from '../src/templates';
 import type { Expr, Question } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 // Reads off a p*x^2 or q*y^2 term's coefficient from an
 // implicit.ellipse/implicit.hyperbola source (p*x^2 + q*y^2 - c, or

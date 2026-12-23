@@ -7,10 +7,12 @@ import path from 'node:path';
 import { createEmptyCard, fsrs, Rating, State } from 'ts-fsrs';
 import { freshProgress, PARAMETERS, stateFor, storeCard } from '../src/progress';
 import type { AppState, Progress, SkillState } from '../src/progress';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { latex } from '../src/math';
 import { questionFingerprint } from '../src/question-identity';
 import type { Config } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const screenshotDir = path.resolve(appDir, 'artifacts/e2e');
@@ -398,7 +400,7 @@ test('boots with a frozen v1 state, migrates it, and retains the original before
       transaction.onerror = () => reject(transaction.error ?? new Error('Could not read migrated state.'));
     };
   }));
-  expect((records.current as AppState).progress.formatVersion).toBe(3);
+  expect((records.current as AppState).progress.formatVersion).toBe(4);
   expect((records.current as AppState).session).toBeUndefined();
   expect(records.preMigration).toEqual(saved);
 });
@@ -825,7 +827,7 @@ test('Level 2 remediation round trip preserves FSRS and due across contexts', as
     await desktop.getByRole('button', { name: 'Check answer' }).click();
     await expect(desktop.locator('#feedback')).toContainText('Correct');
     const unlocked = await readStoredProgress(desktop);
-    expect(unlocked.unlockedLevel).toBe(2);
+    expect(unlocked.unlocked.derivatives).toBe(2);
 
     // Cancel the armed auto-advance before moving the clock, then let the
     // seeded exp review fall due so Next opens its spaced review question.

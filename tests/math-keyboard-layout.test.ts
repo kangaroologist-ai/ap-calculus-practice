@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { parseAnswer } from '../src/grading';
 import { altFor, KEYBOARD_COLUMNS, layoutsFor, MATH_KEYS } from '../src/math-keyboard';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import type { Expr } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 const LAYOUT_CASES = [
   { vars: ['x'], variable: 'x', latex: 'x' },

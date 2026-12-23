@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { SKILLS } from '../src/catalog';
+import { skillsOf } from '../src/catalog';
 import { grade, parseAnswer } from '../src/grading';
 import { add, derivative, evaluator, latex, type Values } from '../src/math';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import type { Expr, Question } from '../src/types';
+
+const SKILLS = skillsOf('derivatives');
 
 const DIRECT_FAMILIES = new Set([
   'constant',
