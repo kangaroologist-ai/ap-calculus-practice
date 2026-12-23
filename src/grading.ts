@@ -136,7 +136,10 @@ export function parseAnswer(
     return [op, ...args];
   };
   // Raw form preserves holes in the student's domain before any simplification.
-  const tree: unknown = engineFor(functions).parse(raw, { form: "raw" }).json;
+  // The engine reads 7e-7 as scientific notation. Here e after a number is
+  // always Euler's number, so 7e-7 is 7e − 7.
+  const readable = raw.replace(/(\d)\s*e(?=\s*[+-]?\s*\d)/g, "$1\\exponentialE ");
+  const tree: unknown = engineFor(functions).parse(readable, { form: "raw" }).json;
   // No variables: the answer has to be a number. Looked for first, so that no
   // other message hides this one.
   if (variables.length === 0 && hasVariableOrC(tree))

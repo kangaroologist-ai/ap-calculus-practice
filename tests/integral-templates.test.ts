@@ -17,6 +17,12 @@ const WRITTEN = skillsOf('integrals').filter((skill) => !PENDING_SKILLS.includes
 const KEYS = WRITTEN.flatMap((skill) =>
   TEMPLATES[skill.id].map((template) => [template.key, skill.id, template] as const),
 );
+// The skills of level 4 ask for an exact number.
+const isDefinite = (id: string) => id.startsWith('int.def');
+const INDEFINITE = KEYS.filter(([, id]) => !isDefinite(id));
+const DEFINITE = KEYS.filter(([, id]) => isDefinite(id));
+// The signature ends with the limits of a definite integral.
+const limitsOf = (q: Question): [Expr, Expr] => JSON.parse(q.signature)[3];
 const questions = (id: string, template: Template, seeds = SEEDS): Question[] =>
   Array.from({ length: seeds }, (_, seed) =>
     generateQuestion(id, `integral:${template.key}:${seed}`, { key: template.key, ok: () => true }),
@@ -35,9 +41,11 @@ function otherForm(e: Expr): Expr {
   switch (op) {
     case 'Ln':
       // ln|u| = ½ ln(u²)
-      return Array.isArray(u) && u[0] === 'Abs' ? mul(div(1, 2), fn('Ln', pow(u[1], 2))) : e;
+      return mul(div(1, 2), fn('Ln', pow(Array.isArray(u) && u[0] === 'Abs' ? u[1] : u, 2)));
     case 'Exp':
       return div(1, fn('Exp', minus(u)));
+    case 'Sqrt':
+      return pow(u, div(1, 2));
     case 'Sin':
       return neg(fn('Sin', minus(u)));
     case 'Cos':
@@ -150,7 +158,58 @@ describe('Integrals templates', () => {
     for (const { key, role } of TEMPLATES[id]) expect(key.startsWith(`${id}.${role}.`)).toBe(true);
   });
 
-  it.each(KEYS)(
+  it.each(DEFINITE)('%s: takes the exact value and no rounded decimal', (_key, id, template) => {
+    const { calc } = evaluator(50);
+    for (const q of questions(id, template)) {
+      const key = latex(q.answers[0]);
+      const label = `${q.prompt} = ${key}`;
+      expect(grade(q, [key]), label).toMatchObject({ status: 'correct' });
+      // Two short lines: F(x) in brackets with the limits, then the numbers.
+      const [bracketStep, valueStep] = q.steps.slice(-2);
+      const [question, bracket, ...more] = bracketStep.math.split('=');
+      expect(more).toEqual([]);
+      expect(question).toBe(q.prompt);
+      const [a, b] = limitsOf(q).map(latex);
+      expect(bracket.startsWith('\\left[')).toBe(true);
+      expect(bracket.endsWith(`\\right]_{${a}}^{${b}}`), bracket).toBe(true);
+      expect(bracketStep.text).not.toContain('F(b)');
+      expect(valueStep.text).toBe('Put in the limits and work out F(b) − F(a).');
+      const [name, numbers, ...rest] = valueStep.math.split('=');
+      expect(name).toBe(`F\\left(${b}\\right)-F\\left(${a}\\right)`);
+      // The key stands there once, also when the numbers need no more work.
+      expect(rest, valueStep.math).toEqual(numbers === key ? [] : [key]);
+      // F(b) − F(a) before it is worked out is another correct form.
+      expect(grade(q, [numbers]), `${label}, as ${numbers}`).toMatchObject({ status: 'correct' });
+      const value = calc(q.answers[0], {});
+      const rounded = value.toDecimalPlaces(3);
+      expect(grade(q, [rounded.toFixed()]).status, `${label}, as ${rounded}`).toBe(
+        value.minus(rounded).abs().lt('1e-30') ? 'correct' : 'incorrect',
+      );
+      expect(grade(q, [`${key}+C`]), label).toMatchObject({ status: 'invalid' });
+    }
+  }, 120_000);
+
+  it.each(DEFINITE)('%s: the key is the area under the integrand', (_key, id, template) => {
+    const { calc, D } = evaluator(20);
+    for (const q of questions(id, template, 8)) {
+      const [a, b] = limitsOf(q).map((limit) => calc(limit, {}));
+      expect(a.lt(b), q.prompt).toBe(true);
+      // Simpson's rule; calc() throws where the integrand is not defined.
+      const parts = 100;
+      const width = b.minus(a);
+      let sum = new D(0);
+      for (let i = 0; i <= parts; i++) {
+        const x = i === parts ? b : a.plus(width.times(i).div(parts));
+        const weight = i === 0 || i === parts ? 1 : i % 2 ? 4 : 2;
+        sum = sum.plus(calc(q.source[0], { x }).times(weight));
+      }
+      const area = sum.times(width).div(3 * parts).toNumber();
+      const key = calc(q.answers[0], {}).toNumber();
+      expect(Math.abs(area - key), `${q.prompt} = ${key}`).toBeLessThan(0.005 * (1 + Math.abs(key)));
+    }
+  }, 120_000);
+
+  it.each(INDEFINITE)(
     '%s: the key and another form are correct, and C is needed',
     (_key, id, template) => {
       for (const q of questions(id, template, GRADED)) {
@@ -171,7 +230,11 @@ describe('Integrals templates', () => {
   it.each(KEYS)('%s: names only Integrals skills that it declares', (_key, id, template) => {
     const pooled: string[] = Object.values(template.pools ?? {}).flat();
     for (const q of questions(id, template)) {
-      expect(q).toMatchObject({ answerKind: 'antiderivative', title: 'Integrate', labels: ['Antiderivative'] });
+      expect(q).toMatchObject(
+        isDefinite(id)
+          ? { answerKind: 'value', title: 'Evaluate the integral', labels: ['Value'] }
+          : { answerKind: 'antiderivative', title: 'Integrate', labels: ['Antiderivative'] },
+      );
       const used = q.requiredSkills!;
       expect(used.every((skill) => skill.startsWith('int.'))).toBe(true);
       expect(used).toEqual(expect.arrayContaining([...(template.requires ?? [])]));
@@ -199,17 +262,48 @@ describe('Integrals templates', () => {
         expect(tex).not.toMatch(/undefined|NaN|'|--|\+-|\\frac\{\\mathrm\{d\}/);
       }
       const last = q.steps.at(-1)!.math;
-      expect(last).toBe(`${q.prompt}=${latex(q.answers[0])}+C`);
-      expect(q.steps.some((step) => step.math.includes('\\mathrm{d}\\left(')), 'd( ) form').toBe(true);
-      // A rewrite step says that two integrands are equal.
-      for (const { math } of q.steps.filter((step) => !step.math.includes('\\int'))) {
-        const [from, to] = math.split('=').map((side) => parseAnswer(side, ['x']));
+      if (isDefinite(id)) expect(last.endsWith(`=${latex(q.answers[0])}`)).toBe(true);
+      else expect(last).toBe(`${q.prompt}=${latex(q.answers[0])}+C`);
+      // Only an extra x gives the inside a name; every other solution uses d( ).
+      const named = id === 'int.sub-back';
+      expect(q.steps.some((step) => step.math.includes('\\mathrm{d}\\left(')), 'd( ) form').toBe(!named);
+      // The last line of a definite integral, F(b) − F(a), has its own test.
+      const lines = (isDefinite(id) ? q.steps.slice(0, -1) : q.steps)
+        .map((step) => step.math)
+        .filter((math) => !math.includes('\\int'));
+      // A rewrite step says that two expressions are equal.
+      for (const math of lines.filter((line) => !line.includes('\\mathrm{d}'))) {
+        const [from, to] = math.split('=').map((side) => parseAnswer(side, [named ? 'u' : 'x']));
         for (const [lo, hi] of q.domain.intervals) {
-          const x = new D((lo + hi) / 2 + 0.0123);
-          expect(calc(from, { x }).minus(calc(to, { x })).abs().lt('1e-30'), math).toBe(true);
+          const values: Record<string, InstanceType<typeof D>> = named ? { u: new D(2.3) } : { x: new D((lo + hi) / 2 + 0.0123) };
+          expect(calc(from, values).minus(calc(to, values)).abs().lt('1e-30'), math).toBe(true);
         }
       }
+      // g(x) dx = k d(u) says that g is k times the derivative of u.
+      for (const math of named ? [] : lines.filter((line) => line.includes('\\mathrm{d}'))) {
+        const [, factor, front, inside] =
+          /^(.+)\\,\\mathrm\{d\}x=(.*?)(?:\\,)?\\mathrm\{d\}\\left\((.+)\\right\)$/.exec(math)!;
+        const number = front === '' ? 1 : front === '-' ? -1 : parseAnswer(front, []);
+        const [lo, hi] = q.domain.intervals[0];
+        const x = new D((lo + hi) / 2 + 0.0123);
+        const step = new D('1e-15');
+        const u = parseAnswer(inside, ['x']);
+        const slope = calc(u, { x: x.plus(step) }).minus(calc(u, { x: x.minus(step) })).div(step.times(2));
+        const expected = calc(parseAnswer(factor, ['x']), { x });
+        expect(slope.times(calc(number, {})).minus(expected).abs().lt('1e-12'), math).toBe(true);
+      }
     }
+  }, 60_000);
+
+  it('names u and du in hint step 2 of a substitution, and keeps the limits in x', () => {
+    for (const [, id, template] of KEYS.filter(([, name]) => /^int\.(sub|def-sub)/.test(name)))
+      for (const q of questions(id, template, 20)) {
+        expect(q.hintMath).toMatch(/^u=.+\\mathrm\{d\}u=/);
+        if (!isDefinite(id)) continue;
+        const [a, b] = limitsOf(q).map(latex);
+        for (const { math } of q.steps)
+          expect(math.split('\\int').length, math).toBe(math.split(`\\int_{${a}}^{${b}}`).length);
+      }
   });
 
   it.each(KEYS)('%s: hint step 1 fits the question', (key, id, template) => {
@@ -225,7 +319,32 @@ describe('Integrals templates', () => {
         expect(rule).toBe(moves[move]);
         continue;
       }
-      if (id === 'int.linear' || template.role === 'basic') {
+      if (id === 'int.sub-fn') {
+        // The rule names the pair of this question only.
+        const pairs: [string, RegExp][] = [
+          ['cos x is the derivative of sin x', /^u=\\sin/],
+          ['−sin x is the derivative of cos x', /^u=\\cos/],
+          ['sec² x is the derivative of tan x', /^u=\\tan/],
+          ['1/x is the derivative of ln x', /^u=\\ln/],
+          ['1/(2√x) is the derivative of √x', /^u=\\sqrt/],
+          ['eˣ is its own derivative', /^u=e/],
+        ];
+        const [note] = pairs.find(([, inside]) => inside.test(q.hintMath))!;
+        expect(rule).toBe(`Look for a function and its derivative: ${note}.`);
+        continue;
+      }
+      if (key === 'int.sub-log.basic.tangent') {
+        expect(rule).toMatch(
+          q.prompt.includes('\\tan') ? /^Write tan x as sin x\/cos x\./ : /^Write cot x as cos x\/sin x\./,
+        );
+        continue;
+      }
+      if (key === 'int.def.mix.divide' || key === 'int.def.mix.root') {
+        const move = q.prompt.includes('\\frac') ? 'divide' : 'expand';
+        expect(rule).toBe(`${moves[move]} Then work out F(b) − F(a).`);
+        continue;
+      }
+      if (skillById(id).level > 2 || id === 'int.linear' || template.role === 'basic') {
         expect(rule).toBe(skillById(id).rule);
         continue;
       }
@@ -268,7 +387,7 @@ describe('Integrals templates', () => {
     expect(maths('int.power.mix.negative_and_log')).toContain(line);
     expect(maths('int.sum.mix.table_terms')).toContain(line);
     expect(maths('int.power.basic.fractional')).toContain(
-      '\\frac{x^{\\frac{1}{2}}}{\\frac{1}{2}}=2x^{\\frac{1}{2}}',
+      '\\frac{x^{\\frac{1}{2}}}{\\frac{1}{2}}=2\\sqrt{x}',
     );
     for (const q of ofKey('int.linear.mix.reciprocal_power')) {
       expect(q.hintMath).toMatch(
@@ -278,6 +397,85 @@ describe('Integrals templates', () => {
       expect(q.steps.at(-2)!.math).toMatch(/^\\frac\{\\left\(.+\\right\)\^\{-\d\}\}\{-\d\}=/);
     }
   });
+
+  it('gives a question with a root sign its result with a root sign', () => {
+    const half = '^{\\frac{1}{2}}';
+    for (const [key, id, template] of KEYS)
+      for (const q of questions(id, template)) {
+        if (!q.prompt.includes('\\sqrt')) continue;
+        expect(latex(q.answers[0]), `${key}: ${q.prompt}`).not.toContain(half);
+        for (const { math } of q.steps.slice(isDefinite(id) ? -2 : -1))
+          expect(math, key).not.toContain(half);
+      }
+    // 1/√u gives √u in each of these templates.
+    for (const key of [
+      'int.power.basic.fractional',
+      'int.sum.basic.divide_root',
+      'int.sub.mix.root',
+      'int.sub-back.mix.under_root',
+      'int.def.mix.root',
+      'int.def-sub.mix.root',
+    ])
+      expect(
+        ofKey(key).some((q) =>
+          q.steps.slice(-2).some(({ math }) => math.slice(q.prompt.length).includes('\\sqrt')),
+        ),
+        key,
+      ).toBe(true);
+  }, 60_000);
+
+  it('never says the same thing on both sides of an equals sign', () => {
+    for (const [, id, template] of KEYS)
+      for (const q of questions(id, template))
+        for (const math of allFormulas(q)) {
+          const sides = math.split('=');
+          for (let i = 1; i < sides.length; i++) expect(sides[i], math).not.toBe(sides[i - 1]);
+        }
+  }, 60_000);
+
+  it('puts the whole factor into d( ) when it is the derivative, up to its sign', () => {
+    for (const [key, id, template] of KEYS) {
+      if (!/^int\.(sub|def-sub)/.test(id) || id === 'int.sub-back') continue;
+      for (const q of questions(id, template, 200))
+        for (const { math } of q.steps) {
+          // x dx = ½ d(…) is wrong beside 2x, and x² dx = ⅓ d(…) beside 3x².
+          const part = /^(x(?:\^\{2\})?)\\,\\mathrm\{d\}x=-?\\frac\{1\}\{(\d)\}/.exec(math);
+          if (part) expect(q.prompt, `${key}: ${math}`).not.toContain(`${part[2]}${part[1]}`);
+        }
+    }
+    for (const key of ['basic.power', 'basic.exponential', 'mix.root', 'mix.log'].map((name) => `int.def-sub.${name}`)) {
+      const list = ofKey(key).filter((q) =>
+        q.steps.some(({ math }) => /^(2x|3x\^\{2\})\\,\\mathrm\{d\}x=-?\\mathrm\{d\}/.test(math)),
+      );
+      expect(list.length, key).toBeGreaterThan(0);
+      for (const q of list) expect(q.hintMath).not.toMatch(/\\frac\{1\}\{\d\}\\,\\mathrm\{d\}u/);
+    }
+    const log = ofKey('int.def-sub.mix.log').find((q) => /\\frac\{2x\}/.test(q.prompt))!;
+    const [, bottom] = /\\frac\{2x\}\{(x\^\{2\}\+\d)\}/.exec(log.prompt)!;
+    expect(log.steps[0]).toEqual({
+      text: 'The top is the derivative of the bottom. Write this part with d( ).',
+      math: `2x\\,\\mathrm{d}x=\\mathrm{d}\\left(${bottom}\\right)`,
+    });
+    expect(log.hintMath).toBe(`u=${bottom},\\quad \\mathrm{d}u=2x\\,\\mathrm{d}x`);
+  }, 60_000);
+
+  it('says that the integrand has the derivative, or that the top is the derivative', () => {
+    for (const [key, id, template] of KEYS) {
+      if (!/^int\.(sub|def-sub)/.test(id) || id === 'int.sub-back') continue;
+      const log = id === 'int.sub-log' || key === 'int.def-sub.mix.log';
+      const start = log
+        ? /^The top is the derivative of the bottom(, up to a constant)?\. Write/
+        : /^The integrand has the derivative of the inside(, up to a constant)?\. Write/;
+      for (const q of questions(id, template)) {
+        const texts = [...q.hints, ...q.steps.map((step) => step.text)];
+        for (const text of texts) expect(text).not.toMatch(/\bholds?\b/);
+        expect(texts.filter((text) => start.test(text)), `${key}: ${q.prompt}`).toHaveLength(1);
+      }
+    }
+    // 3eˣ is not the derivative of eˣ+2, but three times it.
+    for (const q of ofKey('int.sub-log.mix.exponential'))
+      expect(q.steps[0].text.includes('up to a constant'), q.prompt).toBe(/\\frac\{\de/.test(q.prompt));
+  }, 60_000);
 
   it('writes each term with its own inside in hint step 2', () => {
     const hints = ofKey('int.linear.mix.exponential_and_trig').map((q) => q.hintMath);
@@ -316,7 +514,7 @@ describe('Integrals templates', () => {
     for (const [, id, template] of KEYS)
       for (const { prompt } of questions(id, template, 200))
         expect(prompt).not.toMatch(/(?<!\d)(\d+)\\cdot \1\^/);
-  });
+  }, 60_000);
 
   it('mentions a constant factor only when the question has one', () => {
     for (const q of ofKey('int.exp.basic.natural'))
@@ -343,15 +541,25 @@ describe('Integrals templates', () => {
         args.sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
       return [e[0], ...args];
     };
-    for (const [, id, template] of KEYS) {
+    for (const [key, id, template] of KEYS) {
       const prompts = new Map<string, string>();
       for (const q of questions(id, template, 400)) {
-        const same = JSON.stringify(ordered(q.source[0]));
+        const same = JSON.stringify([ordered(q.source[0]), limitsOf(q)]);
         expect(prompts.get(same) ?? q.prompt).toBe(q.prompt);
         prompts.set(same, q.prompt);
       }
+      expect(prompts.size, key).toBeGreaterThanOrEqual(15);
     }
-  }, 60_000);
+  }, 120_000);
+
+  it('uses bars only where the inside can be negative', () => {
+    for (const q of [...ofKey('int.sub-log.basic.exact'), ...ofKey('int.sub-log.mix.missing_constant')]) {
+      const always = /\{x\^\{2\}\+\d\}|\{x\^\{2\}[+-]\d?x\+\d\}/.test(q.prompt);
+      expect(JSON.stringify(q.answers[0]).includes('"Abs"'), q.prompt).toBe(!always);
+    }
+    for (const q of ofKey('int.sub-log.basic.tangent'))
+      expect(JSON.stringify(q.answers[0])).toContain('"Abs"');
+  });
 
   it('samples both signs where a logarithm needs bars, so the reminder can appear', () => {
     for (const [, id, template] of KEYS)
@@ -372,7 +580,7 @@ describe('Integrals templates', () => {
 
   it('compares answers on every interval of each question', () => {
     const { calc } = evaluator(50);
-    for (const [, id, template] of KEYS)
+    for (const [, id, template] of INDEFINITE)
       for (const q of questions(id, template, 5)) {
         expect(q.domain.intervals.length).toBeGreaterThan(1);
         for (const [lo, hi] of q.domain.intervals) expect(lo).toBeLessThan(hi);

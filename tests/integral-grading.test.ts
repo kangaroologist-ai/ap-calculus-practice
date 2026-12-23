@@ -313,6 +313,21 @@ describe('exact-value questions', () => {
     );
   });
 
+  it.each([
+    ['7e-7', '7e-7'],
+    ['7e-7', '7(e-1)'],
+    ['7e-7', '7\\exponentialE -7'],
+    ['2e^{2}-1', '2e^2-1'],
+    ['3e+2', '2+3e'],
+    ['2e-2e^{-1}', '2e-\\frac{2}{e}'],
+    ['7e^{-7}', '\\frac{7}{e^7}'],
+  ])('reads e after a number as Euler’s number: key %s, answer %s', (key, answer) => {
+    expect(grade(question('value', 'x', key), [answer])).toMatchObject({ status: 'correct' });
+  });
+  it('does not take 7e-7 for a very small number', () => {
+    expect(grade(question('value', 'x', '\\frac{7}{10000000}'), ['7e-7'])).toEqual(wrong('different'));
+  });
+
   it.each(['\\frac{\\pi}{4}+C', 'x', 'k+x', 'x=2+C'])('does not grade %s', (answer) => {
     for (const kind of ['value', 'improper'] as const)
       expect(grade(question(kind, 'x', '\\frac{\\pi}{4}'), [answer])).toEqual({
