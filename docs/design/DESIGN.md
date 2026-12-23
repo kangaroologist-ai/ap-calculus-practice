@@ -188,7 +188,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 - 框内文字下垫一层 `--surface` 底色，向左约 32 px 渐变为透明，长答案的末尾淡出但仍可见。修改答案后，答错类标签和框下小字随即清除，换板块再回来也不会再出现。
 - 有提醒时不自动前进（1.5 秒读不完）：Next question → 获得焦点，学生按 Enter 继续（1.6.0，S15）。框下小字里放不下的公式在行内左右滚动，不撑宽卡片。
 - 积分题的题目和解答公式在窄屏上自动换行（1.6.0）：先在括号外的等号前断开，仍放不下时在括号外的 +、−、· 前断开，列在一起的几个公式在逗号后断开；宽屏上仍是一行。求导题的公式不换行，放不下时左右滚动。
-- 答题框下方的小字：能写成多种形式的题写 “Equivalent forms are welcome.”，要精确值的积分题写 “Give an exact value, not a decimal.”。
+- 答题框下方的小字：能写成多种形式的题写 “Equivalent forms are welcome.”，要精确值的积分题写 “Exact value, not a decimal.”。
 - 积分题答题框前只写 “=”；标题已经说明要求（Integrate / Evaluate the integral），答题框的读屏名称是 Antiderivative 或 Value。
 - 页面下方的反馈框 `#feedback` 与倒计时条 `#auto-next` 在所有情况下**视觉隐藏**：元素仍在页面中，`#feedback` 是 `aria-live` 区域，读屏软件照常读出结果和答错说明句。不能用 `display: none`。
 - 键盘收起时（包括桌面），答题框下方是操作区：答对后 `Check answer` 与 `Need a hint?` 隐藏，`Next question →` 显示为主按钮并获得焦点；1.5 秒自动前进（2026-09-27 起，此前 3 秒）与 Enter 继续保持不变（`updateControls()`；`tests/app.spec.ts`）。

@@ -771,6 +771,10 @@ math-field::part(menu-toggle) {
   color: var(--label-2);
   gap: var(--space-3);
 }
+.input-caption .text-button {
+  flex: none;
+  white-space: nowrap;
+}
 .actions {
   display: flex;
   gap: var(--space-3);
@@ -927,8 +931,11 @@ math-field:focus-within {
   flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) 0.2em;
+  row-gap: var(--space-2);
   max-width: 100%;
+}
+.formula-parts > span > span + span {
+  margin-left: 0.22em;
 }
 .formula-wrap {
   min-width: 0;

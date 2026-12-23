@@ -294,7 +294,7 @@ test('a rounded decimal shows that the exact value is needed', async ({ page }) 
   await openApp(page, integralsSession({
     current: { question, draft: [''], hintsUsed: 0, recorded: false, closed: false, reason: 'New skill' },
   }));
-  await expect(page.locator('.input-caption')).toContainText('Give an exact value, not a decimal.');
+  await expect(page.locator('.input-caption')).toContainText('Exact value, not a decimal.');
   await check(page, '0.3333');
   await expect(page.locator('.answer-verdict')).toHaveText('! Not quite');
   await expect(message(page)).toHaveText('Give the exact value, not a decimal.');
