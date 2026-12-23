@@ -2,6 +2,10 @@ import type { Config, Skill, Strand } from "./types";
 export const CURRICULUM_VERSION = "ap-calculus-1";
 /** The strands in the order of saved progress; a later strand goes to the end. */
 export const STRANDS: readonly Strand[] = ["derivatives", "integrals"];
+export const STRAND_NAMES: Readonly<Record<Strand, string>> = {
+  derivatives: "Derivatives",
+  integrals: "Integrals",
+};
 /** Level names, level 1 first. */
 export const LEVEL_NAMES: Readonly<Record<Strand, readonly string[]>> = {
   derivatives: [

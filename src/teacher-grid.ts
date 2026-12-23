@@ -3,7 +3,7 @@ import { PASS_THRESHOLD, READY_THRESHOLD, WEAK_THRESHOLD } from "./mastery";
 import { NewerProgressError } from "./migrate";
 import { masteryOf } from "./progress";
 import { decodeProgress } from "./transfer";
-import type { Config } from "./types";
+import type { Config, Strand } from "./types";
 
 export interface TeacherClass {
   prefix: string;
@@ -45,10 +45,13 @@ export interface TeacherGridRow {
   updatedAt: number | null;
   savedAt: number | null;
   unlockedLevel: number | null;
+  /** Counts the skills that the configuration turns off, too. */
+  hasStrandProgress: boolean;
   state: TeacherRowState;
   cells: TeacherGridCell[];
 }
 export interface TeacherGridModel {
+  strand: Strand;
   classes: TeacherClass[];
   columns: TeacherGridColumn[];
   rows: TeacherGridRow[];
@@ -85,9 +88,11 @@ const isTime = (value: unknown): value is number =>
 export function buildTeacherGridModel(
   answer: TeacherAnswer,
   config: Config,
+  strand: Strand = "derivatives",
 ): TeacherGridModel {
   const disabled = disabledSkills(config);
-  const columns: TeacherGridColumn[] = skillsOf("derivatives")
+  const strandSkills = skillsOf(strand);
+  const columns: TeacherGridColumn[] = strandSkills
     .filter((skill) => !disabled.includes(skill.id))
     .map(({ id, label, level }) => ({ id, label, level }));
   const classNames = new Map<string, string>(
@@ -103,6 +108,7 @@ export function buildTeacherGridModel(
       revision: student.revision,
       updatedAt: isTime(student.updatedAt) ? student.updatedAt : null,
       savedAt: isTime(student.savedAt) ? student.savedAt : null,
+      hasStrandProgress: false,
     };
     if (student.progress == null)
       return {
@@ -113,11 +119,13 @@ export function buildTeacherGridModel(
       };
     try {
       const progress = decodeProgress(student.progress);
+      // chooseNext creates a skill record before the first answer.
+      const hasStarted = (id: string): boolean => {
+        const skill = progress.skills[id];
+        return !!skill && (skill.lastSeen > 0 || !!skill.basic.passed);
+      };
       const cells = columns.map((column) => {
-        // chooseNext creates a skill record before the first answer.
-        const skill = progress.skills[column.id];
-        if (!skill || !(skill.lastSeen > 0 || skill.basic.passed))
-          return emptyCell(column.id);
+        if (!hasStarted(column.id)) return emptyCell(column.id);
         const mastery = masteryOf(progress, column.id);
         return {
           skillId: column.id,
@@ -129,7 +137,8 @@ export function buildTeacherGridModel(
       return {
         ...base,
         updatedAt: base.updatedAt ?? progress.updatedAt,
-        unlockedLevel: progress.unlocked.derivatives,
+        unlockedLevel: progress.unlocked[strand],
+        hasStrandProgress: strandSkills.some(({ id }) => hasStarted(id)),
         state: "ok" as const,
         cells,
       };
@@ -146,6 +155,7 @@ export function buildTeacherGridModel(
     }
   });
   return {
+    strand,
     classes: answer.classes.map(({ prefix, name }) => ({ prefix, name })),
     columns,
     rows,
@@ -288,7 +298,7 @@ export function renderTeacherGrid(
       ? options.now
       : Date.now();
   const skillSpan = Math.max(1, model.columns.length);
-  const totalSpan = 3 + skillSpan;
+  const totalSpan = 3 + model.columns.length;
   const groups = levelGroups(model.columns);
   const tableWidth = FIXED_WIDTH + skillSpan * SKILL_WIDTH;
   const head = `<thead><tr><th class="teacher-name-heading" scope="col" rowspan="2">Name</th><th class="teacher-last-heading" scope="col" rowspan="2">Last practice</th><th class="teacher-level-heading" scope="col" rowspan="2">Level</th>${groups.map((group) => `<th class="teacher-level-group" scope="col" colspan="${group.span}">Level ${group.level}</th>`).join("")}</tr><tr>${model.columns.map((column) => `<th class="teacher-skill-heading" scope="col">${escapeHtml(column.label)}</th>`).join("")}</tr></thead>`;

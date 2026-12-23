@@ -22,7 +22,10 @@ import {
   slipUrl,
   sqlText,
 } from "../scripts/accounts";
+import { STRANDS } from "../src/catalog";
+import { freshProgress, stateFor } from "../src/progress";
 import { buildTeacherGridModel } from "../src/teacher-grid";
+import { encodeProgress, makePortableProgress } from "../src/transfer";
 import type { Config } from "../src/types";
 
 const CONFIG: Config = {
@@ -238,7 +241,7 @@ describe("report page", () => {
       CONFIG,
     );
     const css = loadReportCss();
-    const html = renderReportHtml(model, css, {
+    const html = renderReportHtml([model], css, {
       now: 1767225600000,
       classFilter: "CALC",
     });
@@ -252,5 +255,104 @@ describe("report page", () => {
     expect(html).toContain("Generated");
     expect(html).not.toMatch(/https?:\/\//);
     expect(html).not.toContain("<link");
+  });
+
+  const NOW = Date.now() - 10 * 60_000;
+  const progressCode = (skillIds: string[]): string => {
+    const progress = freshProgress(CONFIG, NOW);
+    for (const id of skillIds) {
+      const skill = stateFor(progress, id, NOW);
+      skill.mastery = 0.7;
+      skill.lastSeen = 1;
+    }
+    return encodeProgress(makePortableProgress(progress, NOW));
+  };
+  const report = (
+    students: [name: string, classPrefix: string, skillIds: string[] | null][],
+    classFilter: string | null = null,
+    config = CONFIG,
+  ): string => {
+    const answer = {
+      classes: [
+        { prefix: "CALC", name: "Alpha" },
+        { prefix: "BC", name: "Beta" },
+      ],
+      students: students.map(([name, classPrefix, skillIds], index) => ({
+        id: index + 1,
+        classPrefix,
+        name,
+        revision: 1,
+        progress: skillIds && progressCode(skillIds),
+        updatedAt: NOW,
+        savedAt: NOW,
+      })),
+    };
+    return renderReportHtml(
+      STRANDS.map((strand) => buildTeacherGridModel(answer, config, strand)),
+      "",
+      { now: NOW, classFilter },
+    );
+  };
+  // Each topic heading with the students of its grid.
+  const topics = (html: string) =>
+    html
+      .split('<h2 class="report-topic">')
+      .slice(1)
+      .map((part) => [
+        part.slice(0, part.indexOf("<")),
+        ...[...part.matchAll(/scope="row">([^<]+)</g)].map((match) => match[1]),
+      ]);
+
+  it("prints one grid for each strand with progress in the class", () => {
+    const html = report(
+      [
+        ["Ada", "CALC", ["power", "int.power"]],
+        ["Ben", "CALC", null],
+      ],
+      "CALC",
+    );
+    expect(topics(html)).toEqual([
+      ["Derivatives", "Ada", "Ben"],
+      ["Integrals", "Ada", "Ben"],
+    ]);
+    expect(html).toContain("2 students");
+    expect(topics(report([["Ada", "CALC", ["int.power"]]], "CALC"))).toEqual([
+      ["Integrals", "Ada"],
+    ]);
+    expect(topics(report([["Ada", "CALC", ["power"]]], "CALC"))).toEqual([
+      ["Derivatives", "Ada"],
+    ]);
+  });
+
+  it("counts progress on a skill that is off but does not show the skill", () => {
+    const html = report([["Ada", "CALC", ["int.power"]]], "CALC", {
+      ...CONFIG,
+      strands: {
+        integrals: { initialUnlockedLevel: 1, disabledSkills: ["int.power"] },
+      },
+    });
+    expect(topics(html)).toEqual([["Integrals", "Ada"]]);
+    expect(html).not.toContain("Powers of x");
+  });
+
+  it("prints the Derivatives grid for a class with no progress", () => {
+    expect(topics(report([["Ada", "CALC", []]], "CALC"))).toEqual([
+      ["Derivatives", "Ada"],
+    ]);
+    const none = report([], "CALC");
+    expect(topics(none)).toEqual([["Derivatives"]]);
+    expect(none).toContain("No students.");
+  });
+
+  it("chooses the grids of each class on its own", () => {
+    const students: Parameters<typeof report>[0] = [
+      ["Ada", "CALC", ["int.power"]],
+      ["Bea", "BC", null],
+    ];
+    expect(topics(report(students))).toEqual([
+      ["Derivatives", "Bea"],
+      ["Integrals", "Ada"],
+    ]);
+    expect(topics(report(students, "BC"))).toEqual([["Derivatives", "Bea"]]);
   });
 });

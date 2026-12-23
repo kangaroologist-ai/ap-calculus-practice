@@ -53,6 +53,46 @@ test("the seed teacher code shows the grid with both seed students", async ({
   }
 });
 
+test("the topic changes the grid with no new request and lasts until Close", async ({
+  page,
+}) => {
+  await openTeacher(page, TEST_TEACHER_CODE);
+  await expect(page.locator("#teacher-view")).toBeVisible();
+
+  const topic = page.getByLabel("Topic");
+  const headings = page.locator("#teacher-grid .teacher-skill-heading");
+  await expect(topic).toHaveValue("derivatives");
+  await expect(topic.locator("option")).toHaveText(["Derivatives", "Integrals"]);
+  await expect(headings.first()).toHaveText("Constants");
+  const topicBox = await topic.boundingBox();
+  const classBox = await page.locator("#teacher-class-filter").boundingBox();
+  expect(topicBox!.height).toBe(classBox!.height);
+
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await topic.selectOption("integrals");
+  await expect(headings.first()).toHaveText("Powers of x");
+  await expect(page.locator("#teacher-count")).toHaveText("2 students");
+  await topic.selectOption("derivatives");
+  await expect(headings.first()).toHaveText("Constants");
+  await topic.selectOption("integrals");
+  await expect(headings.first()).toHaveText("Powers of x");
+  expect(requests).toEqual([]);
+
+  await page.reload();
+  await expect(topic).toHaveValue("integrals");
+  await expect(headings.first()).toHaveText("Powers of x");
+
+  await page.getByRole("button", { name: "Close" }).click();
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("teacher-topic")),
+  ).toBeNull();
+  await page.locator("#teacher-code").fill(TEST_TEACHER_CODE);
+  await page.getByRole("button", { name: "Open" }).click();
+  await expect(topic).toHaveValue("derivatives");
+  await expect(headings.first()).toHaveText("Constants");
+});
+
 test("the name column stays visible after horizontal scroll at 390 px", async ({
   page,
 }) => {
