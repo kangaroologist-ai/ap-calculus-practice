@@ -326,6 +326,76 @@ describe('teacher grid model', () => {
   });
 });
 
+describe('teacher grid by topic', () => {
+  const progress = freshProgress(config, NOW);
+  progress.unlocked.derivatives = 4;
+  progress.unlocked.integrals = 2;
+  for (const [id, mastery] of [
+    ['power', 0.9],
+    ['int.power', 0.7],
+  ] as const) {
+    const skill = stateFor(progress, id, NOW);
+    skill.mastery = mastery;
+    skill.lastSeen = 1;
+  }
+  const data = answer([
+    student(
+      'a',
+      'Ada',
+      'CALC',
+      encodeProgress(makePortableProgress(progress, NOW)),
+      NOW,
+    ),
+  ]);
+
+  it('shows the columns, level groups, levels and cells of the strand', () => {
+    const model = buildTeacherGridModel(data, config, 'integrals');
+    expect(model.columns).toEqual(
+      skillsOf('integrals').map(({ id, label, level }) => ({
+        id,
+        label,
+        level,
+      })),
+    );
+    expect(model.rows[0].unlockedLevel).toBe(2);
+    expect(cell(model.rows[0], 'int.power')).toMatchObject({
+      percent: 70,
+      band: 'learning',
+    });
+    expect(cell(model.rows[0], 'power')).toBeUndefined();
+
+    const html = renderTeacherGrid(model, { now: NOW });
+    expect(html.match(/class="teacher-level-group"/g)).toHaveLength(7);
+    expect(html).toContain('<td class="teacher-level-cell">Level 2</td>');
+    expect(html).not.toContain('90%');
+  });
+
+  it('shows Derivatives when no strand is given', () => {
+    const model = buildTeacherGridModel(data, config);
+    expect(model).toEqual(buildTeacherGridModel(data, config, 'derivatives'));
+    expect(model.rows[0].unlockedLevel).toBe(4);
+    expect(renderTeacherGrid(model, { now: NOW })).not.toContain('70%');
+  });
+
+  it('leaves out the skills that the configuration turns off', () => {
+    const model = buildTeacherGridModel(
+      data,
+      {
+        ...config,
+        strands: {
+          integrals: {
+            initialUnlockedLevel: 1,
+            disabledSkills: ['int.imp-inf', 'int.imp-point'],
+          },
+        },
+      },
+      'integrals',
+    );
+    expect(model.columns).toHaveLength(skillsOf('integrals').length - 2);
+    expect(renderTeacherGrid(model, { now: NOW })).not.toContain('Level 7');
+  });
+});
+
 describe('teacher grid with server data', () => {
   it('accepts the numeric student id that D1 returns', () => {
     const model = buildTeacherGridModel(

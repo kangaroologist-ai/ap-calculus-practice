@@ -21,7 +21,7 @@ import {
   newTeacherCode,
   sha256Hex,
 } from "../src/account-code";
-import { validateConfig } from "../src/catalog";
+import { STRAND_NAMES, STRANDS, validateConfig } from "../src/catalog";
 import {
   ALL_CLASSES,
   buildTeacherGridModel,
@@ -396,13 +396,48 @@ export interface ReportOptions {
   classFilter?: string | null;
 }
 
+/**
+ * The grids to print: each strand with only the classes that have progress in
+ * it. A class with no progress in any strand goes into the Derivatives grid.
+ */
+function reportModels(
+  models: TeacherGridModel[],
+  filter: string | null,
+): TeacherGridModel[] {
+  const started = models.map(
+    (model) =>
+      new Set(
+        model.rows
+          .filter((row) => row.hasStrandProgress)
+          .map((row) => row.classPrefix),
+      ),
+  );
+  const printed = models
+    .map((model, index) => ({
+      ...model,
+      rows: model.rows.filter(
+        ({ classPrefix }) =>
+          (filter === null || classPrefix === filter) &&
+          (started[index].has(classPrefix) ||
+            (model.strand === "derivatives" &&
+              !started.some((prefixes) => prefixes.has(classPrefix)))),
+      ),
+    }))
+    .filter((model) => model.rows.length > 0);
+  return printed.length
+    ? printed
+    : models.filter((model) => model.strand === "derivatives");
+}
+
+/** Takes one model for each strand, all from the same answer. */
 export function renderReportHtml(
-  model: TeacherGridModel,
+  models: TeacherGridModel[],
   css: string,
   options: ReportOptions = {},
 ): string {
   const now = options.now ?? Date.now();
   const filter = options.classFilter ?? null;
+  const [model] = models;
   const scopeClass =
     filter === null
       ? undefined
@@ -419,10 +454,16 @@ export function renderReportHtml(
     hour: "numeric",
     minute: "2-digit",
   });
-  const grid = renderTeacherGrid(model, {
-    classFilter: filter ?? ALL_CLASSES,
-    now,
-  });
+  const grids = reportModels(models, filter)
+    .map((entry) => {
+      const grid = renderTeacherGrid(entry, {
+        classFilter: filter ?? ALL_CLASSES,
+        now,
+      });
+      return `<h2 class="report-topic">${STRAND_NAMES[entry.strand]}</h2>
+<div class="teacher-grid-scroll report-grid">${grid}</div>`;
+    })
+    .join("\n");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -439,7 +480,7 @@ export function renderReportHtml(
 <h1>Class progress</h1>
 <p class="report-meta">${escapeHtml(scope)} · ${count} ${count === 1 ? "student" : "students"} · Generated <time datetime="${new Date(now).toISOString()}">${escapeHtml(generated)}</time></p>
 </header>
-<div class="teacher-grid-scroll report-grid">${grid}</div>
+${grids}
 </main>
 </body>
 </html>
@@ -467,6 +508,7 @@ const REPORT_CSS = `
 .report-eyebrow { margin: 0 0 var(--space-2); color: var(--label-2); font-size: var(--t-caption); font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; }
 .report-heading h1 { margin: var(--space-2) 0; font-size: var(--t-help-title); font-weight: 400; letter-spacing: -1.4px; line-height: 1.15; }
 .report-meta { margin: 0; color: var(--label-2); font-size: var(--t-subhead); line-height: 1.6; }
+.report-topic { margin: var(--space-6) 0 var(--space-3); font-size: var(--t-title2); letter-spacing: -0.4px; break-after: avoid; }
 .report-grid { max-height: none; overflow: auto; }
 @media print {
   @page { size: A4 landscape; margin: 6mm; }
@@ -840,12 +882,12 @@ async function writeReport(
   if (filter !== null) findClass(filter, context.target);
   const classes = query<ClassRow>(allClassesQuerySql(), context.target);
   const students = query<TeacherStudent>(allStudentsQuerySql(), context.target);
-  const model = buildTeacherGridModel(
-    { classes, students },
-    loadPracticeConfig(),
+  const config = loadPracticeConfig();
+  const models = STRANDS.map((strand) =>
+    buildTeacherGridModel({ classes, students }, config, strand),
   );
   const now = Date.now();
-  const html = renderReportHtml(model, loadReportCss(), {
+  const html = renderReportHtml(models, loadReportCss(), {
     now,
     classFilter: filter,
   });

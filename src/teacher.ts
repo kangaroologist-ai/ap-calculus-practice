@@ -1,6 +1,6 @@
 import "./style.css";
 import "./teacher.css";
-import { validateConfig } from "./catalog";
+import { STRAND_NAMES, STRANDS, validateConfig } from "./catalog";
 import {
   ALL_CLASSES,
   buildTeacherGridModel,
@@ -9,8 +9,10 @@ import {
   type TeacherGridModel,
   type TeacherSort,
 } from "./teacher-grid";
+import type { Config, Strand } from "./types";
 
 const SESSION_KEY = "teacher-code";
+const TOPIC_KEY = "teacher-topic";
 const UNAVAILABLE = "Class progress is unavailable. Try again later.";
 const CODE_MESSAGE = "This teacher code doesn't work.";
 const RATE_MESSAGE = "Too many attempts. Wait 10 minutes, then try again.";
@@ -34,11 +36,13 @@ const openButton = form.querySelector<HTMLButtonElement>(
 const refreshButton = byId<HTMLButtonElement>("teacher-refresh");
 const closeButton = byId<HTMLButtonElement>("teacher-close");
 const classSelect = byId<HTMLSelectElement>("teacher-class-filter");
+const topicSelect = byId<HTMLSelectElement>("teacher-topic");
 const sortSelect = byId<HTMLSelectElement>("teacher-sort");
 const countText = byId<HTMLSpanElement>("teacher-count");
 const loadedText = byId<HTMLSpanElement>("teacher-loaded");
 
 let model: TeacherGridModel | undefined;
+let loaded: { answer: TeacherAnswer; config: Config } | undefined;
 let activeCode: string | undefined;
 let busy = false;
 let requestId = 0;
@@ -79,6 +83,30 @@ const storeCode = (code: string) => {
 const clearStoredCode = () => {
   try {
     sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* Nothing to clear when storage is unavailable. */
+  }
+};
+
+const toStrand = (value: string | null): Strand =>
+  STRANDS.find((strand) => strand === value) ?? "derivatives";
+const readStoredTopic = (): Strand => {
+  try {
+    return toStrand(sessionStorage.getItem(TOPIC_KEY));
+  } catch {
+    return "derivatives";
+  }
+};
+const storeTopic = (strand: Strand) => {
+  try {
+    sessionStorage.setItem(TOPIC_KEY, strand);
+  } catch {
+    /* The choice still holds until the page reloads. */
+  }
+};
+const clearStoredTopic = () => {
+  try {
+    sessionStorage.removeItem(TOPIC_KEY);
   } catch {
     /* Nothing to clear when storage is unavailable. */
   }
@@ -192,10 +220,15 @@ const load = async (code: string, refresh: boolean) => {
     // its own message even when the public config also fails.
     const answer = await requestTeacher(code);
     const config = await requestConfig();
-    const next = buildTeacherGridModel(answer, config);
+    const next = buildTeacherGridModel(
+      answer,
+      config,
+      toStrand(topicSelect.value),
+    );
     if (id !== requestId) return;
     const previous = classSelect.value || ALL_CLASSES;
     model = next;
+    loaded = { answer, config };
     fillClassFilter(model.classes, previous);
     sort = sortSelect.value === "last-practice" ? "last-practice" : "name";
     activeCode = code;
@@ -218,6 +251,7 @@ const load = async (code: string, refresh: boolean) => {
       clearStoredCode();
       activeCode = undefined;
       model = undefined;
+      loaded = undefined;
       grid.innerHTML = "";
       countText.textContent = "";
       loadedText.textContent = "";
@@ -241,8 +275,11 @@ const close = () => {
   requestId++;
   busy = false;
   model = undefined;
+  loaded = undefined;
   activeCode = undefined;
   clearStoredCode();
+  clearStoredTopic();
+  topicSelect.value = "derivatives";
   grid.innerHTML = "";
   countText.textContent = "";
   loadedText.textContent = "";
@@ -267,10 +304,24 @@ classSelect.addEventListener("change", () => {
   classFilter = classSelect.value || ALL_CLASSES;
   renderGrid();
 });
+topicSelect.addEventListener("change", () => {
+  const strand = toStrand(topicSelect.value);
+  storeTopic(strand);
+  if (!loaded) return;
+  model = buildTeacherGridModel(loaded.answer, loaded.config, strand);
+  renderGrid();
+  // The columns are new, so start at the first level again.
+  grid.scrollLeft = 0;
+});
 sortSelect.addEventListener("change", () => {
   sort = sortSelect.value === "last-practice" ? "last-practice" : "name";
   renderGrid();
 });
+
+topicSelect.replaceChildren(
+  ...STRANDS.map((strand) => new Option(STRAND_NAMES[strand], strand)),
+);
+topicSelect.value = readStoredTopic();
 
 const stored = readStoredCode();
 if (stored) void load(stored, false);
