@@ -176,20 +176,29 @@ function expressionsEqual(a: Expr[], b: Expr[]): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function verifyQuestion(skill: Skill, q: Question, template: number): string[] {
+function verifyIdentity(skill: Skill, q: Question, template: number): string[] {
   const errors: string[] = [];
   if (q.primarySkill !== skill.id || q.family !== skill.id)
     errors.push(`wrong skill identity (${q.primarySkill}/${q.family})`);
   if (q.level !== skill.level) errors.push(`wrong level ${q.level}`);
   if (q.template !== template) errors.push(`wrong template ${q.template}`);
   if (!q.source.length || !q.answers.length) errors.push("missing source or answer");
+  if (q.templateKey !== TEMPLATES[skill.id][template].key)
+    errors.push(`wrong template key ${q.templateKey}`);
+  if (q.generatorVersion !== GENERATOR_VERSION)
+    errors.push(`unexpected generator version ${q.generatorVersion}`);
+  return errors;
+}
+
+function verifyQuestion(skill: Skill, q: Question, template: number): string[] {
+  const errors = verifyIdentity(skill, q, template);
+  // The differentiation rules cannot recompute an integral.
+  if (q.answerKind) return errors;
   const expected = answerExpressions(q);
   if (skill.id !== "inverse" && !expressionsEqual(q.answers, expected))
     errors.push(
       `answer tree mismatch: ${JSON.stringify(q.answers)} != ${JSON.stringify(expected)}`,
     );
-  if (q.generatorVersion !== GENERATOR_VERSION)
-    errors.push(`unexpected generator version ${q.generatorVersion}`);
   return errors;
 }
 
@@ -298,15 +307,103 @@ function metadataLines(q: Question): string[] {
   ];
 }
 
-function renderMarkdown(items: { skill: Skill; questions: Question[] }[]): string {
-  const totalTemplates = items.reduce((sum, item) => sum + item.questions.length, 0);
+interface SkillItem {
+  skill: Skill;
+  questions: Question[];
+}
+const countQuestions = (items: SkillItem[]): number =>
+  items.reduce((sum, item) => sum + item.questions.length, 0);
+
+const INTEGRALS_INTRO =
+  "One generated example for each Integrals template, with its key and its three hint steps. The generation checked the skill ID, level, template key and generator version. The answers are not recomputed here: scripts/check_math.py checks the Integrals keys with SymPy and mpmath.";
+
+function integralKeyLatex(q: Question): string {
+  const key = q.answers[0];
+  if (key === "Diverges") return "\\text{Diverges}";
+  return `${q.prompt}=${L(key)}${q.answerKind === "antiderivative" ? "+C" : ""}`;
+}
+
+function integralsMarkdown(items: SkillItem[], firstNumber: number): string[] {
+  const lines = ["## Integrals", "", INTEGRALS_INTRO, ""];
+  let number = firstNumber;
+  for (const { skill, questions } of items) {
+    lines.push(`### ${skill.id} — ${skill.label}`, "", `Level ${skill.level}`, "");
+    for (const q of questions) {
+      lines.push(
+        `#### ${number}. \`${q.templateKey}\``,
+        "",
+        `**${q.title}.**`,
+        "",
+        mdMath(q.prompt),
+        "",
+        "**Key.**",
+        "",
+        mdMath(integralKeyLatex(q)),
+        "",
+        `**Hint 1.** ${q.hints[0]}`,
+        "",
+        `**Hint 2.** ${q.hints[1]}`,
+        "",
+        mdMath(q.hintMath),
+        "",
+        "**Hint 3 (worked solution).**",
+        "",
+        ...q.steps.flatMap((step) => [step.text, "", mdMath(step.math), ""]),
+      );
+      number++;
+    }
+  }
+  return lines;
+}
+
+function integralsHtml(items: SkillItem[], firstNumber: number): string {
+  const formula = (tex: string, extra = "") =>
+    `<div class="formula${extra}" role="img" aria-label="${escapeHtml(tex)}">${mathMarkup(tex)}</div>`;
+  let number = firstNumber;
+  const sections = items.map(({ skill, questions }) => {
+    const cards = questions.map((q) => {
+      const steps = q.steps
+        .map((step) => `<p>${escapeHtml(step.text)}</p>${formula(step.math)}`)
+        .join("\n    ");
+      const card = `<article class="question" id="q-${number}">
+  <div class="question-heading"><span class="question-number">${number}</span><h3><code>${escapeHtml(q.templateKey)}</code></h3></div>
+  <p class="student-label">${escapeHtml(q.title)}</p>
+  ${formula(q.prompt)}
+  <details class="answer">
+    <summary>Key and hints</summary>
+    <p class="answer-label">Key</p>
+    ${formula(integralKeyLatex(q), " answer-formula")}
+    <p><strong>Hint 1.</strong> ${escapeHtml(q.hints[0])}</p>
+    <p><strong>Hint 2.</strong> ${escapeHtml(q.hints[1])}</p>
+    ${formula(q.hintMath)}
+    <p><strong>Hint 3 (worked solution).</strong></p>
+    ${steps}
+  </details>
+</article>`;
+      number++;
+      return card;
+    });
+    return `<section id="skill-${escapeHtml(skill.id)}" class="skill-section">
+  <div class="skill-heading"><div><p class="eyebrow">Level ${skill.level} · <code>${escapeHtml(skill.id)}</code></p><h2>${escapeHtml(skill.label)}</h2></div></div>
+  ${cards.join("\n")}
+</section>`;
+  });
+  return `<section class="panel" id="integrals" aria-labelledby="integrals-title">
+  <h2 id="integrals-title">Integrals</h2>
+  <p>${escapeHtml(INTEGRALS_INTRO)}</p>
+</section>
+${sections.join("\n")}`;
+}
+
+function renderMarkdown(items: SkillItem[], integrals: SkillItem[]): string {
+  const totalTemplates = countQuestions(items) + countQuestions(integrals);
   const lines: string[] = [
     "# Derivative Studio: Skill Examples",
     "",
     "Real generated examples for every basic and mixed template in `src/catalog.ts`.",
     "The student-facing prompts are in English; each skill has a Chinese type note for teacher review.",
     "",
-    `Generated from \`generateQuestion\` version \`${GENERATOR_VERSION}\`; ${items.length} skills, ${totalTemplates} total basic/mix templates and ${totalTemplates} questions.`,
+    `Generated from \`generateQuestion\` version \`${GENERATOR_VERSION}\`; ${items.length + integrals.length} skills, ${totalTemplates} total basic/mix templates and ${totalTemplates} questions.`,
     "",
     "> The answers preserve the production generator's expression tree, so an unsimplified form may appear. Equivalent expressions are accepted by the app's grader.",
     "",
@@ -362,14 +459,16 @@ function renderMarkdown(items: { skill: Skill; questions: Question[] }[]): strin
       }
     }
   }
+  lines.push(...integralsMarkdown(integrals, number));
   return `${lines.join("\n")}\n`;
 }
 
 function renderHtml(
-  items: { skill: Skill; questions: Question[] }[],
+  items: SkillItem[],
+  integrals: SkillItem[],
   target: "docs" | "public",
 ): string {
-  const totalTemplates = items.reduce((sum, item) => sum + item.questions.length, 0);
+  const totalTemplates = countQuestions(items) + countQuestions(integrals);
   const skillRows = items
     .map(
       ({ skill, questions }) =>
@@ -440,7 +539,7 @@ ${staticCss}
 <header>
   <h1>Derivative Studio: Skill Examples</h1>
   <p class="lede">Real generated examples for every basic and mixed template in <code>src/catalog.ts</code>. Student-facing prompts are in English; each skill includes a Chinese type note for teacher review.</p>
-  <p class="meta">Generated from <code>generateQuestion</code> version <code>${GENERATOR_VERSION}</code> with fixed seeds; ${items.length} skills, ${totalTemplates} total basic/mix templates and ${totalTemplates} questions. MathLive SSR pre-rendered the formula markup locally; this page makes no runtime network request.</p>
+  <p class="meta">Generated from <code>generateQuestion</code> version <code>${GENERATOR_VERSION}</code> with fixed seeds; ${items.length + integrals.length} skills, ${totalTemplates} total basic/mix templates and ${totalTemplates} questions. MathLive SSR pre-rendered the formula markup locally; this page makes no runtime network request.</p>
 </header>
 <section class="panel" aria-labelledby="coverage-title">
   <h2 id="coverage-title">Coverage and verification</h2>
@@ -449,42 +548,41 @@ ${staticCss}
   <p class="note">Answers preserve the production generator's expression tree, so an unsimplified form may appear. Equivalent expressions are accepted by the app's grader.</p>
 </section>
 ${sections.join("\n")}
+${integralsHtml(integrals, number)}
 </main>
 </body>
 </html>
 `;
 }
 
-const items: { skill: Skill; questions: Question[] }[] = [];
-let verifiedCount = 0;
-for (const skill of SKILLS) {
-  const questions: Question[] = [];
-  for (let template = 0; template < TEMPLATES[skill.id].length; template++) {
-    const templateEntry = TEMPLATES[skill.id][template];
-    const seed = `${SEED_PREFIX}:${skill.id}:${templateEntry.key}`;
-    const q = generateQuestion(skill.id, seed, {
-      key: templateEntry.key,
-      role: templateEntry.role,
-      ok: () => true,
-    });
-    const errors = verifyQuestion(skill, q, template);
-    if (errors.length) throw new Error(`${skill.id} template ${template}: ${errors.join("; ")}`);
-    questions.push(q);
-    verifiedCount++;
-  }
-  items.push({ skill, questions });
-}
+const itemsFor = (skills: Skill[]): SkillItem[] =>
+  skills.map((skill) => ({
+    skill,
+    questions: TEMPLATES[skill.id].map((templateEntry, template) => {
+      const seed = `${SEED_PREFIX}:${skill.id}:${templateEntry.key}`;
+      const q = generateQuestion(skill.id, seed, {
+        key: templateEntry.key,
+        role: templateEntry.role,
+        ok: () => true,
+      });
+      const errors = verifyQuestion(skill, q, template);
+      if (errors.length) throw new Error(`${skill.id} template ${template}: ${errors.join("; ")}`);
+      return q;
+    }),
+  }));
 
-const expectedTemplates = SKILLS.reduce((sum, skill) => sum + TEMPLATES[skill.id].length, 0);
-if (items.length !== SKILLS.length || verifiedCount !== expectedTemplates)
-  throw new Error(`Expected ${SKILLS.length} skills and ${expectedTemplates} questions, got ${items.length} and ${verifiedCount}`);
+const items = itemsFor(SKILLS);
+// A level that is not written yet has skills without templates.
+const integrals = itemsFor(
+  skillsOf("integrals").filter((skill) => TEMPLATES[skill.id]?.length),
+);
 
-writeFileSync(resolve(OUT_DIR, "skill-examples.md"), renderMarkdown(items));
-writeFileSync(resolve(OUT_DIR, "skill-examples.html"), renderHtml(items, "docs"));
+writeFileSync(resolve(OUT_DIR, "skill-examples.md"), renderMarkdown(items, integrals));
+writeFileSync(resolve(OUT_DIR, "skill-examples.html"), renderHtml(items, integrals, "docs"));
 writeFileSync(
   resolve(process.cwd(), "public", "skill-examples.html"),
-  renderHtml(items, "public"),
+  renderHtml(items, integrals, "public"),
 );
 console.log(
-  `Generated docs/skill-examples.md, docs/skill-examples.html, and public/skill-examples.html: ${verifiedCount}/${expectedTemplates} verified.`,
+  `Generated docs/skill-examples.md, docs/skill-examples.html, and public/skill-examples.html: ${countQuestions(items)} Derivatives questions verified, ${countQuestions(integrals)} Integrals questions written.`,
 );

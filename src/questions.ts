@@ -194,6 +194,7 @@ function finalizeIntegral(
   const indefinite = answerKind === "antiderivative";
   return {
     answerKind,
+    ...(limits ? { limits } : {}),
     id: `${skill.id}:${v}:${seed}`,
     seed,
     generatorVersion: GENERATOR_VERSION,

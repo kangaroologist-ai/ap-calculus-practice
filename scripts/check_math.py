@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Independent SymPy checks for the generated derivative corpus.
+"""Independent SymPy checks for the generated question corpus.
 
 The TypeScript generator is deliberately not used as the oracle here.  This
 script converts the stored MathJSON-like expressions to SymPy expressions and
 checks each supported family with the appropriate calculus rule.  ``--limit``
 means that many questions to check per family; the default checks the complete
-registered-template, 100-seed corpus.
+registered-template corpus (100 seeds for Derivatives, 20 for Integrals).
+``--strand`` checks only one of the two parts.
 """
 
 from __future__ import annotations
@@ -15,9 +16,11 @@ import json
 import math
 import re
 import sys
+from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
+import mpmath
 import sympy as sp
 
 
@@ -569,19 +572,464 @@ def check_question(q: dict[str, Any]) -> None:
     check_domain_metadata(q)
 
 
+# Integrals. Everything numeric below works with real values on the stored tree:
+# an odd root of a negative number is real, and a logarithm of one is an error.
+Point = Any  # an exact SymPy number, or an infinity
+ANTIDERIVATIVE_TOLERANCE = mpmath.mpf(10) ** -12
+INTEGRAL_TOLERANCE = mpmath.mpf(10) ** -10
+SETTLED = mpmath.mpf(10) ** -11
+QUADRATURE_DIGITS = (20, 30, 45, 70, 110)
+POINT_FRACTIONS = (0.13, 0.31, 0.47, 0.69, 0.87)
+CHECKED_INTEGRALS: set[str] = set()
+INTEGRAL_NUMERIC_FALLBACKS = 0
+
+MP_FUNCTIONS = {
+    "Exp": mpmath.exp,
+    "Sin": mpmath.sin,
+    "Cos": mpmath.cos,
+    "Tan": mpmath.tan,
+    "Cot": mpmath.cot,
+    "Sec": mpmath.sec,
+    "Csc": mpmath.csc,
+    "Arctan": mpmath.atan,
+    "Abs": abs,
+    "Sign": mpmath.sign,
+}
+SYMPY_NAMES = {
+    sp.exp: "Exp",
+    sp.log: "Ln",
+    sp.sin: "Sin",
+    sp.cos: "Cos",
+    sp.tan: "Tan",
+    sp.cot: "Cot",
+    sp.sec: "Sec",
+    sp.csc: "Csc",
+    sp.asin: "Arcsin",
+    sp.acos: "Arccos",
+    sp.atan: "Arctan",
+    sp.Abs: "Abs",
+    sp.sign: "Sign",
+}
+
+
+def real_value(expr: Any, values: dict[str, Any]) -> Any:
+    """The real value of a stored tree at the current mpmath precision."""
+
+    if isinstance(expr, int):
+        return mpmath.mpf(expr)
+    if isinstance(expr, float):
+        return mpmath.mpf(str(expr))
+    if isinstance(expr, str):
+        if expr in {"e", "ExponentialE"}:
+            return mpmath.exp(1)
+        if expr == "Pi":
+            return +mpmath.pi
+        if expr not in values:
+            raise ValueError(f"unexpected symbol {expr!r}")
+        return values[expr]
+    op = expr[0]
+    args = [real_value(item, values) for item in expr[1:]]
+    if op in {"Add", "Sum"}:
+        return mpmath.fsum(args)
+    if op in {"Multiply", "Product"}:
+        return mpmath.fprod(args)
+    if op == "Negate":
+        return -args[0]
+    if op == "Subtract":
+        return args[0] - args[1]
+    if op == "Divide":
+        return args[0] / args[1]
+    if op == "Power":
+        base, exponent = args
+        if isinstance(expr[2], int):
+            return base ** expr[2]
+        if base > 0:
+            return base**exponent
+        if base == 0:
+            if exponent <= 0:
+                raise ZeroDivisionError("zero to a power that is not positive")
+            return base
+        exact = to_sympy(expr[2], {})
+        if not exact.is_Rational or exact.q % 2 == 0:
+            raise ValueError("even root of a negative real")
+        size = (-base) ** exponent
+        return -size if exact.p % 2 else size
+    if op == "Sqrt":
+        if args[0] < 0:
+            raise ValueError("square root of a negative real")
+        return mpmath.sqrt(args[0])
+    if op in {"Ln", "Log"}:
+        if any(value <= 0 for value in args):
+            raise ValueError("logarithm of a number that is not positive")
+        if op == "Ln":
+            return mpmath.log(args[0])
+        return mpmath.log(args[0]) / mpmath.log(args[1] if len(args) > 1 else 10)
+    if op in {"Arcsin", "Arccos"}:
+        if abs(args[0]) > 1:
+            raise ValueError("inverse trig function outside [-1, 1]")
+        return mpmath.asin(args[0]) if op == "Arcsin" else mpmath.acos(args[0])
+    if op in MP_FUNCTIONS:
+        return MP_FUNCTIONS[op](args[0])
+    raise UnsupportedExpression(f"unsupported operator {op!r}")
+
+
+def from_sympy(expr: sp.Expr) -> Any:
+    """A SymPy result as a stored tree, so that real_value can read it."""
+
+    if isinstance(expr, sp.Integer):
+        return int(expr)
+    if isinstance(expr, sp.Rational):
+        return ["Divide", int(expr.p), int(expr.q)]
+    if isinstance(expr, sp.Symbol):
+        return expr.name
+    if expr == sp.E:
+        return "e"
+    if expr == sp.pi:
+        return "Pi"
+    if isinstance(expr, sp.Add):
+        return ["Add", *map(from_sympy, expr.args)]
+    if isinstance(expr, sp.Mul):
+        return ["Multiply", *map(from_sympy, expr.args)]
+    if isinstance(expr, sp.Pow):
+        return ["Power", *map(from_sympy, expr.args)]
+    if expr.func in SYMPY_NAMES and len(expr.args) == 1:
+        return [SYMPY_NAMES[expr.func], from_sympy(expr.args[0])]
+    raise UnsupportedExpression(f"unsupported SymPy result {expr}")
+
+
+def without_bars(expr: Any) -> Any:
+    """ln|u| as ln(u). Both have the derivative u'/u, for u < 0 too."""
+
+    if not isinstance(expr, list):
+        return expr
+    if expr[0] == "Ln" and isinstance(expr[1], list) and expr[1][0] == "Abs":
+        return ["Ln", without_bars(expr[1][1])]
+    return [expr[0], *map(without_bars, expr[1:])]
+
+
+def is_zero(expr: sp.Expr) -> bool:
+    if equivalent(expr, sp.Integer(0)):
+        return True
+    try:
+        return sp.simplify(expr) == 0
+    except (TypeError, ValueError, NotImplementedError):
+        return False
+
+
+def check_antiderivative(q: dict[str, Any]) -> None:
+    global INTEGRAL_NUMERIC_FALLBACKS
+    name = q["domain"]["variable"]
+    integrand, key = q["source"][0], q["answers"][0]
+    symbols = {name: sp.Symbol(name, real=True)}
+    derivative = sp.diff(to_sympy(without_bars(key), symbols), symbols[name])
+    if not is_zero(derivative - to_sympy(integrand, symbols)):
+        INTEGRAL_NUMERIC_FALLBACKS += 1
+    # The points decide what simplify leaves open. They run after a symbolic
+    # proof too: only they show that the key is real where x is negative.
+    tree = from_sympy(derivative)
+    intervals = q["domain"]["intervals"]
+    with mpmath.workdps(40):
+        for index in range(max(len(POINT_FRACTIONS), len(intervals))):
+            low, high = intervals[index % len(intervals)]
+            fraction = POINT_FRACTIONS[index % len(POINT_FRACTIONS)]
+            values = {name: mpmath.mpf(low + fraction * (high - low))}
+            try:
+                real_value(key, values)
+                found = real_value(tree, values)
+                expected = real_value(integrand, values)
+            except (ValueError, ZeroDivisionError) as error:
+                raise AssertionError(f"no real value at {name}={mpmath.nstr(values[name])}: {error}") from error
+            if not abs(found - expected) <= ANTIDERIVATIVE_TOLERANCE:
+                raise AssertionError(
+                    f"the derivative of the key at {name}={mpmath.nstr(values[name])} is "
+                    f"{mpmath.nstr(found, 15)}, the integrand is {mpmath.nstr(expected, 15)}"
+                )
+
+
+def limit_value(expr: Any) -> Point:
+    if expr == "Infinity":
+        return sp.oo
+    if expr == ["Negate", "Infinity"]:
+        return -sp.oo
+    value = to_sympy(expr, {})
+    if value.free_symbols:
+        raise AssertionError(f"a limit is not a number: {expr!r}")
+    return value
+
+
+def precise(point: Point) -> Any:
+    with mpmath.workdps(260):
+        return mpmath.mpf(str(sp.N(point, 260)))
+
+
+def zero_parts(expr: Any) -> Iterator[Any]:
+    """Parts of the integrand whose zeros can leave it without a bound."""
+
+    if not isinstance(expr, list):
+        return
+    op = expr[0]
+    if op == "Divide":
+        yield from zero_factors(expr[2])
+    elif op == "Power":
+        exponent = to_sympy(expr[2], {})
+        if exponent.is_number and exponent.is_negative:
+            yield from zero_factors(expr[1])
+    elif op in {"Ln", "Log"}:
+        yield from zero_factors(expr[1])
+    elif op in {"Tan", "Sec"}:
+        yield ["Cos", expr[1]]
+    elif op in {"Cot", "Csc"}:
+        yield ["Sin", expr[1]]
+    for item in expr[1:]:
+        yield from zero_parts(item)
+
+
+def zero_factors(expr: Any) -> Iterator[Any]:
+    if isinstance(expr, list) and expr[0] in {"Multiply", "Product"}:
+        for item in expr[1:]:
+            yield from zero_factors(item)
+    elif isinstance(expr, list) and expr[0] in {"Power", "Sqrt", "Abs", "Negate"}:
+        yield from zero_factors(expr[1])
+    else:
+        yield expr
+
+
+def split_points(integrand: Any, name: str, low: Point, high: Point) -> list[Point]:
+    """The limits, and each point between them where the integrand can be unbounded.
+
+    A zero that SymPy does not find cannot make a wrong key pass: the pieces
+    around it do not settle, or no limit is infinite, and the case fails.
+    """
+
+    x = sp.Symbol(name, real=True)
+    points = [low, high]
+    if low == -sp.oo and high == sp.oo:
+        points.append(sp.Integer(0))
+    for part in zero_parts(integrand):
+        expr = to_sympy(part, {name: x})
+        if x not in expr.free_symbols:
+            continue
+        try:
+            if expr.is_polynomial(x):
+                roots = sp.real_roots(sp.Poly(expr, x))
+            else:
+                found = sp.solveset(expr, x, sp.Interval(low, high))
+                roots = list(found) if isinstance(found, sp.FiniteSet) else []
+        except (NotImplementedError, TypeError, ValueError):
+            continue
+        for root in roots:
+            if root.is_real is False or not low < root < high:
+                continue
+            if all(abs(sp.N(root - point, 40)) > 1e-30 for point in points):
+                points.append(root)
+    return sorted(points, key=float)
+
+
+def settled_quadrature(integrand: Any, name: str, anchor: Point, side: int, span: list[Any]) -> Any:
+    """The integral over anchor + side*s, for s in the span.
+
+    The distance s from a point without a bound keeps full precision there. One
+    precision is not enough: a divergent piece gives a finite number at each
+    precision, but another one each time.
+    """
+
+    start = precise(anchor)
+    previous = None
+    for digits in QUADRATURE_DIGITS:
+
+        def integrand_at(s: Any) -> Any:
+            with mpmath.workdps(2 * digits + 20):
+                return real_value(integrand, {name: start + side * s})
+
+        with mpmath.workdps(digits):
+            value = mpmath.quad(integrand_at, span)
+            if previous is not None and abs(value - previous) <= SETTLED:
+                return value
+        previous = value
+    raise AssertionError(f"the quadrature beside {name}={anchor} does not settle; the integral can diverge")
+
+
+def quadrature(integrand: Any, name: str, low: Point, high: Point) -> Any:
+    points = split_points(integrand, name, low, high)
+    pieces = []
+    for left, right in zip(points, points[1:]):
+        if right == sp.oo:
+            pieces += [(left, 1, [0, 1]), (left + 1, 1, [0, mpmath.inf])]
+        elif left == -sp.oo:
+            pieces += [(right, -1, [0, 1]), (right - 1, -1, [0, mpmath.inf])]
+        else:
+            with mpmath.workdps(260):
+                half = (precise(right) - precise(left)) / 2
+            pieces += [(left, 1, [0, half]), (right, -1, [0, half])]
+    with mpmath.workdps(40):
+        return mpmath.fsum(settled_quadrature(integrand, name, *piece) for piece in pieces)
+
+
+def is_bounded_at(integrand: Any, name: str, point: Point) -> bool:
+    with mpmath.workdps(60):
+        try:
+            return abs(real_value(integrand, {name: precise(point)})) < 1e20
+        except (ValueError, ZeroDivisionError):
+            return False
+
+
+def real_powers(expr: sp.Expr) -> sp.Expr:
+    """Odd roots of negative numbers as real numbers, not as SymPy's complex ones."""
+
+    return expr.replace(
+        lambda e: e.is_Pow and e.exp.is_Rational and e.exp.q % 2 == 1 and e.base.is_negative,
+        lambda e: (-1) ** e.exp.p * (-e.base) ** e.exp,
+    )
+
+
+def diverges_beside(integrand: Any, name: str, point: Point, side: int, neighbour: Point) -> bool:
+    """Is the one-sided limit of SymPy's own antiderivative infinite here?
+
+    s is the distance from the point, or from 0 when the point is infinite.
+    """
+
+    s = sp.Symbol("s", positive=True)
+    if point.is_infinite:
+        # The piece ends at an infinity: x = s or x = -s, with s large.
+        anchor, direction, target = sp.Integer(0), -side, sp.oo
+        first = abs(precise(neighbour)) + 1
+        samples = [first + 10 * fraction for fraction in POINT_FRACTIONS]
+    else:
+        anchor, direction, target = point, side, sp.Integer(0)
+        span = 1 if neighbour.is_infinite else abs(precise(neighbour) - precise(point))
+        samples = [span * fraction for fraction in POINT_FRACTIONS]
+    # to_sympy puts the entry of the dict in the place of the variable.
+    shifted: dict[str, Any] = {name: anchor + direction * s}
+    antiderivative = sp.integrate(real_powers(to_sympy(integrand, shifted)), s)
+    if antiderivative.has(sp.Integral):
+        raise AssertionError("SymPy found no antiderivative")
+    slope = from_sympy(sp.diff(antiderivative, s))
+    with mpmath.workdps(60):
+        start = precise(anchor)
+        for sample in samples:
+            found = real_value(slope, {"s": sample})
+            expected = real_value(integrand, {name: start + direction * sample})
+            if not abs(found - expected) <= ANTIDERIVATIVE_TOLERANCE * max(1, abs(expected)):
+                raise AssertionError(f"SymPy's antiderivative {antiderivative} is wrong at s={mpmath.nstr(sample)}")
+    real = antiderivative.replace(sp.log, lambda u: sp.log(sp.Abs(u)))
+    return sp.limit(real, s, target, "-" if target == sp.oo else "+") in (sp.oo, -sp.oo)
+
+
+def check_divergent(integrand: Any, name: str, low: Point, high: Point) -> None:
+    points = split_points(integrand, name, low, high)
+    undecided = []
+    for index, point in enumerate(points):
+        if not point.is_infinite and is_bounded_at(integrand, name, point):
+            continue
+        for side in (1, -1):
+            if not 0 <= index + side < len(points):
+                continue
+            try:
+                if diverges_beside(integrand, name, point, side, points[index + side]):
+                    return
+            except Exception as error:  # another point can still decide; otherwise the case fails below
+                undecided.append(f"{name}={point}: {error}")
+    raise AssertionError("; ".join(["no one-sided limit of the antiderivative is infinite", *undecided]))
+
+
+def integral_kind(q: dict[str, Any]) -> str:
+    """The answer kind for the counts; a divergent integral has its own."""
+
+    return "divergent" if q["answers"] == ["Diverges"] else str(q.get("answerKind"))
+
+
+def check_integral(q: dict[str, Any]) -> None:
+    kind, limits = q.get("answerKind"), q.get("limits")
+    if kind not in {"antiderivative", "value", "improper"}:
+        raise AssertionError(f"unsupported answer kind {kind!r}")
+    if len(q["source"]) != 1 or len(q["answers"]) != 1:
+        raise AssertionError("an integral has one integrand and one key")
+    if (kind == "antiderivative") != (limits is None):
+        raise AssertionError(f"wrong limits for the answer kind {kind}: {limits!r}")
+    if kind == "antiderivative":
+        check_antiderivative(q)
+        return
+    name, integrand, key = q["domain"]["variable"], q["source"][0], q["answers"][0]
+    low, high = map(limit_value, limits)
+    if low == high:
+        raise AssertionError("the two limits are equal")
+    sign = 1
+    if low > high:
+        low, high, sign = high, low, -1
+    if key == "Diverges":
+        if kind != "improper":
+            raise AssertionError("only an improper integral can diverge")
+        check_divergent(integrand, name, low, high)
+        return
+    found = sign * quadrature(integrand, name, low, high)
+    with mpmath.workdps(40):
+        expected = real_value(key, {})
+        if not abs(found - expected) <= INTEGRAL_TOLERANCE:
+            raise AssertionError(
+                f"the integral is {mpmath.nstr(found, 15)}, the key is {mpmath.nstr(expected, 15)}"
+            )
+
+
+def integral_failure(q: dict[str, Any]) -> str | None:
+    """Why the key is wrong or cannot be decided; both are failures."""
+
+    identity = json.dumps(
+        [q["source"], q["answers"], q.get("answerKind"), q.get("limits"), q["domain"]], sort_keys=True
+    )
+    if identity in CHECKED_INTEGRALS:
+        return None
+    try:
+        check_integral(q)
+    except AssertionError as error:
+        return str(error)
+    except Exception as error:  # SymPy raises many types; none of them may skip a case.
+        return f"cannot be decided: {type(error).__name__}: {error}"
+    CHECKED_INTEGRALS.add(identity)
+    return None
+
+
+def run_integrals(questions: list[dict[str, Any]]) -> int:
+    failures: list[str] = []
+    counts: Counter[str] = Counter()
+    for index, question in enumerate(questions, start=1):
+        counts[integral_kind(question)] += 1
+        message = integral_failure(question)
+        if message is not None:
+            failures.append(f"FAIL {question['templateKey']} ({question['id']}): {message}")
+        if index % 250 == 0:
+            print(f"checked {index}/{len(questions)} integrals")
+    for line in failures[:20]:
+        print(line, file=sys.stderr)
+    if len(failures) > 20:
+        print(f"... and {len(failures) - 20} more failures", file=sys.stderr)
+    kinds = " ".join(f"{kind}={counts[kind]}" for kind in ("antiderivative", "value", "improper", "divergent"))
+    print(
+        f"integrals: checked={len(questions)} failures={len(failures)} "
+        f"numericFallbacks={INTEGRAL_NUMERIC_FALLBACKS} {kinds}"
+    )
+    return 1 if failures else 0
+
+
+def check_header(part: Any, seeds: int, label: str) -> None:
+    if not isinstance(part, dict):
+        raise AssertionError(f"corpus has no {label} part")
+    template_counts = part.get("templateCounts")
+    if not isinstance(template_counts, dict) or not template_counts or part.get("seedsPerTemplate") != seeds:
+        raise AssertionError(f"{label}: corpus is missing per-skill template counts or {seeds} seeds per template")
+    if len(template_counts) != part.get("skillCount"):
+        raise AssertionError(f"{label}: corpus templateCounts does not cover every skill")
+    expected = sum(template_counts.values()) * part["seedsPerTemplate"]
+    if part.get("questionCount") != expected or len(part.get("questions", [])) != expected:
+        raise AssertionError(f"{label}: corpus question count is inconsistent with its header")
+
+
 def load_corpus(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as handle:
         corpus = json.load(handle)
     if corpus.get("schemaVersion") != 1:
         raise AssertionError(f"unsupported corpus schema: {corpus.get('schemaVersion')!r}")
-    template_counts = corpus.get("templateCounts")
-    if not isinstance(template_counts, dict) or not template_counts or corpus.get("seedsPerTemplate") != 100:
-        raise AssertionError("corpus is missing per-skill template counts or 100 seeds per template")
-    if len(template_counts) != corpus.get("skillCount"):
-        raise AssertionError("corpus templateCounts does not cover every skill")
-    expected = sum(template_counts.values()) * corpus["seedsPerTemplate"]
-    if corpus.get("questionCount") != expected or len(corpus.get("questions", [])) != expected:
-        raise AssertionError("corpus question count is inconsistent with its header")
+    check_header(corpus, 100, "derivatives")
+    check_header(corpus.get("integrals"), 20, "integrals")
     return corpus
 
 
@@ -680,16 +1128,85 @@ def abstract_self_test() -> int:
     return 1 if failures else 0
 
 
+def integral_self_test() -> int:
+    """Hand-made integrals, each with a key to accept and a key to refuse."""
+
+    minus_infinity = ["Negate", "Infinity"]
+    x_squared = ["Power", "x", 2]
+    # label, answer kind, integrand, limits, right key, wrong key
+    cases: list[tuple[str, str, Any, list[Any] | None, Any, Any]] = [
+        # Without the bars the key has no value where x is negative.
+        ("1/x", "antiderivative", ["Divide", 1, "x"], None, ["Ln", ["Abs", "x"]], ["Ln", "x"]),
+        (
+            "x^(1/3)",
+            "antiderivative",
+            ["Power", "x", ["Divide", 1, 3]],
+            None,
+            ["Divide", ["Multiply", 3, ["Power", "x", ["Divide", 4, 3]]], 4],
+            ["Divide", ["Multiply", 4, ["Power", "x", ["Divide", 4, 3]]], 3],
+        ),
+        ("(sec x)^2", "antiderivative", ["Power", ["Sec", "x"], 2], None, ["Tan", "x"], ["Sec", "x"]),
+        ("x^2 on [0,2]", "value", x_squared, [0, 2], ["Divide", 8, 3], 3),
+        ("cos x on [0,pi/2]", "value", ["Cos", "x"], [0, ["Divide", "Pi", 2]], 1, -1),
+        ("x on [2,0]", "value", "x", [2, 0], -2, 2),
+        ("1/x^2 on [1,oo)", "improper", ["Divide", 1, x_squared], [1, "Infinity"], 1, "Diverges"),
+        (
+            "1/(1+x^2) on (-oo,oo)",
+            "improper",
+            ["Divide", 1, ["Add", 1, x_squared]],
+            [minus_infinity, "Infinity"],
+            "Pi",
+            ["Divide", "Pi", 2],
+        ),
+        ("1/sqrt(x) on [0,1]", "improper", ["Divide", 1, ["Sqrt", "x"]], [0, 1], 2, 1),
+        ("ln x on [0,1]", "improper", ["Ln", "x"], [0, 1], -1, 1),
+        ("x^(-2/3) on [-1,1]", "improper", ["Power", "x", ["Divide", -2, 3]], [-1, 1], 6, 0),
+        ("1/x on [1,oo)", "improper", ["Divide", 1, "x"], [1, "Infinity"], "Diverges", 0),
+        # -2 is what F(1) - F(-1) gives when the point 0 is missed.
+        ("1/x^2 on [-1,1]", "improper", ["Divide", 1, x_squared], [-1, 1], "Diverges", -2),
+        # The two sides cancel, but each of them diverges.
+        ("1/x on [-1,1]", "improper", ["Divide", 1, "x"], [-1, 1], "Diverges", 0),
+        ("1/(x-2) on [0,2]", "improper", ["Divide", 1, ["Add", "x", -2]], [0, 2], "Diverges", 0),
+        ("x^(-4/3) on [-1,0]", "improper", ["Power", "x", ["Divide", -4, 3]], [-1, 0], "Diverges", -3),
+        ("tan x on [0,pi/2]", "improper", ["Tan", "x"], [0, ["Divide", "Pi", 2]], "Diverges", 1),
+        ("e^(-x) on (-oo,0]", "improper", ["Exp", ["Negate", "x"]], [minus_infinity, 0], "Diverges", -1),
+    ]
+    failures = 0
+    for label, kind, integrand, limits, right, wrong in cases:
+        question: dict[str, Any] = {
+            "answerKind": kind,
+            "source": [integrand],
+            "domain": {"variable": "x", "intervals": [[-1.3, -0.2], [0.2, 1.3]], "guards": []},
+        }
+        if limits is not None:
+            question["limits"] = limits
+        message = integral_failure({**question, "answers": [right]})
+        if message is not None:
+            failures += 1
+            print(f"SELF-TEST FAIL {label}: the right key is refused: {message}", file=sys.stderr)
+        message = integral_failure({**question, "answers": [wrong]})
+        if message is None or message.startswith("cannot be decided"):
+            failures += 1
+            print(f"SELF-TEST FAIL {label}: the wrong key is not refused ({message})", file=sys.stderr)
+    print(f"self-test: {2 * len(cases) - failures}/{2 * len(cases)} integral keys judged correctly")
+    return 1 if failures else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
     parser.add_argument("--limit", type=int, default=None, help="questions per family; omit for the full corpus")
-    parser.add_argument("--self-test", action="store_true", help="run the built-in abstract-function cases")
+    parser.add_argument(
+        "--strand", choices=("derivatives", "integrals"), default=None, help="check one part; omit for both"
+    )
+    parser.add_argument(
+        "--self-test", action="store_true", help="run the built-in abstract-function and integral cases"
+    )
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
     if args.self_test:
-        return abstract_self_test()
+        return max(abstract_self_test(), integral_self_test())
 
     try:
         corpus = load_corpus(args.corpus)
@@ -697,7 +1214,17 @@ def main() -> int:
         print(f"CORPUS ERROR: {error}", file=sys.stderr)
         return 2
 
-    questions = selected_questions(corpus["questions"], args.limit)
+    status = 0
+    if args.strand != "integrals":
+        questions = selected_questions(corpus["questions"], args.limit)
+        status = run_derivatives(questions, show_progress=args.limit is None)
+    if args.strand != "derivatives":
+        integrals = selected_questions(corpus["integrals"]["questions"], args.limit)
+        status = max(status, run_integrals(integrals))
+    return status
+
+
+def run_derivatives(questions: list[dict[str, Any]], show_progress: bool) -> int:
     failures: list[tuple[str, str]] = []
     unsupported = 0
     for index, question in enumerate(questions, start=1):
@@ -711,7 +1238,7 @@ def main() -> int:
                 failures.append((question["id"], f"unsupported expression in supported family: {error}"))
         except (AssertionError, TypeError, ValueError, ZeroDivisionError) as error:
             failures.append((question["id"], str(error)))
-        if index % 250 == 0 and args.limit is None:
+        if index % 250 == 0 and show_progress:
             print(f"checked {index}/{len(questions)}")
 
     checked = len(questions) - unsupported
