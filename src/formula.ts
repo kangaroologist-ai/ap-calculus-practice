@@ -49,6 +49,49 @@ export function speakable(latex: string, speak: (tex: string) => string = conver
     .join(" ");
 }
 
+// Cuts a formula at each of the tokens outside every bracket. A sign directly after another
+// operator belongs to its number, so it is no place to cut.
+function cut(latex: string, tokens: readonly string[]): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  let after = "";
+  for (const { 0: token, index } of latex.matchAll(
+    /\\left(?![a-z])|\\right(?![a-z])|\\[a-z]+|\\.|,\\quad|[^\s\\]/gi,
+  )) {
+    if (token === "\\left" || token === "{") depth++;
+    else if (token === "\\right" || token === "}") depth--;
+    else if (depth === 0 && index > start && tokens.includes(token) && !["", "=", "+", "-", "\\cdot"].includes(after)) {
+      const comma = token.startsWith(",");
+      parts.push(latex.slice(start, comma ? index + 1 : index));
+      start = comma ? index + token.length : index;
+    }
+    after = token;
+  }
+  return [...parts, latex.slice(start)];
+}
+/**
+ * The places where a formula can go on the next line of a narrow screen: after a comma between two
+ * formulas, or else before each equals sign outside every bracket.
+ */
+export function formulaParts(latex: string): string[] {
+  const list = cut(latex, [",\\quad"]);
+  return list.length > 1 ? list : cut(latex, ["="]);
+}
+/** Where one of those parts can break when it is wider than the screen itself. */
+export const termParts = (part: string): string[] => cut(part, ["+", "-", "\\cdot"]);
+
+const formula = (s: string, markup: string) =>
+  `<div class="formula-wrap"><div class="formula" tabindex="0" role="math" aria-label="${esc(speakable(s))}">${markup}</div><span class="formula-scroll" hidden>Scroll to see the full formula →</span></div>`;
+
 /** The markup of one rendered formula, with its spoken text as the accessible name. */
-export const math = (s: string) =>
-  `<div class="formula-wrap"><div class="formula" tabindex="0" role="math" aria-label="${esc(speakable(s))}">${convertLatexToMarkup(s)}</div><span class="formula-scroll" hidden>Scroll to see the full formula →</span></div>`;
+export const math = (s: string) => formula(s, convertLatexToMarkup(s));
+
+/** The same for a long formula: on a narrow screen it goes on below, not out of sight. */
+export const wrappingMath = (s: string) =>
+  formula(
+    s,
+    `<span class="formula-parts${s.includes(",\\quad") ? " is-list" : ""}">${formulaParts(s)
+      .map((part) => `<span>${termParts(part).map((term) => `<span>${convertLatexToMarkup(term)}</span>`).join("")}</span>`)
+      .join("")}</span>`,
+  );

@@ -25,7 +25,8 @@ function startControl(state: AppState, config: Config, strand: Strand) {
       skill.level <= state.progress.unlocked[strand] &&
       !disabled.includes(skill.id),
   );
-  const nextSkill = hasProgress
+  // Derivatives has its own line of text for a new student; Integrals shows the first skill (S14).
+  const nextSkill = hasProgress || strand !== "derivatives"
     ? available.find((skill) => {
         const t = state.progress.skills[skill.id];
         return baseOpen(state.progress, config, skill) && !t?.basic.passed;

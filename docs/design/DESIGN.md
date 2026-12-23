@@ -179,12 +179,17 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 | 判定 | 框内右侧文字 | 边框 | 框下小字 | 计入答错 |
 |---|---|---|---|---|
 | correct | “✓ Correct”，`--success` | `--success`；框底 3 px 倒计时线 | — | — |
-| incorrect | “! Not quite”，`--warning` | `--warning` | —（说明句只给读屏） | 是 |
+| incorrect | “! Not quite”，`--warning` | `--warning` | —（说明句只给读屏）；积分题漏写 + C 或给了小数时写原因，`--warning` | 是 |
+| correct 加提醒（积分题漏写绝对值） | 同 correct | `--success`，没有倒计时线 | 提醒句，`--label`，公式排版 | — |
 | invalid | “Check your input”，`--label-2` | 不变 | 具体原因，`--warning`、`--t-footnote`，不加符号 | 否 |
 | inconclusive | 同 invalid | 不变 | 同 invalid | 否 |
 
 - 颜色之外的区分（WCAG 1.4.1）：答对、答错靠 ✓ / ! 符号，无法判分的两种情况靠文字本身（“Check your input” 加框下原因）。
-- 框内文字下垫一层 `--surface` 底色，向左约 32 px 渐变为透明，长答案的末尾淡出但仍可见。修改答案后，答错类标签和框下小字随即清除。
+- 框内文字下垫一层 `--surface` 底色，向左约 32 px 渐变为透明，长答案的末尾淡出但仍可见。修改答案后，答错类标签和框下小字随即清除，换板块再回来也不会再出现。
+- 有提醒时不自动前进（1.5 秒读不完）：Next question → 获得焦点，学生按 Enter 继续（1.6.0，S15）。框下小字里放不下的公式在行内左右滚动，不撑宽卡片。
+- 积分题的题目和解答公式在窄屏上自动换行（1.6.0）：先在括号外的等号前断开，仍放不下时在括号外的 +、−、· 前断开，列在一起的几个公式在逗号后断开；宽屏上仍是一行。求导题的公式不换行，放不下时左右滚动。
+- 答题框下方的小字：能写成多种形式的题写 “Equivalent forms are welcome.”，要精确值的积分题写 “Give an exact value, not a decimal.”。
+- 积分题答题框前只写 “=”；标题已经说明要求（Integrate / Evaluate the integral），答题框的读屏名称是 Antiderivative 或 Value。
 - 页面下方的反馈框 `#feedback` 与倒计时条 `#auto-next` 在所有情况下**视觉隐藏**：元素仍在页面中，`#feedback` 是 `aria-live` 区域，读屏软件照常读出结果和答错说明句。不能用 `display: none`。
 - 键盘收起时（包括桌面），答题框下方是操作区：答对后 `Check answer` 与 `Need a hint?` 隐藏，`Next question →` 显示为主按钮并获得焦点；1.5 秒自动前进（2026-09-27 起，此前 3 秒）与 Enter 继续保持不变（`updateControls()`；`tests/app.spec.ts`）。
 - **手机上键盘打开时**（宽度 ≤ 700 px）：操作区也视觉隐藏（答对后焦点要移到 Next 按钮，MathLive 才会释放旧答题框，所以同样不能用 `display: none`）；主操作在键盘里：确认键判分前显示 Check、答对后显示 Next；Hint?、Skip 在键盘顶栏左侧，收起键盘在右侧（见 6.1）。页面为键盘留出底部空间（键盘高度加 16 px）；答题框和框下小字保持在键盘上方；新出现的提示面板至少露出开头。
@@ -205,13 +210,15 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 技能状态文字（2026-10-21 起，掌握度模型）：Locked、Not started、Learning · NN%、Basic ✓ · NN%、Ready、Rebuilding；NN 为掌握度估计的百分比。教师设置关闭的等级显示 “Not included”（当前第 6 级），这一行不可展开、没有箭头（审核 F4）。“1 skill ready” 用单数。
 
+面板一次显示一个板块（1.6.0，S18）：当前练习的板块，没有练习时是最近练过的。两个板块都练过时，面板顶部有一个两段开关 Derivatives | Integrals：`role="group"`，两个按钮用 `aria-pressed`，底色 `--fill`，选中的一段用 `--surface` 底加 `--tint` 描边，高 44 px。开关只换面板，不影响练习；开始练习或进入下一题后，面板回到当前板块。出现开关时，收起的一行也写板块名（“Integrals · Level 3 · …”）。
+
 ### 5.5a 板块行（首页，1.5.0）
 
 首页卡片的标题是 “Choose a topic”，下面是一个列表，每个板块一行，行与行之间用分隔线（`src/style.css` 的 “strand rows” 一节）。顺序固定：Limits、Derivatives、Integrals、Graphs and tables。
 
 做题中途，网站标志（左上角）打开这个首页，本轮练习保留（G27）：开始按钮写 Continue practicing，下面一行是当前题目的技能；标志的提示和读屏名称是 “All topics”，不另加返回按钮。打开时焦点移到 “Choose a topic” 标题。路线图页和使用说明页的标志链接到 `/#topics`。
 
-- 能练的板块（现在只有 Derivatives）：标题用正文色，下面是一行说明和主按钮（Start practicing / Continue practicing），按钮占满行宽。一页仍然只有这一个主按钮。
+- 能练的板块（Derivatives、Integrals）：标题用正文色，下面是开始按钮（Start practicing / Continue practicing），按钮占满行宽，再下面一行是接下来的技能。一页只有一个主按钮：最近练的板块用主按钮，另一个用次要按钮；新学生的主按钮在 Derivatives。两个按钮文字相同，所以 Integrals 的读屏名称带板块名。Integrals 对新学生也显示第一个技能（“Level 1 · Powers of x”）；Derivatives 对新学生显示一行说明。教师关闭了整个板块时，这一行写 “Not included”，没有按钮。
 - 还没有练习的板块：标题用次要文字色，右侧是沙漏图标，`role="img"`，提示和读屏名称是 “Coming soon”；没有按钮。
 - 路线图链接：路线图标（三个点连成的一条路），提示和读屏名称是 “<板块> roadmap”，点按区域不小于 44 × 44 px。重复出现的 “Roadmap”“Coming soon” 不写成文字（负责人 2026-11-03 的界面规则：重复的文字先换成图标，文字放进提示和读屏名称）。做题页只有一个 Roadmap 按钮，所以它带文字。
 
@@ -253,7 +260,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 - **登录后的文案**：欢迎卡片写 “Your work is saved on this device and online.”；Move progress 窗口去掉 “No account needed.”。未登录时保持原文。
 - **登录窗口**（`modal("Sign in")`）：标签 “Login code” 的单行输入框（等宽感的大写输入，`autocomplete="off"`、`autocapitalize="characters"`、`spellcheck="false"`、`enterkeyhint="go"`），批准过的隐私短句，主按钮 **Sign in**，下方一行 “You can also practice without signing in.”。错误紧贴输入框下方（预留一行高度，窗口不跳动；输入框 `aria-describedby` 指向它，出错时 `aria-invalid="true"`），这样 iPhone 键盘弹起时也看得到。请求进行中按钮显示 “Signing in…” 并禁用。
 - **账号窗口**（`modal("Your account")`）：定义列表列出姓名、班级、状态、最后一次在线保存时间（还没保存过时写 “Nothing to save yet”）；说明句 “Signing out saves your progress online, then removes it from this device.” 和次要按钮 **Sign out**（不用危险按钮：退出先保存，不丢数据）。退出过程中按钮禁用，练习也暂停（`replacing`），直到保存并清除完成。老师换码后有未保存的进度时，按钮变成危险按钮 **Remove progress and sign out**：这是会删数据的确认步骤，符合 5.1。
-- **两份副本窗口**（“Two copies of your progress”）：两块并排（窄屏上下排）的摘要，“This device” 与 “Online copy”，各列最后练习时间、已解锁等级、已开始的技能数；主按钮 **Use the online copy**，次要按钮 **Keep this device's copy**；底部小字 “The other copy is kept as a local backup. Restore backup brings it back.”。标题与按钮都用学生的话，不出现 revision 等术语。
+- **两份副本窗口**（“Two copies of your progress”）：两块并排（窄屏上下排）的摘要，“This device” 与 “Online copy”，各列最后练习时间、每个练过的板块的已解锁等级（1.6.0）、已开始的技能数；主按钮 **Use the online copy**，次要按钮 **Keep this device's copy**；底部小字 “The other copy is kept as a local backup. Restore backup brings it back.”。标题与按钮都用学生的话，不出现 revision 等术语。
 - 落实位置：`src/main.ts` 的 `headerTools`、`openSignIn`、`openAccountSheet`、`openConflict`；`src/account.ts`（状态文字、错误文字）；`src/style.css` 的 `.header-tools`、`.account-status`、`.account-button`、`.login-input`、`.account-facts`、`.conflict-copies`；`tests/accounts/account.spec.ts`（含 390 px 页眉）。
 
 ### 5.8 教师页面（`/teacher`）
@@ -261,12 +268,13 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 独立页面 `teacher.html`，沿用帮助页的头部和令牌；样式在 `src/teacher.css`，网格 HTML 由纯函数 `src/teacher-grid.ts` 生成（教师脚本的离线报告也用它）。
 
 - **入口**：一个卡片，标签 “Teacher code” 的输入框和主按钮 **Open**。错误信息显示在卡片里：401 “This teacher code doesn't work.”，429 “Too many attempts. Wait 10 minutes, then try again.”，其他 “Class progress is unavailable. Try again later.”。
-- **工具栏**：班级筛选、排序（姓名／最后练习）、学生人数和加载时间、次要按钮 **Refresh** 与 **Close**。
+- **工具栏**：班级筛选、**Topic**（Derivatives／Integrals，1.6.0：一次看一个板块，等级列和技能列随之改变，换板块后网格回到最左边）、排序（姓名／最后练习）、学生人数和加载时间、次要按钮 **Refresh** 与 **Close**。
 - **网格**：`<table>` 放在横向滚动容器里，页面本身不横向滚动。两行表头：等级分组（Level 1 …）在上，技能名在下；表头行在纵向滚动时固定在顶部，姓名列在横向滚动时固定在左侧。前三列是姓名、最后练习、等级。全部班级时每个班一个 `<tbody>`，班名行用 `scope="rowgroup"`。
 - **单元格**：百分比文字（`--label` 色），背景按掌握度分四档，用 `color-mix` 把语义色混入 `--surface`：低于 60% `--danger` 12%；低于 80% `--warning` 13%；低于 85% `--tint` 10%；85% 及以上 `--success` 16%。颜色只是辅助，数字始终可读（WCAG 1.4.1）。没开始的技能留空。
 - **行状态**：没有在线副本的学生只显示姓名；副本来自更新版本时整行显示 “Reload the page to update”；读不出时显示 “Can't read”，只影响该行。
 - **层级与手机**：姓名表头在左上角，横向和纵向滚动时都盖在其他表头之上（选择器优先级要高于 `thead th` 的 `z-index`，R6）。≤ 430 px 时姓名列约 7rem，长名字换行。
 - **下拉框**：`appearance: none` 加 `--label-2` 的箭头，高度 44 px（WebKit 默认的原生下拉框只有 23 px 高，R6）。
+- **离线报告的打印**（1.6.0）：A4 横向，全部技能列都在页宽内：列变窄，技能名竖排，从下往上读；每个板块另起一页，板块名是标题。此前打印只印得出前 13 列。
 - **无障碍**：`<caption>`（视觉隐藏）、列头 `scope="col"`、姓名 `scope="row"`；尊重减少动态效果。
 - 落实位置：`src/teacher.ts`、`src/teacher-grid.ts`、`src/teacher.css`；`tests/teacher-grid.test.ts`、`tests/accounts/teacher.spec.ts`。
 
@@ -287,6 +295,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 - sin⁻¹、cos⁻¹、tan⁻¹ 只是键帽，输入的是 `\arcsin` 等：判分器接受 arcsin，不接受 `\sin^{-1}`。
 - **抽象函数题**（题目的 `domain.functions` 非空，2026-10-21 起）：行 1 第 3 列 tan 换成 `g(▫)`，行 2 第 1–3 列 sec、csc、cot 换成 `f(▫)`、`f′(▫)`、`g′(▫)`；这四个键没有 alt，其他键与位置不变。这类题用不到 tan、sec、csc、cot；f 与 f′ 左右相邻，g 在 g′ 正上方（`layoutsFor(vars, functions)`，任务文档 `2026-10-21-practice-quality` S6）。键帽画空框，单按插入 `f\left(▫\right)` 等并选中空框；打字等价检查（`tests/math-keyboard.spec.ts`）跳过这四个模板键。四个键帽用同一个缩小字号（类 `practice-key-template`），390 px 与 320 px 下键面宽度不超过键宽减 4 px（2026-10-22 设计审核 F1，`tests/math-keyboard.spec.ts` 实测）。首次提示 “Hold a key or tap ⇧ for more” 在这类题里照常显示，这四个键按住或点 ⇧ 都不变（审核 F2，接受）。
+- **积分题**（1.6.0，S17）：键盘随题目的答案类型换键，其他键的位置、alt 和读屏名称不变。不定积分：行 4 的小数点键换成 C，alt 仍是 π。反常积分：行 2 的 sec、csc 合成一个两格宽的 diverges 键，没有 alt；它替换答题框里的全部内容，按一次 ⌫ 就整个删掉。收敛和发散的题键盘相同，不泄露答案。定积分用原来的键盘。
 - **取得 alt 的两种方式**：① 按住有 alt 的键 450 ms，键上方弹出气泡显示将输入的内容，松手输入；手指移动超过约 8 px 或移出键外则取消。② 点 ⇧：点一次只对下一个键生效，然后自动恢复；连点两次锁定，再点一次解除。⇧ 打开时，有 alt 的键换成 alt 并变为 `--tint` 色，没有 alt 的键保持原样（不变淡：它们仍然可以按，变淡会低于 4.5:1）。
 - **手机上键上不印 alt**（负责人试过角标小字后否决：太挤）；**宽度 ≥ 700 px 时在键的右上角印淡蓝小字**（11 px、`--tint`、60% 不透明；← → ⌫ 与确认键不印），此时键宽约 60 px 以上，放得下（2026-09-27 第 14 轮）。发现方式：键盘第一次打开时，顶栏中间显示一行 “Hold a key or tap ⇧ for more”，第一次用过长按或 ⇧ 后不再显示（本机记录 `apcalc.keyboardAltTipSeen`）；帮助页与 What's new 说明。
 - **顶栏**（原页签行）：左侧 **Hint?**、**Skip**，右侧收起键盘图标按钮，触控高度 44 px。提示用完时隐藏 Hint?；答对后隐藏 Hint? 与 Skip。MathLive 每次重建键盘都会清空这一行，由 `src/main.ts` 用 `MutationObserver` 自动补回。
@@ -341,6 +350,8 @@ MathLive 把键帽的 `tooltip` 优先用作 `aria-label`，所以 `tooltip` 只
 | + / − / · | plus / minus / times | — |
 | ( / ) | left parenthesis / right parenthesis | absolute value / — |
 | . | decimal point | pi |
+| C（仅不定积分题，占小数点的位置） | constant C | pi |
+| diverges（仅反常积分题，占 sec、csc 的位置） | diverges | — |
 | sin / cos / tan | sine / cosine / tangent | inverse sine / inverse cosine / inverse tangent |
 | sec / csc / cot | secant / cosecant / cotangent | secant squared / cosecant squared / cotangent squared |
 | f(▫) / f′(▫) / g(▫) / g′(▫)（仅抽象函数题） | f of / f prime of / g of / g prime of | — |
