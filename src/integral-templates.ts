@@ -10,6 +10,7 @@ import {
   latex,
 } from "./math";
 import { DIFF } from "./notation";
+import { skillById } from "./catalog";
 
 const dOf = (e: Expr): string => `${DIFF}\\left(${latex(e)}\\right)`;
 type Limits = [Expr, Expr];
@@ -500,8 +501,12 @@ function logTerm(logs: [number, Ratio][], factor?: Ratio): Expr {
 }
 // The number as a student writes it, with its positive terms first; undefined
 // for 0, for more than three terms or one root, for a number above 99, and for
-// an e to a power beyond ±4.
-function tidy(value: Exact, logFactor?: Ratio): Expr | undefined {
+// an e to a power beyond ±4. With `overE`, 6e⁻¹ is written 6/e.
+function tidy(
+  value: Exact,
+  logFactor?: Ratio,
+  overE = false,
+): Expr | undefined {
   const entries = [...value].map(
     ([unit, ratio]) => [...kindOf(unit), ratio] as const,
   );
@@ -511,12 +516,16 @@ function tidy(value: Exact, logFactor?: Ratio): Expr | undefined {
     ([, , [n, d]]: (typeof entries)[number]): Expr =>
       signed(n, scale(...unit)(Math.abs(n), d));
   const logs = ofKind("ln").map(([, p, ratio]): [number, Ratio] => [p, ratio]);
+  const powerOfE = (n: number): Expr => (n === 1 ? "ExponentialE" : F("Exp", n));
   const terms = [
     ...ofKind("e")
       .sort((a, b) => b[1] - a[1])
-      .map((x) =>
-        rational(x[1] === 1 ? "ExponentialE" : F("Exp", x[1]))(x),
-      ),
+      .map((x) => {
+        const [, power, [n, d]] = x;
+        return overE && power < 0
+          ? signed(n, under(powerOfE(-power))(Math.abs(n), d))
+          : rational(powerOfE(power))(x);
+      }),
     ...ofKind("root").map((x) => rational(F("Sqrt", x[1]))(x)),
     ...ofKind("pi").map(rational("Pi")),
     ...(logs.length ? [logTerm(logs, logFactor)] : []),
@@ -605,6 +614,116 @@ function valuesBetween(
     throw error;
   }
 }
+// A sum of logarithms between two limits, joined one rule at a time.
+interface LogValues {
+  upper: Expr;
+  lower: Expr;
+  key: Expr;
+  // F(b) and F(a) with every logarithm, also ln 1.
+  put: { upper: string; lower: string };
+  // The lines between F(b) − F(a) and the key, and the rules that they use.
+  joins: string[];
+  law: string;
+}
+const sumPositiveFirst = (parts: Expr[]): Expr => {
+  const negative = (e: Expr) => Array.isArray(e) && e[0] === "Negate";
+  return A(...parts.filter((e) => !negative(e)), ...parts.filter(negative));
+};
+// c·ln of the product of `tops` over the product of `bottoms`, before and after
+// it is worked out; undefined for ln 1 and for a number above 99.
+function joinLogs(c: number, tops: number[], bottoms: number[]) {
+  const [top, bottom] = [tops, bottoms].map((list) =>
+    list.reduce((m, n) => m * n, 1),
+  );
+  if (top === bottom || Math.max(top, bottom) > 99) return undefined;
+  const [n, d] = reduced(top, bottom);
+  // -ln 8, not ln(1/8); but ln(3/8), not -ln(8/3).
+  const write = (up: Expr, down: Expr): Expr =>
+    n === 1 ? N(M(c, F("Ln", Q(down, up)))) : M(c, F("Ln", Q(up, down)));
+  return {
+    raw: write(M(...tops), M(...bottoms)),
+    key: write(n, d),
+    product: tops.length > 1 || bottoms.length > 1,
+    quotient: tops.length > 0 && bottoms.length > 0,
+  };
+}
+/** F(b) − F(a) for F = Σ k·ln|x+h|; every k is a whole number, and x+h is never 0. */
+function logsBetween(terms: Term[], [a, b]: Limits): LogValues | undefined {
+  const at = (limit: Expr) =>
+    terms.map(({ k, inside }): [number, number] => [
+      k,
+      Math.abs(Number(limit) + (inside?.b ?? 0)),
+    ]);
+  const written = (logs: [number, number][]): Expr =>
+    A(...logs.map(([k, n]) => piece(k, 1, F("Ln", n))));
+  const worked = (logs: [number, number][]): Expr =>
+    written(logs.filter(([, n]) => n !== 1));
+  const top = at(b),
+    bottom = at(a);
+  // The number in front of each logarithm of the difference.
+  const fronts = new Map<number, number>();
+  for (const [k, n] of [
+    ...top,
+    ...bottom.map(([k, n]): [number, number] => [-k, n]),
+  ])
+    if (n !== 1) fronts.set(n, (fronts.get(n) ?? 0) + k);
+  const logs = [...fronts].filter(([, k]) => k !== 0);
+  if (!logs.length) return undefined;
+  const join = (list: [number, number][], front: number) => {
+    const powers = (sign: 1 | -1) =>
+      list
+        .filter(([, k]) => k * sign > 0)
+        .map(([n, k]) => n ** (Math.abs(k) / front));
+    return joinLogs(front, powers(1), powers(-1));
+  };
+  const sizes = [...new Set(logs.map(([, k]) => Math.abs(k)))];
+  const groups = sizes.flatMap(
+    (size) => join(logs.filter(([, k]) => Math.abs(k) === size), size) ?? [],
+  );
+  const separate =
+    groups.length === sizes.length && groups.length <= 2
+      ? sumPositiveFirst(groups.map(({ key }) => key))
+      : undefined;
+  const front = sizes.reduce((g, size) => gcd(g, size));
+  const together = sizes.length > 1 ? join(logs, front) : undefined;
+  const asPowers =
+    together !== undefined &&
+    (separate === undefined ||
+      latex(together.key).length <= latex(separate).length);
+  const key = asPowers ? together.key : separate;
+  if (key === undefined) return undefined;
+  const used = asPowers ? [together] : groups;
+  const rules = [
+    ...(asPowers ? ["n ln a = ln(aⁿ)"] : []),
+    ...(used.some(({ product }) => product) ? ["ln a + ln b = ln(ab)"] : []),
+    ...(used.some(({ quotient }) => quotient) ? ["ln a − ln b = ln(a/b)"] : []),
+  ];
+  return {
+    upper: worked(top),
+    lower: worked(bottom),
+    key,
+    put: { upper: latex(written(top)), lower: latex(written(bottom)) },
+    joins: [
+      ...(asPowers
+        ? [
+            latex(
+              sumPositiveFirst(
+                logs.map(([n, k]) =>
+                  piece(
+                    Math.sign(k) * front,
+                    1,
+                    F("Ln", P(n, Math.abs(k) / front)),
+                  ),
+                ),
+              ),
+            ),
+          ]
+        : []),
+      latex(sumPositiveFirst(used.map(({ raw }) => raw))),
+    ],
+    law: rules.length ? ` Use ${rules.join(", then ")}.` : "",
+  };
+}
 // The limits are whole numbers, e, or π over a whole number.
 const decimal = (limit: Expr): number =>
   typeof limit === "number"
@@ -616,6 +735,17 @@ const decimal = (limit: Expr): number =>
 type Step = { text: string; math: string };
 const INSIDE_D = "The integral of d( ) is the function inside.";
 const ANTIDERIVATIVE = "This is the antiderivative.";
+const WITH_LIMITS = "Write the antiderivative with its limits.";
+const SAME_AGAIN = "Use the same antiderivative.";
+// The sentence over a bracket with limits.
+const overBracket = (lead: string): string =>
+  lead === ANTIDERIVATIVE ? WITH_LIMITS : lead;
+const callF = (lead: string, name: Name = "x"): string =>
+  `${lead} Call ${[INSIDE_D, WITH_LIMITS, SAME_AGAIN].includes(lead) ? "it" : "the result"} F(${name}).`;
+// A formula in a sentence: 3x − 1.
+const inWords = (e: Expr): string =>
+  latex(e).replace(/[+-]/g, (sign) => (sign === "+" ? " + " : " − "));
+const numberInWords = (n: number): string => String(n).replace("-", "−");
 // Equal formulas in one line; a part that repeats the one before is left out.
 const chain = (...parts: string[]): string =>
   parts.filter((part, i) => part !== parts[i - 1]).join("=");
@@ -641,6 +771,8 @@ interface EndingOptions {
   hasC?: boolean;
   // The limits as values of u; F is then a function of u.
   inU?: Limits;
+  // The values of a sum of logarithms, which are joined in small steps.
+  logs?: LogValues;
 }
 // The last lines of a solution and the parts of the question that go with them.
 // `lead` says how the antiderivative comes out. F(b) and F(a) have their own
@@ -650,7 +782,7 @@ function ending(
   anti: Expr,
   lead: string,
   limits?: Limits,
-  { hasC, inU }: EndingOptions = {},
+  { hasC, inU, logs }: EndingOptions = {},
 ): Pick<Built, "answerKind" | "answers" | "limits" | "intervals"> & {
   last: Step[];
 } {
@@ -668,17 +800,16 @@ function ending(
     };
   const name: Name = inU ? "u" : "x",
     range = inU ?? limits;
-  const values = valuesBetween(anti, range, name);
+  const values = logs ?? valuesBetween(anti, range, name);
   if (!values) throw Error(`${question} has no natural exact value.`);
   const { upper, lower, key } = values;
   const [a, b] = limits;
-  const numbers = (limit: Expr, value: Expr): string =>
-    chain(
-      `F\\left(${latex(limit)}\\right)`,
-      putInTex(anti, limit, name),
-      latex(value),
-    );
-  const called = [INSIDE_D, ANTIDERIVATIVE].includes(lead) ? "it" : "the result";
+  const numbers = (
+    limit: Expr,
+    value: Expr,
+    put = putInTex(anti, limit, name),
+  ): string =>
+    chain(`F\\left(${latex(limit)}\\right)`, put, latex(value));
   return {
     answerKind: "value",
     answers: [key],
@@ -686,14 +817,25 @@ function ending(
     intervals: [[decimal(a), decimal(b)]],
     last: [
       {
-        text: `${lead} Call ${called} F(${name}).`,
+        text: callF(overBracket(lead), name),
         math: `${question}=${bracketTex(anti, range)}`,
       },
-      { text: "Put in the top limit.", math: numbers(range[1], upper) },
-      { text: "Put in the bottom limit.", math: numbers(range[0], lower) },
       {
-        text: `Subtract: F(b) − F(a).${logLaw(upper, lower, key)}`,
-        math: chain(question, latex(["Subtract", upper, lower]), latex(key)),
+        text: "Put in the top limit.",
+        math: numbers(range[1], upper, logs?.put.upper),
+      },
+      {
+        text: "Put in the bottom limit.",
+        math: numbers(range[0], lower, logs?.put.lower),
+      },
+      {
+        text: `Subtract: F(b) − F(a).${logs?.law ?? logLaw(upper, lower, key)}`,
+        math: chain(
+          question,
+          latex(["Subtract", upper, lower]),
+          ...(logs?.joins ?? []),
+          latex(key),
+        ),
       },
     ],
   };
@@ -1031,6 +1173,8 @@ interface Substitution {
 interface Draft {
   anti: Expr;
   build(limits?: Limits): Built;
+  // Whether these limits give a natural value, when valuesBetween() does not decide.
+  natural?: (limits: Limits) => boolean;
 }
 // When k·factor is du or -du, d( ) takes all of it: 2x dx = d(x²+b), not x dx = ½ d(x²+b).
 function takeWhole(swap: Swap, k: number): { swap: Swap; k: number } {
@@ -1334,9 +1478,10 @@ const ANGLES = pairsOf([0, ...[6, 4, 3, 2].map((n) => Q("Pi", n))]);
 // Draws questions and limits until the key is a natural exact number.
 function definite(c: Ctx, draw: () => [Draft, readonly Limits[]]): Built {
   for (let i = 0; i < 1000; i++) {
-    const [{ anti, build }, choices] = draw();
+    const [{ anti, build, natural }, choices] = draw();
     const limits = c.pick(choices);
-    if (valuesBetween(anti, limits)) return build(limits);
+    if (natural ? natural(limits) : valuesBetween(anti, limits))
+      return build(limits);
   }
   throw Error("No limits give a natural exact value.");
 }
@@ -1370,9 +1515,22 @@ const tableDraft = (
 });
 
 const PARTS = "Use ∫u dv = uv − ∫v du.";
+// The same step in a question that can also need d(ln x).
+const PARTS_WITH_LN =
+  "Use ∫u dv = uv − ∫v du with u = ln x and du = (1/x) dx.";
 const timesDx = (e: Expr): string => (e === 1 ? `${DIFF}x` : perDx(e));
-const partsHint = (u: Expr, dv: Expr, du: Expr, v: Expr): Step => ({
-  text: "Name u and dv. Then find du and v.",
+const partsHint = (
+  u: Expr,
+  dv: Expr,
+  du: Expr,
+  v: Expr,
+  // A number that stays in front of the integral.
+  front = 1,
+): Step => ({
+  text:
+    front === 1
+      ? "Name u and dv. Then find du and v."
+      : `Leave the number ${front} in front. Name u and dv for the rest. Then find du and v.`,
   math: `u=${latex(u)},\\quad ${DIFF}v=${timesDx(dv)},\\quad ${DIFF}u=${timesDx(du)},\\quad v=${latex(v)}`,
 });
 // ∫u dv = uv − ∫v du, where dv is `dv` dx and du is `du` dx.
@@ -1387,8 +1545,10 @@ interface ByParts {
   raw: Expr;
   rest: Expr;
   done: Expr;
-  // How v comes out, when the table does not give it at once.
+  // How v or du comes out, when the table does not give it at once.
   first?: Step[];
+  // The sentence of the step with the formula.
+  formula?: string;
   rule?: string;
   intervals?: Intervals;
   uses?: string[];
@@ -1425,7 +1585,7 @@ function byParts(parts: ByParts): Draft {
           math: `${integralTex(source, "x", limits)}=${inD}`,
         },
         {
-          text: PARTS,
+          text: parts.formula ?? PARTS,
           math: `${inD}=${between(uv)}-${integralTex(raw, "x", limits)}`,
         },
         ...(latex(raw) === latex(rest)
@@ -1524,7 +1684,7 @@ function comesBackBuilt(c: Ctx): Built {
     source: [source],
     intervals: intervalsFor(["any"]),
     rule: `${PARTS} Use it twice. Then the same integral comes back, and you can solve for it.`,
-    hint: partsHint(u, e, du, v),
+    hint: partsHint(u, e, du, v, k),
     steps: [
       { text: "Write dv as d(v).", math: `${perDx(e)}=${dOf(v)}` },
       {
@@ -1538,7 +1698,7 @@ function comesBackBuilt(c: Ctx): Built {
       },
       {
         text: `Use the formula again. The derivative of ${isSin ? "cos x is −sin x" : "−sin x is −cos x"}, so I comes back with a plus sign.`,
-        math: `${again}=${latex(second)}+I`,
+        math: `${again}=${latex(second)}-${integralTex(M(e, N(u)))}=${latex(second)}+I`,
       },
       {
         text: "Put this into the first result.",
@@ -1556,7 +1716,12 @@ function comesBackBuilt(c: Ctx): Built {
 }
 
 // k·x^(p/q)·ln x
-function powerTimesLog(k: number, p: number, q = 1): Draft {
+function powerTimesLog(
+  k: number,
+  p: number,
+  q = 1,
+  formula?: string,
+): Draft {
   const m = p + q;
   // n/d · x^(e/q) · more, with a negative power in the bottom.
   const withPower = (n: number, d: number, e: number, ...more: Expr[]): Expr => {
@@ -1591,12 +1756,13 @@ function powerTimesLog(k: number, p: number, q = 1): Draft {
     rest: withPower(n, d, p),
     done: withPower(k * q * q, m * m, m),
     first,
-    rule: `${PARTS} Let u be ln x, because you know its derivative.`,
+    formula,
+    rule: skillById("int.parts-ln").rule,
     intervals: intervalsFor(["positive"]),
   });
 }
 // k·ln(ax): dv is only k dx.
-function logAlone(k: number, a: number): Draft {
+function logAlone(k: number, a: number, formula?: string): Draft {
   const u = F("Ln", M(a, "x")),
     du = Q(1, "x"),
     v = M(k, "x");
@@ -1610,6 +1776,16 @@ function logAlone(k: number, a: number): Draft {
     raw: M(v, du),
     rest: k,
     done: v,
+    first:
+      a === 1
+        ? []
+        : [
+            {
+              text: `Find du with the chain rule. The two factors ${a} cancel.`,
+              math: `${dOf(u)}=${perDx(Q(a, M(a, "x")))}=${perDx(du)}`,
+            },
+          ],
+    formula,
     rule: `${PARTS} Let u be the logarithm. Then dv is dx${k === 1 ? "" : " with the number in front"}.`,
     intervals: intervalsFor(["positive"]),
   });
@@ -1628,13 +1804,32 @@ interface Split {
   rule?: string;
   intervals: Intervals;
 }
+// How dx is written for one of the fractions; `i` counts them.
+function fractionText({ k, over, inside }: Term, i: number): string {
+  if (!inside)
+    return "Find the function with this derivative and write it in d( ).";
+  const bottom = inWords(inside.u);
+  if (i)
+    return inside.a === 1
+      ? "Do the same for the other fraction."
+      : `The other bottom is ${bottom}, so dx = (1/${inside.a}) d(${bottom}).`;
+  if (inside.a !== 1)
+    return "The bottom is linear, so dx is a number times d(bottom).";
+  return over === 1
+    ? "The bottom is x plus or minus a number, so dx = d(bottom)."
+    : `Take ${numberInWords(k)}/${over} out. Then the bottom is ${bottom}, and dx = d(${bottom}).`;
+}
 function splitDraft(parts: Split): Draft {
   const { source, whole, fractions } = parts;
   const terms = [...whole, ...fractions];
   const anti = keyOf(terms);
   const math = `${latex(source)}=${latex(integrandOf(terms))}`;
+  // Only fractions with a logarithm have limits.
+  const logs = (limits: Limits) => logsBetween(fractions, limits);
   const build = (limits?: Limits): Built => {
-    const { last, ...result } = ending(source, anti, parts.lead, limits);
+    const { last, ...result } = ending(source, anti, parts.lead, limits, {
+      logs: limits && logs(limits),
+    });
     return {
       source: [source],
       intervals: parts.intervals,
@@ -1647,13 +1842,7 @@ function splitDraft(parts: Split): Draft {
         ...parts.first,
         { text: parts.text, math },
         ...fractions.map((t, i) => ({
-          text: i
-            ? "Do the same for the other fraction."
-            : !t.inside
-              ? "Find the function with this derivative and write it in d( )."
-              : t.inside.a === 1
-                ? "The bottom is x plus or minus a number, so dx = d(bottom)."
-                : "The bottom is linear, so dx is a number times d(bottom).",
+          text: fractionText(t, i),
           math: `${integralTex(t.f, "x", limits)}=${dForm(t, limits)}`,
         })),
         ...last,
@@ -1661,26 +1850,34 @@ function splitDraft(parts: Split): Draft {
       ...result,
     };
   };
-  return { anti, build };
+  return { anti, build, natural: (limits) => logs(limits) !== undefined };
 }
 const LOG_RULE = "The integral of 1/u is ln|u|.";
 const OTHERS_IN_TABLE = "The other terms are in the table.";
+// n·bottom + r, with the bottom in parentheses also for n = 1.
+const multiplePlus = (n: number, bottom: Expr, r: number): string =>
+  joined([
+    n === 1 ? `\\left(${latex(bottom)}\\right)` : latex(piece(n, 1, bottom)),
+    latex(r),
+  ]);
 const dividedBuilt = (
   top: Expr,
   bottom: Expr,
   // The top, written as quotient·bottom + remainder.
-  withBottom: Expr,
+  withBottom: string,
   whole: Term[],
   fraction: Term,
+  opening: Step[] = [],
 ): Built =>
   splitDraft({
     source: Q(top, bottom),
     whole,
     fractions: [fraction],
     first: [
+      ...opening,
       {
         text: "Write the top as a multiple of the bottom plus a remainder.",
-        math: `${latex(top)}=${latex(withBottom)}`,
+        math: `${latex(top)}=${withBottom}`,
       },
     ],
     text: "Divide each part by the bottom.",
@@ -1691,10 +1888,10 @@ const dividedBuilt = (
   }).build();
 const SIGNED = [...SIZES.map((n) => -n), ...SIZES];
 // ax+b between two limits where it is a square, so that √(ax+b) is a whole number.
-// Only a = 2 can share a factor with b: √(4x+8) is not in lowest form.
+// a and b have no common factor.
 const squareEnds = (slopes: number[], squares: number[]) =>
   slopes.flatMap((a) =>
-    SIGNED.filter((b) => a === 2 || gcd(Math.abs(b), a) === 1).flatMap((b) =>
+    SIGNED.filter((b) => gcd(Math.abs(b), a) === 1).flatMap((b) =>
       pairsOf(
         squares
           .map((square) => (square - b) / a)
@@ -1722,8 +1919,7 @@ function arcDraft(
 ): Draft {
   const u = A("x", h),
     w = a === 1 ? u : Q(u, a),
-    square = a * a,
-    half = Math.abs(h);
+    square = a * a;
   const under = (e: Expr): Expr => (root ? F("Sqrt", e) : e);
   const inner = root
     ? A(square - h * h, piece(-2 * h, 1, "x"), N(P("x", 2)))
@@ -1733,20 +1929,26 @@ function arcDraft(
   const source = Q(k, under(inner));
   const anti = root
     ? M(k, F("Arcsin", w))
-    : piece(k, a, F("Arctan", w));
-  const completing = `Complete the square: half of ${2 * half} is ${half}.`;
+    : M(ratio(k, a), F("Arctan", w));
+  const half = `Complete the square: half of ${numberInWords(2 * h)} is ${numberInWords(h)}`;
+  const completing = root
+    ? `${half}.`
+    : `${half}, and ${h * h + square} − ${h * h} = ${square}.`;
   const steps: Step[] = [];
   if (h && root) {
-    const grouped = A(
-      square - h * h,
-      N(A(P("x", 2), piece(2 * h, 1, "x"))),
-    );
+    const withX = A(P("x", 2), piece(2 * h, 1, "x")),
+      asSquare = A(P(u, 2), -h * h);
+    const taken = (e: Expr): string => latex(A(square - h * h, N(e)));
     steps.push(
       {
         text: "Take the minus sign out of the terms with x.",
-        math: `${latex(inner)}=${latex(grouped)}`,
+        math: `${latex(inner)}=${taken(withX)}`,
       },
-      { text: completing, math: `${latex(grouped)}=${latex(completed)}` },
+      { text: completing, math: `${latex(withX)}=${latex(asSquare)}` },
+      {
+        text: `Put this in. Minus times minus gives plus ${h * h}.`,
+        math: `${taken(asSquare)}=${latex(completed)}`,
+      },
     );
   } else if (h)
     steps.push({ text: completing, math: `${latex(inner)}=${latex(completed)}` });
@@ -1850,11 +2052,11 @@ function partialDraft(
         math: `${latex(top)}=${latex(A(M("A", second.u), M("B", first.u)))}`,
       },
       {
-        text: "Put in the root of the first factor. Then B goes away.",
+        text: "Put in the x that makes the first factor 0. Then B goes away.",
         math: solve("A", first, cross, A1),
       },
       {
-        text: "Put in the root of the second factor. Then A goes away.",
+        text: "Put in the x that makes the second factor 0. Then A goes away.",
         math: solve("B", second, -cross, B1),
       },
     ],
@@ -1875,7 +2077,9 @@ function partialDraft(
 const ONE_FOR_EACH =
   "Write one simple fraction for each factor of the bottom. Then integrate each fraction.";
 const SMALL = [-4, -3, -2, -1, 1, 2, 3, 4];
-// The top slope·x + constant of A/(first) + B/(second), with small numbers.
+// The top slope·x + constant of A/(first) + B/(second), with small numbers. The
+// first factor is x+h. For B = a·A the top is a number times the derivative of the
+// bottom, and one substitution is enough.
 function numerators(c: Ctx, first: Inside, second: Inside) {
   const choices = SMALL.flatMap((p) =>
     SMALL.map((q) => ({
@@ -1887,7 +2091,11 @@ function numerators(c: Ctx, first: Inside, second: Inside) {
   );
   const { p, q, slope, constant } = c.pick(
     choices.filter(
-      (x) => Math.abs(x.slope) <= 9 && Math.abs(x.constant) <= 9,
+      (x) =>
+        x.p !== x.q &&
+        x.q !== second.a * x.p &&
+        Math.abs(x.slope) <= 9 &&
+        Math.abs(x.constant) <= 9,
     ),
   );
   const values: [Ratio, Ratio] = [
@@ -1915,9 +2123,13 @@ interface OpenPart {
   end: Expr;
   // Why F goes to `end`; an infinite end always has the same text.
   reason: string;
+  // The terms with b as one product, when alone they go to ∞ and to −∞.
+  product?: Expr;
 }
 const NO_LIMIT =
   "The term with b has no finite limit, so the integral diverges.";
+const NO_LIMITS =
+  "Both factors with b have no finite limit, so the integral diverges.";
 interface Improper {
   draft: Draft;
   // Two parts when the integral must be split first.
@@ -1926,23 +2138,42 @@ interface Improper {
   rule?: string;
   // The skills of this question that the template does not always use.
   uses?: string[];
+  // Write 6/e, not 6e⁻¹.
+  overE?: boolean;
 }
 const MINUS_INFINITY: Expr = ["Negate", "Infinity"];
 const isInfinite = (e: Expr): boolean =>
   JSON.stringify(e).includes("Infinity");
 const MINUS_ONE = multiple("1", -1);
+// F at the number limit gets its own line when there is something to work out.
+const needsOwnLine = (anti: Expr, limit: Expr): boolean =>
+  (Array.isArray(anti) && anti[0] === "Add") ||
+  (typeof limit === "number" && limit < 0) ||
+  /"(Power|Sqrt|Exp)"/.test(JSON.stringify(anti));
 // The limit of one part, or undefined when its numbers are not natural.
-function workOut(anti: Expr, { limits, open, end, reason }: OpenPart) {
+function workOut(
+  anti: Expr,
+  { limits, open, end, reason, product }: OpenPart,
+  overE?: boolean,
+) {
   const fixed = limits[open ? 0 : 1],
     point = limits[open];
   const infinite = isInfinite(end);
-  const written = (value: Exact) => (value.size ? tidy(value) : 0);
-  let constant: Expr | undefined,
+  let factor: Ratio | undefined;
+  const written = (value: Exact) =>
+    value.size
+      ? (tidy(value, factor, overE) ?? tidy(value, undefined, overE))
+      : 0;
+  let atFixed: Expr | undefined,
+    constant: Expr | undefined,
     result: Expr | undefined,
     value = multiple("1", 0);
   try {
     const at = exact(putIn(anti, fixed));
     const own = open ? times(MINUS_ONE, at) : at;
+    // -5 ln 4, not -10 ln 2, when -5 stands in front of the logarithm.
+    factor = logFactorAt(anti, fixed, "x");
+    atFixed = written(at);
     constant = written(own);
     if (infinite) result = open ? end : opposite(end);
     else {
@@ -1953,9 +2184,23 @@ function workOut(anti: Expr, { limits, open, end, reason }: OpenPart) {
     if (error instanceof Inexact) return undefined;
     throw error;
   }
-  if (constant === undefined || result === undefined) return undefined;
-  const inB = putIn(anti, "b");
-  const expression = open ? A(inB, constant) : A(constant, opposite(inB));
+  if (atFixed === undefined || constant === undefined || result === undefined)
+    return undefined;
+  const name = isInfinite(point) ? (open ? "∞" : "−∞") : latex(point);
+  const side = isInfinite(point) ? "" : ` from the ${open ? "left" : "right"}`;
+  const number: Step | undefined = needsOwnLine(anti, fixed)
+    ? {
+        text: "Put in the number limit first.",
+        math: chain(
+          `F\\left(${latex(fixed)}\\right)`,
+          putInTex(anti, fixed, "x"),
+          latex(atFixed),
+        ),
+      }
+    : undefined;
+  const inB = putIn(anti, "b"),
+    own = open ? inB : opposite(inB);
+  const expression = open ? A(own, constant) : A(constant, own);
   const grouped =
     Array.isArray(expression) && ["Add", "Negate"].includes(expression[0]);
   const goal = isInfinite(point)
@@ -1970,11 +2215,14 @@ function workOut(anti: Expr, { limits, open, end, reason }: OpenPart) {
     value,
     result,
     limit,
-    text: isInfinite(point)
-      ? `Put b in the place of ${open ? "∞" : "−∞"} and write a limit.`
-      : `The integrand has no bound at x = ${latex(point)}. Put b in the place of ${latex(point)} and write a limit.`,
+    text: `Change the limit ${name} to b, then let b go to ${name}${side}.`,
+    number,
+    together: product && {
+      text: "One term with b goes to ∞ and the other one to −∞. Take out the common factor.",
+      math: `${latex(own)}=${latex(product)}`,
+    },
     last: {
-      text: `Put in the limits. ${infinite ? NO_LIMIT : reason}`,
+      text: `Put in the limits. ${product ? NO_LIMITS : infinite ? NO_LIMIT : reason}`,
       math: `${limit}${grouped ? `\\left(${latex(expression)}\\right)` : latex(expression)}=${latex(result).replace("Infinity", "\\infty")}`,
     },
   };
@@ -1985,14 +2233,17 @@ function improper({
   split,
   rule,
   uses = [],
+  overE,
 }: Improper): Built | undefined {
   const { anti, build } = draft;
-  const worked = parts.flatMap((part) => workOut(anti, part) ?? []);
+  const worked = parts.flatMap((part) => workOut(anti, part, overE) ?? []);
   if (worked.length < parts.length) return undefined;
   const divergent = worked.find((part) => part.infinite);
   const key = divergent
     ? "Diverges"
-    : tidy(worked.map((part) => part.value).reduce(plus));
+    : worked.length === 1
+      ? worked[0].result || undefined
+      : tidy(worked.map((part) => part.value).reduce(plus), undefined, overE);
   if (key === undefined) return undefined;
   const limits: Limits = [
     parts[0].limits[0],
@@ -2000,16 +2251,16 @@ function improper({
   ];
   const { source = [], steps: found = [], uses: ofDraft = [] } = build();
   const integral = (range: Limits) => integralTex(source[0], "x", range);
-  const asLimit = (part: (typeof worked)[number]) =>
-    `${integral(part.limits)}=${part.limit}${integral(part.inner)}`;
+  type Worked = (typeof worked)[number];
+  const withB = (part: Worked) => `${part.limit}${integral(part.inner)}`;
+  const asLimit = (part: Worked) => `${integral(part.limits)}=${withB(part)}`;
+  const sumOf = (write: (part: Worked) => string) =>
+    `${integral(limits)}=${worked.map(write).join("+")}`;
   const steps: Step[] = [];
-  const hint: Step = split
-    ? {
-        text: split,
-        math: `${integral(limits)}=${worked.map((part) => integral(part.limits)).join("+")}`,
-      }
-    : { text: worked[0].text, math: asLimit(worked[0]) };
-  if (split) steps.push(hint);
+  const hint: Step = { text: split ?? worked[0].text, math: sumOf(withB) };
+  if (split)
+    steps.push({ text: split, math: sumOf((part) => integral(part.limits)) });
+  let named = false;
   // One part without a finite limit decides; otherwise every part counts.
   for (const [i, part] of (divergent ? [divergent] : worked).entries()) {
     const enough =
@@ -2017,15 +2268,19 @@ function improper({
     steps.push({ text: `${enough}${part.text}`, math: asLimit(part) });
     // The antiderivative comes out once. Its last line stands in the bracket.
     if (!i) steps.push(...found.slice(0, -1));
+    const lead = i
+      ? SAME_AGAIN
+      : overBracket(found[found.length - 1].text.replace(" Add C.", ""));
     steps.push(
       {
-        text: i
-          ? "Use the same antiderivative."
-          : found[found.length - 1].text.replace(" Add C.", ""),
+        text: part.number && !named ? callF(lead) : lead,
         math: `${integral(part.inner)}=${bracketTex(anti, part.inner)}`,
       },
+      ...(part.number ? [part.number] : []),
+      ...(part.together ? [part.together] : []),
       part.last,
     );
+    if (part.number) named = true;
   }
   if (split && !divergent)
     steps.push({
@@ -2055,8 +2310,12 @@ function improperBuilt(draw: () => Improper): Built {
   throw Error("No limits give a natural improper integral.");
 }
 const VANISHES = "The term with b goes to 0.";
-const LOG_IS_SLOW =
-  "A power of b changes faster than ln b, so the terms with b go to 0.";
+const exponentialWins = (up: boolean): string =>
+  `The exponential goes to 0 faster than b goes to ${up ? "∞" : "−∞"}, so the terms with b go to 0.`;
+const LOG_AT_ZERO =
+  "The power of b goes to 0 faster than ln b goes to −∞, so the terms with b go to 0.";
+const LOG_AT_INFINITY =
+  "The power of b goes to ∞ faster than ln b, so the terms with b go to 0.";
 // From a to ∞, or from −∞ to a.
 const ray = (up: boolean, a: Expr, end: Expr, reason: string): OpenPart =>
   up
@@ -2066,8 +2325,7 @@ const rayRule = (up: boolean, method = ""): string => {
   const end = up ? "∞" : "−∞";
   return `Put b in the place of ${end}, integrate, then let b go to ${end}. When there is no finite limit, the integral diverges.${method}`;
 };
-const POINT_RULE =
-  "Find the point where the integrand has no bound. Integrate up to b near that point, then take the limit.";
+const POINT_RULE = skillById("int.imp-point").rule;
 const BY_SUBSTITUTION = " Use substitution to find the antiderivative.";
 const termDraft = (t: Term, source?: Expr): Draft => ({
   anti: t.F,
@@ -2100,7 +2358,7 @@ const waveDraft = (k: number, m: number): Draft => {
 };
 // The one rule for ln x over x (substitution) and for ln x with another power (parts).
 const LOG_METHOD =
-  " For the antiderivative, try ln x as the inside first. When that does not work, use parts.";
+  " Look at the factor next to ln x. If it is a constant times 1/x, write it as d(ln x). If not, use parts with u = ln x.";
 const logOverX = (k: number): Draft => {
   const swap = FUNCTION_INSIDES.ln;
   return substitution({
@@ -2163,7 +2421,7 @@ function insideBuilt(c: Ctx, shifted: boolean): Built {
         },
       ],
       split: `The integrand has no bound at x = ${h}, inside the interval. Split the integral there.`,
-      rule: "Find the point where the integrand has no bound. It is inside the interval, so split there. Each part needs its own limit.",
+      rule: "Find the point where the integrand has no bound. It is inside the interval, so split there. Each part needs its own limit. When one part has no finite limit, the integral diverges.",
     };
   });
 }
@@ -3483,7 +3741,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
         return dividedBuilt(
           A(M(n, "x"), n * h + r),
           inside.u,
-          A(M(n, inside.u), r),
+          multiplePlus(n, inside.u, r),
           [term(power(0), n)],
           term(reciprocal(inside.u), r, 1, inside),
         );
@@ -3498,12 +3756,20 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
           h = either(c) * whole(c, 1, 4);
         const r = remainder(c, m * h);
         const inside = linear(1, h);
+        const top = A(P("x", 2), piece(m + h, 1, "x"), m * h + r),
+          first = M("x", inside.u);
         return dividedBuilt(
-          A(P("x", 2), piece(m + h, 1, "x"), m * h + r),
+          top,
           inside.u,
-          A(M(A("x", m), inside.u), r),
+          latex(A(M(A("x", m), inside.u), r)),
           [term(power(1)), term(power(0), m)],
           term(reciprocal(inside.u), r, 1, inside),
+          [
+            {
+              text: `Take out ${inWords(inside.u)} one term at a time.`,
+              math: `${latex(top)}=${latex(A(first, piece(m, 1, "x"), m * h + r))}=${joined([latex(first), multiplePlus(m, inside.u, r)])}`,
+            },
+          ],
         );
       },
     },
@@ -3518,7 +3784,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
         return dividedBuilt(
           A(M(n, P("x", 2)), n + r),
           bottom,
-          A(M(n, bottom), r),
+          multiplePlus(n, bottom, r),
           [term(power(0), n)],
           term(arctangent(), r),
         );
@@ -3537,7 +3803,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
         return dividedBuilt(
           A(M(n * a, "x"), n * b + r),
           inside.u,
-          A(M(n, inside.u), r),
+          multiplePlus(n, inside.u, r),
           [term(power(0), n)],
           term(reciprocal(inside.u), r, 1, inside),
         );
@@ -3806,23 +4072,33 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
         const diverges = halfTheTime(c),
           up = halfTheTime(c);
         const sign = up === diverges ? 1 : -1;
-        return improperBuilt(() => ({
-          draft: linearTimesWave(
-            coefficient(c),
-            0,
-            "Exp",
-            sign * whole(c, 1, 4),
-          ),
-          parts: [
-            ray(
-              up,
-              whole(c, -1, 1),
-              diverges ? "Infinity" : 0,
-              "The exponential goes to 0 faster than b grows, so the terms with b go to 0.",
-            ),
-          ],
-          rule: rayRule(up, " Use parts to find the antiderivative."),
-        }));
+        return improperBuilt(() => {
+          const k = coefficient(c),
+            size = whole(c, 1, 4);
+          const part = ray(
+            up,
+            whole(c, -1, 1),
+            diverges ? "Infinity" : 0,
+            exponentialWins(up),
+          );
+          return {
+            draft: linearTimesWave(k, 0, "Exp", sign * size),
+            parts: [
+              diverges
+                ? {
+                    ...part,
+                    product: piece(
+                      k,
+                      size * size,
+                      F("Exp", M(sign * size, "b")),
+                      A(piece(size, 1, "b"), up ? -1 : 1),
+                    ),
+                  }
+                : part,
+            ],
+            rule: rayRule(up, " Use parts to find the antiderivative."),
+          };
+        });
       },
     },
     {
@@ -3837,13 +4113,16 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
           const k = coefficient(c);
           return {
             uses: lnSkills(diverges),
-            draft: diverges ? logOverX(k) : powerTimesLog(k, -n),
+            overE: true,
+            draft: diverges
+              ? logOverX(k)
+              : powerTimesLog(k, -n, 1, PARTS_WITH_LN),
             parts: [
               ray(
                 true,
                 c.pick<Expr>([1, "ExponentialE"]),
                 diverges ? "Infinity" : 0,
-                LOG_IS_SLOW,
+                LOG_AT_INFINITY,
               ),
             ],
             rule: rayRule(true, LOG_METHOD),
@@ -3972,14 +4251,14 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
             draft: diverges
               ? logOverX(k)
               : root
-                ? powerTimesLog(k, -1, 2)
-                : logAlone(k, 1),
+                ? powerTimesLog(k, -1, 2, PARTS_WITH_LN)
+                : logAlone(k, 1, PARTS_WITH_LN),
             parts: [
               {
                 limits: [0, c.pick<Expr>([1, 2, 3, 4, "ExponentialE"])],
                 open: 0,
                 end: diverges ? "Infinity" : 0,
-                reason: LOG_IS_SLOW,
+                reason: LOG_AT_ZERO,
               },
             ],
             rule: `${POINT_RULE}${LOG_METHOD}`,

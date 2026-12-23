@@ -29,6 +29,7 @@ const IMPROPER = KEYS.filter(([key]) => isImproper(key));
 const diverges = (q: Question) => q.answers[0] === 'Diverges';
 // The one definite template that uses u, so its limits become values of u.
 const EXTRA_X = 'int.def-sub.mix.extra_x';
+const PARTIAL_DEFINITE = 'int.partial.mix.definite';
 const namesU = (key: string) => key.startsWith('int.sub-back.') || key === EXTRA_X;
 // A limit in small print: π/6 on one line.
 const bound = (limit: Expr) => latex(limit).replace(/\\frac\{(.+?)\}\{(.+?)\}/, '$1/$2');
@@ -189,11 +190,19 @@ describe('Integrals templates', () => {
         const [put, worked] = [line[1], line.at(-1)!].map((tex) => calc(parseAnswer(tex, []), {}));
         expect(put.minus(worked).abs().lt('1e-30'), line.join('=')).toBe(true);
       }
-      expect(lastStep.text).toMatch(/^Subtract: F\(b\) − F\(a\)\.( Use ln a (− ln b = ln\(a\/b\)|\+ ln b = ln\(ab\))\.)?$/);
+      // Partial fractions join their logarithms in small steps, one rule at a time.
+      const joins = template.key === PARTIAL_DEFINITE;
+      expect(lastStep.text).toMatch(
+        joins
+          ? /^Subtract: F\(b\) − F\(a\)\.( Use (n ln a = ln\(aⁿ\)|ln a \+ ln b = ln\(ab\)|ln a − ln b = ln\(a\/b\)|, then )+\.)?$/
+          : /^Subtract: F\(b\) − F\(a\)\.( Use ln a (− ln b = ln\(a\/b\)|\+ ln b = ln\(ab\))\.)?$/,
+      );
       const [start, ...values] = lastStep.math.split('=');
       expect(start).toBe(q.prompt);
       expect(values.at(-1)).toBe(key);
-      expect(values.length).toBeLessThanOrEqual(2);
+      expect(values.length).toBeLessThanOrEqual(joins ? 4 : 2);
+      for (const tex of values)
+        expect(calc(parseAnswer(tex, []), {}).minus(calc(q.answers[0], {})).abs().lt('1e-30'), lastStep.math).toBe(true);
       // F(b) − F(a) before it is worked out is another correct form.
       for (const numbers of [`${atB[1]}-\\left(${atA[1]}\\right)`, values[0]])
         expect(grade(q, [numbers]), `${label}, as ${numbers}`).toMatchObject({ status: 'correct' });
@@ -279,6 +288,7 @@ describe('Integrals templates', () => {
 
   it('works out an improper integral with a limit in b', () => {
     const last = 'The term with b has no finite limit, so the integral diverges.';
+    const both = 'Both factors with b have no finite limit, so the integral diverges.';
     for (const [key, id, template] of IMPROPER)
       for (const q of questions(id, template)) {
         const split = /inside_|both/.test(key) || q.prompt.startsWith('\\int_{-\\infty}^{\\infty}');
@@ -286,7 +296,7 @@ describe('Integrals templates', () => {
         expect(q.hintMath.startsWith(`${q.prompt}=`)).toBe(true);
         expect(q.steps.some(({ math }) => /=\\left\[.*b/.test(math)), q.prompt).toBe(true);
         const end = q.steps.at(-1)!;
-        expect(end.text === `Put in the limits. ${last}`, q.prompt).toBe(diverges(q));
+        expect([last, both].some((text) => end.text === `Put in the limits. ${text}`), q.prompt).toBe(diverges(q));
         if (diverges(q)) expect(end.math).toMatch(/^\\lim_.*=-?\\infty$/);
         else expect(end.math.endsWith(`=${latex(q.answers[0])}`), end.math).toBe(true);
       }
@@ -344,7 +354,11 @@ describe('Integrals templates', () => {
       // that comes back, a limit and the change of limits have their own tests.
       const lines = q.steps
         .map((step) => step.math)
-        .filter((math) => !/\\int|\\lim|\\to|[ABFI]/.test(math));
+        .filter((math) => !/\\int|\\lim|\\to|[ABFI]/.test(math))
+        // d(ln(3x)) = … dx finds du by parts; it has its own test too.
+        .filter((math) => !math.startsWith('\\mathrm{d}\\left(\\ln'))
+        // So do the terms with b of a divergent integral.
+        .filter((math) => !/(^|[^a-z\\])b/.test(math));
       // A rewrite step says that two expressions are equal.
       for (const math of lines.filter((line) => !line.includes('\\mathrm{d}'))) {
         const [from, to] = math.split('=').map((side) => parseAnswer(side, [named ? 'u' : 'x']));
@@ -707,6 +721,173 @@ describe('Integrals templates', () => {
   const textsOf = (q: Question) => [...q.hints, ...q.steps.map(({ text }) => text)];
   const stepsWith = (list: Question[], text: string) =>
     list.flatMap((q) => q.steps.filter((step) => step.text.startsWith(text)));
+
+  it('never gives partial fractions a top that is a multiple of the derivative of the bottom', () => {
+    const { calc, D } = evaluator(50);
+    const at = (e: Expr, x: number) => calc(e, { x: new D(x) });
+    for (const key of ['basic.number_top', 'basic.factor_first', 'mix.leading_coefficient', 'mix.definite'])
+      for (const q of ofKey(`int.partial.${key}`)) {
+        const [, top, bottom] = q.source[0] as [string, Expr, Expr];
+        const slope = (x: number) => at(bottom, x + 1).minus(at(bottom, x - 1)).div(2);
+        // Two linear functions are multiples of each other when this is 0.
+        const cross = at(top, 0).times(slope(1)).minus(at(top, 1).times(slope(0)));
+        expect(cross.isZero(), q.prompt).toBe(false);
+        // A = B would make the two fractions alike.
+        const [a, b] = ['first', 'second'].map((name) => {
+          const { math } = q.steps.find(({ text }) => text.startsWith(`Put in the x that makes the ${name} factor 0.`))!;
+          // "5=5A, A=1", or only "5=A".
+          const solved = /,\\quad [AB]=(.+)$/.exec(math) ?? /:\\quad (.+)=[AB]$/.exec(math)!;
+          return calc(parseAnswer(solved[1], []), {});
+        });
+        expect(a.eq(b), q.prompt).toBe(false);
+        for (const text of textsOf(q)) expect(text).not.toMatch(/\broot\b/);
+      }
+  });
+
+  it('puts numbers into the logarithms first and joins them only in the subtraction', () => {
+    const list = ofKey(PARTIAL_DEFINITE);
+    for (const q of list) {
+      const [top, bottom, last] = q.steps.slice(-3);
+      for (const { math } of [top, bottom]) {
+        // Two logarithms of whole numbers; only ln 1 goes away.
+        const [, put, value] = math.split('=');
+        expect(put.match(/\\ln\\left\(\d+\\right\)/g), math).toHaveLength(2);
+        expect(value !== undefined, math).toBe(put.includes('\\ln\\left(1\\right)'));
+        expect(math).not.toContain('\\frac');
+      }
+      const key = last.math.split('=').at(-1)!;
+      // ln(3/8), not -ln(8/3), and -ln(8), not ln(1/8).
+      expect(key).not.toMatch(/-\d*\\ln\\left\(\\frac/);
+      expect(key).not.toContain('\\frac{1}{');
+      const { text, math } = last;
+      expect(text.includes('ln a − ln b'), math).toBe(math.includes('\\ln\\left(\\frac'));
+      expect(text.includes('n ln a ='), math).toBe(/\\ln\\left\(\d+\^/.test(math));
+    }
+    expect(list.some((q) => q.steps.at(-1)!.math.split('=').length > 3)).toBe(true);
+  });
+
+  it('keeps the constant in front of arctan and arcsin of a fraction', () => {
+    for (const [key, id, template] of KEYS.filter(([, name]) => name === 'int.square'))
+      for (const q of questions(id, template))
+        expect(latex(q.answers[0]), key).not.toMatch(/\\frac\{[^{}]*\\arc(tan|sin)/);
+    expect(ofKey('int.square.basic.arctan').some((q) => /^\\frac\{\d\}\{\d\}/.test(latex(q.answers[0])))).toBe(true);
+  });
+
+  it('keeps the number in front and shows both minus signs when the integral comes back', () => {
+    for (const q of ofKey('int.parts.mix.comes_back')) {
+      const front = /^\\int (\d)e/.exec(q.prompt)?.[1];
+      expect(q.hints[1]).toBe(
+        front
+          ? `Leave the number ${front} in front. Name u and dv for the rest. Then find du and v.`
+          : 'Name u and dv. Then find du and v.',
+      );
+      const again = q.steps.find(({ text }) => text.startsWith('Use the formula again.'))!;
+      expect(again.math).toMatch(/-\\int e\^\{-?x\}\\cdot \\left\(-\\(sin|cos)\\left\(x\\right\)\\right\)\\,\\mathrm\{d\}x=.*\+I$/);
+    }
+  });
+
+  it('finds du with the chain rule for ln(ax)', () => {
+    for (const q of ofKey('int.parts-ln.mix.alone')) {
+      const a = /\\ln\\left\((\d)x/.exec(q.prompt)?.[1];
+      const [first] = q.steps;
+      expect(first.text === `Find du with the chain rule. The two factors ${a} cancel.`, q.prompt).toBe(!!a);
+      if (a)
+        expect(first.math).toBe(
+          `\\mathrm{d}\\left(\\ln\\left(${a}x\\right)\\right)=\\frac{${a}}{${a}x}\\,\\mathrm{d}x=\\frac{1}{x}\\,\\mathrm{d}x`,
+        );
+    }
+  });
+
+  it('says how b replaces a limit, and shows the limits in hint step 2', () => {
+    const change =
+      /Change the limit (−?∞|\d+) to b, then let b go to \1( from the (left|right))?\.$/;
+    for (const [, id, template] of IMPROPER)
+      for (const q of questions(id, template)) {
+        expect(q.hintMath, q.prompt).toContain('\\lim');
+        const split = q.hints[1].includes('plit the integral');
+        expect(q.hintMath.split('\\lim').length - 1, q.prompt).toBe(split ? 2 : 1);
+        if (!split) expect(q.hints[1]).toMatch(change);
+        const steps = q.steps.filter(({ text }) => change.test(text));
+        expect(steps.length).toBeGreaterThan(0);
+        for (const { text, math } of steps) {
+          const [, limit, , side] = change.exec(text)!;
+          expect(side === undefined, text).toBe(limit.includes('∞'));
+          if (side) expect(math).toContain(`\\lim_{b\\to ${limit}^{${side === 'left' ? '-' : '+'}}}`);
+        }
+      }
+  });
+
+  it('puts the number limit in before the limit, and names F first', () => {
+    const { calc } = evaluator(50);
+    const text = 'Put in the number limit first.';
+    for (const [key, id, template] of IMPROPER)
+      for (const q of questions(id, template)) {
+        const at = q.steps.findIndex((step) => step.text === text);
+        // An antiderivative with two terms or a power, or a negative number.
+        const bracket = q.steps.find(({ math }) => /=\\left\[/.test(math) && math.includes('b'))!.math.split('=\\left[')[1];
+        const needed = /\^\{.*\\right\]|\\sqrt|\\right\]_\{-\d|\^\{-\d+\}$/.test(bracket);
+        if (needed) expect(at, `${key}: ${q.prompt}`).toBeGreaterThan(0);
+        if (at < 0) continue;
+        expect(q.steps[at - 1].text).toMatch(/ Call (it|the result) F\(x\)\.$/);
+        for (const step of q.steps.filter((one) => one.text === text)) {
+          const [name, ...values] = step.math.split('=');
+          expect(name).toMatch(/^F\\left\((-?\d+|e)\\right\)$/);
+          const [first, last] = [values[0], values.at(-1)!].map((tex) => calc(parseAnswer(tex, []), {}));
+          expect(first.minus(last).abs().lt('1e-30'), step.math).toBe(true);
+        }
+      }
+    for (const key of ['int.imp-inf.mix.parts', 'int.imp-inf.mix.log_over_power'])
+      for (const q of ofKey(key, 50)) expect(q.steps.some((step) => step.text === text), q.prompt).toBe(true);
+  });
+
+  it('takes out the common factor when two terms with b go to ∞ and to −∞', () => {
+    const { calc, D } = evaluator(50);
+    const list = ofKey('int.imp-inf.mix.parts', 60);
+    for (const q of list) {
+      const own = q.steps.filter(({ text }) => text.startsWith('One term with b goes to ∞ and the other one to −∞.'));
+      expect(own.length, q.prompt).toBe(diverges(q) ? 1 : 0);
+      if (!own.length) continue;
+      const [sum, product] = own[0].math.split('=').map((tex) => parseAnswer(tex, ['b']));
+      const up = q.prompt.includes('^{\\infty}');
+      for (const b of [0.7, 2, up ? 30 : -30].map((n) => new D(n)))
+        expect(calc(sum, { b }).minus(calc(product, { b })).div(calc(sum, { b })).abs().lt('1e-30'), own[0].math).toBe(true);
+      expect(calc(product, { b: new D(up ? 30 : -30) }).isPositive(), own[0].math).toBe(up);
+      expect(q.steps.at(-1)!.math.endsWith(up ? '=\\infty' : '=-\\infty')).toBe(true);
+    }
+    // No other divergent question has two terms with b.
+    for (const [key, id, template] of IMPROPER.filter(([name]) => name !== 'int.imp-inf.mix.parts'))
+      for (const q of questions(id, template).filter(diverges)) {
+        const body = q.steps.at(-1)!.math.replace(/^\\lim_\{b\\to .*?(\{[+-]\})?\}/, '').replace(/\\left\|.*?\\right\|/g, 'b');
+        expect(body.split(/[+-](?![^{]*\})/).filter((term) => /(^|[^a-z\\])b/.test(term)).length, `${key}: ${body}`).toBeLessThanOrEqual(1);
+      }
+  });
+
+  it('says in hint 1 of every improper question what happens without a finite limit', () => {
+    for (const [key, id, template] of IMPROPER)
+      for (const q of questions(id, template))
+        // 1/(x²+a²) over the whole line always converges.
+        if (!q.hints[0].startsWith('Both limits are infinite.'))
+          expect(q.hints[0], key).toContain('no finite limit, the integral diverges.');
+  });
+
+  it('writes a number over e, not with a negative exponent, for ln x over a power', () => {
+    const list = ofKey('int.imp-inf.mix.log_over_power');
+    for (const q of list) {
+      const own = q.steps.filter(({ text }) => /^Put in the (number )?limit/.test(text)).map(({ math }) => math);
+      for (const tex of [...own, ...(diverges(q) ? [] : [latex(q.answers[0])])]) expect(tex).not.toContain('e^{-');
+    }
+    expect(list.some((q) => /^\\frac\{\d+\}\{\d*e/.test(latex(q.answers[0])))).toBe(true);
+  });
+
+  it('takes ax + b without a common factor when an x is left over', () => {
+    const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+    const list = ofKey(EXTRA_X, 400);
+    for (const { prompt } of list) {
+      const [, a, b] = /\\sqrt\{(\d*)x[+-](\d+)\}/.exec(prompt)!;
+      expect(gcd(Number(a || 1), Number(b)), prompt).toBe(1);
+    }
+    expect(new Set(list.map(({ prompt }) => prompt)).size).toBeGreaterThanOrEqual(15);
+  });
 
   it('keeps each sign with its own factor when the constant is multiplied', () => {
     const steps = stepsWith(ofKey('int.sub.mix.reciprocal_power'), 'Multiply the result from the table');
