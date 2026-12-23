@@ -2,9 +2,6 @@ import { describe, expect, it } from "vitest";
 import { LEVEL_NAMES, SKILLS, STRANDS, skillById, skillsOf } from "../src/catalog";
 import { generateQuestion } from "../src/questions";
 import { TEMPLATES } from "../src/templates";
-import { PENDING_SKILLS } from "./helpers/pending-skills";
-
-const WRITTEN = SKILLS.filter((skill) => !PENDING_SKILLS.includes(skill.id));
 
 const allowAll = () => true;
 
@@ -23,7 +20,7 @@ function poolMembers(template: (typeof TEMPLATES)[string][number]): Set<string> 
 
 describe("Phase 2 curriculum constraints", () => {
   it("provides basic and mix templates for every skill", () => {
-    for (const skill of WRITTEN) {
+    for (const skill of SKILLS) {
       const templates = TEMPLATES[skill.id];
       expect(templates.some((template) => template.role === "basic"), skill.id).toBe(true);
       expect(templates.some((template) => template.role === "mix"), skill.id).toBe(true);
@@ -32,7 +29,7 @@ describe("Phase 2 curriculum constraints", () => {
 
   it("keeps basic questions within their course prerequisites", () => {
     const violations: string[] = [];
-    for (const skill of WRITTEN) {
+    for (const skill of SKILLS) {
       const allowed = new Set([
         skill.id,
         ...prereqClosure(skill.id),
@@ -58,7 +55,7 @@ describe("Phase 2 curriculum constraints", () => {
 
   it("declares every same-level mix dependency and keeps combinations at or below the skill level", () => {
     const violations: string[] = [];
-    for (const skill of WRITTEN) {
+    for (const skill of SKILLS) {
       const closure = prereqClosure(skill.id);
       for (const template of TEMPLATES[skill.id].filter((item) => item.role === "mix")) {
         const pools = poolMembers(template);

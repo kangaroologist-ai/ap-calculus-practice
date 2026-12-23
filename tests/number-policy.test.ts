@@ -5,7 +5,6 @@ import { derivative, evaluator } from '../src/math';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES, type Template } from '../src/templates';
 import type { Expr, Question } from '../src/types';
-import { PENDING_SKILLS } from './helpers/pending-skills';
 
 const SKILLS = skillsOf('derivatives');
 
@@ -465,9 +464,7 @@ describe('number policy of Integrals questions', () => {
   }
 
   it.each(
-    skillsOf('integrals')
-      .filter(({ id }) => !PENDING_SKILLS.includes(id))
-      .flatMap(({ id }) => TEMPLATES[id].map(({ key }) => [key, id])),
+    skillsOf('integrals').flatMap(({ id }) => TEMPLATES[id].map(({ key }) => [key, id])),
   )('%s keeps natural numbers in the integrand and the key', (key, id) => {
     for (let seed = 0; seed < 50; seed += 1) {
       const question = generateQuestion(id, `number-policy:${key}:${seed}`, { key, ok: () => true });

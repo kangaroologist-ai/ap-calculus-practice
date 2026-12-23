@@ -4,7 +4,6 @@ import { skillsOf } from '../src/catalog';
 import { generateQuestion, ruleFormula } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import { ddx, dydx } from '../src/notation';
-import { PENDING_SKILLS } from './helpers/pending-skills';
 
 const SKILLS = skillsOf('derivatives');
 
@@ -47,8 +46,8 @@ describe('generated formulas use an upright differential d', () => {
       }
   });
 
-  it('every written Integrals template uses an upright d everywhere', () => {
-    for (const s of skillsOf('integrals').filter(({ id }) => !PENDING_SKILLS.includes(id)))
+  it('every Integrals template uses an upright d everywhere', () => {
+    for (const s of skillsOf('integrals'))
       for (let t = 0; t < TEMPLATES[s.id].length; t++) {
         const q = generateQuestion(s.id, `notation:${s.id}:${t}`, t);
         expect(q.prompt).toContain('\\mathrm{d}');

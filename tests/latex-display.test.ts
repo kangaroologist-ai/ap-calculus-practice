@@ -147,7 +147,8 @@ describe('generated LaTeX round-trips through the grader parser', () => {
       const functions = q.domain.functions ?? [];
       const instantiateIfAbstract = (expr: Expr) =>
         functions.length ? instantiate(expr, ABSTRACT_CHOICES[0]) : expr;
-      for (const expr of [...q.source, ...q.answers]) {
+      // "Diverges" is a word, not an expression; tests/integral-templates.test.ts grades it.
+      for (const expr of [...q.source, ...q.answers.filter((answer) => answer !== 'Diverges')]) {
         const tex = latex(expr);
         let parsed: Expr;
         try {

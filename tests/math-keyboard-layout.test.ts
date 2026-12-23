@@ -5,7 +5,6 @@ import { altFor, KEYBOARD_COLUMNS, layoutsFor, MATH_KEYS } from '../src/math-key
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
 import type { Expr } from '../src/types';
-import { PENDING_SKILLS } from './helpers/pending-skills';
 
 const SKILLS = skillsOf('derivatives');
 
@@ -471,8 +470,7 @@ function collectAnswerHeads(expr: Expr, visit: (head: string, keyId: string | un
 
 it('can enter every answer operator head using a primary or alternate key', () => {
   const seedsPerTemplate = 10;
-  const integrals = skillsOf('integrals').filter(({ id }) => !PENDING_SKILLS.includes(id));
-  for (const skill of [...SKILLS, ...integrals]) {
+  for (const skill of [...SKILLS, ...skillsOf('integrals')]) {
     TEMPLATES[skill.id].forEach((template, templateIndex) => {
       for (let seedIndex = 0; seedIndex < seedsPerTemplate; seedIndex += 1) {
         const seed = `${skill.id}:template-${templateIndex}:seed-${String(seedIndex).padStart(3, '0')}`;

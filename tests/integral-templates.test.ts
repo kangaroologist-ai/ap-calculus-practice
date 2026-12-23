@@ -7,26 +7,26 @@ import { div, evaluator, fn, latex, mul, neg, pow } from '../src/math';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES, type Template } from '../src/templates';
 import type { Expr, Question } from '../src/types';
-import { PENDING_SKILLS } from './helpers/pending-skills';
 
 const SEEDS = 50;
 // Grading costs up to 0.1 s, so the suite grades fewer seeds than it builds.
 // INTEGRAL_SEEDS=50 grades them all.
 const GRADED = Number(process.env.INTEGRAL_SEEDS ?? 4);
-const WRITTEN = skillsOf('integrals').filter((skill) => !PENDING_SKILLS.includes(skill.id));
-const KEYS = WRITTEN.flatMap((skill) =>
+const KEYS = skillsOf('integrals').flatMap((skill) =>
   TEMPLATES[skill.id].map((template) => [template.key, skill.id, template] as const),
 );
-// The skills of level 4 ask for an exact number.
-const isDefinite = (id: string) => id.startsWith('int.def');
-const INDEFINITE = KEYS.filter(([, id]) => !isDefinite(id));
-const DEFINITE = KEYS.filter(([, id]) => isDefinite(id));
 // The signature ends with the limits of a definite integral.
 const limitsOf = (q: Question): [Expr, Expr] => JSON.parse(q.signature)[3];
 const questions = (id: string, template: Template, seeds = SEEDS): Question[] =>
   Array.from({ length: seeds }, (_, seed) =>
     generateQuestion(id, `integral:${template.key}:${seed}`, { key: template.key, ok: () => true }),
   );
+const isImproper = (key: string) => key.startsWith('int.imp-');
+const isDefinite = (key: string) => key.startsWith('int.def') || key.endsWith('.mix.definite');
+const INDEFINITE = KEYS.filter(([key]) => !isDefinite(key) && !isImproper(key));
+const DEFINITE = KEYS.filter(([key]) => isDefinite(key));
+const IMPROPER = KEYS.filter(([key]) => isImproper(key));
+const diverges = (q: Question) => q.answers[0] === 'Diverges';
 
 // -u, without a second minus sign in front of a negative coefficient.
 const minus = (u: Expr): Expr =>
@@ -152,7 +152,7 @@ describe('the frame of Integrals questions', () => {
 });
 
 describe('Integrals templates', () => {
-  it.each(WRITTEN.map((skill) => skill.id))('%s has two Basic and two Mixed templates', (id) => {
+  it.each(skillsOf('integrals').map((skill) => skill.id))('%s has two Basic and two Mixed templates', (id) => {
     for (const role of ['basic', 'mix'])
       expect(TEMPLATES[id].filter((t) => t.role === role).length, role).toBeGreaterThanOrEqual(2);
     for (const { key, role } of TEMPLATES[id]) expect(key.startsWith(`${id}.${role}.`)).toBe(true);
@@ -164,8 +164,11 @@ describe('Integrals templates', () => {
       const key = latex(q.answers[0]);
       const label = `${q.prompt} = ${key}`;
       expect(grade(q, [key]), label).toMatchObject({ status: 'correct' });
-      // Two short lines: F(x) in brackets with the limits, then the numbers.
-      const [bracketStep, valueStep] = q.steps.slice(-2);
+      // F(x) in brackets with the limits, then the numbers. By parts and with
+      // partial fractions F is long, so F(b) and F(a) have their own lines.
+      const apart = !id.startsWith('int.def');
+      const [bracketStep, ...valueSteps] = q.steps.slice(apart ? -4 : -2);
+      const valueStep = valueSteps.at(-1)!;
       const [question, bracket, ...more] = bracketStep.math.split('=');
       expect(more).toEqual([]);
       expect(question).toBe(q.prompt);
@@ -173,11 +176,19 @@ describe('Integrals templates', () => {
       expect(bracket.startsWith('\\left[')).toBe(true);
       expect(bracket.endsWith(`\\right]_{${a}}^{${b}}`), bracket).toBe(true);
       expect(bracketStep.text).not.toContain('F(b)');
-      expect(valueStep.text).toBe('Put in the limits and work out F(b) − F(a).');
-      const [name, numbers, ...rest] = valueStep.math.split('=');
-      expect(name).toBe(`F\\left(${b}\\right)-F\\left(${a}\\right)`);
-      // The key stands there once, also when the numbers need no more work.
-      expect(rest, valueStep.math).toEqual(numbers === key ? [] : [key]);
+      const difference = `F\\left(${b}\\right)-F\\left(${a}\\right)`;
+      let [name, numbers, ...rest] = valueStep.math.split('=');
+      expect(name).toBe(difference);
+      if (apart) {
+        expect(valueStep).toEqual({ text: 'Work out F(b) − F(a).', math: `${difference}=${key}` });
+        const [atB, atA] = valueSteps.map(({ math }) => math.split('='));
+        expect([atB[0], atA[0]]).toEqual([`F\\left(${b}\\right)`, `F\\left(${a}\\right)`]);
+        numbers = `${atB[1]}-\\left(${atA[1]}\\right)`;
+      } else {
+        expect(valueStep.text).toBe('Put in the limits and work out F(b) − F(a).');
+        // The key stands there once, also when the numbers need no more work.
+        expect(rest, valueStep.math).toEqual(numbers === key ? [] : [key]);
+      }
       // F(b) − F(a) before it is worked out is another correct form.
       expect(grade(q, [numbers]), `${label}, as ${numbers}`).toMatchObject({ status: 'correct' });
       const value = calc(q.answers[0], {});
@@ -227,12 +238,64 @@ describe('Integrals templates', () => {
     300_000,
   );
 
-  it.each(KEYS)('%s: names only Integrals skills that it declares', (_key, id, template) => {
+  it.each(IMPROPER)('%s: a divergent key is a word, a convergent key is a number', (_key, id, template) => {
+    for (const q of questions(id, template)) {
+      const right = diverges(q) ? 'diverges' : latex(q.answers[0]);
+      const wrong = diverges(q) ? ['0', '1', '-2'] : ['diverges'];
+      expect(grade(q, [right]), `${q.prompt} = ${right}`).toMatchObject({ status: 'correct' });
+      for (const answer of wrong)
+        expect(grade(q, [answer]), `${q.prompt} = ${answer}`).toMatchObject({ status: 'incorrect' });
+      expect(grade(q, ['\\infty']).status).toBe('invalid');
+    }
+  });
+
+  it.each(['int.imp-inf', 'int.imp-point'])('%s: a third to two thirds of the seeds diverge', (id) => {
+    for (const role of ['basic', 'mix'] as const) {
+      const list = Array.from({ length: 600 }, (_, seed) =>
+        generateQuestion(id, `share:${role}:${seed}`, { role, ok: () => true }),
+      );
+      const share = list.filter(diverges).length / list.length;
+      expect(share, role).toBeGreaterThan(1 / 3);
+      expect(share, role).toBeLessThan(2 / 3);
+    }
+  });
+
+  it('does not show before the solution whether an improper integral converges', () => {
+    for (const [key, id, template] of IMPROPER) {
+      const list = questions(id, template, 200);
+      for (const q of list) expect(q.title).toBe('Evaluate the integral');
+      // An arctan always has a limit.
+      if (key === 'int.imp-inf.basic.arctan') continue;
+      const rules = (some: Question[]) => [...new Set(some.map((q) => q.hints[0]))].sort();
+      expect(rules(list.filter(diverges)), key).toEqual(rules(list.filter((q) => !diverges(q))));
+    }
+  });
+
+  it('works out an improper integral with a limit in b', () => {
+    const last = 'The limit is not finite, so the integral diverges.';
+    for (const [key, id, template] of IMPROPER)
+      for (const q of questions(id, template)) {
+        const split = /inside_|both/.test(key) || q.prompt.startsWith('\\int_{-\\infty}^{\\infty}');
+        expect(q.steps[0].math.includes('\\lim'), q.prompt).toBe(!split);
+        expect(q.hintMath.startsWith(`${q.prompt}=`)).toBe(true);
+        expect(q.steps.some(({ math }) => /=\\left\[.*b/.test(math)), q.prompt).toBe(true);
+        const end = q.steps.at(-1)!;
+        expect(end.text.endsWith(last), q.prompt).toBe(diverges(q));
+        if (diverges(q)) expect(end.math).toMatch(/^\\lim_.*=-?\\infty$/);
+        else expect(end.math.endsWith(`=${latex(q.answers[0])}`), end.math).toBe(true);
+      }
+  });
+
+  it.each(KEYS)('%s: names only Integrals skills that it declares', (key, id, template) => {
     const pooled: string[] = Object.values(template.pools ?? {}).flat();
     for (const q of questions(id, template)) {
       expect(q).toMatchObject(
-        isDefinite(id)
-          ? { answerKind: 'value', title: 'Evaluate the integral', labels: ['Value'] }
+        isDefinite(key) || isImproper(key)
+          ? {
+              answerKind: isDefinite(key) ? 'value' : 'improper',
+              title: 'Evaluate the integral',
+              labels: ['Value'],
+            }
           : { answerKind: 'antiderivative', title: 'Integrate', labels: ['Antiderivative'] },
       );
       const used = q.requiredSkills!;
@@ -251,7 +314,7 @@ describe('Integrals templates', () => {
     }
   });
 
-  it.each(KEYS)('%s: has three hint steps that render and end with the key', (_key, id, template) => {
+  it.each(KEYS)('%s: has three hint steps that render and end with the key', (key, id, template) => {
     const { D, calc } = evaluator(50);
     for (const q of questions(id, template)) {
       expect(q.hints[0]).toBeTruthy();
@@ -262,15 +325,17 @@ describe('Integrals templates', () => {
         expect(tex).not.toMatch(/undefined|NaN|'|--|\+-|\\frac\{\\mathrm\{d\}/);
       }
       const last = q.steps.at(-1)!.math;
-      if (isDefinite(id)) expect(last.endsWith(`=${latex(q.answers[0])}`)).toBe(true);
-      else expect(last).toBe(`${q.prompt}=${latex(q.answers[0])}+C`);
+      if (isDefinite(key)) expect(last.endsWith(`=${latex(q.answers[0])}`)).toBe(true);
+      // The end of an improper integral has its own test.
+      else if (!isImproper(key)) expect(last).toBe(`${q.prompt}=${latex(q.answers[0])}+C`);
       // Only an extra x gives the inside a name; every other solution uses d( ).
       const named = id === 'int.sub-back';
       expect(q.steps.some((step) => step.math.includes('\\mathrm{d}\\left(')), 'd( ) form').toBe(!named);
-      // The last line of a definite integral, F(b) − F(a), has its own test.
-      const lines = (isDefinite(id) ? q.steps.slice(0, -1) : q.steps)
+      // F(b) − F(a), the letters A and B of partial fractions, the integral I
+      // that comes back and a limit have their own tests.
+      const lines = q.steps
         .map((step) => step.math)
-        .filter((math) => !math.includes('\\int'));
+        .filter((math) => !/\\int|\\lim|[ABFI]/.test(math));
       // A rewrite step says that two expressions are equal.
       for (const math of lines.filter((line) => !line.includes('\\mathrm{d}'))) {
         const [from, to] = math.split('=').map((side) => parseAnswer(side, [named ? 'u' : 'x']));
@@ -281,8 +346,8 @@ describe('Integrals templates', () => {
       }
       // g(x) dx = k d(u) says that g is k times the derivative of u.
       for (const math of named ? [] : lines.filter((line) => line.includes('\\mathrm{d}'))) {
-        const [, factor, front, inside] =
-          /^(.+)\\,\\mathrm\{d\}x=(.*?)(?:\\,)?\\mathrm\{d\}\\left\((.+)\\right\)$/.exec(math)!;
+        const [, factor = '1', front, inside] =
+          /^(?:(.+)\\,)?\\mathrm\{d\}x=(.*?)(?:\\,)?\\mathrm\{d\}\\left\((.+)\\right\)$/.exec(math)!;
         const number = front === '' ? 1 : front === '-' ? -1 : parseAnswer(front, []);
         const [lo, hi] = q.domain.intervals[0];
         const x = new D((lo + hi) / 2 + 0.0123);
@@ -299,7 +364,7 @@ describe('Integrals templates', () => {
     for (const [, id, template] of KEYS.filter(([, name]) => /^int\.(sub|def-sub)/.test(name)))
       for (const q of questions(id, template, 20)) {
         expect(q.hintMath).toMatch(/^u=.+\\mathrm\{d\}u=/);
-        if (!isDefinite(id)) continue;
+        if (!isDefinite(template.key)) continue;
         const [a, b] = limitsOf(q).map(latex);
         for (const { math } of q.steps)
           expect(math.split('\\int').length, math).toBe(math.split(`\\int_{${a}}^{${b}}`).length);
@@ -314,6 +379,24 @@ describe('Integrals templates', () => {
     };
     for (const q of questions(id, template)) {
       const [rule] = q.hints;
+      if (skillById(id).level > 4) {
+        const start =
+          id.startsWith('int.parts')
+            ? /^Use ∫u dv = uv − ∫v du\. /
+            : id === 'int.divide'
+              ? /divide first\.$/
+              : id === 'int.square'
+                ? /arctan|arcsin/
+                : id === 'int.partial'
+                  ? /one simple fraction for each factor/
+                  : id === 'int.imp-inf'
+                    ? /^Put b in the place of −?∞|^Both limits are infinite/
+                    : /^Find the point where the integrand has no bound\./;
+        expect(rule).toMatch(start);
+        if (id === 'int.square') expect(rule.includes('arcsin')).toBe(q.prompt.includes('\\sqrt') || rule === skillById(id).rule);
+        if (isDefinite(key)) expect(rule).toMatch(/ Then work out F\(b\) − F\(a\)\.$/);
+        continue;
+      }
       if (id === 'int.sum') {
         const move = key.includes('.expand_') ? 'expand' : key.includes('.divide_') ? 'divide' : 'split';
         expect(rule).toBe(moves[move]);
@@ -404,7 +487,7 @@ describe('Integrals templates', () => {
       for (const q of questions(id, template)) {
         if (!q.prompt.includes('\\sqrt')) continue;
         expect(latex(q.answers[0]), `${key}: ${q.prompt}`).not.toContain(half);
-        for (const { math } of q.steps.slice(isDefinite(id) ? -2 : -1))
+        for (const { math } of q.steps.slice(isDefinite(key) ? -2 : -1))
           expect(math, key).not.toContain(half);
       }
     // 1/√u gives √u in each of these templates.
@@ -551,6 +634,51 @@ describe('Integrals templates', () => {
       expect(prompts.size, key).toBeGreaterThanOrEqual(15);
     }
   }, 120_000);
+
+  it('names u, dv, du and v in hint step 2 by parts', () => {
+    for (const [, id, template] of KEYS.filter(([key]) => key.startsWith('int.parts')))
+      for (const q of questions(id, template, 20)) {
+        expect(q.hintMath).toMatch(
+          /^u=.+,\\quad \\mathrm\{d\}v=.*\\mathrm\{d\}x,\\quad \\mathrm\{d\}u=.*\\mathrm\{d\}x,\\quad v=/,
+        );
+        expect(q.steps.some((step) => step.text === 'Use ∫u dv = uv − ∫v du.')).toBe(true);
+      }
+  });
+
+  it('solves for the integral that comes back', () => {
+    const { calc, D } = evaluator(50);
+    const x = new D('0.7');
+    for (const q of ofKey('int.parts.mix.comes_back', 50)) {
+      // 2I and the key say the same, up to the number in front.
+      const twice = q.steps.map(({ math }) => math).find((math) => math.startsWith('2I='))!;
+      const [, front = '1'] = /^\\int (\d)e/.exec(q.prompt) ?? [];
+      const expected = calc(parseAnswer(twice.slice(3), ['x']), { x }).times(Number(front)).div(2);
+      expect(calc(q.answers[0], { x }).minus(expected).abs().lt('1e-30'), q.prompt).toBe(true);
+    }
+  });
+
+  it('gives partial fractions one logarithm with bars for each factor', () => {
+    const { calc, D } = evaluator(50);
+    const x = new D('0.37');
+    for (const [key, id, template] of KEYS.filter(([, name]) => name === 'int.partial'))
+      for (const q of questions(id, template)) {
+        const maths = q.steps.map(({ math }) => math);
+        const value = (letter: string) => {
+          const line = maths.find((math) => /^x=[^:A-Z]+:/.test(math) && math.includes(letter))!;
+          // "5=5A, A=1", or only "5=A".
+          const parts = line.split('=');
+          const known = line.includes(`,\\quad ${letter}=`) ? parts.at(-1)! : parts[1].split('\\quad ')[1];
+          return calc(parseAnswer(known, []), {});
+        };
+        const split = maths.find((math) => /\\frac\{A\}.*\\frac\{B\}/.test(math))!;
+        const [, first, second] = /\\frac\{A\}\{(.+)\}\+\\frac\{B\}\{(.+)\}$/.exec(split)!;
+        const at = (tex: string) => calc(parseAnswer(tex, ['x']), { x });
+        const sum = value('A').div(at(first)).plus(value('B').div(at(second)));
+        expect(sum.minus(calc(q.source[0], { x })).abs().lt('1e-30'), `${q.prompt}: ${split}`).toBe(true);
+        if (!isDefinite(key))
+          expect(JSON.stringify(q.answers[0]).match(/\["Ln",\["Abs"/g), q.prompt).toHaveLength(2);
+      }
+  });
 
   it('uses bars only where the inside can be negative', () => {
     for (const q of [...ofKey('int.sub-log.basic.exact'), ...ofKey('int.sub-log.mix.missing_constant')]) {
