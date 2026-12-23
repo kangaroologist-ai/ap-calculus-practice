@@ -329,6 +329,11 @@ test('the Progress panel follows the session, and its switch changes only the pa
   await openTopics(page);
   await integralsStart(page).click();
   await questionOf(page, 'integrals');
+  // Before the first Integrals answer the way back to the open session stays.
+  await topics.getByRole('button', { name: 'Derivatives' }).click();
+  await expect(topics.getByRole('button', { name: 'Derivatives' })).toBeFocused();
+  await topics.getByRole('button', { name: 'Integrals' }).click();
+  await expect(levels).toHaveCount(7);
   await check(page, 'x^5+C');
   await expect(page.locator('.answer-verdict')).toHaveText('! Not quite');
   await openTopics(page);

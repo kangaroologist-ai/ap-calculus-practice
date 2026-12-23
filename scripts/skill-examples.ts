@@ -342,13 +342,13 @@ function integralsMarkdown(items: SkillItem[], firstNumber: number): string[] {
         "",
         `**Hint 1.** ${q.hints[0]}`,
         "",
-        `**Hint 2.** ${q.hints[1]}`,
+        "**Hint 2.**",
         "",
         mdMath(q.hintMath),
         "",
         "**Hint 3 (worked solution).**",
         "",
-        ...q.steps.flatMap((step) => [step.text, "", mdMath(step.math), ""]),
+        ...shownSteps(q).flatMap((step) => [step.text, "", mdMath(step.math), ""]),
       );
       number++;
     }
@@ -356,13 +356,17 @@ function integralsMarkdown(items: SkillItem[], firstNumber: number): string[] {
   return lines;
 }
 
+// The page shows hint 2 as its formula alone, and leaves a step out that repeats it (F5.2).
+const shownSteps = (q: Question) =>
+  q.steps.filter((step) => step.math !== q.hintMath);
+
 function integralsHtml(items: SkillItem[], firstNumber: number): string {
   const formula = (tex: string, extra = "") =>
     `<div class="formula${extra}" role="img" aria-label="${escapeHtml(tex)}">${mathMarkup(tex)}</div>`;
   let number = firstNumber;
   const sections = items.map(({ skill, questions }) => {
     const cards = questions.map((q) => {
-      const steps = q.steps
+      const steps = shownSteps(q)
         .map((step) => `<p>${escapeHtml(step.text)}</p>${formula(step.math)}`)
         .join("\n    ");
       const card = `<article class="question" id="q-${number}">
@@ -374,7 +378,7 @@ function integralsHtml(items: SkillItem[], firstNumber: number): string {
     <p class="answer-label">Key</p>
     ${formula(integralKeyLatex(q), " answer-formula")}
     <p><strong>Hint 1.</strong> ${escapeHtml(q.hints[0])}</p>
-    <p><strong>Hint 2.</strong> ${escapeHtml(q.hints[1])}</p>
+    <p><strong>Hint 2.</strong></p>
     ${formula(q.hintMath)}
     <p><strong>Hint 3 (worked solution).</strong></p>
     ${steps}

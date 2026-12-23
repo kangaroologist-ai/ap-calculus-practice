@@ -22,14 +22,21 @@ function nameBars(latex: string): string {
   return named === latex ? latex : nameBars(named);
 }
 
+// [F(x)] with limits; MathLive would read them as a power and an index.
+const nameLimits = (latex: string): string =>
+  latex.replace(
+    /\\right\]_\{([^{}]*)\}\^\{([^{}]*)\}/g,
+    "\\right]\\text{ from }$1\\text{ to }$2",
+  );
+
 const CASES = /\\begin\{cases\}([\s\S]*?)\\end\{cases\}/;
 
 /**
- * Spoken text of a formula. Bars are named. MathLive drops a `cases` block from its spoken text, so each piece of
+ * Spoken text of a formula. Bars and the limits of a bracket are named. MathLive drops a `cases` block from its spoken text, so each piece of
  * a piecewise function is spoken on its own: "piecewise: x squared when x < 2; ...; end piecewise".
  */
 export function speakable(latex: string, speak: (tex: string) => string = convertLatexToSpeakableText): string {
-  latex = nameBars(latex);
+  latex = nameLimits(nameBars(latex));
   const match = CASES.exec(latex);
   if (!match) return speak(latex);
   const pieces = match[1]

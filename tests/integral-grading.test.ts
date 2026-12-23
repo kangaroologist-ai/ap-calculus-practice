@@ -165,6 +165,10 @@ describe('antiderivative questions', () => {
     ],
     ['\\frac{x}{x^2+1}', '\\frac12\\ln(x^2+1)', '\\ln\\sqrt{x^2+1}+C'],
     ['\\frac1x', '\\ln|x|', '\\ln(\\sqrt{x^2})+C'],
+    ['\\frac3x', '3\\ln|x|', '\\ln(|x|^3)+C'],
+    ['\\sqrt{x}', '\\frac{2x^{3/2}}{3}', '\\frac23\\sqrt{x^3}+C', [[0.2, 3]]],
+    ['\\sqrt{2x+1}', '\\frac{(2x+1)^{3/2}}{3}', '\\frac13\\sqrt{(2x+1)^3}+C', [[0.2, 3]]],
+    ['\\ln(2x)', 'x\\ln(2x)-x', 'x\\ln x+x\\ln2-x+C', [[0.2, 3]]],
     [
       '\\frac{2x}{x^2+1}-\\frac{2x}{x^2+4}',
       '\\ln(x^2+1)-\\ln(x^2+4)',
@@ -201,6 +205,22 @@ describe('antiderivative questions', () => {
   ])('checks the constant in x²/2 + %s', (constant, verdict) => {
     const q = question('antiderivative', 'x', '\\frac{x^2}{2}');
     expect(grade(q, [`\\frac{x^2}{2}+${constant}`])).toEqual(verdict);
+  });
+
+  it.each([
+    ['\\frac{1}{2x}', '\\frac12\\ln|x|', '\\ln\\sqrt{x}+C', 'x'],
+    ['\\frac{1}{2x}', '\\frac12\\ln|x|', '\\ln(3x^{1/2})+C', 'x'],
+    ['\\frac{x}{x^2-4}', '\\frac12\\ln|x^2-4|', '\\ln\\sqrt{x^2-4}+C', 'x^{2}-4'],
+  ])('∫ %s dx: %s in the form %s lacks bars under the root', (f, key, answer, argument) => {
+    expect(grade(question('antiderivative', f, key, AROUND_TWO), [answer])).toEqual(bars(argument));
+  });
+
+  it.each([
+    // 2x − 1/2 is no positive multiple of 2x, and the points never come below 1/4.
+    ['\\ln(2x)', 'x\\ln(2x)-x', 'x\\ln(2x)-x+\\sqrt{2x-\\frac12}-\\sqrt{2x-\\frac12}+C'],
+    ['\\ln(2x)', 'x\\ln(2x)-x', 'x\\ln(2x)-x+\\sqrt{(2x-\\frac12)^3}-\\sqrt{(2x-\\frac12)^3}+C'],
+  ])('∫ %s dx: %s in the form %s adds a restriction', (f, key, answer) => {
+    expect(grade(question('antiderivative', f, key, [[0.5, 3]]), [answer]).status).not.toBe('correct');
   });
 
   it('accepts the logarithm of an even power of sec x', () => {

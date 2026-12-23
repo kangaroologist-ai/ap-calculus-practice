@@ -5,6 +5,7 @@ import {
   evaluator,
   random,
   latex,
+  rationalExponent,
   MathDomainError,
   NumericalUncertainty,
   type Values,
@@ -468,14 +469,33 @@ function withBars(
 ): Expr {
   if (!Array.isArray(e)) return e;
   const args = e.slice(1).map((x) => withBars(x, needs));
-  const argument = args[0];
-  if (
-    (e[0] === "Ln" || e[0] === "Log") &&
-    !(Array.isArray(argument) && argument[0] === "Abs") &&
-    needs(e[1], argument)
-  )
-    args[0] = ["Abs", argument];
+  if (e[0] === "Ln" || e[0] === "Log") {
+    const argument = barsInRoots(e[1], args[0], needs);
+    args[0] =
+      !(Array.isArray(argument) && argument[0] === "Abs") &&
+      needs(e[1], argument)
+        ? ["Abs", argument]
+        : argument;
+  }
   return [e[0], ...args];
+}
+// √u exists only where u is not negative, so the bars of ln √u go under the root.
+function barsInRoots(
+  own: Expr,
+  argument: Expr,
+  needs: (own: Expr, argument: Expr) => boolean,
+): Expr {
+  if (!Array.isArray(own) || !Array.isArray(argument)) return argument;
+  const [op, u, ...rest] = argument;
+  if (op === "Multiply" || op === "Divide")
+    return [
+      op,
+      ...argument.slice(1).map((x, i) => barsInRoots(own[i + 1], x, needs)),
+    ];
+  const evenRoot =
+    op === "Sqrt" ||
+    (op === "Power" && (rationalExponent(rest[0])?.[1] ?? 1) % 2 === 0);
+  return evenRoot && needs(own[1], u) ? [op, ["Abs", u], ...rest] : argument;
 }
 // Whether the answer exists at the points for this C. Points that cannot be
 // evaluated reliably do not count.

@@ -60,11 +60,13 @@ function polynomial(e: Expr): Polynomial | undefined {
     return p && new Map([...p].map(([k, v]) => [k, v.div(args[1] as number)]));
   }
 }
-function key(e: Expr, nonzero: boolean): string {
+// Two expressions with one key are equal, or, with `upTo`, a non-zero ("nonzero")
+// or a positive ("positive") number times each other.
+function key(e: Expr, upTo?: "nonzero" | "positive"): string {
   // Pythagorean complements have exactly the same zeros as the other trig factor.
-  if (nonzero && Array.isArray(e)) {
+  if (upTo === "nonzero" && Array.isArray(e)) {
     if (e[0] === "Power" && typeof e[2] === "number" && e[2] !== 0)
-      return key(e[1], true);
+      return key(e[1], "nonzero");
     let square: Expr | undefined;
     if (e[0] === "Subtract" && e[1] === 1) square = e[2];
     if (
@@ -82,19 +84,21 @@ function key(e: Expr, nonzero: boolean): string {
     ) {
       const f = square[1];
       if (f[0] === "Sin" || f[0] === "Cos")
-        return key([f[0] === "Sin" ? "Cos" : "Sin", f[1]], true);
+        return key([f[0] === "Sin" ? "Cos" : "Sin", f[1]], "nonzero");
     }
   }
   const p = polynomial(e);
   if (p) {
     const terms = [...p].sort(([a], [b]) => a.localeCompare(b));
-    const scale = nonzero && terms.length ? terms[0][1] : new D(1);
+    const first = upTo && terms.length ? terms[0][1] : new D(1);
+    const scale = upTo === "positive" ? first.abs() : first;
     return JSON.stringify(terms.map(([k, v]) => [k, v.div(scale).toString()]));
   }
   return JSON.stringify(e);
 }
 // The factors whose being non-zero is all that a positive `e` asks for, when `e`
-// is built from |u|, even powers of u and positive numbers; undefined otherwise.
+// is built from |u|, even powers of u, any power of these, and positive numbers;
+// undefined otherwise.
 function nonzeroFactors(e: Expr): Expr[] | undefined {
   if (typeof e === "number") return e > 0 ? [] : undefined;
   if (!Array.isArray(e)) return;
@@ -102,7 +106,8 @@ function nonzeroFactors(e: Expr): Expr[] | undefined {
   if (op === "Abs") return [u];
   if (op === "Power") {
     const r = rationalExponent(v);
-    return r && r[0] !== 0 && r[0] % 2 === 0 ? [u] : undefined;
+    if (!r || r[0] === 0) return;
+    return r[0] % 2 === 0 ? [u] : nonzeroFactors(u);
   }
   if (op === "Multiply" || op === "Divide") {
     const result: Expr[] = [];
@@ -128,6 +133,24 @@ function conditions(expressions: Expr[]): Condition[] {
       if (factors && typeof expr !== "number") {
         factors.forEach((x) => add("nonzero", x));
         return;
+      }
+    }
+    if (kind !== "nonzero" && Array.isArray(expr)) {
+      const [op, u, v] = expr;
+      // An odd power has the sign of its base; a negative one also needs u ≠ 0.
+      const r = op === "Power" ? rationalExponent(v) : undefined;
+      if (r && r[0] % 2 !== 0) {
+        add(r[0] < 0 ? "positive" : kind, u);
+        return;
+      }
+      // A positive factor changes no sign.
+      if (op === "Multiply" || (op === "Divide" && sign(v) === 2)) {
+        const factors = op === "Divide" ? [u] : expr.slice(1);
+        const others = factors.filter((x) => sign(x) !== 2);
+        if (others.length === 1 && (op === "Divide" || factors.length > 1)) {
+          add(kind, others[0]);
+          return;
+        }
       }
     }
     if (kind === "nonzero" && Array.isArray(expr)) {
@@ -224,7 +247,7 @@ function sign(e: Expr): number {
       Array.isArray(v[1]) &&
       new Set([u[1][0], v[1][0]]).size === 2 &&
       [u[1][0], v[1][0]].every((op) => op === "Sin" || op === "Cos") &&
-      key(u[1][1], false) === key(v[1][1], false)
+      key(u[1][1]) === key(v[1][1])
     )
       return 2;
     const signs = e.slice(1).map(sign);
@@ -275,7 +298,8 @@ export function checkExtraDomains(
           (kind === "nonnegative" || kind === "nonzero"))
       ))
         return false;
-      return key(k.expr, kind === "nonzero") === key(expr, kind === "nonzero");
+      const upTo = kind === "nonzero" ? "nonzero" : "positive";
+      return key(k.expr, upTo) === key(expr, upTo);
     });
     if (matches) continue;
     // A new linear denominator has an exact root: check the original derivative there.

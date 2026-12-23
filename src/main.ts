@@ -588,6 +588,8 @@ function mountInputs() {
       if ((e as InputEvent).inputType === "deleteContentBackward" && mf.value === "\\text{diverges}") {
         e.preventDefault();
         mf.value = "";
+        // The caret stood in the word, so the field still writes text.
+        mf.mode = "math";
         mf.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
         return;
       }

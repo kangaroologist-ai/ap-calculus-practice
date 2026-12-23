@@ -596,11 +596,15 @@ function valuesBetween(
     };
     const top = at(b),
       bottom = at(a);
+    // ln 1 = 0 leaves no logarithm, so the number in front of it does not count.
+    const factors = [top, bottom]
+      .filter(({ value }) => [...value.keys()].some((unit) => kindOf(unit)[0] === "ln"))
+      .map(({ factor }) => factor);
     const sameFactor =
-      JSON.stringify(top.factor) === JSON.stringify(bottom.factor);
+      new Set(factors.map((factor) => JSON.stringify(factor))).size === 1;
     const key = written(
       plus(top.value, times(multiple("1", -1), bottom.value)),
-      sameFactor ? top.factor : undefined,
+      sameFactor ? factors[0] : undefined,
     );
     if (
       key === undefined ||
@@ -1683,7 +1687,7 @@ function comesBackBuilt(c: Ctx): Built {
   return {
     source: [source],
     intervals: intervalsFor(["any"]),
-    rule: `${PARTS} Use it twice. Then the same integral comes back, and you can solve for it.`,
+    rule: `${PARTS} Use it twice. Then the same integral comes back, and you can solve for it.${k === 1 ? "" : ` Leave the number ${k} in front.`}`,
     hint: partsHint(u, e, du, v, k),
     steps: [
       { text: "Write dv as d(v).", math: `${perDx(e)}=${dOf(v)}` },
@@ -1981,7 +1985,12 @@ function arcDraft(
         : intervalsFor(["any"]),
       rule,
       hint: h
-        ? { text: completing, math: `${latex(inner)}=${latex(completed)}` }
+        ? {
+            text: root
+              ? `Take the minus sign out of the terms with x. ${completing}`
+              : completing,
+            math: `${latex(inner)}=${latex(completed)}`,
+          }
         : {
             text: "Write the bottom with x/a.",
             math: `a=${a},\\quad ${takenOut}`,

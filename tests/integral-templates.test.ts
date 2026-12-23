@@ -781,6 +781,8 @@ describe('Integrals templates', () => {
           ? `Leave the number ${front} in front. Name u and dv for the rest. Then find du and v.`
           : 'Name u and dv. Then find du and v.',
       );
+      // The page shows hint 1 and the formula of hint 2, not this text.
+      expect(q.hints[0].endsWith(` Leave the number ${front} in front.`), q.prompt).toBe(!!front);
       const again = q.steps.find(({ text }) => text.startsWith('Use the formula again.'))!;
       expect(again.math).toMatch(/-\\int e\^\{-?x\}\\cdot \\left\(-\\(sin|cos)\\left\(x\\right\)\\right\)\\,\\mathrm\{d\}x=.*\+I$/);
     }

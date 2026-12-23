@@ -18,6 +18,16 @@ describe("speakable", () => {
     );
   });
 
+  it("reads the limits of a bracket as from and to, not as a power", () => {
+    expect(speakable("\\left[\\frac{x^{3}}{3}\\right]_{0}^{3}", say)).toBe(
+      "[\\left[\\frac{x^{3}}{3}\\right]\\text{ from }0\\text{ to }3]",
+    );
+    expect(speakable("=\\left[-\\cos\\left(x\\right)\\right]_{-\\pi/4}^{\\pi/4}", say)).toContain(
+      "\\text{ from }-\\pi/4\\text{ to }\\pi/4",
+    );
+    expect(speakable("\\int_{0}^{3} x\\,\\mathrm{d}x", say)).toBe("[\\int_{0}^{3} x\\,\\mathrm{d}x]");
+  });
+
   it("speaks each piece of a piecewise function with its condition", () => {
     const tex = "f(x)=\\begin{cases}x^2+b^2 & x<2\\\\ bx+2b & x\\ge2\\end{cases}\\ \\text{continuous}";
     expect(speakable(tex, say)).toBe(

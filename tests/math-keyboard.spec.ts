@@ -284,6 +284,10 @@ test('the diverges key replaces the whole answer and is graded as the word', asy
   // One press of the delete key takes the whole word away.
   await pointerPressKey(page, 'backspace');
   expect(await valueOf(page)).toBe('');
+  // The field writes mathematics again, not text.
+  for (const id of ['5', 'plus']) await pointerPressKey(page, id);
+  await page.keyboard.type('3');
+  expect(await valueOf(page)).toBe('5+3');
   await pointerPressKey(page, 'diverges');
   await pointerPressKey(page, 'check');
   await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');

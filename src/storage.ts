@@ -2,6 +2,7 @@ import { openDB } from "idb";
 import type { AccountRecord } from "./account";
 import type { AppState, Session } from "./progress";
 import { migrateProgress, LATEST_FORMAT } from "./migrate";
+import { hasLearningProgress } from "./sync";
 import type { PortableProgress } from "./transfer";
 let dbPromise: ReturnType<typeof openDB> | undefined;
 const db = () =>
@@ -11,34 +12,87 @@ const db = () =>
     },
   }));
 // Every save writes the state twice, under "current" and "latest". A page of an
-// older version that is still open in another tab knows only "current", and
-// saves its old state there when it is hidden. Then "latest" still holds the
-// newer format, and the next start takes it back.
+// older version that is still open in another tab knows only "current" and saves
+// its own state there. Then "latest" still holds the newer progress, and the next
+// start decides which of the two goes on (newestState).
 const LATEST = "latest";
-const formatOf = (s: AppState) => s.progress?.formatVersion ?? 0;
-type StateStore = {
-  put(value: AppState, key: string): Promise<unknown>;
+// The state from before the last update, or the first saved state of a new
+// device. Every page clears it at sign-out, so without it "latest" is a leftover.
+const BEFORE = "pre-migration";
+type Store = {
+  get(key: string): Promise<unknown>;
+  put(value: AppState | AccountRecord, key: string): Promise<unknown>;
+  delete(key: string): Promise<unknown>;
 };
-async function putState(store: StateStore, s: AppState) {
-  await store.put(s, "current");
-  await store.put(s, LATEST);
+const stateIn = async (store: Store, key: string) =>
+  (await store.get(key)) as AppState | undefined;
+const practisedAt = (s: AppState | undefined) => s?.progress?.updatedAt;
+// Written by an older version: a lower format, or the same format with fewer skills.
+function isOlder(a: AppState, b: AppState): boolean {
+  const format = (s: AppState) => s.progress?.formatVersion ?? 0,
+    skills = (s: AppState) => s.progress?.skillCount ?? 0;
+  return (
+    format(a) < format(b) || (format(a) === format(b) && skills(a) < skills(b))
+  );
 }
-export async function loadState(): Promise<AppState | undefined> {
-  const d = await db();
-  const current: AppState | undefined = await d.get("state", "current");
-  const latest: AppState | undefined = await d.get("state", LATEST);
-  // Without "current" an older page signed out and cleared the device.
-  if (!current || !latest || formatOf(current) >= formatOf(latest))
+// Practice on an older page after the update stays as the backup. An empty state
+// does not: that page has put what it replaced there itself.
+async function backUpOlderPage(store: Store, current: AppState) {
+  if (
+    practisedAt(current) !== practisedAt(await stateIn(store, BEFORE)) &&
+    current.progress &&
+    hasLearningProgress(current.progress)
+  )
+    await store.put(current, "backup");
+}
+async function putState(store: Store, s: AppState) {
+  const current = await stateIn(store, "current"),
+    latest = await stateIn(store, LATEST);
+  if (current && isOlder(current, s)) await backUpOlderPage(store, current);
+  if (!(await store.get(BEFORE))) await store.put(s, BEFORE);
+  await store.put(s, "current");
+  // This page can be the older one, after a later update.
+  if (!latest || !isOlder(s, latest)) await store.put(s, LATEST);
+}
+async function newestState(store: Store): Promise<AppState | undefined> {
+  const current = await stateIn(store, "current"),
+    latest = await stateIn(store, LATEST),
+    before = await stateIn(store, BEFORE);
+  if (!latest) return current;
+  // An older page signed out here; it does not know "latest".
+  if (!current || !before) {
+    await store.delete(LATEST);
     return current;
-  await enqueue(async () => {
-    const tx = d.transaction("state", "readwrite");
-    // Practice done on the old page after the update stays as the backup.
-    if (current.progress.updatedAt > latest.progress.updatedAt)
-      await tx.store.put(current, "backup");
-    await tx.store.put(latest, "current");
-    await tx.done;
-  });
+  }
+  if (!isOlder(current, latest)) return current;
+  const updated = practisedAt(before) ?? 0;
+  // Only the older page was used after the update, so its state goes on.
+  if (
+    isOlder(before, latest) &&
+    practisedAt(latest) === updated &&
+    (practisedAt(current) ?? 0) > updated
+  )
+    return current;
+  await backUpOlderPage(store, current);
+  if (practisedAt(current) !== updated) {
+    // The older page can have saved its practice online. The mark then speaks of
+    // that copy, and `latest` would replace it without a question.
+    const account = (await store.get("account")) as AccountRecord | undefined;
+    if (account?.mark && account.mark.updatedAt !== practisedAt(latest)) {
+      const { mark: _, ...unmarked } = account;
+      await store.put(unmarked, "account");
+    }
+  }
+  await store.put(latest, "current");
   return latest;
+}
+export function loadState(): Promise<AppState | undefined> {
+  return enqueue(async () => {
+    const tx = (await db()).transaction("state", "readwrite");
+    const state = await newestState(tx.store);
+    await tx.done;
+    return state;
+  });
 }
 export function loadAccount(): Promise<AccountRecord | undefined> {
   return enqueue(async () => (await db()).get("state", "account"));
@@ -54,7 +108,7 @@ export function clearDevice() {
   return enqueue(async () => {
     const d = await db(),
       tx = d.transaction("state", "readwrite");
-    for (const key of ["current", LATEST, "backup", "pre-migration", "account"])
+    for (const key of ["current", LATEST, "backup", BEFORE, "account"])
       await tx.store.delete(key);
     await tx.done;
   });
@@ -113,9 +167,9 @@ export function commitMigration(
 ) {
   return enqueue(async () => {
     const tx = (await db()).transaction("state", "readwrite");
-    const original = await tx.store.get("pre-migration");
-    if (formatUpgrade || original === undefined)
-      await tx.store.put(before, "pre-migration");
+    const original = await tx.store.get(BEFORE);
+    if (formatUpgrade || original === undefined || isOlder(before, after))
+      await tx.store.put(before, BEFORE);
     await putState(tx.store, after);
     await tx.done;
   });
