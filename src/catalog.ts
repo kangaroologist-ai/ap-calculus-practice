@@ -258,7 +258,7 @@ export const SKILLS: Skill[] = [
     "int.sub",
     "Polynomial inside",
     3,
-    "Let u be the inside function. Its derivative, up to a constant, is the other factor.",
+    "Let u be the inside function. The other factor is its derivative, or a constant times it.",
     ["int.linear"],
   ),
   s(
@@ -272,7 +272,7 @@ export const SKILLS: Skill[] = [
     "int.sub-log",
     "Results with ln",
     3,
-    "When the top is the derivative of the bottom, up to a constant, the integral is a multiple of ln|bottom|.",
+    "When the top is the derivative of the bottom, or a constant times it, the integral is a multiple of ln|bottom|.",
     ["int.sub", "int.log"],
   ),
   s(
