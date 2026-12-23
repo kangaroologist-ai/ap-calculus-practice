@@ -8,7 +8,7 @@ version: 1.4.0 → 1.5.0 (site phase 1)
 commits:
   - 38c77f0: documents only on branch `docs/practice-strands` - roadmap v1.2 (check.py passes on three charts), standing Spec bootstrap (43 features, 243 requirements, 22 charts parse)
   - 46b9eaf: interactive roadmap (G28, G29), 698 unit tests; 5801cf2: review fixes (23 findings, no P0)
-  - be05d4a: merged into `feat/strands-roadmaps` with 31a26fd and 96d7e63; a888a5f: the dialog opens in its final layout
+  - be05d4a: merged into `feat/strands-roadmaps` with 31a26fd and 96d7e63; a888a5f: the dialog opens in its final layout; e9b0cfc: a mark stays on the line of its formula; 95addcb: a chart opened by its link stays in place on slow connections
 ---
 
 # Practice strands: limits, derivatives, integrals, abstract functions, and the first-move roadmap
@@ -400,9 +400,10 @@ Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktre
   Result: commit 46b9eaf. README (two paragraphs of the roadmap page rewritten), `help.html` (three ways to use a roadmap), What's new 1.5.0 (two items), the page intro, DESIGN.md 3.1, 5.5b and 7. "Until you reach the formula" is gone from all of them. The date of the What's new entry is set in T8.
 - [x] **T17** (S2 to S6) code review and full design review (a new component and two new tokens). *Verify:* the lead checks each finding before acting; no P0 or P1 left. *Owner:* `reviewer` agent (Sonnet, high) for the code, `design-reviewer` agent for the design; grading by the lead. *Prompt:* prompts/T17-code.md, reviews/context-2.md. *Par:* lane review; after T15, T16
   Result: 8 code findings and 15 design findings, no P0, 6 given as P1; all fixed (`reviews/release-review-2.md`), 7 tests added or widened. No P0 or P1 open.
-- [ ] **T18** (S1 to S6) merge `exp/roadmap-interactive`, `docs/practice-strands` (31a26fd) and `fix/keyboard-first-key` (96d7e63) into `feat/strands-roadmaps`; push; the CI run must pass; new preview deployment. `main` and production stay as they are. *Verify:* `gh run view`; the preview checked in WebKit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane code; after T17
+- [x] **T18** (S1 to S6) merge `exp/roadmap-interactive`, `docs/practice-strands` (31a26fd) and `fix/keyboard-first-key` (96d7e63) into `feat/strands-roadmaps`; push; the CI run must pass; new preview deployment. `main` and production stay as they are. *Verify:* `gh run view`; the preview checked in WebKit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane code; after T17
+  State 2026-12-23: merged and pushed (be05d4a, then a888a5f, e9b0cfc, 95addcb). The CI run of be05d4a passed the 320 px test that had failed in every earlier run, and failed three new tests: the dialog on a small phone (fixed in a888a5f: a real defect, 12 of 12 times in the production build) and a chart opened by its link in WebKit at two sizes (fixed in 95addcb: a real defect on slow connections, 6 of 30 cases with delayed files, 0 of 90 after the fix). Preview: deployment 4b2446cd. CI run 51233481464 on 95addcb: success, 295 browser tests passed, 65 skipped (Chromium-only), 698 unit tests and the math check passed: the first green run of this branch.
 - [ ] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
-- [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; BEFORE T8, on a preview build (corrected 2026-12-18: AGENTS.md puts the iPhone check before the release). Preview: https://preview-1-5-0.ap-calculus-practice.pages.dev (commit a3ecf1b; redeployed from 1c767fc on 2026-12-20 for G27); the check list is in the Opus lead's report of 2026-12-18
+- [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; BEFORE T8, on a preview build (corrected 2026-12-18: AGENTS.md puts the iPhone check before the release). Preview: https://preview-1-5-0.ap-calculus-practice.pages.dev (commit a3ecf1b; redeployed from 1c767fc on 2026-12-20 for G27); the check list is in the Opus lead's report of 2026-12-18 Updated 2026-12-23: the preview has commit 95addcb (deployment 4b2446cd, same address) with the interactive roadmap; the steps are: (1) the route icon beside Integrals on the first screen; answer three questions; choose a far box; Play, then Pause; (2) turn the phone on its side and back; (3) in practice, with the math keyboard open, the route icon at the right of the title: the dialog, one example to the end, close it, type an answer; (4) the site logo, then Continue practicing: the same question; (5) Skip on the keyboard bar, then a number key: the number must arrive (see the open point on Skip in the Acceptance part). Do not sign in on the preview: it uses the production database.
 
 Project obligations for phase 1:
 - [ ] **P1** Merge S1 to S7 into the standing Spec at acceptance: applies
@@ -433,5 +434,11 @@ Site phase 1, state on 2026-12-23 (not released; the walk is not closed):
 
 Standing Spec merged: bootstrap recorded: B1 to B4, J1 (2026-12-18; `docs/spec.md` F1 to F43, C1 to C8).
 GRSTA findings: none yet.
+Open point, found 2026-12-23 while checking the preview, not from this task (1.4.0 has it): in the Safari
+engine (Playwright WebKit, iPhone 13 profile), after Skip on the bar of the math keyboard every second question
+starts without focus in the answer field, and every key is lost until the student taps the field. Trace:
+`next()` in `src/main.ts` moves the focus to `#next` before it replaces the field, but `updateControls()` has
+already disabled that button (`busy`), so the focus does not move, and MathLive then refuses the focus of the
+next field. Chromium is not affected. A real iPhone is not checked (T9, step 5). Not fixed: the owner decides.
 Open / deferred / owner checks: every flow of the standing Spec is `draft`; the drift list in
 `docs/research/docs-and-code-drift.md` is not acted on; nothing is committed (the owner has not asked).
