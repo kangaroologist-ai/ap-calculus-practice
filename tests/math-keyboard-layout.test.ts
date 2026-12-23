@@ -368,6 +368,65 @@ describe('math keyboard for abstract-function questions', () => {
   });
 });
 
+describe('math keyboard for Integrals questions', () => {
+  const vars = ['x'];
+  const [plain] = layoutsFor([...vars]);
+
+  function expectOtherKeysUnchanged(layout: typeof plain, replaced: string[]) {
+    for (let row = 1; row <= 4; row += 1) {
+      expect(layout.rows[row - 1].reduce((sum, keycap) => sum + keycap.width, 0), `row ${row}`).toBe(KEYBOARD_COLUMNS);
+      for (let column = 1; column <= KEYBOARD_COLUMNS; column += 1) {
+        if (replaced.includes(`${row},${column}`)) continue;
+        expect(keyAt(layout, row, column), `row ${row}, column ${column}`)
+          .toEqual(keyAt(plain, row, column));
+      }
+    }
+  }
+
+  it('gives value questions the layout of derivative questions', () => {
+    expect(layoutsFor([...vars], [], 'value')).toEqual([plain]);
+  });
+
+  it('puts C in the decimal position of antiderivative questions and keeps π as its alternate', () => {
+    const [layout] = layoutsFor([...vars], [], 'antiderivative');
+    const keycap = keyAt(layout, 4, 6);
+    expect(keyId(keyAt(plain, 4, 6))).toBe('decimal');
+    expect(keyId(keycap)).toBe('constant');
+    expect(keycap.width).toBe(1);
+    expect(keycap.latex).toBe('C');
+    expect(keycap.command).toEqual(expectedTyped('C'));
+    expect(keycap.tooltip).toBe('constant C');
+    expect(keycap.class?.split(/\s+/)).toContain('practice-has-alt');
+    expect(shiftObject(keycap)).toMatchObject({
+      latex: '\\pi',
+      command: shiftObject(keyAt(plain, 4, 6))?.command,
+      tooltip: 'pi',
+    });
+    // The long press finds the alternate by the key's id.
+    expect(altFor('constant', [...vars])).toEqual(altFor('decimal', [...vars]));
+    expectOtherKeysUnchanged(layout, ['4,6']);
+  });
+
+  it('puts one wide diverges key in the sec and csc positions of improper questions', () => {
+    const [layout] = layoutsFor([...vars], [], 'improper');
+    const keycap = keyAt(layout, 2, 1);
+    expect(keyAt(layout, 2, 2)).toBe(keycap);
+    expect(keyId(keycap)).toBe('diverges');
+    expect(keycap.width).toBe(2);
+    expect(keycap.latex).toBe('\\text{diverges}');
+    expect(keycap.tooltip).toBe('diverges');
+    expect(keycap.command).toEqual([
+      'insert',
+      '\\text{diverges}',
+      { focus: true, mode: 'math', format: 'latex', insertionMode: 'replaceAll', selectionMode: 'after' },
+    ]);
+    expect(keycap.shift).toBeUndefined();
+    expect(altFor('diverges', [...vars])).toBeUndefined();
+    expect(keycap.class?.split(/\s+/)).not.toContain('practice-has-alt');
+    expectOtherKeysUnchanged(layout, ['2,1', '2,2']);
+  });
+});
+
 const ANSWER_HEAD_TO_KEY_ID: Record<string, string> = {
   Add: 'plus',
   Negate: 'minus',

@@ -2,6 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MATH_KEYS } from '../src/math-keyboard';
+import { freshProgress, type AppState } from '../src/progress';
+import type { AnswerKind, Config, Expr, Question } from '../src/types';
+import { WHATS_NEW } from '../src/whats-new';
 
 const repoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mathLiveScript = path.join(repoDir, 'node_modules/mathlive/mathlive.js');
@@ -147,6 +150,163 @@ async function shiftPressCount(page: Page): Promise<number> {
   );
 }
 
+// Opens the app on a saved Integrals question about 1/x.
+async function openIntegralQuestion(
+  page: Page,
+  answerKind: AnswerKind,
+  primarySkill: string,
+  answer: Expr,
+): Promise<void> {
+  const config: Config = {
+    schemaVersion: 1,
+    revision: 'keyboard-e2e',
+    initialUnlockedLevel: 1,
+    disabledFamilies: [],
+    sessionLength: 1,
+  };
+  const question: Question = {
+    answerKind,
+    id: `keyboard-e2e:${answerKind}`,
+    seed: 'keyboard-e2e',
+    generatorVersion: 'test',
+    template: 0,
+    templateKey: `${primarySkill}.basic.test`,
+    role: 'basic',
+    family: primarySkill,
+    level: 1,
+    primarySkill,
+    supportingSkills: [],
+    requiredSkills: [primarySkill],
+    title: 'Find the integral',
+    prompt: answerKind === 'improper' ? '\\int_1^{\\infty}\\frac{1}{x}\\,dx' : '\\int\\frac{1}{x}\\,dx',
+    source: [['Divide', 1, 'x']],
+    answers: [answer],
+    labels: ['I'],
+    domain: { variable: 'x', intervals: [[-2.5, -0.2], [0.2, 2.5]], guards: [] },
+    domainText: '',
+    hints: ['', '', ''],
+    hintMath: '',
+    steps: [],
+    signature: `keyboard-e2e:${answerKind}`,
+  };
+  const state: AppState = {
+    version: 1,
+    progress: freshProgress(config),
+    session: {
+      strand: 'integrals',
+      config,
+      completed: 0,
+      independent: 0,
+      assisted: 0,
+      skipped: 0,
+      finished: false,
+      current: { question, draft: [''], hintsUsed: 0, recorded: false, closed: false, reason: 'New skill' },
+    },
+  };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/practice-config.json', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(config),
+  }));
+  await page.goto('/practice-config.json');
+  await page.evaluate((version) => localStorage.setItem('apcalc.whatsNewSeen', version), WHATS_NEW[0].version);
+  await page.evaluate((saved) => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('derivative-studio', 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('state')) request.result.createObjectStore('state');
+    };
+    request.onerror = () => reject(request.error ?? new Error('Could not seed IndexedDB.'));
+    request.onsuccess = () => {
+      const database = request.result;
+      const transaction = database.transaction('state', 'readwrite');
+      transaction.objectStore('state').put(saved, 'current');
+      transaction.oncomplete = () => {
+        database.close();
+        resolve();
+      };
+      transaction.onerror = () => reject(transaction.error ?? new Error('Could not seed IndexedDB.'));
+    };
+    // Playwright's argument type cannot unfold the recursive Expr type.
+  }), state as unknown);
+  await page.goto('/');
+  const field = page.locator('math-field');
+  await expect(field).toBeVisible();
+  await field.focus();
+  await expect(field).toBeFocused();
+}
+
+async function showKeyboard(page: Page): Promise<void> {
+  await page.evaluate(() => window.mathVirtualKeyboard.show());
+  await expect(page.locator('.ML__keyboard .MLK__layer.is-visible')).toBeVisible();
+  // MathLive connects a focused field to its keyboard 60 ms later and drops earlier keys.
+  await page.waitForTimeout(300);
+}
+
+test('an antiderivative question is answered with the C key', async ({ page }) => {
+  await openIntegralQuestion(page, 'antiderivative', 'int.power', ['Ln', ['Abs', 'x']]);
+  await showKeyboard(page);
+  await expect(appKeyboardKey(page, 'decimal')).toHaveCount(0);
+  await expect(appKeyboardKey(page, 'constant')).toHaveAttribute('aria-label', 'constant C');
+
+  await pointerPressKey(page, 'constant', 600);
+  expect(await valueOf(page)).toBe('\\pi');
+  await setValue(page, '');
+
+  await pointerPressKey(page, 'ln');
+  await pointerPressKey(page, 'open', 600);
+  for (const id of ['x', 'right', 'plus', 'constant']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('\\ln\\left|x\\right|+C');
+  await pointerPressKey(page, 'check');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
+test('the diverges key replaces the whole answer and is graded as the word', async ({ page }) => {
+  await openIntegralQuestion(page, 'improper', 'int.imp-inf', 'Diverges');
+  await showKeyboard(page);
+  for (const id of ['sec', 'csc']) await expect(appKeyboardKey(page, id)).toHaveCount(0);
+  const key = appKeyboardKey(page, 'diverges');
+  await expect(key).toHaveAttribute('aria-label', 'diverges');
+
+  // The word fits its key on the narrowest phone.
+  await page.setViewportSize({ width: 320, height: 700 });
+  const spare = await key.evaluate((element) => {
+    const face = element.querySelector('.ML__latex')!.getBoundingClientRect();
+    return element.getBoundingClientRect().width - face.width;
+  });
+  expect(spare).toBeGreaterThanOrEqual(4);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // The cursor is inside the fraction, and Shift is on: the key still replaces everything.
+  for (const id of ['1', 'plus', '2', 'fraction', '3', 'shift', 'diverges']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('\\text{diverges}');
+  expect(await shiftPressCount(page)).toBe(0);
+  await pointerPressKey(page, 'check');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
+test('C typed on a physical keyboard is graded as the constant', async ({ page }) => {
+  await openIntegralQuestion(page, 'antiderivative', 'int.power', ['Ln', ['Abs', 'x']]);
+  await page.keyboard.type('ln', { delay: 20 });
+  // A bar needs a real Shift: type('|') sends Backslash alone, which opens MathLive's LaTeX mode.
+  await page.keyboard.press('Shift+Backslash');
+  await page.keyboard.type('x');
+  await page.keyboard.press('Shift+Backslash');
+  await page.keyboard.type('+');
+  await page.keyboard.press('Shift+KeyC');
+  await expect.poll(() => valueOf(page)).toBe('\\ln\\left|x\\right|+C');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
+test('diverges typed on a physical keyboard is graded as the word', async ({ page }) => {
+  await openIntegralQuestion(page, 'improper', 'int.imp-inf', 'Diverges');
+  await page.keyboard.type('diverges', { delay: 20 });
+  await expect.poll(() => valueOf(page)).toBe('diverges');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
 test('custom math keys match physical input in every editing context', async ({ page }) => {
   // This single matrix exercises 333 cases (including continuation), not one interaction.
   // CI runners need a larger total budget; per-action and assertion limits stay unchanged.
@@ -154,10 +314,11 @@ test('custom math keys match physical input in every editing context', async ({ 
   await installMathLive(page);
   const initials = ['', 'x', 'x+1', '(x+1)', '\\sin(x)'];
   // f, fprime, g and gprime insert a template with a selected placeholder, which typing cannot reproduce.
-  const templateKeyIds = new Set(['f', 'fprime', 'g', 'gprime']);
+  // diverges replaces the whole answer with a text run; typing the word adds plain letters.
+  const untypedKeyIds = new Set(['f', 'fprime', 'g', 'gprime', 'diverges']);
 
   for (const key of MATH_KEYS) {
-    if (templateKeyIds.has(key.id)) continue;
+    if (untypedKeyIds.has(key.id)) continue;
     for (const initial of initials) {
       for (const selectAll of [false, true]) {
         if (selectAll && !initial) continue;
