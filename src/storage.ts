@@ -24,11 +24,16 @@ const ACCOUNT = "latest-account";
 const BEFORE = "pre-migration";
 // The last state of an older page that this version has dealt with.
 const OLDER = "older-page";
-// Set by a sign-out in this version: an older page still holds that student.
+// Set by a sign-out in this version, because an older page can still hold what was
+// cleared: everything it saves when it was signed in too, else its state until then.
 const SIGNED_OUT = "signed-out";
+interface SignOut {
+  at: number;
+  olderPageToo: boolean;
+}
 // A later version with a new format or more skills has to take new names for its
 // state, backup and account; then a page of this version is the older page.
-type Stored = AppState | AccountRecord | true;
+type Stored = AppState | AccountRecord | SignOut;
 type Store = {
   get(key: string): Promise<unknown>;
   put(value: Stored, key: string): Promise<unknown>;
@@ -47,6 +52,12 @@ function isOlder(a: AppState, b: AppState): boolean {
     format(a) < format(b) || (format(a) === format(b) && skills(a) < skills(b))
   );
 }
+async function clearedHere(store: Store, older: AppState): Promise<boolean> {
+  const signOut = (await store.get(SIGNED_OUT)) as SignOut | undefined;
+  return (
+    !!signOut && (signOut.olderPageToo || practisedAt(older) <= signOut.at)
+  );
+}
 // Whether only the older page was used since the update, so that its state goes on.
 async function olderPageGoesOn(
   store: Store,
@@ -55,7 +66,7 @@ async function olderPageGoesOn(
   own: AppState,
 ): Promise<boolean> {
   if (
-    (await store.get(SIGNED_OUT)) ||
+    (await clearedHere(store, older)) ||
     practisedAt(older) === practisedAt(await stateIn(store, OLDER))
   )
     return false;
@@ -74,14 +85,18 @@ async function olderPageGoesOn(
         practisedAt(await stateIn(store, "backup")) >= practisedAt(before)))
   );
 }
-// New practice on an older page becomes the backup, once.
-async function keepOlderPage(store: Store, older: AppState, own: AppState) {
+// New practice on an older page becomes the backup, once. Says whether it did now.
+async function keepOlderPage(
+  store: Store,
+  older: AppState,
+  own: AppState,
+): Promise<boolean> {
   for (const known of [
     own,
     await stateIn(store, BEFORE),
     await stateIn(store, OLDER),
   ])
-    if (known && practisedAt(known) === practisedAt(older)) return;
+    if (known && practisedAt(known) === practisedAt(older)) return false;
   await store.put(older, OLDER);
   // "Restore backup" is for the student of this page, not for another one who is
   // signed in on the older page (that practice is online) or who signed out here.
@@ -90,8 +105,10 @@ async function keepOlderPage(store: Store, older: AppState, own: AppState) {
   const allowed =
     theirs && ours
       ? theirs.code === ours.code
-      : !(await store.get(SIGNED_OUT));
-  if (hasLearned(older) && allowed) await store.put(older, BACKUP);
+      : !(await clearedHere(store, older));
+  if (!hasLearned(older) || !allowed) return false;
+  await store.put(older, BACKUP);
+  return true;
 }
 export class SignedOutElsewhereError extends Error {
   constructor() {
@@ -133,7 +150,8 @@ async function ownState(
     ? latest
     : current;
 }
-// Puts `next` in the place of this version's state, which becomes the backup.
+// Puts `next` in the place of this version's state, which becomes the backup. An
+// empty state does not take the place of a backup that is there.
 async function replaceWith(store: Store, next: AppState, backUp = true) {
   const own = await ownState(store, next),
     current = await stateIn(store, "current"),
@@ -141,10 +159,16 @@ async function replaceWith(store: Store, next: AppState, backUp = true) {
   let replaced = own;
   if (current && own && before && isOlder(current, own)) {
     // An unused page replaces what the student did on the older page.
-    if (await olderPageGoesOn(store, current, before, own)) replaced = undefined;
-    await keepOlderPage(store, current, own);
+    const goesOn = await olderPageGoesOn(store, current, before, own);
+    if ((await keepOlderPage(store, current, own)) && goesOn)
+      replaced = undefined;
   }
-  if (replaced && backUp) await store.put(replaced, BACKUP);
+  if (
+    replaced &&
+    backUp &&
+    (hasLearned(replaced) || !(await store.get(BACKUP)))
+  )
+    await store.put(replaced, BACKUP);
   await putState(store, next);
 }
 async function newestState(store: Store): Promise<AppState | undefined> {
@@ -156,7 +180,8 @@ async function newestState(store: Store): Promise<AppState | undefined> {
     // The older page signed out: what it saved after that is new.
     signedOutThere = !!latest && (!current || !before),
     // This version signed out, and the older page still holds that student.
-    signedOutHere = !signedOutThere && !!(await store.get(SIGNED_OUT));
+    signedOutHere =
+      !signedOutThere && !!current && (await clearedHere(store, current));
   const account = signedOutHere
     ? undefined
     : ((await store.get("account")) as AccountRecord | undefined);
@@ -226,10 +251,15 @@ export function saveAccount(record: AccountRecord) {
 // Sign-out removes every local trace of the account and its progress.
 export function clearDevice() {
   return write(async (store) => {
+    const last = (await store.get(SIGNED_OUT)) as SignOut | undefined;
+    const signOut: SignOut = {
+      at: Date.now(),
+      olderPageToo: !!last?.olderPageToo || !!(await store.get("account")),
+    };
     for (const key of ["current", "backup", "account", BEFORE])
       await store.delete(key);
     for (const key of [LATEST, BACKUP, ACCOUNT, OLDER]) await store.delete(key);
-    await store.put(true, SIGNED_OUT);
+    await store.put(signOut, SIGNED_OUT);
   });
 }
 type StorageNavigator = {
@@ -364,6 +394,8 @@ export function restoreBackup(): Promise<AppState> {
     const backup = await stateIn(store, BACKUP);
     if (!backup) throw Error("There is no saved backup to restore.");
     const restored = validateLocalState(backup).state;
+    // The two states change places, also when this page's state is empty.
+    await store.delete(BACKUP);
     await replaceWith(store, restored);
     return restored;
   });

@@ -433,6 +433,38 @@ describe('serialized local persistence and backup replacement', () => {
       expect((await storage.loadAccount())?.code).toBe('TESTB7QM4ZX9B2');
     });
 
+    it('goes on without an account after a sign-out here, when it was never signed in', async () => {
+      await storage.saveState(appState(freshProgress(config, NOW)));
+      await storage.saveAccount(account(1));
+      await storage.clearDevice();
+      const signedOutAt = Date.now();
+      await storage.saveState(appState(freshProgress(config, NOW)));
+      // What it held until the sign-out stays away; what it does after that counts.
+      const held = practisedOnOldPage(0);
+      held.progress.updatedAt = signedOutAt - 60_000;
+      fakeIdb.records.set('current', held);
+      expect((await storage.loadState())!.progress.sequence).toBe(0);
+      expect(own('latest-backup')).toBeUndefined();
+      const later = practisedOnOldPage(0);
+      later.progress.updatedAt = signedOutAt + 60_000;
+      fakeIdb.records.set('current', later);
+      expect(await storage.loadState()).toEqual(later);
+    });
+
+    it('leaves the state of the unused page as the backup when the older page is empty', async () => {
+      const old = format3();
+      const { state } = validateLocalState(old);
+      await storage.commitMigration(old, state, true);
+      const empty = practisedOnOldPage(2_000);
+      empty.progress.sequence = 0;
+      empty.progress.skills = {};
+      fakeIdb.records.set('backup', old);
+      fakeIdb.records.set('current', empty);
+      await storage.saveState(state);
+      await storage.replaceState(snapshot({ ...freshProgress(config, NOW), sequence: 3 }), 'imported-here');
+      expect(own('latest-backup')).toEqual(state);
+    });
+
     it('takes its practice out of the backup when another student signs in here', async () => {
       const state = await upgradeAndPractise();
       const later = practisedOnOldPage(2_000);
@@ -474,6 +506,17 @@ describe('serialized local persistence and backup replacement', () => {
       fakeIdb.records.set('current', practisedOnOldPage(0));
       expect(await storage.loadState()).toEqual(state);
     });
+  });
+
+  it('keeps the backup when an empty state is replaced, and still changes places on a restore', async () => {
+    const practised = appState({ ...freshProgress(config, NOW), sequence: 4 });
+    const empty = (at: number) => appState(freshProgress(config, at));
+    await storage.saveState(practised);
+    await storage.resetState(empty(NOW + 1));
+    await storage.resetState(empty(NOW + 2));
+    expect(fakeIdb.records.get('latest-backup')).toEqual(practised);
+    expect((await storage.restoreBackup()).progress.sequence).toBe(4);
+    expect((await storage.restoreBackup()).progress).toEqual(empty(NOW + 2).progress);
   });
 
   it('keeps the backup of this page when it is the older one', async () => {
