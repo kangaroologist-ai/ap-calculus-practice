@@ -4,7 +4,8 @@ phase: todo          # grill | research | spec | todo | implement | acceptance |
 scope: ap-calculus-practice, phase 2 of the practice strands (Integrals)
 branch: `feat/integrals`, to be cut from `main` after the release of 1.5.0 (T0); these documents are on `docs/integrals-strand` (cut from 30953cb)
 version: 1.5.0 → 1.6.0
-commits: []           # - <hash>: <key result>
+commits:
+  - 9af8879: documents only - Grill G1 to G14, approved Spec S1 to S28, To Do and prompts
 ---
 
 # Integrals strand (phase 2 of the practice strands)
@@ -178,4 +179,5 @@ Standing Spec merged: not yet
 GRSTA findings: none
 Open / deferred / owner checks:
 - G14: the owner plans a paid Cloudflare plan, sign-in and online progress. Sign-in with a login code and online saving exist since 1.4.0 (F35, F36), so what is to be added is not known. It is a task of its own; C6 ("free plan", "no paid API") changes only there.
+- Out of scope (note from the planning session, 2026-12-23): how the roadmap charts look and behave. The owner asked that session for a more interactive roadmap (algebra on the boxes, worked examples that play step by step), and it does that work on its own worktree. This task only chooses which chart the Roadmap button opens (S16), and the content of the integrals loop stays as in `src/roadmap/charts.json`. Both tasks can change `openRoadmap()` in `src/main.ts`: before T8 starts, check which of the two is merged first.
 - Later releases: Limits; Graphs and tables, with the unknown-f, table and graph items left out here (D4).

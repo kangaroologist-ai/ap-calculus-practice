@@ -15,7 +15,7 @@ Rules
   they are.
 - `strict` is on; no `any` in `src/`. No barrel files: import from the file that defines the symbol.
 - Never edit `docs/`, `README.md`, `help.html`, `src/whats-new.ts`, `tests/fixtures/`,
-  `src/roadmap/charts.json`, or a file that your step does not name. If you must, stop and ask.
+  anything under `src/roadmap/` (another task changes the charts), or a file that your step does not name. If you must, stop and ask.
 - Derivative questions behave exactly as before: `tests/generator-golden.test.ts` and
   `tests/legacy-fixtures.test.ts` pass unchanged.
 - Student-facing text is English and uses the words of the Spec. Use the tokens and classes of
