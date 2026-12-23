@@ -14,11 +14,7 @@ import {
   recordHint,
   finishQuestion,
   isReady,
-  masteryOf,
-  needsRemediation,
   basicPassed,
-  baseOpen,
-  mixOpen,
   todayCount,
   type AppState,
 } from "./progress";
@@ -59,7 +55,9 @@ import {
   type PortableProgress,
 } from "./transfer";
 import { Grader } from "./grader-client";
-import { ddx, dydx } from "./notation";
+import { dydx } from "./notation";
+import { progressPanel } from "./progress-panel";
+import { ROADMAP_ICON, welcome } from "./topics-card";
 import { WHATS_NEW, unseenEntries, type WhatsNewEntry } from "./whats-new";
 import { renderChart, wireChart } from "./roadmap/chart";
 import { chartById } from "./roadmap/data";
@@ -387,13 +385,6 @@ function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => void persist(), 150);
 }
-function readyCount() {
-  return SKILLS.filter(
-    (s) =>
-      !config.disabledFamilies.includes(s.id) &&
-      isReady(state.progress.skills[s.id]),
-  ).length;
-}
 function accountButton(account: AccountRecord) {
   return `<button id="account" class="button subtle account-button" aria-label="Signed in as ${esc(account.name)}"><span class="account-label"><span class="account-prefix">Signed in as</span> <span class="account-name">${esc(account.name)}</span></span></button>`;
 }
@@ -411,15 +402,14 @@ function render() {
   const expandedLevels = new Set(Array.from(document.querySelectorAll<HTMLDetailsElement>(".path-level[open]"), el => Number(el.dataset.level)));
   cancelAutoNext();
   stopCelebration();
-  const p = state.progress,
-    ses = state.session,
+  const ses = state.session,
     cur = ses?.current;
   const account = sync?.account;
   const signedIn = !!account;
   app.innerHTML = `<header class="site-header${signedIn ? " signed-in" : ""}"><h1 class="brand-heading"><a class="brand" href="/" aria-label="AP Calculus Practice: all topics" title="All topics">${icon}<span>AP Calculus<span class="brand-light"> Practice</span></span></a></h1><div class="header-tools">${headerTools()}</div></header>
  <main>${location.hostname === "ap-derivative-practice.pages.dev" ? '<p class="notice">We’ve moved to <a href="https://ap-calculus-practice.pages.dev/">AP Calculus Practice</a>. Use Move progress to export here, then import at the new address.</p>' : ""}<div id="notice" class="notice" role="status" ${temporary ? "" : "hidden"}>${temporary ? "Temporary session: export progress before leaving." : ""}</div>
- <div class="workspace"><section class="practice-card" aria-label="Practice">${!ses || showTopics ? welcome() : ses.finished ? summary() : questionView()}</section>
- <details class="journey" ${journeyOpen ? "open" : ""}><summary class="progress-summary">Progress <span>Level ${p.unlockedLevel} · ${readyCount()} ${readyCount() === 1 ? "skill" : "skills"} ready</span></summary><div class="aside-heading"><span class="eyebrow">YOUR LEARNING PATH</span><span class="count">${readyCount()} / ${SKILLS.filter((s) => !config.disabledFamilies.includes(s.id)).length}</span></div><div class="level-list">${Array.from({ length: 6 }, (_, i) => levelView(i + 1, expandedLevels.has(i + 1))).join("")}</div></details></div>
+ <div class="workspace"><section class="practice-card" aria-label="Practice">${!ses || showTopics ? welcome(state, config, signedIn) : ses.finished ? summary() : questionView()}</section>
+ ${progressPanel(state, config, journeyOpen, expandedLevels)}</div>
  <footer><span id="footer-note">${account ? `Signed in as ${esc(account.name)}` : "No account. No uploaded answers."}</span><div><a class="text-button" href="/help.html">How to use</a>${button("input-help", "Input guide", "text-button")}${button("whats-new", `What’s new · v${__APP_VERSION__}`, "text-button")}${button("restore", "Restore backup", "text-button")}${button("reset", "Reset progress", "text-button")}</div></footer></main><div id="modal-root"></div>`;
   on("signin", () => openSignIn());
   on("account", openAccountSheet);
@@ -443,78 +433,6 @@ function render() {
     mountInputs();
   }
   observeFormulas();
-}
-function levelView(level: number, expanded = false) {
-  const skills = SKILLS.filter(s => s.level === level && !config.disabledFamilies.includes(s.id));
-  const ready = skills.filter(s => isReady(state.progress.skills[s.id])).length;
-  const unlocked = state.progress.unlockedLevel >= level;
-  const currentId = state.session?.current?.question.primarySkill;
-  const copy = `<span class="level-number">${String(level).padStart(2, "0")}</span><span class="level-copy"><strong>${["", "The foundations", "Essential functions", "Products & quotients", "The chain rule", "Beyond the basics", "Curves & coordinates"][level]}</strong><small>${!skills.length ? "Not included" : unlocked ? `${ready} of ${skills.length} ${skills.length === 1 ? "skill" : "skills"} ready` : "Locked · preview skills"}</small></span>`;
-  if (!skills.length)
-    return `<div class="path-level" data-level="${level}"><div class="level">${copy}</div></div>`;
-  return `<details class="path-level ${unlocked ? "unlocked" : ""}" data-level="${level}" ${expanded ? "open" : ""}>
-    <summary class="level ${unlocked ? "unlocked" : ""} ${skills.some(s => s.id === currentId) ? "active" : ""}">${copy}<span class="path-chevron" aria-hidden="true"></span></summary>
-    <div class="path-skills">${skills.map(s => {
-      const t = state.progress.skills[s.id];
-      const mastery = Math.round(100 * masteryOf(state.progress, s.id));
-      const status = !unlocked ? "Locked" : isReady(t) ? "Ready" : needsRemediation(t) ? "Rebuilding" : t?.basic.passed ? `Basic ✓ · ${mastery}%` : t?.lastSeen ? `Learning · ${mastery}%` : "Not started";
-      return `<div class="path-skill ${currentId === s.id ? "current" : ""}" ${currentId === s.id ? 'aria-current="step"' : ""}><div><strong>${esc(s.label)}</strong><span class="skill-status">${status}</span></div>${t?.card.reps ? `<small>Review ${esc(new Date(t.card.due).toLocaleString("en-US", {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</small>` : ""}</div>`;
-    }).join("")}</div></details>`;
-}
-function welcome() {
-  const hasProgress = Object.keys(state.progress.skills).length > 0;
-  const available = SKILLS.filter(
-    (skill) =>
-      skill.level <= state.progress.unlockedLevel &&
-      !config.disabledFamilies.includes(skill.id),
-  );
-  const nextSkill = hasProgress
-    ? available.find((skill) => {
-        const t = state.progress.skills[skill.id];
-        return baseOpen(state.progress, config, skill) && !t?.basic.passed;
-      }) ??
-      available.find((skill) => {
-        const t = state.progress.skills[skill.id];
-        return (
-          !!t?.basic.passed &&
-          !isReady(t) &&
-          !t.basic.repair &&
-          mixOpen(state.progress, config, skill)
-        );
-      })
-    : undefined;
-  const open = state.session && !state.session.finished ? state.session.current : undefined;
-  const openSkill = open ? SKILLS.find((skill) => skill.id === open.question.primarySkill) : undefined;
-  const lineSkill = openSkill ?? nextSkill;
-  const nextSkillLine = lineSkill
-    ? `<p class="fine">Level ${lineSkill.level} · ${esc(lineSkill.label)}</p>`
-    : "";
-  const start = `${button("start", `${hasProgress || open ? "Continue practicing" : "Start practicing"} <span aria-hidden="true">→</span>`, "button primary large")}${nextSkillLine}`;
-  const rows = [
-    strandRow("limits", "Limits", ""),
-    strandRow("derivatives", "Derivatives", `<p class="strand-line">Practice the rules. Review what needs work.</p>${start}`),
-    strandRow("integrals", "Integrals", ""),
-    strandRow("graphs", "Graphs and tables", '<p class="strand-line">The table and graph questions from all three roadmaps</p>'),
-  ].join("");
-  return `<div class="card-top"><span class="tag">ADAPTIVE PRACTICE</span><span class="muted">At your own pace</span></div><div class="welcome"><div class="welcome-equation">${math(`${ddx()}\\left[\\sin(x^2)\\right]`)}</div><h2 tabindex="-1">Choose a topic</h2><ul class="strands" role="list">${rows}</ul><p class="fine">${sync?.account ? "Your work is saved on this device and online." : "Your work is saved automatically in this browser."}</p></div>`;
-}
-// A route through three stops: the roadmap mark on the strand rows and the practice card.
-const ROADMAP_ICON =
-  '<svg class="roadmap-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.5 5H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h6.5"/></svg>';
-// An hourglass: a strand whose practice is not built yet. The words are its tooltip and spoken name.
-const SOON_ICON =
-  '<span class="strand-soon" role="img" aria-label="Coming soon" title="Coming soon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10M7 21h10M8 3v3.5a4 4 0 0 0 1.6 3.2L12 12l2.4-2.3A4 4 0 0 0 16 6.5V3M8 21v-3.5a4 4 0 0 1 1.6-3.2L12 12l2.4 2.3a4 4 0 0 1 1.6 3.2V21"/></svg></span>';
-/**
- * One strand on the welcome card (S1). Limits, Derivatives and Integrals link to their roadmap.
- * The repeated labels are icons with a tooltip and a spoken name (the owner's interface rule).
- */
-function strandRow(id: "limits" | "derivatives" | "integrals" | "graphs", name: string, body: string) {
-  const open = id === "derivatives";
-  const roadmap =
-    id === "graphs"
-      ? ""
-      : `<a class="strand-roadmap" href="/roadmap.html#${id}" aria-label="${name} roadmap" title="${name} roadmap">${ROADMAP_ICON}</a>`;
-  return `<li class="strand${open ? " is-open" : ""}" data-strand="${id}"><div class="strand-head"><h3>${name}</h3><span class="strand-marks">${open ? "" : SOON_ICON}${roadmap}</span></div>${body}</li>`;
 }
 function summary() {
   const s = state.session!;
