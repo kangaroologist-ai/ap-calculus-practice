@@ -307,7 +307,7 @@ export const SKILLS: Skill[] = [
     "int.parts-ln",
     "With ln x",
     5,
-    "Use ∫u dv = uv − ∫v du. Let u be ln x, because you know its derivative.",
+    "Use ∫u dv = uv − ∫v du. Let u be ln x, because you cannot integrate it yet, but its derivative is simple.",
     ["int.parts", "int.power"],
   ),
   s(
@@ -342,7 +342,7 @@ export const SKILLS: Skill[] = [
     "int.imp-point",
     "Unbounded integrand",
     7,
-    "Find the point where the integrand has no bound. Integrate up to b near that point, then take the limit.",
+    "Find the point where the integrand has no bound. Put b in the place of that limit, integrate, then let b go to the point from inside the interval. When there is no finite limit, the integral diverges.",
     ["int.def", "int.imp-inf"],
   ),
 ];
