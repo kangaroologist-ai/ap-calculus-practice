@@ -474,7 +474,21 @@ describe('number policy of Integrals questions', () => {
       expect(Math.max(0, ...integers), question.steps.at(-1)!.math).toBeLessThan(100);
       const numbers = JSON.stringify(question.answers[0]).match(/-?\d+(?:\.\d+)?/g) ?? [];
       expect(numbers.every((value) => Number.isInteger(Number(value)))).toBe(true);
+      expect(largestPowerOfE(question.answers[0]), question.steps.at(-1)!.math).toBeLessThanOrEqual(4);
     }
+  });
+
+  // An exact key has no e to a power beyond ±4. An e^{8x} in an antiderivative is
+  // a function, not a number.
+  function largestPowerOfE(node: Expr): number {
+    if (!Array.isArray(node)) return 0;
+    if (node[0] === 'Exp' && typeof node[1] === 'number') return Math.abs(node[1]);
+    return Math.max(0, ...(node.slice(1) as Expr[]).map(largestPowerOfE));
+  }
+
+  it('sees a large power of e', () => {
+    expect(largestPowerOfE(['Add', 1, ['Negate', ['Divide', ['Exp', -8], 3]]])).toBe(8);
+    expect(largestPowerOfE(['Exp', ['Multiply', 8, 'x']])).toBe(0);
   });
 
   it('refuses an unnatural integrand', () => {

@@ -13,6 +13,16 @@ import { DIFF } from "./notation";
 
 const dOf = (e: Expr): string => `${DIFF}\\left(${latex(e)}\\right)`;
 type Limits = [Expr, Expr];
+// A limit of an integral or a bracket: small print, so a fraction stays on one line.
+const boundTex = (e: Expr): string =>
+  latex(e)
+    .replace(/\\frac\{(.+?)\}\{(.+?)\}/, "$1/$2")
+    .replace("Infinity", "\\infty");
+const rangeTex = ([a, b]: readonly [Expr, Expr]): string =>
+  `_{${boundTex(a)}}^{${boundTex(b)}}`;
+// [F(x)] between two limits.
+const bracketTex = (anti: Expr, limits: Limits): string =>
+  `\\left[${latex(anti)}\\right]${rangeTex(limits)}`;
 /** An integral with its differential; `limits` can hold "Infinity". */
 export function integralTex(
   integrand: Expr,
@@ -20,8 +30,7 @@ export function integralTex(
   limits?: readonly [Expr, Expr],
   differential = `${DIFF}${latex(variable)}`,
 ): string {
-  const bound = (e: Expr) => latex(e).replace("Infinity", "\\infty");
-  const range = limits ? `_{${bound(limits[0])}}^{${bound(limits[1])}}` : "";
+  const range = limits ? rangeTex(limits) : "";
   const grouped =
     Array.isArray(integrand) &&
     ["Add", "Subtract", "Negate"].includes(integrand[0]);
@@ -464,28 +473,35 @@ function exact(e: Expr): Exact {
       throw new Inexact();
   }
 }
-// The logarithms as one term: 3 ln 2 - ln 5 = ln(8/5), and 4 ln 2 stays.
-function logTerm(logs: [number, Ratio][]): Expr {
+// The logarithms as one term: 3 ln 2 - ln 5 = ln(8/5), and 4 ln 2 stays. With a
+// `factor` that divides them all, it stands in front: 4 ln 4, not 8 ln 2.
+function logTerm(logs: [number, Ratio][], factor?: Ratio): Expr {
   const over = logs.reduce((m, [, [, d]]) => (m * d) / gcd(m, d), 1);
-  const powers = logs.map(([p, [n, d]]) => [p, (n * over) / d] as const);
-  const common = powers.reduce((g, [, n]) => gcd(g, Math.abs(n)), 0);
+  const common = logs.reduce(
+    (g, [, [n, d]]) => gcd(g, Math.abs((n * over) / d)),
+    0,
+  );
+  const divides = ([top, bottom]: Ratio) =>
+    logs.every(([, [n, d]]) => (n * bottom) % (d * top) === 0);
+  const [front, below] = factor && divides(factor) ? factor : [common, over];
   const product = (sign: 1 | -1) =>
-    powers.reduce(
-      (m, [p, n]) => (n * sign > 0 ? m * p ** ((n * sign) / common) : m),
-      1,
-    );
+    logs.reduce((m, [p, [n, d]]) => {
+      const power = (sign * n * below) / (d * front);
+      return power > 0 ? m * p ** power : m;
+    }, 1);
   const top = product(1),
     bottom = product(-1);
   return signed(
-    top - bottom,
+    front * (top - bottom),
     scale(F("Ln", Q(Math.max(top, bottom), Math.min(top, bottom))))(
-      ...reduced(common, over),
+      ...reduced(Math.abs(front), below),
     ),
   );
 }
 // The number as a student writes it, with its positive terms first; undefined
-// for 0, for more than three terms or one root, and for a number above 99.
-function tidy(value: Exact): Expr | undefined {
+// for 0, for more than three terms or one root, for a number above 99, and for
+// an e to a power beyond ±4.
+function tidy(value: Exact, logFactor?: Ratio): Expr | undefined {
   const entries = [...value].map(
     ([unit, ratio]) => [...kindOf(unit), ratio] as const,
   );
@@ -503,10 +519,11 @@ function tidy(value: Exact): Expr | undefined {
       ),
     ...ofKind("root").map((x) => rational(F("Sqrt", x[1]))(x)),
     ...ofKind("pi").map(rational("Pi")),
-    ...(logs.length ? [logTerm(logs)] : []),
+    ...(logs.length ? [logTerm(logs, logFactor)] : []),
     ...ofKind("1").map(rational()),
   ];
   if (!terms.length || terms.length > 3 || ofKind("root").length > 1) return;
+  if (ofKind("e").some(([, power]) => Math.abs(power) > 4)) return;
   const negative = (e: Expr) =>
     typeof e === "number" ? e < 0 : Array.isArray(e) && e[0] === "Negate";
   const key = A(
@@ -516,23 +533,73 @@ function tidy(value: Exact): Expr | undefined {
   const numbers = JSON.stringify(key).match(/\d+/g) ?? [];
   return numbers.every((n) => Number(n) < 100) ? key : undefined;
 }
-// The expression with a number in the place of x, and nothing worked out.
-const putIn = (e: Expr, value: Expr): Expr =>
+// The expression with a number in the place of the variable, and nothing worked out.
+type Name = "x" | "u";
+const putIn = (e: Expr, value: Expr, name: Name = "x"): Expr =>
   Array.isArray(e)
-    ? [e[0], ...e.slice(1).map((part) => putIn(part, value))]
-    : e === "x"
+    ? [e[0], ...e.slice(1).map((part) => putIn(part, value, name))]
+    : e === name
       ? value
       : e;
-const difference = (anti: Expr, [a, b]: Limits): Expr => [
-  "Subtract",
-  putIn(anti, b),
-  putIn(anti, a),
-];
-/** F(b) − F(a) as an exact number, or undefined when it is not a natural key. */
-function valueBetween(anti: Expr, [a, b]: Limits): Expr | undefined {
+// The same as a formula: 2·1·e^{1} with dots, and e^{-(1)^{3}} with parentheses.
+// No command that latex() writes for these functions holds an x or a u.
+function putInTex(e: Expr, value: Expr, name: Name): string {
+  const number = latex(value);
+  return latex(e).replace(
+    new RegExp(`(.?)${name}(\\^?)`, "g"),
+    (_match: string, before: string, power: string) => {
+      const grouped = number.startsWith("-")
+        ? power || (before && !"{(|".includes(before))
+        : power &&
+          (Array.isArray(value) ||
+            (before === "-" && typeof value === "number"));
+      const dot = /\d/.test(before) && value !== "ExponentialE" ? "\\cdot " : "";
+      return `${before}${dot}${grouped ? `\\left(${number}\\right)` : number}${power}`;
+    },
+  );
+}
+// What stands in front of the logarithm of F at this limit, when F has only one.
+function logFactorAt(anti: Expr, limit: Expr, name: Name): Ratio | undefined {
+  if (JSON.stringify(anti).split('"Ln"').length !== 2) return undefined;
+  const logAs = (e: Expr, value: number): Expr =>
+    !Array.isArray(e)
+      ? e
+      : e[0] === "Ln"
+        ? value
+        : [e[0], ...(e.slice(1) as Expr[]).map((part) => logAs(part, value))];
+  const at = (value: number) => exact(putIn(logAs(anti, value), limit, name));
+  const factor = plus(at(1), times(multiple("1", -1), at(0)));
+  return factor.size === 1 ? factor.get("1") : undefined;
+}
+/** F(b), F(a) and F(b) − F(a) as exact numbers, or undefined when one is not natural. */
+function valuesBetween(
+  anti: Expr,
+  [a, b]: Limits,
+  name: Name = "x",
+): { upper: Expr; lower: Expr; key: Expr } | undefined {
   try {
-    const lower = times(multiple("1", -1), exact(putIn(anti, a)));
-    return tidy(plus(exact(putIn(anti, b)), lower));
+    const written = (value: Exact, factor?: Ratio): Expr | undefined =>
+      tidy(value, factor) ?? tidy(value);
+    const at = (limit: Expr) => {
+      const value = exact(putIn(anti, limit, name)),
+        factor = logFactorAt(anti, limit, name);
+      return { value, factor, shown: value.size ? written(value, factor) : 0 };
+    };
+    const top = at(b),
+      bottom = at(a);
+    const sameFactor =
+      JSON.stringify(top.factor) === JSON.stringify(bottom.factor);
+    const key = written(
+      plus(top.value, times(multiple("1", -1), bottom.value)),
+      sameFactor ? top.factor : undefined,
+    );
+    if (
+      key === undefined ||
+      top.shown === undefined ||
+      bottom.shown === undefined
+    )
+      return undefined;
+    return { upper: top.shown, lower: bottom.shown, key };
   } catch (error) {
     if (error instanceof Inexact) return undefined;
     throw error;
@@ -547,15 +614,43 @@ const decimal = (limit: Expr): number =>
       : Math.PI / Number(limit[2]);
 
 type Step = { text: string; math: string };
+const INSIDE_D = "The integral of d( ) is the function inside.";
+const ANTIDERIVATIVE = "This is the antiderivative.";
+// Equal formulas in one line; a part that repeats the one before is left out.
+const chain = (...parts: string[]): string =>
+  parts.filter((part, i) => part !== parts[i - 1]).join("=");
+// The law that joins the logarithms of F(b) and F(a) in the key.
+function logLaw(upper: Expr, lower: Expr, key: Expr): string {
+  const logIn = (e: Expr): Expr | undefined =>
+    (Array.isArray(e) && e[0] === "Add" ? (e.slice(1) as Expr[]) : [e]).find(
+      (part) => JSON.stringify(part).includes('"Ln"'),
+    );
+  const first = logIn(upper),
+    second = logIn(lower);
+  if (first === undefined || second === undefined || logIn(key) === undefined)
+    return "";
+  const argument = (e: Expr) => /"Ln",.*?\]/.exec(JSON.stringify(e))![0];
+  if (argument(first) === argument(second)) return "";
+  const negative = (e: Expr) => Array.isArray(e) && e[0] === "Negate";
+  return negative(first) === negative(second)
+    ? " Use ln a − ln b = ln(a/b)."
+    : " Use ln a + ln b = ln(ab).";
+}
+interface EndingOptions {
+  // An earlier line has the + C already.
+  hasC?: boolean;
+  // The limits as values of u; F is then a function of u.
+  inU?: Limits;
+}
 // The last lines of a solution and the parts of the question that go with them.
-// `lead` says how the antiderivative comes out. `apart` gives F(b) and F(a) their
-// own lines, because a long F does not fit a phone twice in one line.
+// `lead` says how the antiderivative comes out. F(b) and F(a) have their own
+// lines, because a long F does not fit a phone twice in one line.
 function ending(
   source: Expr,
   anti: Expr,
   lead: string,
   limits?: Limits,
-  apart = false,
+  { hasC, inU }: EndingOptions = {},
 ): Pick<Built, "answerKind" | "answers" | "limits" | "intervals"> & {
   last: Step[];
 } {
@@ -564,14 +659,26 @@ function ending(
     return {
       answerKind: "antiderivative",
       answers: [anti],
-      last: [{ text: `${lead} Add C.`, math: `${question}=${latex(anti)}+C` }],
+      last: [
+        {
+          text: `${lead}${hasC ? "" : " Add C."}`,
+          math: `${question}=${latex(anti)}+C`,
+        },
+      ],
     };
-  const key = valueBetween(anti, limits);
-  if (key === undefined) throw Error(`${question} has no natural exact value.`);
+  const name: Name = inU ? "u" : "x",
+    range = inU ?? limits;
+  const values = valuesBetween(anti, range, name);
+  if (!values) throw Error(`${question} has no natural exact value.`);
+  const { upper, lower, key } = values;
   const [a, b] = limits;
-  const at = (limit: Expr) => `F\\left(${latex(limit)}\\right)`;
-  // With nothing left to work out, the numbers put in are the key already.
-  const values = new Set([latex(difference(anti, limits)), latex(key)]);
+  const numbers = (limit: Expr, value: Expr): string =>
+    chain(
+      `F\\left(${latex(limit)}\\right)`,
+      putInTex(anti, limit, name),
+      latex(value),
+    );
+  const called = [INSIDE_D, ANTIDERIVATIVE].includes(lead) ? "it" : "the result";
   return {
     answerKind: "value",
     answers: [key],
@@ -579,30 +686,15 @@ function ending(
     intervals: [[decimal(a), decimal(b)]],
     last: [
       {
-        text: lead,
-        math: `${question}=\\left[${latex(anti)}\\right]_{${latex(a)}}^{${latex(b)}}`,
+        text: `${lead} Call ${called} F(${name}).`,
+        math: `${question}=${bracketTex(anti, range)}`,
       },
-      ...(apart
-        ? [
-            {
-              text: "Put in the upper limit.",
-              math: `${at(b)}=${latex(putIn(anti, b))}`,
-            },
-            {
-              text: "Put in the lower limit.",
-              math: `${at(a)}=${latex(putIn(anti, a))}`,
-            },
-            {
-              text: "Work out F(b) − F(a).",
-              math: `${at(b)}-${at(a)}=${latex(key)}`,
-            },
-          ]
-        : [
-            {
-              text: "Put in the limits and work out F(b) − F(a).",
-              math: [`${at(b)}-${at(a)}`, ...values].join("="),
-            },
-          ]),
+      { text: "Put in the top limit.", math: numbers(range[1], upper) },
+      { text: "Put in the bottom limit.", math: numbers(range[0], lower) },
+      {
+        text: `Subtract: F(b) − F(a).${logLaw(upper, lower, key)}`,
+        math: chain(question, latex(["Subtract", upper, lower]), latex(key)),
+      },
     ],
   };
 }
@@ -622,6 +714,9 @@ interface Parts {
 }
 const SEPARATELY = "Integrate each term separately.";
 const WITH_INSIDE = "Use the table with the inside in the place of x.";
+const WITH_BOTTOM =
+  "Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x.";
+const NO_BARS = " The bottom is always positive, so it needs no bars.";
 function antiderivativeBuilt(parts: Parts): Built {
   const { terms, hint, limits } = parts;
   const sum = integrandOf(terms);
@@ -665,7 +760,7 @@ function antiderivativeBuilt(parts: Parts): Built {
   const { last, ...result } = ending(
     source,
     keyOf(terms),
-    linear ? WITH_INSIDE : "The integral of d( ) is the function inside.",
+    linear ? WITH_INSIDE : INSIDE_D,
     limits,
   );
   return {
@@ -753,6 +848,10 @@ const DIVIDE = {
 };
 
 const FUNCTION_POOL = { h: ["int.exp", "int.trig"] } as const;
+// Skills that only some questions of a template use. The template opens when all
+// of them are open, and `uses` names those of the question.
+const sometimes = (...ids: string[]): Record<string, readonly string[]> =>
+  Object.fromEntries(ids.map((id) => [id, [id]]));
 function functionTerm(c: Ctx, skill: string): Term {
   const entry =
     skill === "int.exp"
@@ -952,13 +1051,13 @@ function substitution(parts: Substitution): Draft {
   const plain = entry.anti(1, 1);
   const same = p === q;
   // The top of the question holds k too; the top of a rewritten tan x or cot x does not.
-  const upTo = (bottom && !rewrite ? k * p === q : same)
+  const constantTimes = (bottom && !rewrite ? k * p === q : same)
     ? ""
-    : ", up to a constant";
+    : "a constant times ";
   const hint = {
     text: bottom
-      ? `Name the bottom u. The top is its derivative${upTo}.`
-      : `Name the inside u. One factor is its derivative${upTo}.`,
+      ? `Name the bottom u. The top is ${constantTimes}its derivative.`
+      : `Name the inside u. One factor is ${constantTimes}its derivative.`,
     math: `u=${latex(u)},\\quad ${DIFF}u=${perDx(du)}${same ? "" : `,\\quad ${perDx(factor)}=${beforeD(p, q)}${DIFF}u`}`,
   };
   const build = (limits?: Limits): Built => {
@@ -971,7 +1070,7 @@ function substitution(parts: Substitution): Draft {
     const steps: Step[] = [
       ...(rewrite ? [rewrite] : []),
       {
-        text: `The ${bottom ? "top is the derivative of the bottom" : "integrand has the derivative of the inside"}${upTo}. Write this part with d( ).`,
+        text: `${bottom ? "The top" : "One factor"} is ${constantTimes}the derivative of the ${bottom ? "bottom" : "inside"}. Write this part with d( ).`,
         math: `${perDx(factor)}=${beforeD(p, q)}${dOf(u)}`,
       },
       {
@@ -985,22 +1084,33 @@ function substitution(parts: Substitution): Draft {
         math: `${latex(entry.raw)}=${latex(signed(entry.sign, plain))}`,
       });
     const multiply = Q(...front) !== 1 && isScaled(plain);
+    // Each sign stays with its own factor: ½·(-1/u) = -1/(2u).
     if (multiply)
       steps.push({
         text: "Multiply the result from the table by the constant in front.",
-        math: `${latex(signed(sign, M(Q(...front), plain)))}=${latex(anti)}`,
+        math: `${latex(signed(k * p, M(Q(...front), signed(entry.sign, plain))))}=${latex(anti)}`,
       });
+    const bars = JSON.stringify(plain).includes('"Abs"');
     const { last, ...result } = ending(
       source,
       anti,
-      multiply ? "This is the antiderivative." : WITH_INSIDE,
+      multiply
+        ? ANTIDERIVATIVE
+        : bottom
+          ? `${WITH_BOTTOM}${bars ? "" : NO_BARS}`
+          : WITH_INSIDE,
       limits,
     );
     return {
       source: [source],
       intervals: parts.intervals ?? intervalsFor(["any"]),
       rule: parts.rule,
-      hint,
+      hint: limits
+        ? {
+            ...hint,
+            text: `${hint.text} ${CHANGE_LIMITS} With d( ), the limits stay in x.`,
+          }
+        : hint,
       steps: [...steps, ...last],
       uses: parts.uses,
       ...result,
@@ -1008,6 +1118,7 @@ function substitution(parts: Substitution): Draft {
   };
   return { anti, build };
 }
+const CHANGE_LIMITS = "With u, change the limits too.";
 
 const halfTheTime = (c: Ctx): boolean => c.r() < 0.5;
 // A constant that leaves a constant missing: not a multiple of m.
@@ -1103,7 +1214,7 @@ function tangentBuilt(c: Ctx): Built {
     swap,
     k,
     bottom: true,
-    rule: `Write ${name} x as ${top} x/${bottom} x. The top is then the derivative of the bottom${name === "tan" ? ", up to a constant" : ""}.`,
+    rule: `Write ${name} x as ${top} x/${bottom} x. The top is then ${name === "tan" ? "a constant times " : ""}the derivative of the bottom.`,
     rewrite: {
       text: `Write ${name} x as a fraction.`,
       math: `${latex(whole)}=${latex(Q(swap.factor, swap.u))}`,
@@ -1112,12 +1223,14 @@ function tangentBuilt(c: Ctx): Built {
   }).build();
 }
 
-// x times a power of u = ax+b. An x is left over, so u gets its name here.
-function extraXBuilt(
+// x times a power of u = ax+b. An x is left over, so u gets its name here, and the
+// limits of a definite integral become values of u.
+function extraX(
   { a, b, u }: Inside,
   form: { power: number } | "root" | "under",
   intervals?: Intervals,
-): Built {
+  uses?: string[],
+): Draft {
   const under = form === "under";
   const [p, q] =
     typeof form === "object" ? [form.power, 1] : [under ? -1 : 1, 2];
@@ -1131,48 +1244,83 @@ function extraXBuilt(
   const sum = integrandOf(terms);
   const du = `${DIFF}u`;
   const front = before(1, a * a);
-  const question = integralTex(source);
   const pieces = M(x, under ? Q(1, coreOf("u")) : coreOf("u"), Q(1, a));
-  const { last, ...result } = ending(
-    source,
+  const antiIn = (inside: Expr): Expr =>
     keyOf([
-      term(power(p + q, q, u), 1, a * a),
-      term(power(p, q, u), -b, a * a),
-    ]),
-    `Put ${latex(u)} back in the place of u.${a === 1 ? "" : " Multiply by the constant in front."}`,
-  );
-  return {
-    source: [source],
-    intervals: intervals ?? intervalsFor(["any"]),
-    hint: {
-      text: "Name the inside u. One x is left over, so solve for x.",
-      math: `u=${latex(u)},\\quad x=${latex(x)},\\quad ${du}=${beforeD(a, 1)}${DIFF}x`,
-    },
-    steps: [
-      {
-        text: "Name the inside u. Write x and dx with u.",
-        math: `u=${latex(u)},\\quad x=${latex(x)},\\quad ${DIFF}x=${beforeD(1, a)}${du}`,
+      term(power(p + q, q, inside), 1, a * a),
+      term(power(p, q, inside), -b, a * a),
+    ]);
+  const anti = antiIn(u);
+  const multiply = a === 1 ? "" : "Multiply by the constant in front.";
+  const build = (limits?: Limits): Built => {
+    const valueOfU = (limit: Expr): number => a * Number(limit) + b;
+    const range: Limits | undefined = limits && [
+      valueOfU(limits[0]),
+      valueOfU(limits[1]),
+    ];
+    const withU = (e: Expr): string => integralTex(e, "x", range, du);
+    const { last, ...result } = ending(
+      source,
+      range ? antiIn("u") : anti,
+      range
+        ? multiply || ANTIDERIVATIVE
+        : `Put ${latex(u)} back in the place of u. ${multiply}`.trimEnd(),
+      limits,
+      { hasC: true, inU: range },
+    );
+    return {
+      source: [source],
+      intervals: intervals ?? intervalsFor(["any"]),
+      rule: limits
+        ? "When an x is left after the substitution, write it with u. Then the limits must be values of u."
+        : under
+          ? "When an x is left after the substitution, write it with u. Then divide each term of the top by √u."
+          : undefined,
+      hint: {
+        text: `Name the inside u. One x is left over, so solve for x.${limits ? ` ${CHANGE_LIMITS}` : ""}`,
+        math: `u=${latex(u)},\\quad x=${latex(x)},\\quad ${du}=${beforeD(a, 1)}${DIFF}x`,
       },
-      {
-        text: `Write every part of the integral with u.${a === 1 ? "" : " Constant factors go in front."}`,
-        math: `${question}=${a === 1 ? "" : `\\int ${latex(pieces)}\\,${du}=`}${front}${integralTex(inU, "x", undefined, du)}`,
-      },
-      {
-        text: under
-          ? "Divide each term of the top by √u."
-          : form === "root"
-            ? "Write √u as a power of u, then expand."
-            : "Expand the product.",
-        math: `${latex(inU)}=${latex(sum)}`,
-      },
-      {
-        text: "Integrate each term.",
-        math: `${front}${integralTex(sum, "x", undefined, du)}=${latex(M(Q(1, a * a), keyOf(terms)))}+C`,
-      },
-      ...last,
-    ],
-    ...result,
+      steps: [
+        {
+          text: "Name the inside u. Write x and dx with u.",
+          math: `u=${latex(u)},\\quad x=${latex(x)},\\quad ${DIFF}x=${beforeD(1, a)}${du}`,
+        },
+        ...(limits
+          ? [
+              {
+                text: "Change the limits from values of x to values of u.",
+                math: [
+                  `u=${latex(u)}`,
+                  ...limits.map(
+                    (limit) => `x=${latex(limit)}\\to u=${valueOfU(limit)}`,
+                  ),
+                ].join(",\\quad "),
+              },
+            ]
+          : []),
+        {
+          text: `Write every part of the integral with u.${a === 1 ? "" : " Constant factors go in front."}`,
+          math: `${integralTex(source, "x", limits)}=${a === 1 ? "" : `${withU(pieces)}=`}${front}${withU(inU)}`,
+        },
+        {
+          text: under
+            ? "Divide each term of the top by √u."
+            : form === "root"
+              ? "Write √u as a power of u, then expand."
+              : "Expand the product.",
+          math: `${latex(inU)}=${latex(sum)}`,
+        },
+        {
+          text: `Integrate each term.${range ? "" : " Add C."}`,
+          math: `${front}${withU(sum)}=${range ? `${front}${bracketTex(keyOf(terms), range)}` : `${latex(M(Q(1, a * a), keyOf(terms)))}+C`}`,
+        },
+        ...last,
+      ],
+      uses,
+      ...result,
+    };
   };
+  return { anti, build };
 }
 
 const pairsOf = (values: readonly Expr[]): Limits[] =>
@@ -1188,7 +1336,7 @@ function definite(c: Ctx, draw: () => [Draft, readonly Limits[]]): Built {
   for (let i = 0; i < 1000; i++) {
     const [{ anti, build }, choices] = draw();
     const limits = c.pick(choices);
-    if (valueBetween(anti, limits) !== undefined) return build(limits);
+    if (valuesBetween(anti, limits)) return build(limits);
   }
   throw Error("No limits give a natural exact value.");
 }
@@ -1250,16 +1398,16 @@ function byParts(parts: ByParts): Draft {
   const anti = A(uv, opposite(done));
   const build = (limits?: Limits): Built => {
     const between = (e: Expr): string =>
-      limits
-        ? `\\left[${latex(e)}\\right]_{${latex(limits[0])}}^{${latex(limits[1])}}`
-        : latex(e);
+      limits ? bracketTex(e, limits) : latex(e);
     const inD = integralTex(u, "x", limits, dOf(v));
     const { last, ...result } = ending(
       source,
       anti,
-      "Subtract this result from uv.",
+      limits
+        ? "Put the two parts into one bracket."
+        : "Subtract this result from uv.",
       limits,
-      true,
+      { hasC: true },
     );
     return {
       source: [source],
@@ -1289,7 +1437,7 @@ function byParts(parts: ByParts): Draft {
               },
             ]),
         {
-          text: "Integrate the part that is left.",
+          text: `Integrate the part that is left.${limits ? "" : " Add C."}`,
           math: `${integralTex(rest, "x", limits)}=${between(done)}${limits ? "" : "+C"}`,
         },
         ...last,
@@ -1316,7 +1464,7 @@ function linearTimesWave(
   b: number,
   wave: Wave,
   m: number,
-  uses?: string[],
+  skills: string[] = [],
 ): Draft {
   const inside = m === -1 ? N("x") : M(m, "x");
   const [once, firstSign, again, secondSign] = TWICE[wave];
@@ -1337,9 +1485,11 @@ function linearTimesWave(
     rest: piece(a * sign, over, V),
     done: piece(a * secondSign, m * m, F(again, inside)),
     rule: b ? U_IS_LINEAR : U_IS_POWER,
-    uses,
+    uses: [...skills, ...linearSkill(m)],
   });
 }
+// e^(mx), sin mx and cos mx have a linear inside, but not for m = 1.
+const linearSkill = (m: number): string[] => (m === 1 ? [] : ["int.linear"]);
 const waveOf = (c: Ctx, skill: string): Wave =>
   skill === "int.exp" ? "Exp" : c.pick(["Sin", "Cos"] as const);
 // eˣ and a trig function: after two rounds the same integral comes back.
@@ -1364,7 +1514,11 @@ function comesBackBuilt(c: Ctx): Built {
   const { last, ...result } = ending(
     source,
     piece(isSin && way < 0 ? -k : k, 2, e, A(sin, plus ? cos : N(cos))),
-    k === 1 ? "Divide by 2." : `Divide by 2 and multiply by ${k}.`,
+    k === 1
+      ? "Divide by 2."
+      : k === 2
+        ? "2I is the integral of the question."
+        : `Divide by 2 and multiply by ${k}.`,
   );
   return {
     source: [source],
@@ -1396,6 +1550,7 @@ function comesBackBuilt(c: Ctx): Built {
       },
       ...last,
     ],
+    uses: linearSkill(way),
     ...result,
   };
 }
@@ -1479,7 +1634,7 @@ function splitDraft(parts: Split): Draft {
   const anti = keyOf(terms);
   const math = `${latex(source)}=${latex(integrandOf(terms))}`;
   const build = (limits?: Limits): Built => {
-    const { last, ...result } = ending(source, anti, parts.lead, limits, true);
+    const { last, ...result } = ending(source, anti, parts.lead, limits);
     return {
       source: [source],
       intervals: parts.intervals,
@@ -1529,12 +1684,30 @@ const dividedBuilt = (
       },
     ],
     text: "Divide each part by the bottom.",
-    lead: `${fraction.inside ? LOG_RULE : "The integral of d( ) is the function inside."} ${OTHERS_IN_TABLE}`,
+    lead: `${fraction.inside ? LOG_RULE : INSIDE_D} ${OTHERS_IN_TABLE}`,
     intervals: fraction.inside
       ? besideZero(fraction.inside, false)
       : intervalsFor(["any"]),
   }).build();
 const SIGNED = [...SIZES.map((n) => -n), ...SIZES];
+// ax+b between two limits where it is a square, so that √(ax+b) is a whole number.
+// Only a = 2 can share a factor with b: √(4x+8) is not in lowest form.
+const squareEnds = (slopes: number[], squares: number[]) =>
+  slopes.flatMap((a) =>
+    SIGNED.filter((b) => a === 2 || gcd(Math.abs(b), a) === 1).flatMap((b) =>
+      pairsOf(
+        squares
+          .map((square) => (square - b) / a)
+          .filter((x) => Number.isInteger(x) && Math.abs(x) <= 9),
+      ).map((limits) => ({ inside: linear(a, b), limits })),
+    ),
+  );
+// x·√u needs u to the power 5/2, which stays below 100 only up to u = 4. Under
+// the root, u = 0 would make the integral improper.
+const EXTRA_X_ENDS = {
+  root: squareEnds([1, 2], [0, 1, 4]),
+  under: squareEnds([2, 3, 4], [1, 4, 9, 16]),
+};
 // A remainder r that keeps `base` + r, the last number of the top, small.
 const remainder = (c: Ctx, base: number): number =>
   c.pick(SIGNED.filter((r) => Math.abs(base + r) <= 9));
@@ -1721,7 +1894,12 @@ function numerators(c: Ctx, first: Inside, second: Inside) {
     [p, 1],
     [q, 1],
   ];
-  return { values, top: A(piece(slope, 1, "x"), constant) };
+  const ax = piece(slope, 1, "x");
+  // 5-3x, not -3x+5.
+  return {
+    values,
+    top: slope < 0 && constant > 0 ? A(constant, ax) : A(ax, constant),
+  };
 }
 // Two different roots, the larger one first.
 const ROOTS = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
@@ -1735,14 +1913,19 @@ interface OpenPart {
   // Which of the two limits is the improper one.
   open: 0 | 1;
   end: Expr;
+  // Why F goes to `end`; an infinite end always has the same text.
   reason: string;
 }
+const NO_LIMIT =
+  "The term with b has no finite limit, so the integral diverges.";
 interface Improper {
   draft: Draft;
   // Two parts when the integral must be split first.
   parts: OpenPart[];
   split?: string;
   rule?: string;
+  // The skills of this question that the template does not always use.
+  uses?: string[];
 }
 const MINUS_INFINITY: Expr = ["Negate", "Infinity"];
 const isInfinite = (e: Expr): boolean =>
@@ -1791,12 +1974,18 @@ function workOut(anti: Expr, { limits, open, end, reason }: OpenPart) {
       ? `Put b in the place of ${open ? "∞" : "−∞"} and write a limit.`
       : `The integrand has no bound at x = ${latex(point)}. Put b in the place of ${latex(point)} and write a limit.`,
     last: {
-      text: `Put in the limits. ${reason}`,
+      text: `Put in the limits. ${infinite ? NO_LIMIT : reason}`,
       math: `${limit}${grouped ? `\\left(${latex(expression)}\\right)` : latex(expression)}=${latex(result).replace("Infinity", "\\infty")}`,
     },
   };
 }
-function improper({ draft, parts, split, rule }: Improper): Built | undefined {
+function improper({
+  draft,
+  parts,
+  split,
+  rule,
+  uses = [],
+}: Improper): Built | undefined {
   const { anti, build } = draft;
   const worked = parts.flatMap((part) => workOut(anti, part) ?? []);
   if (worked.length < parts.length) return undefined;
@@ -1809,7 +1998,7 @@ function improper({ draft, parts, split, rule }: Improper): Built | undefined {
     parts[0].limits[0],
     parts[parts.length - 1].limits[1],
   ];
-  const { source = [], steps: found = [] } = build();
+  const { source = [], steps: found = [], uses: ofDraft = [] } = build();
   const integral = (range: Limits) => integralTex(source[0], "x", range);
   const asLimit = (part: (typeof worked)[number]) =>
     `${integral(part.limits)}=${part.limit}${integral(part.inner)}`;
@@ -1833,14 +2022,9 @@ function improper({ draft, parts, split, rule }: Improper): Built | undefined {
         text: i
           ? "Use the same antiderivative."
           : found[found.length - 1].text.replace(" Add C.", ""),
-        math: `${integral(part.inner)}=\\left[${latex(anti)}\\right]_{${latex(part.inner[0])}}^{${latex(part.inner[1])}}`,
+        math: `${integral(part.inner)}=${bracketTex(anti, part.inner)}`,
       },
-      divergent
-        ? {
-            ...part.last,
-            text: `${part.last.text} The limit is not finite, so the integral diverges.`,
-          }
-        : part.last,
+      part.last,
     );
   }
   if (split && !divergent)
@@ -1858,6 +2042,7 @@ function improper({ draft, parts, split, rule }: Improper): Built | undefined {
     rule,
     hint,
     steps,
+    uses: [...uses, ...ofDraft],
   };
 }
 // Draws numbers until the key and the lines before it are natural. The template
@@ -1870,7 +2055,6 @@ function improperBuilt(draw: () => Improper): Built {
   throw Error("No limits give a natural improper integral.");
 }
 const VANISHES = "The term with b goes to 0.";
-const GROWS = "The term with b grows without a bound.";
 const LOG_IS_SLOW =
   "A power of b changes faster than ln b, so the terms with b go to 0.";
 // From a to ∞, or from −∞ to a.
@@ -1895,6 +2079,11 @@ const termDraft = (t: Term, source?: Expr): Draft => ({
       hint: lookFor([t]),
     }),
 });
+// The table skill of 1/u^(p/q).
+const POWER_OR_LOG = sometimes("int.power", "int.log");
+const powerOrLog = ([p, q]: Ratio): string[] => [
+  p === q ? "int.log" : "int.power",
+];
 // k/u^(p/q) for u = x or a linear inside.
 function overPower(k: number, [p, q]: Ratio, inside?: Inside): Draft {
   const u = inside?.u ?? "x";
@@ -1921,6 +2110,13 @@ const logOverX = (k: number): Draft => {
     k,
   });
 };
+// A substitution gives a logarithm or a power; ln x goes into d( ) or needs parts.
+const SUB_SKILLS = sometimes("int.power", "int.log", "int.sub", "int.sub-log");
+const subSkills = (log: boolean): string[] =>
+  log ? ["int.log", "int.sub-log"] : ["int.power", "int.sub"];
+const LN_SKILLS = sometimes("int.log", "int.sub-fn", "int.parts-ln");
+const lnSkills = (inside: boolean): string[] =>
+  inside ? ["int.log", "int.sub-fn"] : ["int.parts-ln"];
 // Exponents of the bottom near a point without a bound: a finite area or not.
 const FINITE: readonly Ratio[] = [
   [1, 2],
@@ -1943,8 +2139,9 @@ function insideBuilt(c: Ctx, shifted: boolean): Built {
     const near = diverges ? [1, 2, 3, 4] : [1, 8];
     const infinite = (sign: number): Expr =>
       sign > 0 ? "Infinity" : MINUS_INFINITY;
-    const reason = diverges ? GROWS : VANISHES;
+    const reason = VANISHES;
     return {
+      uses: powerOrLog(exponent),
       draft: overPower(
         coefficient(c),
         exponent,
@@ -2514,7 +2711,8 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
         const swap = m
           ? exactly(polynomialInside(m, plusMinus(c)))
           : quadraticInside(either(c) * c.pick([1, 3, 5, 7, 9]));
-        const n = whole(c, 2, 6);
+        // From 3 on, expanding is not the shorter way.
+        const n = whole(c, 3, 6);
         return substitution({
           source: product(swap.du, P(swap.u, n)),
           entry: power(n, 1, swap.u),
@@ -2548,7 +2746,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       requires: ["int.power"],
       build: (c) => {
         const m = c.pick([2, 3]),
-          n = whole(c, 2, 6),
+          n = whole(c, 3, 6),
           k = notMultipleOf(c, m);
         const swap = polynomialInside(m, plusMinus(c));
         return substitution({
@@ -2863,7 +3061,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       role: "basic",
       requires: ["int.power"],
       build: (c) =>
-        extraXBuilt(linear(1, plusMinus(c)), { power: whole(c, 2, 6) }),
+        extraX(linear(1, plusMinus(c)), { power: whole(c, 3, 6) }).build(),
     },
     {
       key: "int.sub-back.basic.root",
@@ -2871,7 +3069,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       requires: ["int.power"],
       build: (c) => {
         const inside = linear(1, plusMinus(c));
-        return extraXBuilt(inside, "root", besideZero(inside, true));
+        return extraX(inside, "root", besideZero(inside, true)).build();
       },
     },
     {
@@ -2880,9 +3078,9 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       requires: ["int.power", "int.linear"],
       build: (c) => {
         const a = whole(c, 2, 3);
-        return extraXBuilt(linear(a, either(c) * offset(c, a)), {
-          power: whole(c, 2, 6),
-        });
+        return extraX(linear(a, either(c) * offset(c, a)), {
+          power: whole(c, 3, 5),
+        }).build();
       },
     },
     {
@@ -2892,7 +3090,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       build: (c) => {
         const a = whole(c, 2, 4);
         const inside = linear(a, either(c) * offset(c, a));
-        return extraXBuilt(inside, "root", besideZero(inside, true));
+        return extraX(inside, "root", besideZero(inside, true)).build();
       },
     },
     {
@@ -2902,7 +3100,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       build: (c) => {
         const a = whole(c, 2, 4);
         const inside = linear(a, either(c) * offset(c, a));
-        return extraXBuilt(inside, "under", besideZero(inside, true));
+        return extraX(inside, "under", besideZero(inside, true)).build();
       },
     },
   ],
@@ -3032,7 +3230,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.def-sub.basic.power",
       role: "basic",
-      requires: ["int.power"],
+      requires: ["int.power", "int.sub"],
       build: (c) => {
         const m = c.pick([2, 3]);
         return definite(c, () => {
@@ -3054,7 +3252,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.def-sub.basic.exponential",
       role: "basic",
-      requires: ["int.exp"],
+      requires: ["int.exp", "int.sub"],
       build: (c) => {
         const swap = polynomialInside(c.pick([2, 3]), 0, halfTheTime(c));
         const entry = exponential(swap.u);
@@ -3096,7 +3294,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.def-sub.mix.root",
       role: "mix",
-      requires: ["int.power"],
+      requires: ["int.power", "int.sub"],
       build: (c) => {
         const [m, down] = c.pick([
           [2, false],
@@ -3129,7 +3327,8 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
           logSubstitution(
             polynomialInside(m, coefficient(c)),
             coefficient(c),
-            false,
+            // x³+b is negative for some x.
+            m === 3,
           ),
           FROM_ZERO,
         ]);
@@ -3152,12 +3351,27 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
         }).build(ONE_TO_E);
       },
     },
+    {
+      key: "int.def-sub.mix.extra_x",
+      role: "mix",
+      requires: ["int.power", "int.sub-back"],
+      pools: sometimes("int.linear"),
+      build: (c) => {
+        const form = halfTheTime(c) ? "under" : "root";
+        return definite(c, () => {
+          const { inside, limits } = c.pick(EXTRA_X_ENDS[form]);
+          const skills = linearSkill(inside.a);
+          return [extraX(inside, form, undefined, skills), [limits]];
+        });
+      },
+    },
   ],
   "int.parts": [
     {
       key: "int.parts.basic.exponential",
       role: "basic",
-      requires: ["int.exp", "int.linear"],
+      requires: ["int.exp"],
+      pools: sometimes("int.linear"),
       build: (c) =>
         linearTimesWave(
           coefficient(c),
@@ -3169,7 +3383,8 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.parts.basic.trig",
       role: "basic",
-      requires: ["int.trig", "int.linear"],
+      requires: ["int.trig"],
+      pools: sometimes("int.linear"),
       build: (c) =>
         linearTimesWave(
           coefficient(c),
@@ -3181,8 +3396,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.parts.mix.linear_factor",
       role: "mix",
-      requires: ["int.linear"],
-      pools: FUNCTION_POOL,
+      pools: { ...FUNCTION_POOL, ...sometimes("int.linear") },
       build: (c) => {
         const skill = c.pool("h");
         const a = whole(c, 1, 5),
@@ -3196,8 +3410,8 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.parts.mix.definite",
       role: "mix",
-      requires: ["int.linear", "int.def"],
-      pools: FUNCTION_POOL,
+      requires: ["int.def"],
+      pools: { ...FUNCTION_POOL, ...sometimes("int.linear") },
       build: (c) => {
         const skill = c.pool("h");
         const wave = waveOf(c, skill);
@@ -3214,6 +3428,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       key: "int.parts.mix.comes_back",
       role: "mix",
       requires: ["int.exp", "int.trig"],
+      pools: sometimes("int.linear"),
       build: comesBackBuilt,
     },
   ],
@@ -3233,13 +3448,13 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.parts-ln.mix.alone",
       role: "mix",
-      requires: ["int.linear"],
+      requires: ["int.power"],
       build: (c) => logAlone(coefficient(c), whole(c, 1, 5)).build(),
     },
     {
       key: "int.parts-ln.mix.root",
       role: "mix",
-      requires: ["int.power", "int.sum"],
+      requires: ["int.power"],
       build: (c) => powerTimesLog(coefficient(c), either(c), 2).build(),
     },
     {
@@ -3466,7 +3681,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.imp-inf.basic.power",
       role: "basic",
-      requires: ["int.power", "int.log"],
+      pools: POWER_OR_LOG,
       build: (c) => {
         // Above one half, because the arctan template never diverges.
         const diverges = c.r() < 0.6;
@@ -3484,14 +3699,10 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
               ],
         );
         return improperBuilt(() => ({
+          uses: powerOrLog(exponent),
           draft: overPower(coefficient(c), exponent),
           parts: [
-            ray(
-              true,
-              whole(c, 1, 4),
-              diverges ? "Infinity" : 0,
-              diverges ? GROWS : VANISHES,
-            ),
+            ray(true, whole(c, 1, 4), diverges ? "Infinity" : 0, VANISHES),
           ],
           rule: rayRule(true),
         }));
@@ -3500,30 +3711,29 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.imp-inf.basic.exponential",
       role: "basic",
-      requires: ["int.exp", "int.linear"],
+      requires: ["int.exp"],
+      pools: sometimes("int.linear"),
       build: (c) => {
         const diverges = c.r() < 0.6,
           up = halfTheTime(c);
         const sign = up === diverges ? 1 : -1;
         const end = up ? "Infinity" : MINUS_INFINITY;
-        return improperBuilt(() => ({
-          draft: waveDraft(coefficient(c), sign * whole(c, 1, 5)),
-          parts: [
-            ray(
-              up,
-              whole(c, -1, 1),
-              diverges ? end : 0,
-              diverges ? GROWS : VANISHES,
-            ),
-          ],
-          rule: rayRule(up),
-        }));
+        return improperBuilt(() => {
+          const m = sign * whole(c, 1, 5);
+          return {
+            uses: linearSkill(m),
+            draft: waveDraft(coefficient(c), m),
+            parts: [ray(up, whole(c, -1, 1), diverges ? end : 0, VANISHES)],
+            rule: rayRule(up),
+          };
+        });
       },
     },
     {
       key: "int.imp-inf.basic.arctan",
       role: "basic",
-      requires: ["int.arc", "int.square"],
+      requires: ["int.arc"],
+      pools: sometimes("int.square"),
       build: (c) => {
         const range = c.pick(["up", "down", "both"] as const);
         return improperBuilt(() => {
@@ -3538,6 +3748,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
               `${inside} goes to ${up ? "π/2" : "−π/2"}.`,
             );
           return {
+            uses: a === 1 ? [] : ["int.square"],
             draft:
               a === 1
                 ? termDraft(term(arctangent(), k))
@@ -3561,7 +3772,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.imp-inf.mix.substitution",
       role: "mix",
-      requires: ["int.sub", "int.sub-log"],
+      pools: SUB_SKILLS,
       build: (c) => {
         const diverges = halfTheTime(c);
         const n = whole(c, 2, 3);
@@ -3569,6 +3780,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
           const k = coefficient(c),
             swap = polynomialInside(2, coefficient(c));
           return {
+            uses: subSkills(diverges),
             draft: diverges
               ? logSubstitution(swap, k, false)
               : substitution({
@@ -3578,12 +3790,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
                   k,
                 }),
             parts: [
-              ray(
-                true,
-                whole(c, 0, 3),
-                diverges ? "Infinity" : 0,
-                diverges ? GROWS : VANISHES,
-              ),
+              ray(true, whole(c, 0, 3), diverges ? "Infinity" : 0, VANISHES),
             ],
             rule: rayRule(true, BY_SUBSTITUTION),
           };
@@ -3594,6 +3801,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       key: "int.imp-inf.mix.parts",
       role: "mix",
       requires: ["int.exp", "int.parts"],
+      pools: sometimes("int.linear"),
       build: (c) => {
         const diverges = halfTheTime(c),
           up = halfTheTime(c);
@@ -3610,9 +3818,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
               up,
               whole(c, -1, 1),
               diverges ? "Infinity" : 0,
-              diverges
-                ? "The term with b times the exponential is the largest one, and it grows without a bound."
-                : "The exponential goes to 0 faster than b grows, so the terms with b go to 0.",
+              "The exponential goes to 0 faster than b grows, so the terms with b go to 0.",
             ),
           ],
           rule: rayRule(up, " Use parts to find the antiderivative."),
@@ -3622,20 +3828,22 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.imp-inf.mix.log_over_power",
       role: "mix",
-      requires: ["int.sub-fn", "int.parts-ln"],
+      requires: ["int.power"],
+      pools: LN_SKILLS,
       build: (c) => {
         const diverges = halfTheTime(c);
         const n = whole(c, 2, 4);
         return improperBuilt(() => {
           const k = coefficient(c);
           return {
+            uses: lnSkills(diverges),
             draft: diverges ? logOverX(k) : powerTimesLog(k, -n),
             parts: [
               ray(
                 true,
                 c.pick<Expr>([1, "ExponentialE"]),
                 diverges ? "Infinity" : 0,
-                diverges ? GROWS : LOG_IS_SLOW,
+                LOG_IS_SLOW,
               ),
             ],
             rule: rayRule(true, LOG_METHOD),
@@ -3648,18 +3856,19 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.imp-point.basic.at_zero",
       role: "basic",
-      requires: ["int.power", "int.log"],
+      pools: POWER_OR_LOG,
       build: (c) => {
         const diverges = halfTheTime(c);
         const exponent = c.pick(diverges ? NOT_FINITE : FINITE);
         return improperBuilt(() => ({
+          uses: powerOrLog(exponent),
           draft: overPower(coefficient(c), exponent),
           parts: [
             {
               limits: [0, c.pick(DISTANCES)],
               open: 0,
               end: diverges ? MINUS_INFINITY : 0,
-              reason: diverges ? GROWS : VANISHES,
+              reason: VANISHES,
             },
           ],
           rule: POINT_RULE,
@@ -3669,17 +3878,19 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.imp-point.basic.at_a_limit",
       role: "basic",
-      requires: ["int.power", "int.log", "int.linear"],
+      requires: ["int.linear"],
+      pools: POWER_OR_LOG,
       build: (c) => {
         const diverges = halfTheTime(c),
           upper = halfTheTime(c);
         const exponent = c.pick(diverges ? NOT_FINITE : FINITE);
-        const reason = diverges ? GROWS : VANISHES;
+        const reason = VANISHES;
         return improperBuilt(() => {
           const h = whole(c, 1, 5),
             far = c.pick(DISTANCES);
           // 1/(h-x) below h, or 1/(x-h) above it.
           return {
+            uses: powerOrLog(exponent),
             draft: overPower(
               coefficient(c),
               exponent,
@@ -3708,19 +3919,20 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.imp-point.mix.inside_zero",
       role: "mix",
-      requires: ["int.power", "int.log"],
+      pools: POWER_OR_LOG,
       build: (c) => insideBuilt(c, false),
     },
     {
       key: "int.imp-point.mix.inside_shifted",
       role: "mix",
-      requires: ["int.power", "int.log", "int.linear"],
+      requires: ["int.linear"],
+      pools: POWER_OR_LOG,
       build: (c) => insideBuilt(c, true),
     },
     {
       key: "int.imp-point.mix.substitution",
       role: "mix",
-      requires: ["int.sub", "int.sub-log"],
+      pools: SUB_SKILLS,
       build: (c) => {
         const diverges = halfTheTime(c);
         return improperBuilt(() => {
@@ -3728,6 +3940,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
             k = coefficient(c);
           const swap = polynomialInside(2, a * a, true);
           return {
+            uses: subSkills(diverges),
             draft: diverges
               ? logSubstitution(swap, k, true)
               : rootSubstitution(swap, k, true),
@@ -3736,7 +3949,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
                 limits: [whole(c, 0, a - 1), a],
                 open: 1,
                 end: diverges ? "Infinity" : 0,
-                reason: diverges ? GROWS : VANISHES,
+                reason: VANISHES,
               },
             ],
             rule: `${POINT_RULE}${BY_SUBSTITUTION}`,
@@ -3747,13 +3960,15 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     {
       key: "int.imp-point.mix.log",
       role: "mix",
-      requires: ["int.sub-fn", "int.parts-ln"],
+      requires: ["int.power"],
+      pools: LN_SKILLS,
       build: (c) => {
         const diverges = halfTheTime(c),
           root = halfTheTime(c);
         return improperBuilt(() => {
           const k = coefficient(c);
           return {
+            uses: lnSkills(diverges),
             draft: diverges
               ? logOverX(k)
               : root
@@ -3764,7 +3979,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
                 limits: [0, c.pick<Expr>([1, 2, 3, 4, "ExponentialE"])],
                 open: 0,
                 end: diverges ? "Infinity" : 0,
-                reason: diverges ? GROWS : LOG_IS_SLOW,
+                reason: LOG_IS_SLOW,
               },
             ],
             rule: `${POINT_RULE}${LOG_METHOD}`,
