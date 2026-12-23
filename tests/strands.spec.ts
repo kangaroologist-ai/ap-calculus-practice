@@ -89,7 +89,7 @@ async function setMathfield(field: ReturnType<Page['locator']>, value: string): 
 }
 
 test.describe('strands and roadmaps', () => {
-  test('the welcome card lists four strands with one start control and three roadmap links', async ({ page }) => {
+  test('the welcome card lists four strands with two start controls and three roadmap links', async ({ page }) => {
     await openApp(page, strandConfig());
     const rows = page.locator('.strands > .strand');
     await expect(rows).toHaveCount(4);
@@ -98,8 +98,14 @@ test.describe('strands and roadmaps', () => {
     const starts = page.getByRole('button', { name: START });
     await expect(starts).toHaveCount(1);
     await expect(rows.nth(1).getByRole('button', { name: START })).toBeVisible();
-    for (const i of [0, 2, 3]) await expect(rows.nth(i).getByRole('img', { name: 'Coming soon' })).toHaveCount(1);
-    await expect(rows.nth(1).getByRole('img', { name: 'Coming soon' })).toHaveCount(0);
+    // The Integrals button shows the same words; its spoken name also has the topic (S14).
+    const integrals = rows.nth(2).getByRole('button', { name: 'Integrals: start practicing' });
+    await expect(integrals).toHaveText(/^Start practicing/);
+    // A new student has one primary button: Derivatives.
+    await expect(starts).toHaveClass(/\bprimary\b/);
+    await expect(integrals).not.toHaveClass(/\bprimary\b/);
+    for (const i of [0, 3]) await expect(rows.nth(i).getByRole('img', { name: 'Coming soon' })).toHaveCount(1);
+    for (const i of [1, 2]) await expect(rows.nth(i).getByRole('img', { name: 'Coming soon' })).toHaveCount(0);
     await expect(rows.nth(3)).toContainText('The table and graph questions from all three roadmaps');
 
     const links = page.locator('.strands').getByRole('link', { name: /roadmap/i });

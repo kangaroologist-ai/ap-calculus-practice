@@ -122,6 +122,44 @@ export interface AppState {
   parked?: Partial<Record<Strand, Session>>;
   lastImportedId?: string;
 }
+/** The open session of a strand, in front or parked. */
+export function openSession(
+  state: AppState,
+  strand: Strand,
+): Session | undefined {
+  const s =
+    state.session?.strand === strand ? state.session : state.parked?.[strand];
+  return s && !s.finished ? s : undefined;
+}
+/** Puts a session in front and parks the open one of another strand. It records nothing. */
+export function showSession(state: AppState, next: Session) {
+  const previous = state.session;
+  if (previous === next) return;
+  const parked = { ...state.parked };
+  if (previous && !previous.finished) parked[previous.strand] = previous;
+  delete parked[next.strand];
+  state.session = next;
+  if (Object.keys(parked).length) state.parked = parked;
+  else delete state.parked;
+}
+/** At least one recorded answer; chooseNext() makes a skill record before it. */
+export const hasPractice = (p: Pick<Progress, "skills">, strand: Strand) =>
+  skillsOf(strand).some(({ id }) => {
+    const s = p.skills[id];
+    return !!s && (s.lastSeen > 0 || s.basic.passed);
+  });
+/** The strand of the session, or the one of the last recorded answer (after an import). */
+export function lastStrand({ session, progress }: AppState): Strand {
+  if (session) return session.strand;
+  let strand: Strand = "derivatives",
+    seen = 0;
+  for (const [id, s] of Object.entries(progress.skills))
+    if (s.lastSeen > seen) {
+      seen = s.lastSeen;
+      strand = skillById(id).strand;
+    }
+  return strand;
+}
 export const storeCard = (c: Card): StoredCard => {
   const { due, last_review, ...rest } = c;
   return {

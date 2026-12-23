@@ -1,4 +1,4 @@
-import { makePortableProgress } from '../src/transfer';
+import { encodeProgress, makePortableProgress } from '../src/transfer';
 import { WHATS_NEW } from '../src/whats-new';
 import { test as base, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -561,6 +561,34 @@ test('valid import preview is cleared before a damaged code is reviewed', async 
   await page.getByRole('button', { name: 'Review import' }).click();
   await expect(page.locator('#modal-error')).toContainText('incomplete or damaged');
   await expect(page.locator('#confirm-import')).toHaveCount(0);
+});
+
+test('the import review shows a level for each strand that has progress', async ({ page }) => {
+  const config = configFor();
+  await openApp(page, config);
+  await page.getByRole('button', { name: 'Move progress' }).click();
+  await page.getByRole('button', { name: 'Import progress' }).click();
+  const review = async (skills: string[]) => {
+    const now = Date.now();
+    const progress = freshProgress(config, now);
+    progress.unlocked = { derivatives: 2, integrals: 3 };
+    for (const id of skills)
+      Object.assign(stateFor(progress, id, now), {
+        lastSeen: 1,
+        basic: { streak: 2, passed: true, repair: false },
+        mix: { streak: 2, passed: true, repair: false },
+      });
+    await page.locator('#import-code').fill(encodeProgress(makePortableProgress(progress, now)));
+    await page.getByRole('button', { name: 'Review import' }).click();
+  };
+  const preview = page.locator('#import-preview');
+  await review(['constant']);
+  await expect(preview).toContainText('Unlocked through Derivatives Level 2 · 1 skills started');
+  await review(['int.power']);
+  await expect(preview).toContainText('Unlocked through Integrals Level 3 · 1 skills started');
+  await expect(preview).toContainText('Basic passed 1 · Ready 1');
+  await review(['constant', 'int.power']);
+  await expect(preview).toContainText('Unlocked through Derivatives Level 2 and Integrals Level 3 · 2 skills started');
 });
 
 test('immediate MathLive draft survives reset and restore', async ({ page }) => {

@@ -4,8 +4,8 @@ import { MathfieldElement, convertLatexToMarkup } from "mathlive";
 import { esc, math, speakable } from "./formula";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
-import { disabledSkills, skillsOf, validateConfig } from "./catalog";
-import type { Config, Question, Verdict } from "./types";
+import { SKILLS, STRANDS, STRAND_NAMES, disabledSkills, validateConfig } from "./catalog";
+import type { Config, Question, Strand, Verdict } from "./types";
 import { barsNote, incorrectFeedback } from "./feedback";
 import {
   freshProgress,
@@ -16,7 +16,13 @@ import {
   isReady,
   basicPassed,
   todayCount,
+  hasPractice,
+  lastStrand,
+  openSession,
+  showSession,
   type AppState,
+  type Progress,
+  type Session,
 } from "./progress";
 import {
   loadState,
@@ -57,13 +63,15 @@ import {
 import { Grader } from "./grader-client";
 import { dydx } from "./notation";
 import { progressPanel } from "./progress-panel";
-import { ROADMAP_ICON, welcome } from "./topics-card";
+import { ROADMAP_ICON, START_IDS, welcome } from "./topics-card";
 import { WHATS_NEW, unseenEntries, type WhatsNewEntry } from "./whats-new";
 import { renderChart, wireChart } from "./roadmap/chart";
 import { chartById } from "./roadmap/data";
 import "./style.css";
 MathfieldElement.fontsDirectory = "/fonts";
 MathfieldElement.soundsDirectory = null;
+// Without this, 7e-7x (7e − 7x) turns into 7×10⁻⁷x while the student types.
+MathfieldElement.scientificNotationTemplate = null;
 const app = document.querySelector<HTMLDivElement>("#app")!;
 let config: Config,
   state: AppState,
@@ -76,6 +84,11 @@ let modalCleanup: () => void = () => {};
 // "Continue practicing" goes back to the same question. Not stored: a reload shows the question.
 let showTopics = location.hash === "#topics";
 if (showTopics) history.replaceState(null, "", location.pathname + location.search);
+// The strand the student chose in the Progress panel; without a choice the panel follows the session.
+let panelStrand: Strand | undefined;
+let panelStrandState: AppState | undefined;
+// The strand of the panel on the page: its open levels stay open only while the strand is the same.
+let drawnStrand: Strand | undefined;
 let sync: SyncController | undefined;
 let syncStatus: AccountStatus = "saved";
 let syncMessage: string | undefined;
@@ -224,6 +237,8 @@ function startAutoNext() {
   cancelAutoNext();
   const current = state.session?.current;
   if (current?.verdict?.status !== "correct" || document.hidden) return;
+  // A reminder takes longer to read than the countdown lasts (S15).
+  if (current.verdict.note) return;
   const panel = document.getElementById("auto-next");
   if (!panel) return;
   panel.hidden = false;
@@ -397,9 +412,36 @@ function headerTools() {
     return `<span id="account-status-label" class="private-label account-status" role="status"><span class="status-dot" data-status="${syncStatus}" aria-hidden="true"></span><span class="status-text" id="account-status">${esc(statusLabel(syncStatus, syncMessage))}</span></span>${accountButton(account)}${transferButton()}`;
   return `<span class="private-label"><span class="status-dot" aria-hidden="true"></span> On your device</span>${button("signin", "Sign in", "button subtle")}${transferButton()}`;
 }
+function shownStrand(): Strand {
+  // Imported, restored or downloaded progress is a new state object: an old choice does not hold for it.
+  return panelStrand && panelStrandState === state ? panelStrand : lastStrand(state);
+}
+function panelView(journeyOpen: boolean, expandedLevels: ReadonlySet<number>) {
+  drawnStrand = shownStrand();
+  return progressPanel(state, config, drawnStrand, journeyOpen, expandedLevels);
+}
+function wirePanel() {
+  document.querySelectorAll<HTMLButtonElement>("[data-panel-strand]").forEach((b) =>
+    b.addEventListener("click", () => showPanelStrand(b.dataset.panelStrand as Strand)),
+  );
+}
+/** Changes the strand of the Progress panel and nothing else on the page (S18). */
+function showPanelStrand(strand: Strand) {
+  const panel = document.querySelector(".journey");
+  if (!panel || strand === drawnStrand) return;
+  panelStrand = strand;
+  panelStrandState = state;
+  panel.outerHTML = panelView(true, new Set());
+  wirePanel();
+  document.querySelector<HTMLElement>(`[data-panel-strand="${strand}"]`)?.focus({ preventScroll: true });
+}
 function render() {
   const journeyOpen = document.querySelector<HTMLDetailsElement>(".journey")?.open ?? false;
-  const expandedLevels = new Set(Array.from(document.querySelectorAll<HTMLDetailsElement>(".path-level[open]"), el => Number(el.dataset.level)));
+  const expandedLevels = new Set(
+    drawnStrand === shownStrand()
+      ? Array.from(document.querySelectorAll<HTMLDetailsElement>(".path-level[open]"), el => Number(el.dataset.level))
+      : [],
+  );
   cancelAutoNext();
   stopCelebration();
   const ses = state.session,
@@ -409,13 +451,14 @@ function render() {
   app.innerHTML = `<header class="site-header${signedIn ? " signed-in" : ""}"><h1 class="brand-heading"><a class="brand" href="/" aria-label="AP Calculus Practice: all topics" title="All topics">${icon}<span>AP Calculus<span class="brand-light"> Practice</span></span></a></h1><div class="header-tools">${headerTools()}</div></header>
  <main>${location.hostname === "ap-derivative-practice.pages.dev" ? '<p class="notice">We’ve moved to <a href="https://ap-calculus-practice.pages.dev/">AP Calculus Practice</a>. Use Move progress to export here, then import at the new address.</p>' : ""}<div id="notice" class="notice" role="status" ${temporary ? "" : "hidden"}>${temporary ? "Temporary session: export progress before leaving." : ""}</div>
  <div class="workspace"><section class="practice-card" aria-label="Practice">${!ses || showTopics ? welcome(state, config, signedIn) : ses.finished ? summary() : questionView()}</section>
- ${progressPanel(state, config, journeyOpen, expandedLevels)}</div>
+ ${panelView(journeyOpen, expandedLevels)}</div>
  <footer><span id="footer-note">${account ? `Signed in as ${esc(account.name)}` : "No account. No uploaded answers."}</span><div><a class="text-button" href="/help.html">How to use</a>${button("input-help", "Input guide", "text-button")}${button("whats-new", `What’s new · v${__APP_VERSION__}`, "text-button")}${button("restore", "Restore backup", "text-button")}${button("reset", "Reset progress", "text-button")}</div></footer></main><div id="modal-root"></div>`;
   on("signin", () => openSignIn());
   on("account", openAccountSheet);
   on("transfer", openTransfer);
-  on("start", () => (state.session && !state.session.finished ? resumeSession() : startSession()));
-  on("again", startSession);
+  for (const strand of STRANDS) on(START_IDS[strand], () => openStrand(strand));
+  on("again", () => startSession(lastStrand(state)));
+  wirePanel();
   document.querySelector<HTMLAnchorElement>(".site-header .brand")?.addEventListener("click", (event) => {
     event.preventDefault();
     openTopics();
@@ -436,9 +479,12 @@ function render() {
 }
 function summary() {
   const s = state.session!;
-  return `<div class="card-top"><span class="tag">ALL CAUGHT UP</span><span class="muted">${s.completed} questions</span></div><div class="welcome"><span class="summary-symbol">✓</span><h2>All caught up</h2><p>Your progress is saved. Review dates are under Progress.</p><div class="stats"><div><strong>${s.independent}</strong><span>Independent</span></div><div><strong>${s.assisted}</strong><span>With practice</span></div><div><strong>${s.skipped}</strong><span>Skipped</span></div></div>${button("again", "Start another session", "button primary large")}</div>`;
+  return `<div class="card-top"><span class="tag">ALL CAUGHT UP</span><span class="muted">${s.completed} questions</span></div><div class="welcome"><span class="summary-symbol">✓</span><h2>All caught up in ${STRAND_NAMES[s.strand]}</h2><p>Your progress is saved. Review dates are under Progress.</p><div class="stats"><div><strong>${s.independent}</strong><span>Independent</span></div><div><strong>${s.assisted}</strong><span>With practice</span></div><div><strong>${s.skipped}</strong><span>Skipped</span></div></div>${button("again", "Start another session", "button primary large")}</div>`;
 }
 function answerLabel(label: string, index: number): string {
+  // The title says what an Integrals answer is; the field has it as its spoken name.
+  if (label === "Antiderivative" || label === "Value")
+    return convertLatexToMarkup("=");
   let tex = label;
   if (label === "dy/dx") tex = dydx();
   else if (label === "d²y/dx²") tex = dydx(2);
@@ -469,20 +515,35 @@ function questionView() {
     q = c.question;
   return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span id="today-count" class="muted">${todayCount(state.progress)} practiced today</span></div><div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${math(q.prompt)}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>Equivalent forms are welcome.</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
 }
+function noteHtml(argument: string) {
+  return barsNote(argument)
+    .split("$")
+    .map((part, i) =>
+      i % 2
+        ? `<span role="math" aria-label="${esc(speakable(part))}">${convertLatexToMarkup(part)}</span>`
+        : esc(part),
+    )
+    .join("");
+}
+/** The line under the answer box: what the words in the box do not say. */
+function answerMessage(v: Verdict, q: Question) {
+  switch (v.status) {
+    case "correct":
+      return v.note ? noteHtml(v.note.argument) : "";
+    case "incorrect": {
+      if (!q.answerKind || !["constant", "exact"].includes(v.feedbackCode)) return "";
+      const { lead, text } = incorrectFeedback(q, v.feedbackCode);
+      return esc(text || lead);
+    }
+    default:
+      return esc(v.message);
+  }
+}
 function feedback(v: Verdict, q: Question) {
   switch (v.status) {
     case "correct": {
       const correct = "<strong>✓ Correct.</strong>";
-      if (!v.note) return correct;
-      const note = barsNote(v.note.argument)
-        .split("$")
-        .map((part, i) =>
-          i % 2
-            ? `<span role="math" aria-label="${esc(speakable(part))}">${convertLatexToMarkup(part)}</span>`
-            : esc(part),
-        )
-        .join("");
-      return `${correct} ${note}`;
+      return v.note ? `${correct} ${noteHtml(v.note.argument)}` : correct;
     }
     case "incorrect": {
       const { lead, text } = incorrectFeedback(q, v.feedbackCode);
@@ -508,7 +569,10 @@ function mountInputs() {
       if (heldScroll) holdScrollAfterKey();
       if (c.verdict?.status === "correct") cancelAutoNext();
       // An edited answer is no longer the one that was checked (a correct one still leads to Next).
-      else renderAnswerVerdict(true);
+      else {
+        delete c.verdict;
+        renderAnswerVerdict(true);
+      }
       activeMathfield = mf;
       c.draft[i] = mf.value;
       scheduleSave();
@@ -591,7 +655,7 @@ function updateControls() {
     n.textContent = correct || (c?.hintsUsed ?? 0) >= 3 ? "Next question →" : "Skip";
   }
   for (const id of [
-    "start",
+    ...Object.values(START_IDS),
     "again",
     "next",
     "hint",
@@ -617,15 +681,23 @@ function openTopics() {
   render();
   document.querySelector<HTMLElement>(".welcome h2")?.focus();
 }
-/** Leaves the first screen for the question that was open. */
-function resumeSession() {
+/**
+ * Leaves the first screen for the question of a strand that was open, or for a new session.
+ * The open question of the other strand waits as it is (S14).
+ */
+function openStrand(strand: Strand) {
+  if (busy || replacing) return;
+  const session = openSession(state, strand);
+  if (!session) return startSession(strand);
+  showSession(state, session);
   showTopics = false;
+  panelStrand = undefined;
   render();
   focusAnswer();
+  return persist();
 }
-async function startSession() {
+async function startSession(strand: Strand) {
   if (busy || replacing) return;
-  showTopics = false;
   cancelAutoNext();
   busy = true;
   updateControls();
@@ -636,8 +708,8 @@ async function startSession() {
     });
     if (!response.ok) throw Error("Configuration is unavailable.");
     config = validateConfig(await response.json());
-    state.session = {
-      strand: "derivatives",
+    const session: Session = {
+      strand,
       config: structuredClone(config),
       completed: 0,
       independent: 0,
@@ -645,7 +717,11 @@ async function startSession() {
       skipped: 0,
       finished: false,
     };
-    setNext();
+    // When the strand has no enabled skill this throws, and the open session stays in front.
+    setNext(session);
+    showSession(state, session);
+    showTopics = false;
+    panelStrand = undefined;
     await persist();
     render();
   } finally {
@@ -655,8 +731,7 @@ async function startSession() {
   }
 }
 
-function setNext() {
-  const s = state.session!;
+function setNext(s: Session) {
   try {
     const picked = chooseNext(state.progress, s.config, s.strand);
     s.current = {
@@ -705,6 +780,7 @@ async function submit() {
       if (c.verdict?.status === "correct") {
         document.getElementById("next")?.focus({ preventScroll: true });
         if (keepKeyboard) window.mathVirtualKeyboard.show();
+        if (c.verdict.note) requestAnimationFrame(keepAnswerVisible);
         startAutoNext();
       } else focusAnswer(keepKeyboard, true);
     }
@@ -751,7 +827,8 @@ async function next() {
   updateControls();
   try {
     finishQuestion(state, true);
-    if (!state.session!.finished) setNext();
+    if (!state.session!.finished) setNext(state.session!);
+    panelStrand = undefined;
     await persist();
     leaveAnswer();
     render();
@@ -776,15 +853,18 @@ function renderAnswerVerdict(clear = false) {
   const box = document.querySelector<HTMLElement>(".answer-box");
   const text = box?.querySelector(".answer-verdict");
   if (!box || !text) return;
-  const v = clear ? undefined : state.session?.current?.verdict;
+  const current = state.session?.current;
+  const v = clear ? undefined : current?.verdict;
   if (v) box.dataset.verdict = v.status;
   else delete box.dataset.verdict;
+  const hasNote = v?.status === "correct" && !!v.note;
+  box.toggleAttribute("data-note", hasNote);
   text.textContent = v ? VERDICT_TEXT[v.status] : "";
   const message = document.getElementById("answer-message");
   if (message) {
-    const hasMessage = v?.status === "invalid" || v?.status === "inconclusive";
-    message.textContent = hasMessage ? v.message : "";
-    message.hidden = !hasMessage;
+    message.innerHTML = v && current ? answerMessage(v, current.question) : "";
+    message.hidden = !message.innerHTML;
+    message.classList.toggle("is-note", hasNote);
   }
 }
 // Check / Next, Hint?, Skip and hide keyboard stay usable while MathLive rebuilds its toolbar.
@@ -1239,17 +1319,18 @@ function modalError(e: unknown) {
 function inputHelp() {
   modal(
     "A quick input guide",
-    `<p>Type formulas with your keyboard, or use the math keyboard on your phone.</p><ul><li>Use <strong>x^2</strong> for powers and <strong>/</strong> for fractions.</li><li>Use parentheses to group: <strong>sin(x^2)</strong>.</li><li><strong>ln</strong> is natural logarithm; <strong>log</strong> uses base 10.</li><li>Use <strong>arcsin</strong>, <strong>arccos</strong> and <strong>arctan</strong> for inverse trig.</li><li>All angles are in radians. Enter only the requested expression, without “y =”.</li><li>Use the keyboard arrows to move out of a fraction or exponent.</li></ul><p>Input help does not count as a hint.</p>`,
+    `<p>Type formulas with your keyboard, or use the math keyboard on your phone.</p><ul><li>Use <strong>x^2</strong> for powers and <strong>/</strong> for fractions.</li><li>Use parentheses to group: <strong>sin(x^2)</strong>.</li><li><strong>ln</strong> is natural logarithm; <strong>log</strong> uses base 10.</li><li>Use <strong>arcsin</strong>, <strong>arccos</strong> and <strong>arctan</strong> for inverse trig.</li><li>Use a capital <strong>C</strong> for the constant of an antiderivative: <strong>x^2 + C</strong>.</li><li>Use <strong>|x|</strong> for an absolute value. On the math keyboard, hold <strong>(</strong>.</li><li>Type <strong>diverges</strong> when an improper integral has no finite value.</li><li>All angles are in radians. Enter only the requested expression, without “y =”.</li><li>Use the keyboard arrows to move out of a fraction or exponent.</li></ul><p>Input help does not count as a hint.</p>`,
   );
 }
 /**
- * The Derivatives roadmap in a dialog (S3). Opening it is not a hint: it records nothing and leaves
+ * The roadmap of the question's strand in a dialog (S3, S16). Opening it is not a hint: it records nothing and leaves
  * the hint ladder as it is. The chart marks no path for the current question (S7).
  */
 function openRoadmap() {
-  const chart = chartById("derivatives");
+  const strand = lastStrand(state);
+  const chart = chartById(strand);
   const d = modal(
-    "Derivatives roadmap",
+    `${STRAND_NAMES[strand]} roadmap`,
     `<p>Answer yes or no, or select any box. “The table” means the basic formulas you already know.</p>${renderChart(chart, { side: false })}<p class="roadmap-all"><a href="/roadmap.html">All roadmaps</a></p>`,
     "roadmap-dialog",
   );
@@ -1412,7 +1493,7 @@ function openConflict(online: ConflictCopy) {
   const onlineWhen = online.updatedAt === null ? "Unknown" : when(online.updatedAt);
   modal(
     "Two copies of your progress",
-    `<p>This device and the online copy both changed since the last sync. Choose the copy to keep.</p><div class="conflict-copies"><section class="conflict-copy"><h3>This device</h3><p>Last practice: ${esc(when(local.updatedAt))}</p><p>Unlocked through Level ${local.unlocked.derivatives} · ${Object.keys(local.skills).length} skills started</p></section><section class="conflict-copy"><h3>Online copy</h3><p>Last practice: ${esc(onlineWhen)}</p><p>Unlocked through Level ${online.progress.unlocked.derivatives} · ${Object.keys(online.progress.skills).length} skills started</p></section></div><div class="conflict-actions">${button("use-online", "Use the online copy", "button primary")}${button("keep-local", "Keep this device's copy", "button subtle")}</div><p class="fine">The other copy is kept as a local backup. Restore backup brings it back.</p>`,
+    `<p>This device and the online copy both changed since the last sync. Choose the copy to keep.</p><div class="conflict-copies"><section class="conflict-copy"><h3>This device</h3><p>Last practice: ${esc(when(local.updatedAt))}</p><p>${levelsText(local)}${Object.keys(local.skills).length} skills started</p></section><section class="conflict-copy"><h3>Online copy</h3><p>Last practice: ${esc(onlineWhen)}</p><p>${levelsText(online.progress)}${Object.keys(online.progress.skills).length} skills started</p></section></div><div class="conflict-actions">${button("use-online", "Use the online copy", "button primary")}${button("keep-local", "Keep this device's copy", "button subtle")}</div><p class="fine">The other copy is kept as a local backup. Restore backup brings it back.</p>`,
   );
   const close = () => document.getElementById("close-modal")?.click();
   const disableChoices = () => {
@@ -1663,18 +1744,23 @@ function importView() {
     }
   });
 }
+/** The open level of each strand that has progress (S24), before the count of skills. */
+function levelsText(p: Progress) {
+  const levels = STRANDS.filter((strand) => hasPractice(p, strand)).map(
+    (strand) => `${STRAND_NAMES[strand]} Level ${p.unlocked[strand]}`,
+  );
+  return levels.length ? `Unlocked through ${levels.join(" and ")} · ` : "";
+}
 function showImportPreview(p: PortableProgress, id: string, resume = false) {
   const existing = state.progress.updatedAt;
   const disabled = disabledSkills(config);
-  const skills = skillsOf("derivatives").filter(
-    (skill) => !disabled.includes(skill.id),
-  );
+  const skills = SKILLS.filter((skill) => !disabled.includes(skill.id));
   const basicPassedCount = skills.filter((skill) =>
     basicPassed(p, config, skill.id),
   ).length;
   const ready = skills.filter((skill) => isReady(p.skills[skill.id])).length;
   document.getElementById("import-preview")!.innerHTML =
-    `<section class="hint-panel"><h3>Review this snapshot</h3><p>Exported: ${esc(new Date(p.exportedAt).toLocaleString())}</p><p>Unlocked through Level ${p.unlocked.derivatives} · ${Object.keys(p.skills).length} skills started</p><p>Basic passed ${basicPassedCount} · Ready ${ready}</p><p>${p.streak ?? 0} in a row · ${todayCount(p)} practiced today</p>${p.updatedAt < existing ? '<p class="notice">This snapshot has older learning activity than this device. Importing will replace your current progress.</p>' : ""}<p>Your current progress will be saved as a local backup. The two histories will not be merged.</p>${signedInNote()}${button("confirm-import", "Replace with this progress", "button primary")}</section>`;
+    `<section class="hint-panel"><h3>Review this snapshot</h3><p>Exported: ${esc(new Date(p.exportedAt).toLocaleString())}</p><p>${levelsText(p)}${Object.keys(p.skills).length} skills started</p><p>Basic passed ${basicPassedCount} · Ready ${ready}</p><p>${p.streak ?? 0} in a row · ${todayCount(p)} practiced today</p>${p.updatedAt < existing ? '<p class="notice">This snapshot has older learning activity than this device. Importing will replace your current progress.</p>' : ""}<p>Your current progress will be saved as a local backup. The two histories will not be merged.</p>${signedInNote()}${button("confirm-import", "Replace with this progress", "button primary")}</section>`;
   on("confirm-import", async () => {
     if (replacing) return;
     replacing = true;
@@ -1696,7 +1782,7 @@ function showImportPreview(p: PortableProgress, id: string, resume = false) {
       replacing = false;
       updateControls();
     }
-    if (resume && state.lastImportedId === id) await startSession();
+    if (resume && state.lastImportedId === id) await startSession(lastStrand(state));
   });
 }
 function confirmRestore() {
@@ -1860,7 +1946,7 @@ async function boot() {
           showImportPreview(snapshot, code, true);
         } else {
           state = await replaceState(snapshot, code);
-          await startSession();
+          await startSession(lastStrand(state));
         }
       } catch (error) {
         importView();
