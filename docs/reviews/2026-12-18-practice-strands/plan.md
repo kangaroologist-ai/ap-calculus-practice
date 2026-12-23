@@ -1,6 +1,6 @@
 ---
 task: 2026-12-18-practice-strands
-phase: implement      # phase 1 (1.5.0): go-ahead G19 on 2026-12-18
+phase: implement      # phase 1 (1.5.0): go-ahead G19 on 2026-12-18; loop-back G28, G29 on 2026-12-23
 # phase values: grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (whole site: curriculum, question types, progress) + the teaching roadmap
 branch: docs/practice-strands (documents only so far; cut from main at 7b971bf)
@@ -155,6 +155,20 @@ Size class: large - four strands, new question and answer types, a progress form
 | G25 | (owner's own request, to the Opus lead) | - | "让astra试着把flow chart做的更好懂更直观，我看看实力如何。" - an experiment: Astra (high) reworks the chart's presentation on its own branch; the decisions and their order stay as approved (G17, G18); wording changes come back as proposals | 2026-12-18 |
 | G26 | Does Astra's reworked chart (X1: route highlight, Yes/No walk) go into 1.5.0? The preview uses the chosen version. | Into 1.5.0 (merge, design review, retest, then preview) / 1.5.0 keeps the current chart, Astra's later as 1.5.1 / do not use it | "1.5.0 用现在的图" - Astra's version stays on `exp/astra-roadmap` for a later 1.5.1 | 2026-12-18 |
 | G27 | Found by the owner on the preview (T9): after a few questions there is no way back to the first screen; reload does not help and there is no back control. Cause: the first screen shows only when no practice session exists (`src/main.ts:403`; the same in 1.4.0 at `src/main.ts:414` of 7b971bf), and a session ends only at "All caught up". Fix it in 1.5.0? Where is the way back? | Fix in 1.5.0 / release 1.5.0 and fix in 1.5.1; the site logo / a back icon on the practice card / both | "放进 1.5.0 修"; "左上角标志" | 2026-12-20 |
+| G28 | (owner's own request, after looking at the roadmap again) | - | "roadmap感觉有点难懂，感觉可以配一些代数式？点一下还能看个例子啥的？多一些交互和动态。参考一个skill里的交互和解释推导，不用太照着来。" - reference: the owner's `lecture-notes` skill (step-by-step derivations in which parts of the same name fly to their new place; guess before you see). Lead: a prototype first, on the branch `exp/roadmap-interactive` (T13); the Spec change of S2 and S4 follows the owner's answer | 2026-12-23 |
+| G29 | Which version gets the new roadmap (prototype of T13, tried as a private page)? | Into 1.5.0: tests, documents, reviews and the CI fix first, then the preview for the iPhone check / 1.5.0 with the old chart, the new one as 1.5.1 / change the prototype first | "放进 1.5.0" - replaces G26; the experiment X1 (`exp/astra-roadmap`) is not used | 2026-12-23 |
+
+Standing Spec check for G28 and G29 (`docs/spec.md`, `Last merged: 2026-12-18 2026-12-18-practice-strands
+(bootstrap)`): touched items F12 (dialog, by S3), F21, F23.2 (reduced motion), F23.3 (dialogs), F23.7.
+Conflicts: none. `docs/design/DESIGN.md` 5.5b said "no animation, a selection changes only colours";
+that sentence goes, and section 7 gains a row for motion that explains a step (S6).
+
+CI finding (2026-12-23, by the planning check): every GitHub run of `feat/strands-roadmaps` so far failed
+(7599735, 7f0bb61, d4ec2af, 30953cb), always in the test "at 320 px Check, hint and Skip stay on one
+row" in Firefox and WebKit on Linux. The row had 9.6 px to spare with the Mac's system font (278 px
+inside, 268.4 px needed) and needs 290.6 px in a wide font (Verdana), so Skip wraps. The row has the
+same width in 1.4.0, so it is not from this task; the test is. The local runs passed and nobody had
+looked at the CI result. Fix: T14.
 
 Lead's reading of G15 (2026-12-18): v1.2 is a classification tree (one decision fans out into up to six
 classes). The owner wants a procedure: a loop of small yes-or-no decisions, each followed by one step
@@ -210,26 +224,51 @@ Grill round and its own change list in this document.
      One exception, from the owner's order of the integrals loop (G18): the decision "can a factor
      go into d(□)" has its "no" beside it (the quiet stop node) and its "yes" below (corrected
      2026-12-18 after the visual check; the drawing was right, this sentence was not). A decision, a step and an end have different shapes,
-     and every decision shows the words "yes" and "no" on its two lines.
-  2. Beside the chart (under it on a phone) is the side list of that chart, "Handle these first, then
+     and every decision shows the words "yes" and "no" on its two lines. (Added 2026-12-23 by G28)
+     Under its words, every box except the loop box shows a formula that has the look the box is about,
+     for example x²·eˣ under "a product?". Where the formula now says it, the words are shorter than in
+     the chart data (14 boxes); the notes give the full words. In the rules, the first piece (u, or A)
+     and the second piece (v, or B) have one colour each, and the same pieces have the same colours in
+     the examples.
+  2. Under the chart (at every width; changed 2026-12-23 by G28) is the side list of that chart, "Handle these first, then
      enter the loop": what you see, and what to do.
-  3. Choosing a node (click, tap, or Enter or Space when it has focus) shows its note and the worked
-     examples of that step, with the formulas rendered, in a detail panel, and marks the node; every
-     node can take keyboard focus in the order of the loop.
+  3. (Rewritten 2026-12-23 by G28 and G29; before: a detail panel with notes and finished examples.)
+     Above each chart is a row of worked examples: 4 for limits, 5 for derivatives, 5 for integrals. One
+     example is always open. The stage (beside the chart; in one column at the bottom of the window, over
+     the chart) shows its expression with the piece in question marked, and the question of the box that
+     the example stands on.
+     a. The student answers Yes or No. The right answer moves the example on and shows the reason; a
+        wrong answer shows the reason and stays. After a step, one button goes on: to the next question,
+        or back to the top with what is left. "Round N" counts the trips round the loop. The last step
+        offers Again and Next example. Back goes back one step.
+     b. Play goes through the rest by itself. Any other action, scrolling, or leaving the page stops it.
+     c. Choosing a box (click, tap, or Enter or Space when it has focus) opens an example at a step that
+        stands on this box: the open example when it has one, otherwise the first that has. The start
+        box starts the example again; the loop box shows the moment the example goes back to the top.
+     d. The notes button shows the full words, the note and the finished examples of the current box.
+     e. When the example moves on, the piece travels along the lines of the chart, and the line behind it
+        takes the accent colour. In the expression, parts that stay move from their old place to the new
+        one; a part that is used twice leaves from one place to both. A new action ends the motion at once
+        in the final state. The current box is never left under the stage.
+     f. Every node can take keyboard focus in the order of the loop.
   4. The chart is real text in the page: a screen reader reads each chart as an ordered list
-     ("Start", then each decision with its yes step and its no step, then "back to the start").
+     ("Start", then each decision with its yes step and its no step, then "back to the start"). The
+     reason and the next question are read out when they change; the current box is marked as the
+     current step.
   5. The page follows the system light or dark setting with the tokens of `docs/design/DESIGN.md`
      and moves nothing when reduced motion is on.
-  6. At 390 px the whole chart fits the width of the screen; the page does not scroll sideways.
+  6. At 390 px and at 320 px the whole chart fits the width of the screen; the page does not scroll
+     sideways.
   7. The page loads no third-party diagram library; formulas use the renderer the site already has.
   *Accept:* a new end-to-end test file: each section shows every node of its chart (counts from the
-  data) and its side list, a click and a keyboard choice both fill the detail panel, the three
-  anchors work, no sideways scroll at 390 px; design captures of the page in light and dark at
-  1280 px and 390 px; `rg -n "mermaid" package.json src` finds nothing. *From:* G10, G13, G15, G17;
+  data) and its side list, an example goes to its end with the right answers and a wrong answer keeps it
+  where it is, a click and a keyboard choice of a box both open an example there, Play reaches the end,
+  nothing moves with reduced motion, the three anchors work, no sideways scroll at 390 and 320 px; design captures of the page in light and dark at
+  1280 px and 390 px; `rg -n "mermaid" package.json src` finds nothing. *From:* G10, G13, G15, G17, G28, G29;
   `docs/research/practice-strands-site.md` (2,571,900 bytes for the Mermaid library)
 - **S3 → F12 (new)** (position changed 2026-12-18 by G20) While a question is shown, a quiet
   "Roadmap" button at the right of the question title opens the Derivatives chart in a dialog: the
-  same chart and detail panel as on the page, with a link "All roadmaps" to the page. The button
+  same examples, chart and stage as on the page, without the side list (changed 2026-12-23 by G28), with a link "All roadmaps" to the page. The examples do not depend on the current question. The button
   is in the same place at every width and stays reachable when the phone's math keyboard is open;
   at 700 px and narrower it shows its icon only (the word is its accessible name). The dialog
   follows the dialog rules (focus on the title, Esc closes, opening it hides the keyboard and
@@ -246,15 +285,19 @@ Grill round and its own change list in this document.
   of the v1.2 leaves that each step absorbs; nothing is typed again. The site shows English only.
   A unit test fails when a decision lacks a yes or a no target, a target names a missing node, a
   node cannot be reached from the start, a step does not lead back to the start, no end can be
-  reached, a chart has more than 6 decisions, or a node has no English text. *Accept:* the unit
-  test; the decision counts equal v2 (limits 3, derivatives 5, integrals 5). *From:* G15, G17, G18
+  reached, a chart has more than 6 decisions, or a node has no English text. (Added 2026-12-23 by G28)
+  The formulas of the boxes and the 14 examples (127 steps) are written for the site, not made from the
+  task folder. A unit test follows every example along the lines of the chart, works out every line of it
+  numerically and compares it with the example as given, and fails when a box has no formula or no example
+  reaches it. *Accept:* the unit tests; the decision counts equal v2 (limits 3, derivatives 5, integrals
+  5). *From:* G15, G17, G18, G28
 - **S5 → F21 (change of F21.1 and F21.2)** The help page gains a section "Roadmaps": the four
   strands, the roadmap page, the Roadmap button, and that opening a roadmap is not a hint. `README.md`
   says the same in Chinese (and no longer says the site is derivatives only). The version is 1.5.0
   with a What's new entry. *Accept:* `tests/version-sync.test.ts`; the lead reads both documents
   against the running page; the live `/help` shows the new section after the deploy. *From:* C1, C2
 - **S6 → F23 (new)** `docs/design/DESIGN.md` gains the rules of the flowchart (shapes, tokens, marks,
-  the phone frame, the detail panel) and of the strand rows. The release passes a full design review
+  the phone frame, the stage, the two piece colours, the motion that explains a step) and of the strand rows. The release passes a full design review
   (a new page and a new component) with no P0 or P1 finding open. *Accept:* the review report in
   `reviews/`; `npm run design:capture` covers the welcome card, the roadmap page and the dialog.
   *From:* C3
@@ -342,6 +385,12 @@ Site phase 1 (after the owner's go-ahead on S1 to S7). Lanes: code - one worktre
   Rerun on a3ecf1b (the deployed commit): full end-to-end run 252 passed, 1 failed, 65 skipped; design captures redone (57, states 17 to 19 included). The failure is `tests/app.spec.ts:1332` in Chromium (the first math-keyboard key press after the keyboard opens is lost: the field reads "·f′(5x)"). Repeated 10 times each in Chromium: a3ecf1b 2 failed, 8afd9d7 (before this session) 5 failed, `main` 7b971bf 8 failed. So it is in the released 1.4.0 and not from phase 1; whether students lose a key press or only the test does is not confirmed. Recorded as a follow-up outside this task.
 - [x] **T12** (S1) `src/main.ts`, `roadmap.html`, `help.html`, `teacher.html`, `tests/strands.spec.ts`, `README.md`, `src/whats-new.ts`, `docs/design/DESIGN.md`: the site logo opens the first screen during a session (G27); the session stays, and "Continue practicing" returns to the same question; the logo on the other pages opens `/#topics`. *Verify:* tsc, unit tests, new end-to-end test in three browsers, the full run, a new preview, the owner's iPhone check again. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after G27
   Result: commit 1c767fc. tsc passes; 656 unit tests pass; `tests/strands.spec.ts` and `tests/roadmap.spec.ts` 36 of 36 in three browsers (1 new test); full run 255 passed, 1 failed, 65 skipped. The failure is `tests/app.spec.ts:1364` (Chromium): its frame shows the same lost first key ("·f′(5x)") as `tests/app.spec.ts:1332`; the test fix for both is commit 96d7e63 on `fix/keyboard-first-key` (cut from `main`, not merged here). Lead viewed the topics screen after a logo tap in WebKit (iPhone 13 profile). Preview redeployed (deployment 8ad5ca31, same address): in WebKit the logo shows the 4 topics, "Continue practicing" returns to the same question, and the logo on `/roadmap` opens the topics.
+- [x] **T13** (S2, S4) prototype for G28, worktree `../ap-calculus-practice-roadmap`, branch `exp/roadmap-interactive` cut from 30953cb: `src/roadmap/walks.ts` (14 worked examples, 127 steps), `boxes.ts` (a formula for every box, shorter words for some), `tex.ts` (named parts), `stage.ts` (the example that goes round the loop), `chart.ts`, `roadmap.css`, `roadmap.html`, `tests/roadmap-walks.test.ts`. The questions, their order and `charts.json` do not change. *Verify:* the path of every example follows the chart and every line of it has the same numeric value (unit test); a walk through all examples in WebKit and Chromium at 320, 390 and 1280 px; the owner tries it. *Owner:* lead (session model) - an interaction design that the owner judges by using it. *Prompt:* n/a. *Par:* own worktree. Tried by the owner as a private page; answer G29. Left for T14 to T18: the end-to-end tests of the old detail panel (`tests/roadmap.spec.ts`, `tests/strands.spec.ts`), README, `help.html`, What's new, DESIGN.md 5.5b, the code review and the design review.
+- [ ] **T14** (S3) `src/style.css`: the button row under the answer keeps Check, hint and Skip on one row at 320 px in a wide font too. *Verify:* measured in three browsers at 320 px with the system font and with Verdana; the CI run. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane code; after G29
+- [ ] **T15** (S2, S3, S4) `src/roadmap/stage.ts`, `chart.ts`, `roadmap.css` (clean-up: fit again after a resize, Play stops when the reader scrolls, the scroll cue in the notes), `tests/roadmap.spec.ts`, `tests/strands.spec.ts`, `scripts/design-capture.ts` (states 17 to 19): the new behaviour under test. *Verify:* `npx tsc --noEmit`, `npx vitest run`, both spec files in three browsers. *Owner:* lead (session model) - the author of the prototype. *Prompt:* n/a. *Par:* lane code; after T14
+- [ ] **T16** (S5, S6) `README.md`, `help.html`, `src/whats-new.ts`, `roadmap.html`, `docs/design/DESIGN.md`: the new roadmap; "until you reach the formula" goes (the limits loop ends at a number or ±∞). *Verify:* the lead compares each sentence with the running page; `tests/version-sync.test.ts`. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane docs; after G29
+- [ ] **T17** (S2 to S6) code review and full design review (a new component and two new tokens). *Verify:* the lead checks each finding before acting; no P0 or P1 left. *Owner:* `reviewer` agent (Sonnet, high) for the code, `design-reviewer` agent for the design; grading by the lead. *Prompt:* prompts/T17-code.md, reviews/context-2.md. *Par:* lane review; after T15, T16
+- [ ] **T18** (S1 to S6) merge `exp/roadmap-interactive`, `docs/practice-strands` (31a26fd) and `fix/keyboard-first-key` (96d7e63) into `feat/strands-roadmaps`; push; the CI run must pass; new preview deployment. `main` and production stay as they are. *Verify:* `gh run view`; the preview checked in WebKit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane code; after T17
 - [ ] **T8** (S1-S6) release: fetch and compare `main` with its remote, merge by fast-forward, deploy to Cloudflare Pages, check the live `/`, `/roadmap.html` and `/help`. *Verify:* the live pages show 1.5.0 and the new section. *Owner:* lead (session model), after the owner says to release. *Prompt:* n/a. *Par:* lane lead; after T7 and the owner's word
 - [ ] **T9** (S2, S3) the owner checks the roadmap page and the dialog once on an iPhone (the chart at phone width, the dialog with the keyboard). *Verify:* the owner's answer. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; BEFORE T8, on a preview build (corrected 2026-12-18: AGENTS.md puts the iPhone check before the release). Preview: https://preview-1-5-0.ap-calculus-practice.pages.dev (commit a3ecf1b; redeployed from 1c767fc on 2026-12-20 for G27); the check list is in the Opus lead's report of 2026-12-18
 

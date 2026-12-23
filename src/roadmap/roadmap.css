@@ -1,5 +1,16 @@
 /* Roadmap chart component (S2) and the roadmap page. Built on the tokens of src/style.css. */
 
+/* The two pieces that a rule works on: u and v in the boxes, and the same pieces in the example. */
+.rm [data-k^="u"] {
+  color: var(--piece-u);
+}
+.rm [data-k^="v"] {
+  color: var(--piece-v);
+}
+.rm .rm-token [data-k] {
+  color: inherit;
+}
+
 main.roadmap-page {
   max-width: 1080px;
 }
@@ -12,22 +23,231 @@ main.roadmap-page {
   margin: 0 0 var(--space-6);
 }
 
-/* The component: chart, then the aside (detail panel and side list); side by side when there is room. */
+/* The component: the examples, then the chart with the stage; the side list closes it. */
 .rm {
   container: rm / inline-size;
+  min-width: 0;
 }
+.rm-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+}
+.rm-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  color: var(--label);
+  font-size: var(--t-callout);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.rm-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tint) 12%, var(--surface));
+  border-color: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--tint);
+}
+.rm-chip:active {
+  background: var(--fill);
+}
+
+/* One column: the stage rides at the bottom of the window while the chart scrolls behind it. */
 .rm-body {
-  display: grid;
-  gap: var(--space-6);
+  display: block;
+}
+.rm-stage {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  margin: var(--space-6) calc(-1 * var(--space-4)) 0;
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--separator);
 }
 @container rm (min-width: 701px) {
   .rm-body {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    gap: var(--space-8);
     align-items: start;
   }
+  .rm-stage {
+    top: var(--space-6);
+    bottom: auto;
+    margin: 0;
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border: 1px solid var(--separator);
+    border-radius: var(--radius-lg);
+  }
 }
-.rm-aside {
-  min-width: 0;
+/* In the dialog the scrolling body has padding: the stage covers it, so no strip of the chart shows. */
+.modal-body .rm-stage {
+  bottom: calc(-1 * var(--space-7));
+  margin-inline: calc(-1 * var(--space-6));
+  padding-inline: var(--space-6);
+}
+@media (max-width: 700px) {
+  .modal-body .rm-stage {
+    bottom: calc(-1 * var(--space-4));
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+}
+@container rm (min-width: 701px) {
+  .modal-body .rm-stage {
+    bottom: auto;
+    margin: 0;
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+}
+.rm-given {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 28px;
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--t-footnote);
+}
+.rm-given-tex {
+  font-size: var(--t-subhead);
+}
+.rm-round {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+/* The expression: named parts fly here, so nothing may be cut off while they do. */
+.rm-expr {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84px;
+  font-size: var(--t-equation);
+}
+.rm-expr-tex {
+  position: relative;
+  max-width: none;
+  white-space: nowrap;
+}
+.rm-spot {
+  position: absolute;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  pointer-events: none;
+}
+.rm-spot[hidden] {
+  display: none;
+}
+.rm-ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rm-ghost,
+.rm-expr-old {
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rm-ghost {
+  left: 0;
+  top: 0;
+}
+.rm-words {
+  min-height: 76px;
+}
+.rm-words p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.rm-why {
+  color: var(--label-2);
+  font-size: var(--t-subhead);
+  line-height: 1.5;
+}
+.rm-why strong {
+  color: var(--label);
+}
+.rm-why.is-wrong strong {
+  color: var(--danger);
+}
+.rm-ask {
+  font-size: var(--t-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.rm-why + .rm-ask,
+.rm-ask + .rm-why {
+  margin-top: var(--space-1);
+}
+.rm-notes {
+  max-height: 32vh;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  overflow-y: auto;
+  font-size: var(--t-subhead);
+  line-height: 1.6;
+  border-top: 1px solid var(--separator);
+}
+.rm-notes p {
+  margin: 0 0 var(--space-2);
+}
+.rm-notes .formula {
+  font-size: var(--t-callout);
+}
+.rm-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+.rm-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--label-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.rm-tool:active:not(:disabled),
+.rm-tool[aria-expanded="true"] {
+  background: var(--fill);
+}
+.rm-answers {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.rm-answers .button {
+  gap: var(--space-2);
+  min-width: 84px;
+  white-space: nowrap;
+  font-size: var(--t-subhead);
+}
+.rm-answers .button.is-off {
+  color: var(--label-2);
+  border-color: var(--separator);
+}
+.rm-answers .button.is-picked {
+  background: color-mix(in srgb, var(--tint) 14%, var(--surface));
+  border-color: var(--tint);
+}
+.rm-answers .button.primary.is-picked {
+  background: var(--tint);
 }
 
 /* The drawing: a two-column grid of nodes with an SVG layer for the lines. */
@@ -58,6 +278,29 @@ main.roadmap-page {
   font-size: var(--t-caption);
   font-weight: 600;
 }
+/* The lines of this round, on top of the plain ones. */
+.rm-route .rm-line,
+.rm-trace {
+  stroke: var(--tint);
+  stroke-width: 2.5;
+}
+.rm-route .rm-head,
+.rm-route .rm-label {
+  fill: var(--tint);
+}
+.rm-token {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  padding: 3px 10px;
+  color: var(--bg);
+  font-size: var(--t-subhead);
+  white-space: nowrap;
+  background: var(--tint);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
 .rm-flow {
   position: relative;
   display: grid;
@@ -71,6 +314,39 @@ main.roadmap-page {
 }
 .rm-cell {
   min-width: 0;
+}
+
+/* The smallest phones: narrower gutters, so that the formulas keep their size. */
+@container rm (max-width: 340px) {
+  .rm-flow {
+    column-gap: var(--space-7);
+    padding-inline: var(--space-3) var(--space-3);
+  }
+  .rm-flow .rm-node {
+    padding-inline: var(--space-1);
+  }
+  .rm-flow .rm-node.is-decision {
+    padding-inline: var(--space-3);
+  }
+  .rm-flow .rm-node.is-end .rm-icon {
+    display: none;
+  }
+  .rm-stage {
+    margin-inline: calc(-1 * var(--space-2));
+    padding-inline: var(--space-2);
+  }
+  .rm-controls {
+    flex-wrap: wrap;
+  }
+  .rm-answers .button {
+    min-width: 64px;
+    padding-inline: var(--space-3);
+  }
+}
+@media (max-height: 640px) {
+  .rm-expr {
+    min-height: 64px;
+  }
 }
 
 /* Nodes: one shape per kind. */
@@ -110,6 +386,16 @@ main.roadmap-page {
 }
 .rm-text > span + span {
   font-weight: 400;
+}
+/* The look of the box, in algebra. */
+.rm-text > .rm-alg {
+  margin-top: var(--space-1);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.rm-text > span:first-child:has(+ .rm-alg) {
+  font-weight: 600;
 }
 .rm-node:active {
   background: var(--fill);
@@ -174,20 +460,25 @@ main.roadmap-page {
   background: var(--surface);
 }
 
-/* The selected node. */
-.rm-node[aria-pressed="true"] {
+/* The box the example stands on. It lights up when the travelling piece arrives. */
+.rm-node.is-on {
   border-color: var(--tint);
   background: color-mix(in srgb, var(--tint) 12%, var(--surface));
   box-shadow: inset 0 0 0 1px var(--tint);
 }
-.rm-node.is-decision[aria-pressed="true"] {
+.rm-node,
+.rm-node.is-decision::before,
+.rm-node.is-decision::after {
+  transition-delay: var(--rm-arrive, 0ms);
+}
+.rm-node.is-decision.is-on {
   background: none;
   box-shadow: none;
 }
-.rm-node.is-decision[aria-pressed="true"]::before {
+.rm-node.is-decision.is-on::before {
   background: var(--tint);
 }
-.rm-node.is-decision[aria-pressed="true"]::after {
+.rm-node.is-decision.is-on::after {
   inset: 2.5px;
   background: color-mix(in srgb, var(--tint) 12%, var(--surface));
 }
@@ -213,44 +504,9 @@ main.roadmap-page {
   border: 0;
 }
 
-/* The detail panel. */
-.rm-detail {
-  min-width: 0;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-}
-.rm-detail .rm-kind {
-  margin-bottom: var(--space-2);
-}
-.rm-detail-title {
-  margin: 0 0 var(--space-3);
-  font-size: var(--t-callout);
-  line-height: 1.4;
-}
-.rm-detail p {
-  margin: 0 0 var(--space-3);
-  font-size: var(--t-subhead);
-  line-height: 1.6;
-}
-.rm-detail p.rm-empty {
-  margin: 0;
-  color: var(--label-2);
-}
-.rm-detail p.rm-examples-title {
-  margin: var(--space-4) 0 0;
-  color: var(--label-2);
-  font-size: var(--t-caption);
-  font-weight: 600;
-}
-.rm-detail .formula {
-  font-size: var(--t-callout);
-}
-
 /* The side list. */
 .rm-side {
-  margin-top: var(--space-6);
+  margin-top: var(--space-8);
 }
 .rm-side-title {
   margin: 0 0 var(--space-3);
@@ -284,6 +540,8 @@ main.roadmap-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rm-chip,
+  .rm-tool,
   .rm-node,
   .rm-node::before,
   .rm-node::after {

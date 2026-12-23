@@ -125,10 +125,13 @@ test.describe('strands and roadmaps', () => {
     await expect(dialog.getByRole('heading', { name: 'Derivatives roadmap' })).toBeFocused();
     await expect(dialog.locator('.rm[data-chart="derivatives"] .rm-node').first()).toBeVisible();
     await expect(dialog.getByRole('link', { name: 'All roadmaps' })).toHaveAttribute('href', '/roadmap.html');
-    await expect(dialog.locator('.rm-node[aria-pressed="true"]')).toHaveCount(0);
-    await dialog.locator('.rm-node').first().click();
-    await expect(dialog.locator('.rm-detail')).not.toContainText('Select a box');
-    await dialog.getByRole('button', { name: 'Close' }).click();
+    // The dialog has the examples and the stage of the roadmap page, but not its side list.
+    await expect(dialog.locator('.rm-chip')).toHaveCount(5);
+    await expect(dialog.locator('.rm-side')).toHaveCount(0);
+    await dialog.locator('.rm-node[data-node="A6"]').click();
+    await expect(dialog.locator('.rm-node[data-node="A6"]')).toHaveAttribute('aria-current', 'step');
+    await expect(dialog.locator('.rm-stage')).toContainText('Chain rule');
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(dialog).toHaveCount(0);
 
     // Open, then close with Esc.

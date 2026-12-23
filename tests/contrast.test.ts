@@ -11,6 +11,10 @@ const requiredPairs = [
   ["success", "surface"],
   ["warning", "surface"],
   ["danger", "surface"],
+  ["piece-u", "surface"],
+  ["piece-u", "fill"],
+  ["piece-v", "surface"],
+  ["piece-v", "fill"],
 ] as const;
 const requiredTokens = [
   "label",
@@ -24,6 +28,8 @@ const requiredTokens = [
   "success",
   "warning",
   "danger",
+  "piece-u",
+  "piece-v",
 ] as const;
 
 function tokenSet(block: string) {
@@ -47,11 +53,25 @@ function contrast(foreground: string, background: string) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
+/** `share` of the first colour over the second, as color-mix(in srgb) gives it. */
+function mix(top: string, under: string, share: number) {
+  const part = (hex: string, i: number) => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(part(top, i) * share + part(under, i) * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
+}
+
 describe("theme token contrast", () => {
   const lightBlock = css.match(/:root\s*\{([^}]*)\}/)?.[1];
   const darkBlock = css.match(
     /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}/,
   )?.[1];
+
+  test("the pieces of a roadmap example stay readable on the mark and in the current box", () => {
+    for (const block of [lightBlock!, darkBlock!]) {
+      const tokens = tokenSet(block);
+      for (const piece of ["piece-u", "piece-v", "label"])
+        expect(contrast(tokens[piece], mix(tokens.tint, tokens.surface, 0.14)), piece).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 
   test("the required text and status pairs meet WCAG AA in both themes", () => {
     expect(lightBlock).toBeDefined();
