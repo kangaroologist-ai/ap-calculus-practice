@@ -205,6 +205,10 @@ test('the three anchors open their sections', async ({ page }) => {
   await page.goto('/roadmap.html');
   await page.locator('nav a[href="#integrals"]').click();
   await expect(page.locator('section#integrals h2')).toBeInViewport();
+  // On a low screen a link of the page also brings the first question's box into view.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.locator('nav a[href="#derivatives"]').click();
+  await expect.poll(() => freeRoom(section(page, 'derivatives'), '.rm-node.is-on')).toBeGreaterThanOrEqual(-1);
 });
 
 for (const [width, height] of [[390, 844], [320, 568]]) {
@@ -245,6 +249,11 @@ const freeRoom = (root: Locator, selector: string) =>
 for (const [width, height] of [[390, 664], [320, 568]]) {
   test(`at ${width} x ${height} px a chart that is opened by its link shows the first question and its box`, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    // Slow formula fonts change the heights after the page has opened.
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((done) => setTimeout(done, 300));
+      await route.continue().catch(() => undefined);
+    });
     for (const id of ['limits', 'derivatives', 'integrals'] as const) {
       await page.goto('/help.html');
       await page.goto(`/roadmap.html#${id}`);
