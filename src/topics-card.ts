@@ -1,15 +1,28 @@
-import { SKILLS, disabledSkills, skillsOf } from "./catalog";
+import { SKILLS, STRAND_NAMES, disabledSkills, skillsOf } from "./catalog";
 import { esc, math } from "./formula";
 import { ddx } from "./notation";
-import { baseOpen, isReady, mixOpen, type AppState } from "./progress";
-import type { Config } from "./types";
+import {
+  baseOpen,
+  isReady,
+  lastStrand,
+  mixOpen,
+  openSession,
+  type AppState,
+} from "./progress";
+import type { Config, Strand } from "./types";
 
-export function welcome(state: AppState, config: Config, signedIn: boolean) {
-  const hasProgress = Object.keys(state.progress.skills).length > 0;
+/** The id of each strand's start button. */
+export const START_IDS: Readonly<Record<Strand, string>> = {
+  derivatives: "start",
+  integrals: "start-integrals",
+};
+/** The start button of a strand and the line with its next skill (S14). */
+function startControl(state: AppState, config: Config, strand: Strand) {
+  const hasProgress = skillsOf(strand).some((s) => !!state.progress.skills[s.id]);
   const disabled = disabledSkills(config);
-  const available = skillsOf("derivatives").filter(
+  const available = skillsOf(strand).filter(
     (skill) =>
-      skill.level <= state.progress.unlocked.derivatives &&
+      skill.level <= state.progress.unlocked[strand] &&
       !disabled.includes(skill.id),
   );
   const nextSkill = hasProgress
@@ -27,17 +40,29 @@ export function welcome(state: AppState, config: Config, signedIn: boolean) {
         );
       })
     : undefined;
-  const open = state.session && !state.session.finished ? state.session.current : undefined;
+  const open = openSession(state, strand)?.current;
+  // The teacher turned every skill of the strand off.
+  if (!open && skillsOf(strand).every((skill) => disabled.includes(skill.id)))
+    return '<p class="strand-line">Not included</p>';
   const openSkill = open ? SKILLS.find((skill) => skill.id === open.question.primarySkill) : undefined;
   const lineSkill = openSkill ?? nextSkill;
   const nextSkillLine = lineSkill
     ? `<p class="fine">Level ${lineSkill.level} · ${esc(lineSkill.label)}</p>`
     : "";
-  const start = `<button id="start" class="button primary large">${hasProgress || open ? "Continue practicing" : "Start practicing"} <span aria-hidden="true">→</span></button>${nextSkillLine}`;
+  const verb = hasProgress || open ? "Continue" : "Start";
+  // Two buttons show the same words, so the spoken name of the second one also has its topic.
+  const name =
+    strand === "derivatives"
+      ? ""
+      : ` aria-label="${STRAND_NAMES[strand]}: ${verb.toLowerCase()} practicing"`;
+  const kind = lastStrand(state) === strand ? "primary" : "subtle";
+  return `<button id="${START_IDS[strand]}" class="button ${kind} large"${name}>${verb} practicing <span aria-hidden="true">→</span></button>${nextSkillLine}`;
+}
+export function welcome(state: AppState, config: Config, signedIn: boolean) {
   const rows = [
     strandRow("limits", "Limits", ""),
-    strandRow("derivatives", "Derivatives", `<p class="strand-line">Practice the rules. Review what needs work.</p>${start}`),
-    strandRow("integrals", "Integrals", ""),
+    strandRow("derivatives", STRAND_NAMES.derivatives, `<p class="strand-line">Practice the rules. Review what needs work.</p>${startControl(state, config, "derivatives")}`),
+    strandRow("integrals", STRAND_NAMES.integrals, startControl(state, config, "integrals")),
     strandRow("graphs", "Graphs and tables", '<p class="strand-line">The table and graph questions from all three roadmaps</p>'),
   ].join("");
   return `<div class="card-top"><span class="tag">ADAPTIVE PRACTICE</span><span class="muted">At your own pace</span></div><div class="welcome"><div class="welcome-equation">${math(`${ddx()}\\left[\\sin(x^2)\\right]`)}</div><h2 tabindex="-1">Choose a topic</h2><ul class="strands" role="list">${rows}</ul><p class="fine">${signedIn ? "Your work is saved on this device and online." : "Your work is saved automatically in this browser."}</p></div>`;
@@ -53,7 +78,7 @@ const SOON_ICON =
  * The repeated labels are icons with a tooltip and a spoken name (the owner's interface rule).
  */
 function strandRow(id: "limits" | "derivatives" | "integrals" | "graphs", name: string, body: string) {
-  const open = id === "derivatives";
+  const open = id === "derivatives" || id === "integrals";
   const roadmap =
     id === "graphs"
       ? ""

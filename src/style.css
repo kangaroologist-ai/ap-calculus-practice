@@ -494,6 +494,9 @@ footer {
 .strand.is-open .button.large {
   width: 100%;
 }
+.strand-head + .button.large {
+  margin-top: var(--space-4);
+}
 .strand-roadmap {
   display: inline-flex;
   align-items: center;
@@ -860,6 +863,10 @@ math-field::part(menu-toggle) {
 .answer-box[data-verdict="correct"] .answer-meter {
   display: block;
 }
+/* A correct answer with a reminder starts no countdown (S15). */
+.answer-box[data-note] .answer-meter {
+  display: none;
+}
 .answer-box[data-verdict="correct"] math-field {
   border-color: var(--success);
 }
@@ -871,6 +878,18 @@ math-field::part(menu-toggle) {
   margin: var(--space-1) 0 0;
   color: var(--warning);
   font-size: var(--t-footnote);
+}
+.answer-message.is-note {
+  color: var(--label);
+}
+.answer-message [role="math"] {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+.answer-message:not([hidden]) + .input-caption {
+  margin-top: var(--space-2);
 }
 math-field {
   display: block;
@@ -1068,6 +1087,31 @@ math-field:focus-within {
   font-size: var(--t-caption);
   font-weight: 400;
   color: var(--label-2);
+}
+/* The two-part switch between the strands (S18). */
+.strand-switch {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+}
+.strand-switch button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--label);
+  font-size: var(--t-footnote);
+  font-weight: 600;
+}
+.strand-switch button[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--tint);
 }
 .aside-heading {
   display: flex;
