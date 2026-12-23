@@ -20,7 +20,7 @@
      "lines": [
       "A number?"
      ],
-     "note": "k/∞ = 0 and e^(−∞) = 0 count. You may use the order of growth ln x < xⁿ < bˣ directly (x⁵/eˣ → 0).",
+     "note": "k/∞ = 0 and $e^{-\\infty}=0$ count. You may use the order of growth ln x < xⁿ < bˣ directly (x⁵/eˣ → 0).",
      "ifYes": "E",
      "ifNo": "Q2"
     },
@@ -55,7 +55,7 @@
       "The limit is ±∞",
       "(if the two sides differ in sign: no limit)"
      ],
-     "note": "If the part sits inside another function (e^(1/x)), carry ±∞ outward and go back to the top. Different results on the two sides: no limit.",
+     "note": "If the part sits inside another function, as in $e^{1/x}$, carry ±∞ outward and go back to the top. Different results on the two sides: no limit.",
      "examples": [
       "\\lim_{x\\to2^-}\\frac{3}{x-2}=-\\infty"
      ]
@@ -429,7 +429,7 @@
       "By parts: swap",
       "∫A d(B) = AB − ∫B d(A)"
      ],
-     "note": "When both factors can be integrated, keep x or ln x outside. ★ If the original integral comes back (eˣ sin x), move it across and solve.",
+     "note": "When both factors can be integrated, keep x or ln x outside. If the original integral comes back (eˣ sin x), move it across and solve.",
      "next": "L",
      "examples": [
       "\\int x e^{x}\\,dx = (x-1)e^{x} + C"
@@ -439,10 +439,10 @@
      "id": "X",
      "kind": "stop",
      "lines": [
-      "None of these works, for example e^(x²)",
+      "None of these works, for example e to the x²",
       "(definite: a known area, or the calculator)"
      ],
-     "note": "★ ∫ln x dx: treat dx as d(x) and use parts.",
+     "note": "For ∫ln x dx, treat dx as d(x) and use parts.",
      "examples": [
       "\\int_{0}^{1} e^{x^{2}}\\,dx \\approx 1.4627"
      ]

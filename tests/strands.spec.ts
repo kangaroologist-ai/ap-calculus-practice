@@ -125,10 +125,13 @@ test.describe('strands and roadmaps', () => {
     await expect(dialog.getByRole('heading', { name: 'Derivatives roadmap' })).toBeFocused();
     await expect(dialog.locator('.rm[data-chart="derivatives"] .rm-node').first()).toBeVisible();
     await expect(dialog.getByRole('link', { name: 'All roadmaps' })).toHaveAttribute('href', '/roadmap.html');
-    await expect(dialog.locator('.rm-node[aria-pressed="true"]')).toHaveCount(0);
-    await dialog.locator('.rm-node').first().click();
-    await expect(dialog.locator('.rm-detail')).not.toContainText('Select a box');
-    await dialog.getByRole('button', { name: 'Close' }).click();
+    // The dialog has the examples and the stage of the roadmap page, but not its side list.
+    await expect(dialog.locator('.rm-chip')).toHaveCount(5);
+    await expect(dialog.locator('.rm-side')).toHaveCount(0);
+    await dialog.locator('.rm-node[data-node="A6"]').click();
+    await expect(dialog.locator('.rm-node[data-node="A6"]')).toHaveAttribute('aria-current', 'step');
+    await expect(dialog.locator('.rm-stage')).toContainText('Chain rule');
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(dialog).toHaveCount(0);
 
     // Open, then close with Esc.
@@ -147,6 +150,21 @@ test.describe('strands and roadmaps', () => {
     await page.getByRole('button', { name: 'Check answer' }).click();
     await expect(page.locator('#feedback')).toContainText('Correct');
     await expect(page.locator('#streak')).toContainText('1 in a row');
+  });
+
+  test('on a small phone the dialog opens with the first question and its box in view', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openApp(page, strandConfig());
+    await page.getByRole('button', { name: START }).click();
+    await page.getByRole('button', { name: 'Roadmap', exact: true }).click();
+    const dialog = page.locator('dialog#dialog');
+    await expect(dialog).toContainText('Answer yes or no, or select any box.');
+    await expect.poll(() => dialog.evaluate((el) => {
+      const box = el.querySelector('.rm-node.is-on')!.getBoundingClientRect();
+      const top = el.querySelector('.modal-body')!.getBoundingClientRect().top;
+      return Math.min(box.top - top, el.querySelector('.rm-stage')!.getBoundingClientRect().top - box.bottom);
+    })).toBeGreaterThanOrEqual(-1);
+    await expect(dialog.locator('[data-answer="yes"]')).toBeInViewport();
   });
 
   test('the Roadmap button sits at the right of the question title and works with the phone keyboard open', async ({ page }) => {

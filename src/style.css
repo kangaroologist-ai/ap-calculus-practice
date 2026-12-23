@@ -20,6 +20,8 @@
   --success: #1f7a35;
   --warning: #a15c00;
   --danger: #c4001a;
+  --piece-u: #7a35c0;
+  --piece-v: #a8480a;
   --t-large-title: clamp(2.125rem, 4.6vw, 3.5rem);
   --t-help-title: clamp(1.875rem, 5vw, 2.75rem);
   --t-title1: 1.75rem;
@@ -76,6 +78,8 @@
     --success: #30d158;
     --warning: #ffb340;
     --danger: #ff6961;
+    --piece-u: #c9a2ff;
+    --piece-v: #ffab66;
     --shadow-card: 0 4px 24px color-mix(in srgb, var(--bg) 20%, transparent);
     --shadow-dialog: 0 24px 90px color-mix(in srgb, var(--bg) 75%, transparent);
   }
@@ -1895,6 +1899,11 @@ body > .ML__keyboard {
   .card-top {
     flex-wrap: wrap;
     padding: var(--space-4) var(--space-3);
+  }
+  /* Check, hint and Skip stay on one row in a wide font too: small side padding, then they grow. */
+  .actions .button {
+    flex: 1 1 auto;
+    padding-inline: var(--space-1);
   }
   .input-caption {
     flex-wrap: wrap;

@@ -553,8 +553,11 @@ async function captureRoadmapPage(
     await page.locator("#integrals .rm-node").first().waitFor({ state: "visible" });
     await page.locator("#integrals").scrollIntoViewIfNeeded();
     await saveImage(page, out, width, scheme, 17, "roadmap-page");
-    await page.locator('#integrals .rm-node[data-node="A6"]').click();
-    await page.locator("#integrals .rm-detail .rm-detail-title").waitFor({ state: "visible" });
+    // A step in the middle of an example; wait until the travelling piece and the parts have arrived.
+    await page.locator('#integrals .rm-node[data-node="A5"]').click();
+    await page.locator('#integrals .rm-node[data-node="A5"][aria-current="step"]').waitFor({ state: "visible" });
+    await page.waitForTimeout(1200);
+    await page.waitForFunction(() => !document.querySelector(".rm-token, .rm-ghosts"));
     await saveImage(page, out, width, scheme, 18, "roadmap-page-selected");
   });
 }
