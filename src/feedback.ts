@@ -13,7 +13,9 @@ export function incorrectFeedbackText(question: FeedbackQuestion): string {
     // The point is "Infinity" or ["Negate", "Infinity"] when x goes to ±∞.
     return (Array.isArray(point) ? point[1] : point) === "Infinity"
       ? "Check which term grows fastest."
-      : "Substitute again, and check the sign on each side.";
+      : question.limit?.side
+        ? "Substitute again, and check the sign."
+        : "Substitute again, and check the sign on each side.";
   }
   if (question.answerKind === "constant")
     return "Make the two sides equal where the formula changes.";

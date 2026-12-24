@@ -109,7 +109,7 @@ test.describe('strands and roadmaps', () => {
     await expect(rows.nth(0)).toContainText('Level 1 · A number comes out');
     await expect(rows.nth(1)).toContainText('Level 1 · Constants');
     await expect(rows.nth(2)).toContainText('Level 1 · Powers of x');
-    await expect(page.getByText('Practice the rules. Review what needs work.')).toHaveCount(1);
+    await expect(page.getByText('Practice the rules. Review what needs work.')).toHaveCount(0);
     for (const i of [0, 1, 2]) await expect(rows.nth(i).getByRole('img', { name: 'Coming soon' })).toHaveCount(0);
     await expect(rows.nth(3).getByRole('img', { name: 'Coming soon' })).toHaveCount(1);
     await expect(rows.nth(3)).toContainText('The table and graph questions from all three roadmaps');

@@ -50,17 +50,13 @@ function startControl(state: AppState, config: Config, strand: Strand) {
     ? `<p class="fine">Level ${lineSkill.level} · ${esc(lineSkill.label)}</p>`
     : "";
   const verb = hasProgress || open ? "Continue" : "Start";
-  const about =
-    strand === "derivatives"
-      ? '<p class="strand-line">Practice the rules. Review what needs work.</p>'
-      : "";
   // The buttons show the same words, so the spoken names of the others also have their topic.
   const name =
     strand === "derivatives"
       ? ""
       : ` aria-label="${STRAND_NAMES[strand]}: ${verb.toLowerCase()} practicing"`;
   const kind = lastStrand(state) === strand ? "primary" : "subtle";
-  return `${about}<button id="${START_IDS[strand]}" class="button ${kind} large"${name}>${verb} practicing <span aria-hidden="true">→</span></button>${nextSkillLine}`;
+  return `<button id="${START_IDS[strand]}" class="button ${kind} large"${name}>${verb} practicing <span aria-hidden="true">→</span></button>${nextSkillLine}`;
 }
 export function welcome(state: AppState, config: Config, signedIn: boolean) {
   const rows = [

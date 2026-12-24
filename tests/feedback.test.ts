@@ -76,6 +76,11 @@ describe("incorrect answer feedback", () => {
       expect(limitMessage(point)).toBe(
         "Not quite. Substitute again, and check the sign on each side.",
       );
+    const oneSided = incorrectFeedback(
+      { answerKind: "limit", limit: { point: 2, side: "left" }, supportingSkills: [] },
+      "different",
+    );
+    expect(oneSided.text).toBe("Substitute again, and check the sign.");
     for (const point of ["Infinity", ["Negate", "Infinity"]] as Expr[])
       expect(limitMessage(point)).toBe(
         "Not quite. Check which term grows fastest.",
