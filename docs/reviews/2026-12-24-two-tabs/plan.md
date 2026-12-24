@@ -4,7 +4,9 @@ phase: implement          # grill | research | spec | todo | implement | accepta
 scope: ap-calculus-practice / saved progress on the device
 branch: fix/two-tabs
 version: 1.6.0 → 1.6.1
-commits: []
+commits:
+  - d6ce664: the fix, version 1.6.1; 1,665 unit tests, 373 browser tests (65 skipped), 46 account tests
+  - d295687: task document, research, reviews
 ---
 
 # Two tabs of one version keep each other's progress (1.6.1)
@@ -64,11 +66,11 @@ Lanes: lead - the session model, every file; review - the reviewer. The code is 
 - [x] **T1** (S1, S2, S3) `src/storage.ts`, `src/sync.ts`, `tests/storage.test.ts`: what a tab knows, taking newer progress over, the stop for 1.6.0. *Verify:* unit tests. *Owner:* lead (session model) - persistence, a wrong design is expensive. *Prompt:* n/a. *Par:* lane lead; after T0 *Result:* `tests/storage.test.ts` "two tabs of this version", 14 tests.
 - [x] **T2** (S4) `src/account.ts`, `tests/account-client.test.ts`: the shared mark, the tab that is not up to date, each answer for the sign-in that asked. *Verify:* unit tests. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T1 *Result:* `tests/account-client.test.ts` "a tab that is not up to date", 12 tests.
 - [x] **T3** (S1, S4) `src/main.ts`, `src/progress.ts` (`bringQuestion()`), `tests/strand-progress.test.ts`: `persist()` with a change, `catchUp()`, the callers. *Verify:* `npm run build`; T4. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T2 *Result:* the build passes; T4.
-- [x] **T4** (S1, S4) `tests/two-tabs.spec.ts`, `tests/accounts/account.spec.ts`: the reproduction and the signed-in case. *Verify:* fails on 1.6.0, passes in three browsers. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T3 *Result:* `tests/two-tabs.spec.ts`: 6 of 7 fail on 1.6.0 in Chromium (the seventh, "counts once", is also true there); 21 of 21 pass in the three browsers. The signed-in test passes. The final runs are in T8.
+- [x] **T4** (S1, S4) `tests/two-tabs.spec.ts`, `tests/accounts/account.spec.ts`: the reproduction and the signed-in case. *Verify:* fails on 1.6.0, passes in three browsers. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T3 *Result:* `tests/two-tabs.spec.ts`: 6 of 7 fail on 1.6.0 in Chromium (the seventh, "counts once", is also true there); 21 of 21 pass in the three browsers. The signed-in test passes in Chromium and WebKit and fails on 1.6.0 (sequence 2 where 6 is right). The final runs are in T8.
 - [x] **T5** (S1 to S4) `evidence/two-tabs-fuzz.mjs`, `evidence/older-page-fuzz.mjs`: random histories with two tabs of the new build and one page of 1.6.0, and with a page of 1.5.0. *Verify:* faults with the code of 1.6.0, none with the new build. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T3 *Result:* the code of 1.6.0 fails hundreds of times in 150 histories. The histories found three faults of the new code that are fixed: an old 409 answer, an answer for the student before, a late account save after a sign-out. With the code after the second round of T6: 1,200 histories with 1.6.0 and 2,500 with 1.5.0; after the third round 400 more; 0 faults. On the state before the review: 21,000 with 1.5.0 and no fault, and 10,000 before them with one (seed 6, history 1858), which 1.6.0 has too. The page itself is a model in these tests; the real page is in T4.
 - [x] **T6** (all) second review before the commit. *Verify:* no P0 to P2 finding is open. *Owner:* Codex (role `codex-review`, medium), three rounds; then `reviewer` (Opus, high) as the judge of what stayed open - persistence is high risk. *Prompt:* prompts/T6.md, T6b.md, T6c.md, T6d.md. *Par:* lane review; after T5 *Result:* reviews/T6.md (8 findings), T6b.md (6), T6c.md (3). Fixed: ten. Not fixed, and ruled "does not block" by the judge: a sign-out on an open page of 1.6.0 (P2, accepted), a late skip that counts (what S1 says), three points that 1.6.0 has too (P2, P3, P3; in `docs/research/saved-progress.md`). Two findings of the reviews of the sibling fix on `feat/limits` applied here too and are fixed.
 - [x] **T7** (S1, S2, S5) `README.md`, `help.html`, `index.html`, `src/whats-new.ts`, `npm version 1.6.1 --no-git-tag-version`. *Verify:* `tests/version-sync.test.ts`; each statement read against the code. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5 *Result:* done; What's new 1.6.1 also tells the student what the message of an old tab means.
-- [ ] **T8** (all) the unit, browser and account suites, one at a time. *Verify:* all pass. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T6, T7
+- [x] **T8** (all) the unit, browser and account suites, one at a time. *Verify:* all pass. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T6, T7 *Result:* on d6ce664. Unit: 1,665 pass (1,639, and 26 in the two slow grading files, which first ran into their limit of 120 s while other sessions loaded the machine). Browser: 368 pass and 65 are skipped in one run; 5 failed there and pass alone: `progress-link` in three browsers needs port 5173, and two keyboard tests in WebKit failed under the load. Accounts: 46 of 46 on a build of d6ce664.
 - [ ] **T9** (all) push and preview after the owner's yes; CI. *Verify:* `check.yml` is green. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T8
 - [ ] **T10** (all) release after the owner's yes: `git merge --ff-only` in the main folder, then `npm run release -- --deploy` there (`AGENTS.md`; its export and its deployment have not run against Cloudflare before, `docs/research/release.md`). *Verify:* live `/help` and version 1.6.1; two tabs on the live site. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T9
 
@@ -77,7 +79,7 @@ Project obligations:
 - [x] **P2** "Current conclusions" of `saved-progress.md` and `docs-and-code-drift.md`: applies
 - [x] **P3** `README.md`, `help.html`, version, What's new (`AGENTS.md`): applies - T7
 - [ ] **P4** `docs/design/DESIGN.md`: not applicable - no screen, component or token changes
-- [ ] **P5** Routine design review before the release (`AGENTS.md`): applies - only the What's new window and the help page change
+- [x] **P5** Routine design review before the release (`AGENTS.md`): applies - only the What's new window and the help page change *Result:* no P0 or P1. `npm run design:capture` on 1.6.0 and on this build, 57 screenshots each (390 and 1280 px, light and dark). The new entry in What's new is complete and breaks no line badly at 390 px. All other differences are the random question; two captures of 1.6.0 are from another moment (before the focus, after the countdown), and the same state in the other colour scheme is equal. The new sentence of the help page is in a closed section, so no first view changes. `DESIGN.md` needs no change: no new component, token or rule.
 - [ ] **P6** iPhone check: not applicable - no change to the keyboard, touch or the safe area
 - [ ] **P7** Tell the Limits session when `fix/two-tabs` is reviewed and after the release: applies
 
@@ -93,4 +95,4 @@ Project obligations:
 
 Standing Spec merged: not yet
 GRSTA findings: none
-Open / deferred / owner checks: the push, the preview and the release
+Open / deferred / owner checks: the push, the preview and the release. Follow-ups, all three also in 1.6.0: after a sign-out on a page of 1.5.0 an open newer page still uploads to the old account until the reload; a check that ends while a dialog is open opens the keyboard; practice on a 1.5.0 page after a sign-out on both pages is out of reach (`docs/research/saved-progress.md`). `tests/progress-link.spec.ts` holds the fixed address of port 5173, so it fails on another port.
