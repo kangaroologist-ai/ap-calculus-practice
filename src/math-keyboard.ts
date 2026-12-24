@@ -1,9 +1,15 @@
 import type { VirtualKeyboardKeycap } from 'mathlive';
-import type { AnswerKind } from './types';
+import type { AnswerKind, Question } from './types';
 
 type Command = VirtualKeyboardKeycap['command'];
 const typed = (text: string): Command => ['typedText', text, { focus: true, feedback: true, simulateKeystroke: true }];
 const insert = (latex: string, selectionMode: 'after' | 'placeholder' = 'placeholder'): Command => ['insert', latex, { focus: true, mode: 'math', format: 'latex', selectionMode }];
+// A word that is a whole answer: its key replaces what is in the field.
+const replaceAll = (latex: string): Command => ['insert', latex, { focus: true, mode: 'math', format: 'latex', insertionMode: 'replaceAll', selectionMode: 'after' }];
+const DIVERGES = '\\text{diverges}';
+const DNE = '\\text{DNE}';
+// One delete takes each of these away again (src/main.ts).
+export const WHOLE_ANSWER_WORDS: readonly string[] = [DIVERGES, DNE];
 // These are the same operations as MathLive's physical-key bindings/shortcuts.
 // Do not pass a whole function name to typedText: MathLive 0.110 duplicates it.
 export const MATH_KEYS = [
@@ -33,18 +39,23 @@ export const MATH_KEYS = [
   { id: 'theta', physical: 'theta', latex: '\\theta', command: insert('\\theta', 'after') },
   { id: 'pi', physical: 'pi', latex: '\\pi', command: insert('\\pi', 'after') },
   { id: 'constant', physical: 'C', latex: 'C', command: typed('C') },
-  // The word is a whole answer, so its key replaces what is in the field.
-  {
-    id: 'diverges',
-    physical: 'diverges',
-    latex: '\\text{diverges}',
-    command: ['insert', '\\text{diverges}', { focus: true, mode: 'math', format: 'latex', insertionMode: 'replaceAll', selectionMode: 'after' }] as Command,
-  },
+  { id: 'infinity', physical: 'infinity', latex: '\\infty', command: insert('\\infty', 'after') },
+  { id: 'diverges', physical: 'diverges', latex: DIVERGES, command: replaceAll(DIVERGES) },
+  { id: 'dne', physical: 'DNE', latex: DNE, command: replaceAll(DNE) },
 ];
 
 export const KEYBOARD_COLUMNS = 9;
 export type KeyboardKeycap = Omit<Partial<VirtualKeyboardKeycap>, 'width'> & { width: number };
 export type KeyboardLayout = { label?: string; displayEditToolbar: boolean; rows: KeyboardKeycap[][] };
+
+const isLimits = (answerKind?: AnswerKind) => answerKind === 'limit' || answerKind === 'constant';
+
+// The variables on the keys. Limits always shows x, also when the question is about h:
+// its keyboard is the same for every question, so it gives no hint.
+export function keyboardVars({ answerKind, domain }: Pick<Question, 'answerKind' | 'domain'>): string[] {
+  if (isLimits(answerKind)) return ['x'];
+  return domain.curve ? ['x', 'y'] : [domain.variable];
+}
 
 function questionVariable(vars: string[]): string {
   return vars.includes('y') ? 'x' : vars[0] ?? 'x';
@@ -147,7 +158,7 @@ function alternateCommand(id: string, vars: string[]): Command {
 }
 
 // Faces too wide for the normal key size; the class makes them smaller.
-const templateKeyIds = new Set(['f', 'fprime', 'g', 'gprime', 'diverges']);
+const templateKeyIds = new Set(['f', 'fprime', 'g', 'gprime', 'diverges', 'dne']);
 
 function key(id: string, vars: string[], width = 1): KeyboardKeycap {
   const item = MATH_KEYS.find(item => item.id === id)!;
@@ -169,7 +180,7 @@ function key(id: string, vars: string[], width = 1): KeyboardKeycap {
       sin: 'sine', cos: 'cosine', tan: 'tangent', sec: 'secant', csc: 'cosecant',
       cot: 'cotangent', f: 'f of', fprime: 'f prime of', g: 'g of', gprime: 'g prime of',
       ln: 'natural log', log: 'log base', theta: 'theta', pi: 'pi',
-      constant: 'constant C',
+      constant: 'constant C', dne: 'does not exist',
     } as Record<string, string>)[id] ?? id,
   };
 
@@ -204,6 +215,8 @@ export function layoutsFor(vars: string[], functions: string[] = [], answerKind?
   const abstract = functions.length > 0;
   const secAndCsc = answerKind === 'improper'
     ? [key('diverges', vars, 2)]
+    : isLimits(answerKind)
+    ? [key('infinity', vars), key('dne', vars)]
     : [key(abstract ? 'f' : 'sec', vars), key(abstract ? 'fprime' : 'csc', vars)];
   return [{
     displayEditToolbar: true,

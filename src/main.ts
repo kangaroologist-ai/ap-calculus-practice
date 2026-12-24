@@ -1,4 +1,4 @@
-import { altFor, layoutsFor } from "./math-keyboard";
+import { altFor, keyboardVars, layoutsFor, WHOLE_ANSWER_WORDS } from "./math-keyboard";
 import { celebrateFullScreen, stopCelebration } from "./celebration";
 import { MathfieldElement, convertLatexToMarkup } from "mathlive";
 import { esc, math, speakable, wrappingMath } from "./formula";
@@ -660,8 +660,8 @@ function mountInputs() {
         e.preventDefault();
         return;
       }
-      // The "diverges" key writes a whole answer; one press takes it away again.
-      if ((e as InputEvent).inputType === "deleteContentBackward" && mf.value === "\\text{diverges}") {
+      // The "diverges" and DNE keys write a whole answer; one press takes it away again.
+      if ((e as InputEvent).inputType === "deleteContentBackward" && WHOLE_ANSWER_WORDS.includes(mf.value)) {
         e.preventDefault();
         mf.value = "";
         // The caret stood in the word, so the field still writes text.
@@ -694,12 +694,9 @@ function mountInputs() {
         window.mathVirtualKeyboard.show();
     });
   });
-  const vars = c.question.domain.curve
-    ? ["x", "y"]
-    : [c.question.domain.variable];
   window.mathVirtualKeyboard.editToolbar = "none";
   window.mathVirtualKeyboard.layouts = layoutsFor(
-    vars,
+    keyboardVars(c.question),
     c.question.domain.functions ?? [],
     c.question.answerKind,
   ) as import("mathlive").VirtualKeyboardLayout[];
@@ -1028,8 +1025,8 @@ function writeShiftCountWithoutRender(count: 0 | 1) {
   return true;
 }
 function currentKeyboardVars() {
-  const domain = state.session?.current?.question.domain;
-  return domain?.curve ? ["x", "y"] : [domain?.variable ?? "x"];
+  const question = state.session?.current?.question;
+  return question ? keyboardVars(question) : ["x"];
 }
 function keycapFromEvent(event: Event, selector: string) {
   return (event.target as Element | null)?.closest?.<HTMLElement>(selector) ?? null;

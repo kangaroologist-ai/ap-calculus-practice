@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { skillsOf } from '../src/catalog';
 import { parseAnswer } from '../src/grading';
-import { altFor, KEYBOARD_COLUMNS, layoutsFor, MATH_KEYS } from '../src/math-keyboard';
+import { altFor, KEYBOARD_COLUMNS, keyboardVars, layoutsFor, MATH_KEYS, WHOLE_ANSWER_WORDS } from '../src/math-keyboard';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
-import type { Expr } from '../src/types';
+import type { Expr, Question } from '../src/types';
 
 const SKILLS = skillsOf('derivatives');
 
@@ -426,7 +426,74 @@ describe('math keyboard for Integrals questions', () => {
   });
 });
 
-const ANSWER_HEAD_TO_KEY_ID: Record<string, string> = {
+describe('math keyboard for Limits questions', () => {
+  const [plain] = layoutsFor(['x']);
+  const [layout] = layoutsFor(['x'], [], 'limit');
+
+  it('puts ∞ and DNE in the sec and csc positions, without a second symbol', () => {
+    const infinity = keyAt(layout, 2, 1);
+    expect(keyId(infinity)).toBe('infinity');
+    expect(infinity.latex).toBe('\\infty');
+    expect(infinity.tooltip).toBe('infinity');
+    expect(infinity.command).toEqual(expectedInsert('\\infty', 'after'));
+
+    const dne = keyAt(layout, 2, 2);
+    expect(keyId(dne)).toBe('dne');
+    expect(dne.latex).toBe('\\text{DNE}');
+    expect(dne.tooltip).toBe('does not exist');
+    expect(dne.command).toEqual([
+      'insert',
+      '\\text{DNE}',
+      { focus: true, mode: 'math', format: 'latex', insertionMode: 'replaceAll', selectionMode: 'after' },
+    ]);
+
+    for (const keycap of [infinity, dne]) {
+      expect(keycap.width).toBe(1);
+      expect(keycap.shift).toBeUndefined();
+      expect(altFor(keyId(keycap)!)).toBeUndefined();
+      expect(keycap.class?.split(/\s+/)).not.toContain('practice-has-alt');
+    }
+  });
+
+  it('leaves every other key and position equal to the plain layout', () => {
+    layout.rows.forEach((row, rowIndex) => {
+      expect(row).toHaveLength(plain.rows[rowIndex].length);
+      row.forEach((keycap, index) => {
+        if (rowIndex === 1 && index < 2) return;
+        expect(keycap, `row ${rowIndex + 1}, key ${index + 1}`).toEqual(plain.rows[rowIndex][index]);
+      });
+    });
+  });
+
+  it('shows x for a question about h, and for both answer kinds', () => {
+    const domain: Question['domain'] = { variable: 'h', intervals: [], guards: [] };
+    for (const answerKind of ['limit', 'constant'] as const) {
+      expect(keyboardVars({ answerKind, domain })).toEqual(['x']);
+      expect(layoutsFor(keyboardVars({ answerKind, domain }), [], answerKind)).toEqual([layout]);
+    }
+  });
+
+  it.each(skillsOf('limits').filter(({ id }) => TEMPLATES[id]).map(({ id }) => id))(
+    'is the same for every template of %s',
+    (id) => {
+      for (const { key } of TEMPLATES[id])
+        for (let seed = 0; seed < 5; seed += 1) {
+          const question = generateQuestion(id, `keyboard:${key}:${seed}`, { key, ok: () => true });
+          expect(
+            layoutsFor(keyboardVars(question), question.domain.functions ?? [], question.answerKind),
+            question.id,
+          ).toEqual([layout]);
+        }
+    },
+  );
+});
+
+it('lists every key that replaces the whole answer as a whole-answer word', () => {
+  const replacing = MATH_KEYS.filter(({ command }) => JSON.stringify(command).includes('replaceAll'));
+  expect(replacing.map(({ latex }) => latex)).toEqual(WHOLE_ANSWER_WORDS);
+});
+
+const ANSWER_HEAD_TO_KEY_ID:Record<string, string> = {
   Add: 'plus',
   Negate: 'minus',
   Subtract: 'minus',

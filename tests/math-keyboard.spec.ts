@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MATH_KEYS } from '../src/math-keyboard';
 import { freshProgress, type AppState } from '../src/progress';
-import type { AnswerKind, Config, Expr, Question } from '../src/types';
+import type { AnswerKind, Config, Expr, Question, Strand } from '../src/types';
 import { WHATS_NEW } from '../src/whats-new';
 
 const repoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -157,14 +157,7 @@ async function openIntegralQuestion(
   primarySkill: string,
   answer: Expr,
 ): Promise<void> {
-  const config: Config = {
-    schemaVersion: 1,
-    revision: 'keyboard-e2e',
-    initialUnlockedLevel: 1,
-    disabledFamilies: [],
-    sessionLength: 1,
-  };
-  const question: Question = {
+  await openSavedQuestion(page, 'integrals', {
     answerKind,
     id: `keyboard-e2e:${answerKind}`,
     seed: 'keyboard-e2e',
@@ -188,12 +181,62 @@ async function openIntegralQuestion(
     hintMath: '',
     steps: [],
     signature: `keyboard-e2e:${answerKind}`,
+  });
+}
+
+// Opens the app on a saved Limits question about h.
+async function openLimitQuestion(
+  page: Page,
+  primarySkill: string,
+  prompt: string,
+  source: Expr,
+  answer: Expr,
+): Promise<void> {
+  await openSavedQuestion(page, 'limits', {
+    answerKind: 'limit',
+    limit: { point: 0, form: 'one' },
+    id: `keyboard-e2e:${primarySkill}`,
+    seed: 'keyboard-e2e',
+    generatorVersion: 'test',
+    template: 0,
+    templateKey: `${primarySkill}.basic.test`,
+    role: 'basic',
+    family: primarySkill,
+    level: 1,
+    primarySkill,
+    supportingSkills: [],
+    requiredSkills: [primarySkill],
+    title: 'Find the limit',
+    prompt,
+    source: [source],
+    answers: [answer],
+    labels: ['Limit'],
+    domain: { variable: 'h', intervals: [[-0.5, -0.1], [0.1, 0.5]], guards: [] },
+    domainText: 'Give the exact value, ∞, −∞ or DNE.',
+    hints: ['', '', ''],
+    hintMath: '',
+    steps: [],
+    signature: `keyboard-e2e:${primarySkill}`,
+  });
+}
+const openMinusInfinityQuestion = (page: Page) =>
+  openLimitQuestion(page, 'lim.pole', '\\lim_{h\\to 0} \\frac{-1}{h^2}', ['Divide', -1, ['Power', 'h', 2]], ['Negate', 'Infinity']);
+const openDneQuestion = (page: Page) =>
+  openLimitQuestion(page, 'lim.abs', '\\lim_{h\\to 0} \\frac{|h|}{h}', ['Divide', ['Abs', 'h'], 'h'], 'DNE');
+
+async function openSavedQuestion(page: Page, strand: Strand, question: Question): Promise<void> {
+  const config: Config = {
+    schemaVersion: 1,
+    revision: 'keyboard-e2e',
+    initialUnlockedLevel: 1,
+    disabledFamilies: [],
+    sessionLength: 1,
   };
   const state: AppState = {
     version: 1,
     progress: freshProgress(config),
     session: {
-      strand: 'integrals',
+      strand,
       config,
       completed: 0,
       independent: 0,
@@ -315,15 +358,76 @@ test('diverges typed on a physical keyboard is graded as the word', async ({ pag
   await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
 });
 
-test('custom math keys match physical input in every editing context', async ({ page }) => {
-  // This single matrix exercises 333 cases (including continuation), not one interaction.
+test('minus and then the ∞ key is graded as −∞', async ({ page }) => {
+  await openMinusInfinityQuestion(page);
+  await showKeyboard(page);
+  for (const id of ['sec', 'csc', 'h']) await expect(appKeyboardKey(page, id)).toHaveCount(0);
+  await expect(appKeyboardKey(page, 'x')).toBeVisible();
+  await expect(appKeyboardKey(page, 'infinity')).toHaveAttribute('aria-label', 'infinity');
+
+  for (const id of ['minus', 'infinity']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('-\\infty');
+  await pointerPressKey(page, 'check');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
+test('the DNE key replaces the whole answer and one delete takes it away', async ({ page }) => {
+  await openDneQuestion(page);
+  await showKeyboard(page);
+  const key = appKeyboardKey(page, 'dne');
+  await expect(key).toHaveAttribute('aria-label', 'does not exist');
+
+  // The word fits its key on the narrowest phone.
+  await page.setViewportSize({ width: 320, height: 700 });
+  const spare = await key.evaluate((element) => {
+    const face = element.querySelector('.ML__latex')!.getBoundingClientRect();
+    return element.getBoundingClientRect().width - face.width;
+  });
+  expect(spare).toBeGreaterThanOrEqual(4);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const id of ['3', 'minus', 'dne']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('\\text{DNE}');
+  await pointerPressKey(page, 'backspace');
+  expect(await valueOf(page)).toBe('');
+  // The field writes mathematics again, not text.
+  for (const id of ['1', 'fraction', '2']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('\\frac12');
+  await pointerPressKey(page, 'check');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'incorrect');
+
+  await pointerPressKey(page, 'dne');
+  expect(await valueOf(page)).toBe('\\text{DNE}');
+  await pointerPressKey(page, 'check');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
+test('-oo typed on a physical keyboard is graded as −∞', async ({ page }) => {
+  await openMinusInfinityQuestion(page);
+  await page.keyboard.type('-oo', { delay: 20 });
+  await expect.poll(() => valueOf(page)).toBe('-\\infty');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
+test('does not exist typed on a physical keyboard is graded as DNE', async ({ page }) => {
+  await openDneQuestion(page);
+  await page.keyboard.type('does not exist', { delay: 20 });
+  // MathLive turns "not" into ¬; the grader reads it back.
+  await expect.poll(() => valueOf(page)).toBe('does\\neg exist');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
+test('custom math keys match physical input in every editing context',async ({ page }) => {
+  // This single matrix exercises hundreds of cases (including continuation), not one interaction.
   // CI runners need a larger total budget; per-action and assertion limits stay unchanged.
   test.setTimeout(120_000);
   await installMathLive(page);
   const initials = ['', 'x', 'x+1', '(x+1)', '\\sin(x)'];
   // f, fprime, g and gprime insert a template with a selected placeholder, which typing cannot reproduce.
-  // diverges replaces the whole answer with a text run; typing the word adds plain letters.
-  const untypedKeyIds = new Set(['f', 'fprime', 'g', 'gprime', 'diverges']);
+  // diverges and dne replace the whole answer with a text run; typing the word adds plain letters.
+  const untypedKeyIds = new Set(['f', 'fprime', 'g', 'gprime', 'diverges', 'dne']);
 
   for (const key of MATH_KEYS) {
     if (untypedKeyIds.has(key.id)) continue;
