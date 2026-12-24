@@ -4,7 +4,7 @@ import {
   incorrectFeedback,
   incorrectFeedbackText,
 } from "../src/feedback";
-import type { AnswerKind } from "../src/types";
+import type { AnswerKind, Expr } from "../src/types";
 
 describe("incorrect answer feedback", () => {
   it("mentions an inner derivative only for chain or nested skills", () => {
@@ -62,6 +62,38 @@ describe("incorrect answer feedback", () => {
     }
     for (const kind of ["antiderivative", "value", "improper"] as const)
       expect(message(kind, "domain")).not.toContain("derivative");
+  });
+
+  it("speaks about the limit in Limits questions", () => {
+    const limitMessage = (point: Expr, code = "different") => {
+      const { lead, text } = incorrectFeedback(
+        { answerKind: "limit", limit: { point }, supportingSkills: [] },
+        code,
+      );
+      return `${lead} ${text}`;
+    };
+    for (const point of [0, -2, "Pi", ["Negate", "Pi"], ["Divide", 1, 2]] as Expr[])
+      expect(limitMessage(point)).toBe(
+        "Not quite. Substitute again, and check the sign on each side.",
+      );
+    for (const point of ["Infinity", ["Negate", "Infinity"]] as Expr[])
+      expect(limitMessage(point)).toBe(
+        "Not quite. Check which term grows fastest.",
+      );
+    expect(limitMessage(0, "unbounded")).toBe(
+      "Not quite. DNE is not enough here: the function goes to ∞ or to −∞. Say which.",
+    );
+    expect(message("constant", "different")).toBe(
+      "Not quite. Make the two sides equal where the formula changes.",
+    );
+    for (const kind of ["limit", "constant"] as const) {
+      expect(message(kind, "exact")).toBe(
+        "Not quite. Give the exact value, not a decimal.",
+      );
+      expect(message(kind, "domain")).toBe(
+        "Check the domain. Your expression has no real value.",
+      );
+    }
   });
 
   it("puts the student's argument into the reminder for missing bars", () => {

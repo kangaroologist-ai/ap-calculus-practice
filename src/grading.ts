@@ -46,10 +46,21 @@ const arities: Record<string, [number, number]> = {
   Exp: [1, 1],
   Abs: [1, 1],
 };
+// The letters that an answer without variables must not hold, and the message
+// that names them.
+interface NumberRule {
+  letters: string[];
+  message: string;
+}
+const EXACT_NUMBER: NumberRule = {
+  letters: ["x", "t", "theta", "C"],
+  message: "The answer is a number: leave out x and C.",
+};
 export function parseAnswer(
   raw: string,
   variables: string[],
   functions: string[] = [],
+  numberRule: NumberRule = EXACT_NUMBER,
 ): Expr {
   if (!raw.trim()) throw Error("Enter an answer first.");
   if (raw.length > 2000) throw Error("Your expression is too long.");
@@ -143,14 +154,14 @@ export function parseAnswer(
   const tree: unknown = engineFor(functions).parse(readable, { form: "raw" }).json;
   // No variables: the answer has to be a number. Looked for first, so that no
   // other message hides this one.
-  if (variables.length === 0 && hasVariableOrC(tree))
-    throw Error("The answer is a number: leave out x and C.");
+  if (variables.length === 0 && hasLetter(tree, numberRule.letters))
+    throw Error(numberRule.message);
   return walk(tree);
 }
-function hasVariableOrC(tree: unknown): boolean {
+function hasLetter(tree: unknown, letters: string[]): boolean {
   return Array.isArray(tree)
-    ? tree.slice(1).some(hasVariableOrC)
-    : typeof tree === "string" && ["x", "t", "theta", "C"].includes(tree);
+    ? tree.slice(1).some((x) => hasLetter(x, letters))
+    : typeof tree === "string" && letters.includes(tree);
 }
 export function sampleValues(q: Question, i: number, precision = 50): Values {
   const { D, calc } = evaluator(precision);
@@ -629,6 +640,12 @@ function gradeAntiderivative(q: Question, raw: string): Verdict {
     ? { ...verdict, note: { code: "bars", argument: latex(argument) } }
     : verdict;
 }
+// An answer as one word: without text commands and spaces, in small letters.
+const compact = (raw: string) =>
+  raw
+    .replace(/\\(?:text|mathrm|operatorname)\s*\{([^{}]*)\}/g, "$1")
+    .replace(/\\[ ,:;!]|~|\s/g, "")
+    .toLowerCase();
 function gradeNumber(q: Question, raw: string): Verdict {
   // parseAnswer() has the same limit, but it does not see the word "diverges".
   if (raw.length > 2000)
@@ -636,10 +653,7 @@ function gradeNumber(q: Question, raw: string): Verdict {
   const key = q.answers[0];
   if (q.answerKind === "improper") {
     // Read before the parser, which would take the word for a product of letters.
-    const word = raw
-      .replace(/\\(?:text|mathrm|operatorname)\s*\{([^{}]*)\}/g, "$1")
-      .replace(/\\[ ,:;!]|~|\s/g, "")
-      .toLowerCase();
+    const word = compact(raw);
     if (word === "diverges")
       return key === "Diverges"
         ? { status: "correct", evidence: "symbolic" }
@@ -659,6 +673,10 @@ function gradeNumber(q: Question, raw: string): Verdict {
   }
   if (key === "Diverges")
     return { status: "incorrect", feedbackCode: "different" };
+  return compareNumbers(raw, answer, key);
+}
+// The exact-number rules that Integrals and Limits share.
+function compareNumbers(raw: string, answer: Expr, key: Expr): Verdict {
   const { calc } = evaluator(50);
   let difference;
   try {
@@ -680,10 +698,87 @@ function gradeNumber(q: Question, raw: string): Verdict {
     feedbackCode: decimal && difference.lt("0.001") ? "exact" : "different",
   };
 }
+const MINUS_INFINITY: Expr = ["Negate", "Infinity"];
+const isInfinite = (e: Expr) =>
+  e === "Infinity" || JSON.stringify(e) === JSON.stringify(MINUS_INFINITY);
+const LIMIT_NUMBER: NumberRule = {
+  letters: ["x", "h", "t", "theta", "C"],
+  message: "The answer is a number, ∞, −∞ or DNE: leave out x.",
+};
+const CONSTANT_NUMBER: NumberRule = {
+  letters: [...LIMIT_NUMBER.letters, "k"],
+  message: "k is a number.",
+};
+// The words of a limit answer, read before the parser, which would take them
+// for products of letters. "mixed": one of the words, or ±, with something else.
+// "undefined": another way to say that the limit does not exist. No result: the
+// answer holds no such word.
+function limitWord(
+  raw: string,
+): { value: Expr } | "mixed" | "undefined" | undefined {
+  const text = compact(raw.replace(/\\(?:left|right)(?![A-Za-z])/g, ""));
+  if (/\\pm|±/.test(text)) return "mixed";
+  // The answer field turns "in" into \in, and "lim" into \lim with empty places,
+  // also inside "infinity", "undefined" and "no limit".
+  let word = text.replace(/\\/g, "").replace(/\{/g, "(").replace(/\}/g, ")");
+  if (/^(?:dne|d\.n\.e|doesnotexist)\.?$/.test(word)) return { value: "DNE" };
+  const other = /infty|infinity|∞|oo|dne|d\.n\.e|doesnotexist/;
+  if (/^(?:undefined|none|nolim.*)$/.test(word) && !other.test(word))
+    return "undefined";
+  while (/^\(.*\)$/.test(word)) word = word.slice(1, -1);
+  const infinity = /^([+\-−]?)(\(*)(?:infty|infinity|∞|oo)(\)*)$/.exec(word);
+  if (infinity && infinity[2].length === infinity[3].length)
+    return {
+      value: ["-", "−"].includes(infinity[1]) ? MINUS_INFINITY : "Infinity",
+    };
+  return other.test(word) ? "mixed" : undefined;
+}
+function gradeLimit(q: Question, raw: string): Verdict {
+  // parseAnswer() has the same limit, but it does not see the words.
+  if (raw.length > 2000)
+    return { status: "invalid", message: "Your expression is too long." };
+  const key = q.answers[0];
+  const constant = q.answerKind === "constant";
+  const word = limitWord(raw);
+  if (word !== undefined && constant)
+    return { status: "invalid", message: CONSTANT_NUMBER.message };
+  if (word === "mixed")
+    return {
+      status: "invalid",
+      message: "Write one answer: a number, ∞, −∞ or DNE.",
+    };
+  if (word === "undefined")
+    return {
+      status: "invalid",
+      message: "Write DNE when the limit does not exist.",
+    };
+  if (word) {
+    if (JSON.stringify(word.value) === JSON.stringify(key))
+      return { status: "correct", evidence: "symbolic" };
+    return {
+      status: "incorrect",
+      feedbackCode:
+        word.value === "DNE" && isInfinite(key) ? "unbounded" : "different",
+    };
+  }
+  if (constant && /^k=|=k$/.test(compact(raw)))
+    return { status: "invalid", message: "Give the value of k only." };
+  let answer: Expr;
+  try {
+    answer = parseAnswer(raw, [], [], constant ? CONSTANT_NUMBER : LIMIT_NUMBER);
+  } catch (e) {
+    return { status: "invalid", message: (e as Error).message };
+  }
+  if (key === "DNE" || isInfinite(key))
+    return { status: "incorrect", feedbackCode: "different" };
+  return compareNumbers(raw, answer, key);
+}
 export function grade(q: Question, raw: string[]): Verdict {
   if (raw.length !== q.answers.length)
     return { status: "invalid", message: "Complete every answer field." };
   if (q.answerKind === "antiderivative") return gradeAntiderivative(q, raw[0]);
+  if (q.answerKind === "limit" || q.answerKind === "constant")
+    return gradeLimit(q, raw[0]);
   if (q.answerKind) return gradeNumber(q, raw[0]);
   const functions = q.domain.functions ?? [];
   let answers: Expr[];

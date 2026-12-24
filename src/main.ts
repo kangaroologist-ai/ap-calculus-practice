@@ -534,7 +534,7 @@ function answerMessage(v: Verdict, q: Question) {
     case "correct":
       return v.note ? noteHtml(v.note.argument) : "";
     case "incorrect": {
-      if (!q.answerKind || !["constant", "exact"].includes(v.feedbackCode)) return "";
+      if (!q.answerKind || !["constant", "exact", "unbounded"].includes(v.feedbackCode)) return "";
       const { lead, text } = incorrectFeedback(q, v.feedbackCode);
       return esc(text || lead);
     }

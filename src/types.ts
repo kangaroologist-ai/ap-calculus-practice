@@ -55,10 +55,21 @@ export interface Domain {
 // What an Integrals question asks for. "antiderivative": source[0] is the
 // integrand and answers[0] the key without C. "value" and "improper": answers[0]
 // is an exact number, or "Diverges" for a divergent improper integral.
-export type AnswerKind = "antiderivative" | "value" | "improper";
+// What a Limits question asks for. "limit": answers[0] is an exact number,
+// "Infinity", ["Negate", "Infinity"] or "DNE". "constant": answers[0] is the
+// number k that makes f continuous.
+export type AnswerKind =
+  | "antiderivative"
+  | "value"
+  | "improper"
+  | "limit"
+  | "constant";
 export interface Question {
   // Absent means a derivative question.
   answerKind?: AnswerKind;
+  // Where a "limit" question takes its limit; "Infinity" and
+  // ["Negate", "Infinity"] stand for an infinite point. No side means both.
+  limit?: { point: Expr; side?: "left" | "right" };
   // The lower and upper limit of a "value" or "improper" question; "Infinity"
   // and ["Negate", "Infinity"] stand for an infinite one.
   limits?: [Expr, Expr];

@@ -2,12 +2,21 @@ import type { Question } from "./types";
 
 type FeedbackQuestion = Pick<
   Question,
-  "requiredSkills" | "supportingSkills" | "answerKind"
+  "requiredSkills" | "supportingSkills" | "answerKind" | "limit"
 >;
 
 export function incorrectFeedbackText(question: FeedbackQuestion): string {
   if (question.answerKind === "antiderivative")
     return "Differentiate your answer to check it.";
+  if (question.answerKind === "limit") {
+    const point = question.limit?.point;
+    // The point is "Infinity" or ["Negate", "Infinity"] when x goes to ±∞.
+    return (Array.isArray(point) ? point[1] : point) === "Infinity"
+      ? "Check which term grows fastest."
+      : "Substitute again, and check the sign on each side.";
+  }
+  if (question.answerKind === "constant")
+    return "Make the two sides equal where the formula changes.";
   if (question.answerKind) return "Check the antiderivative and the limits.";
   const skills = question.requiredSkills ?? question.supportingSkills;
   const usesInnerDerivative = skills.some(
@@ -24,6 +33,7 @@ export function incorrectFeedback(
   code: string,
 ): { lead: string; text: string } {
   switch (code) {
+    // The missing + C of an antiderivative, not the answer kind "constant".
     case "constant":
       return {
         lead: "Your antiderivative is right, but + C is missing.",
@@ -33,6 +43,11 @@ export function incorrectFeedback(
       return {
         lead: "Not quite.",
         text: "Give the exact value, not a decimal.",
+      };
+    case "unbounded":
+      return {
+        lead: "Not quite.",
+        text: "DNE is not enough here: the function goes to ∞ or to −∞. Say which.",
       };
     case "domain":
       return {
