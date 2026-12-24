@@ -8,6 +8,7 @@ import type { Question, Skill } from '../src/types';
 
 const SEEDS_PER_TEMPLATE = 100;
 const INTEGRAL_SEEDS_PER_TEMPLATE = 20;
+const LIMIT_SEEDS_PER_TEMPLATE = 20;
 
 interface CorpusQuestion extends Question {
   corpus: {
@@ -27,12 +28,13 @@ interface CorpusPart {
   questions: CorpusQuestion[];
 }
 
-// The top level is the Derivatives part; `integrals` has the same shape and its
-// own counts.
+// The top level is the Derivatives part; `integrals` and `limits` have the same
+// shape and their own counts.
 interface MathCorpus extends CorpusPart {
   schemaVersion: 1;
   generatorVersion: string;
   integrals: CorpusPart;
+  limits: CorpusPart;
 }
 
 function outputPath(): string {
@@ -108,6 +110,10 @@ function generateCorpus(): MathCorpus {
       skillsOf('integrals').filter((skill) => TEMPLATES[skill.id]?.length),
       INTEGRAL_SEEDS_PER_TEMPLATE,
     ),
+    limits: generatePart(
+      skillsOf('limits').filter((skill) => TEMPLATES[skill.id]?.length),
+      LIMIT_SEEDS_PER_TEMPLATE,
+    ),
   };
 }
 
@@ -125,6 +131,8 @@ console.log(
       questions: corpus.questionCount,
       integralSkills: corpus.integrals.skillCount,
       integralQuestions: corpus.integrals.questionCount,
+      limitSkills: corpus.limits.skillCount,
+      limitQuestions: corpus.limits.questionCount,
     },
     null,
     2,
