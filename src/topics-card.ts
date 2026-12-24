@@ -13,6 +13,7 @@ import type { Config, Strand } from "./types";
 
 /** The id of each strand's start button. */
 export const START_IDS: Readonly<Record<Strand, string>> = {
+  limits: "start-limits",
   derivatives: "start",
   integrals: "start-integrals",
 };

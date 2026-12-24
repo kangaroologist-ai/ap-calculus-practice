@@ -571,7 +571,7 @@ test('the import review shows a level for each strand that has progress', async 
   const review = async (skills: string[]) => {
     const now = Date.now();
     const progress = freshProgress(config, now);
-    progress.unlocked = { derivatives: 2, integrals: 3 };
+    progress.unlocked = { derivatives: 2, integrals: 3, limits: 1 };
     for (const id of skills)
       Object.assign(stateFor(progress, id, now), {
         lastSeen: 1,

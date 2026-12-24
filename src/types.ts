@@ -1,7 +1,7 @@
 export type Expr = number | string | [string, ...Expr[]];
 // A strand is one topic with its own skills, levels and sessions. Its name is
 // part of saved progress: never rename one.
-export type Strand = "derivatives" | "integrals";
+export type Strand = "derivatives" | "integrals" | "limits";
 export interface Skill {
   id: string;
   strand: Strand;

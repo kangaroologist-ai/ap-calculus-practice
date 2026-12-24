@@ -118,7 +118,7 @@ describe('frozen fixtures stay readable by the current code', () => {
         formatVersion: 4,
         curriculumVersion: 'ap-calculus-1',
         skillCount: SKILLS.length,
-        unlocked: { derivatives: unlockedLevel, integrals: 1 },
+        unlocked: { derivatives: unlockedLevel, integrals: 1, limits: 1 },
       });
       expect(Object.keys(now.skills), name).toEqual(Object.keys(old.skills));
     }
@@ -140,6 +140,18 @@ describe('frozen fixtures stay readable by the current code', () => {
     const again = validateLocalState(structuredClone(state));
     expect(again.migrated).toBe(false);
     expect(again.state).toEqual(state);
+  });
+
+  it('keeps every value and both open questions of a state of version 1.6.0', () => {
+    const saved = JSON.parse(fixture('local-state-v4-48.json'));
+    const { state, migrated, from } = validateLocalState(structuredClone(saved));
+    expect({ from, migrated }).toEqual({ from: 4, migrated: true });
+    expect(saved.session.current && saved.parked.derivatives.current).toBeTruthy();
+    expect(state).toEqual({
+      ...saved,
+      progress: { ...saved.progress, skillCount: 64, unlocked: { ...saved.progress.unlocked, limits: 1 } },
+    });
+    expect(validateLocalState(structuredClone(state)).migrated).toBe(false);
   });
 
   it('reads the profile 4 code of that state as the same progress', () => {

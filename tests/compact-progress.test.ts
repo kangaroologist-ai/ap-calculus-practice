@@ -232,7 +232,7 @@ describe("full compact progress transfer fixture", () => {
       exportedAt: at,
       updatedAt: at - 1000,
       sequence: 4321,
-      unlocked: { derivatives: 6, integrals: 7 },
+      unlocked: { derivatives: 6, integrals: 7, limits: 6 },
       recentQuestionSignatures: Array.from({ length: 10 }, hash),
       skills,
     } as unknown as PortableProgress;
@@ -248,12 +248,13 @@ describe("full compact progress transfer fixture", () => {
     ...Array.from({ length: 95 - LATEST_PROFILE_SKILLS.length }, (_, i) => `later.${i}`),
   ];
 
-  it("round-trips all 48 skills and both levels, in several QR pictures", () => {
+  it("round-trips all 64 skills and three levels, in several QR pictures", () => {
     const full = fullProgress(LATEST_PROFILE_SKILLS);
+    expect(Object.keys(full.skills)).toHaveLength(64);
     const code = encodeProgress(full);
     expect(decodeProgress(code)).toEqual(full);
     const frames = splitIntoQrFrames(code);
-    expect(frames.length).toBeLessThanOrEqual(8);
+    expect(frames.length).toBeLessThanOrEqual(10);
     const collector = new QrCollector();
     const results = frames.map((frame) => collector.add(frame));
     expect(results.at(-1)!.code).toBe(code);
@@ -278,15 +279,30 @@ describe("full compact progress transfer fixture", () => {
     const tuple = packProgress(full, list);
     (tuple[3] as number[]).length = 1;
     const read = migrateProgress(unpackProgress(tuple)).progress;
-    expect(read.unlocked).toEqual({ derivatives: 6, integrals: 1 });
+    expect(read.unlocked).toEqual({ derivatives: 6, integrals: 1, limits: 1 });
     expect(read.skills).toEqual(full.skills);
     expect(read.skillCount).toBe(SKILLS.length);
+  });
+
+  it("reads the code that version 1.6.0 made, with Limits at level 1", () => {
+    const text = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+    const read = decodeProgress(text("dsp2-profile5-48.txt"));
+    const { progress } = JSON.parse(text("local-state-v4-48.json"));
+    expect(progress.skillCount).toBe(48);
+    // The code leaves out only which template a skill had last.
+    for (const skill of Object.values<{ lastTemplate?: string }>(progress.skills)) delete skill.lastTemplate;
+    expect(read).toEqual({
+      ...progress,
+      skillCount: 64,
+      unlocked: { ...progress.unlocked, limits: 1 },
+      exportedAt: read.exportedAt,
+    });
   });
 
   it.each([
     ["no levels", (t: unknown[]) => { t[3] = []; }],
     ["one level as a number", (t: unknown[]) => { t[3] = 6; }],
-    ["too many levels", (t: unknown[]) => { t[3] = [1, 1, 1]; }],
+    ["too many levels", (t: unknown[]) => { t[3] = [1, 1, 1, 1]; }],
     ["a level that does not exist", (t: unknown[]) => { t[3] = [7, 1]; }],
     ["no list length", (t: unknown[]) => { t.length = 11; }],
     ["a text as list length", (t: unknown[]) => { t[11] = "48"; }],

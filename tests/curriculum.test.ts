@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { LEVEL_NAMES, SKILLS, STRANDS, skillById, skillsOf } from "../src/catalog";
 import { generateQuestion } from "../src/questions";
 import { TEMPLATES } from "../src/templates";
+import type { Strand } from "../src/types";
+
+// The templates of these skills are not written yet; the list is empty at the end of the task.
+const WITHOUT_TEMPLATES = skillsOf("limits").map((skill) => skill.id);
+const WRITTEN = SKILLS.filter((skill) => !WITHOUT_TEMPLATES.includes(skill.id));
 
 const allowAll = () => true;
 
@@ -20,7 +25,8 @@ function poolMembers(template: (typeof TEMPLATES)[string][number]): Set<string> 
 
 describe("Phase 2 curriculum constraints", () => {
   it("provides basic and mix templates for every skill", () => {
-    for (const skill of SKILLS) {
+    for (const id of WITHOUT_TEMPLATES) expect(TEMPLATES[id], id).toBeUndefined();
+    for (const skill of WRITTEN) {
       const templates = TEMPLATES[skill.id];
       expect(templates.some((template) => template.role === "basic"), skill.id).toBe(true);
       expect(templates.some((template) => template.role === "mix"), skill.id).toBe(true);
@@ -29,7 +35,7 @@ describe("Phase 2 curriculum constraints", () => {
 
   it("keeps basic questions within their course prerequisites", () => {
     const violations: string[] = [];
-    for (const skill of SKILLS) {
+    for (const skill of WRITTEN) {
       const allowed = new Set([
         skill.id,
         ...prereqClosure(skill.id),
@@ -55,7 +61,7 @@ describe("Phase 2 curriculum constraints", () => {
 
   it("declares every same-level mix dependency and keeps combinations at or below the skill level", () => {
     const violations: string[] = [];
-    for (const skill of SKILLS) {
+    for (const skill of WRITTEN) {
       const closure = prereqClosure(skill.id);
       for (const template of TEMPLATES[skill.id].filter((item) => item.role === "mix")) {
         const pools = poolMembers(template);
@@ -111,19 +117,29 @@ describe("Phase 2 curriculum constraints", () => {
     for (const skill of SKILLS) expect(visit(skill.id), `cycle through ${skill.id}`).toBe(true);
   });
 
-  it("holds the Integrals skills of the Spec, level by level, after the Derivatives skills", () => {
-    expect(STRANDS).toEqual(["derivatives", "integrals"]);
+  it("holds the Integrals and Limits skills of the Spec, level by level, after the Derivatives skills", () => {
+    expect(STRANDS).toEqual(["derivatives", "integrals", "limits"]);
     expect(SKILLS.map((skill) => skill.strand)).toEqual([
       ...Array(28).fill("derivatives"),
       ...Array(20).fill("integrals"),
+      ...Array(16).fill("limits"),
     ]);
-    const levels = LEVEL_NAMES.integrals.map((name, i) => [
-      name,
-      ...skillsOf("integrals")
-        .filter((skill) => skill.level === i + 1)
-        .map((skill) => `${skill.id}: ${skill.label}`),
+    const levelsOf = (strand: Strand) =>
+      LEVEL_NAMES[strand].map((name, i) => [
+        name,
+        ...skillsOf(strand)
+          .filter((skill) => skill.level === i + 1)
+          .map((skill) => `${skill.id}: ${skill.label}`),
+      ]);
+    expect(levelsOf("limits")).toEqual([
+      ["Substitute", "lim.sub: A number comes out", "lim.piece: Piecewise, each side"],
+      ["Infinite limits", "lim.pole: Nonzero over zero", "lim.pole-fn: Inside ln or e"],
+      ["0/0: simplify", "lim.factor: Factor and cancel", "lim.frac: A fraction inside a fraction", "lim.conj: Conjugate", "lim.abs: With |x − a|"],
+      ["Trig, squeeze, continuity", "lim.sin: sin u / u", "lim.squeeze: Squeeze and oscillation", "lim.cont: Find the constant"],
+      ["x → ±∞", "lim.inf: Polynomials", "lim.inf-root: Square roots", "lim.inf-exp: Who grows faster"],
+      ["With derivatives", "lim.diff: The limit is a derivative", "lim.lhop: L'Hôpital"],
     ]);
-    expect(levels).toEqual([
+    expect(levelsOf("integrals")).toEqual([
       ["The table", "int.power: Powers of x", "int.exp: Exponentials", "int.log: 1/x", "int.trig: Trig pairs", "int.arc: arctan and arcsin forms"],
       ["Rewrite first", "int.sum: Split, expand, divide", "int.linear: Linear inside"],
       ["Substitution", "int.sub: Polynomial inside", "int.sub-fn: eˣ, ln x, trig or √x inside", "int.sub-log: Results with ln", "int.sub-back: An extra x"],

@@ -1,10 +1,13 @@
 import type { Config, Skill, Strand } from "./types";
 export const CURRICULUM_VERSION = "ap-calculus-1";
 /** The strands in the order of saved progress; a later strand goes to the end. */
-export const STRANDS: readonly Strand[] = ["derivatives", "integrals"];
+export const STRANDS: readonly Strand[] = ["derivatives", "integrals", "limits"];
+/** The strands in the order of the course, for the screen. */
+export const COURSE_ORDER: readonly Strand[] = ["limits", "derivatives", "integrals"];
 export const STRAND_NAMES: Readonly<Record<Strand, string>> = {
   derivatives: "Derivatives",
   integrals: "Integrals",
+  limits: "Limits",
 };
 /** Level names, level 1 first. */
 export const LEVEL_NAMES: Readonly<Record<Strand, readonly string[]>> = {
@@ -25,6 +28,14 @@ export const LEVEL_NAMES: Readonly<Record<Strand, readonly string[]>> = {
     "Polynomial fractions",
     "Improper integrals",
   ],
+  limits: [
+    "Substitute",
+    "Infinite limits",
+    "0/0: simplify",
+    "Trig, squeeze, continuity",
+    "x → ±∞",
+    "With derivatives",
+  ],
 };
 export const lastLevel = (strand: Strand): number => LEVEL_NAMES[strand].length;
 const s = (
@@ -35,7 +46,11 @@ const s = (
   prerequisites: string[] = [],
 ): Skill => ({
   id,
-  strand: id.startsWith("int.") ? "integrals" : "derivatives",
+  strand: id.startsWith("int.")
+    ? "integrals"
+    : id.startsWith("lim.")
+      ? "limits"
+      : "derivatives",
   label,
   level,
   rule,
@@ -344,6 +359,117 @@ export const SKILLS: Skill[] = [
     7,
     "Find the point where the integrand has no bound. Put b in the place of that limit, integrate, then let b go to the point from inside the interval. When there is no finite limit, the integral diverges.",
     ["int.def", "int.imp-inf"],
+  ),
+  s(
+    "lim.sub",
+    "A number comes out",
+    1,
+    "Substitute x = a. When a number comes out, that number is the limit.",
+  ),
+  s(
+    "lim.piece",
+    "Piecewise, each side",
+    1,
+    "The formula can change at a. Substitute into the formula of each side. The limit exists only when both sides give the same number.",
+    ["lim.sub"],
+  ),
+  s(
+    "lim.pole",
+    "Nonzero over zero",
+    2,
+    "A nonzero number over something that goes to 0 has no bound. Check the sign of the bottom on each side: it decides between ∞ and −∞.",
+    ["lim.sub"],
+  ),
+  s(
+    "lim.pole-fn",
+    "Inside ln or e",
+    2,
+    "First see where the inside goes. ln u goes to −∞ when u goes to 0 from the right. eᵘ goes to ∞ when u goes to ∞, and to 0 when u goes to −∞.",
+    ["lim.pole"],
+  ),
+  s(
+    "lim.factor",
+    "Factor and cancel",
+    3,
+    "Substituting gives 0/0, so the top and the bottom share a factor. Factor, cancel it, then substitute again.",
+    ["lim.sub"],
+  ),
+  s(
+    "lim.frac",
+    "A fraction inside a fraction",
+    3,
+    "Write the small fractions over one common denominator. Then cancel and substitute again.",
+    ["lim.factor"],
+  ),
+  s(
+    "lim.conj",
+    "Conjugate",
+    3,
+    "Multiply the top and the bottom by the conjugate, so that the square root goes away. Then cancel and substitute again.",
+    ["lim.factor"],
+  ),
+  s(
+    "lim.abs",
+    "With |x − a|",
+    3,
+    "On the right of a, |x − a| is x − a. On the left it is −(x − a). Write each side without bars, then cancel.",
+    ["lim.piece", "lim.factor"],
+  ),
+  s(
+    "lim.sin",
+    "sin u / u",
+    4,
+    "When u goes to 0, sin u / u goes to 1. Give each sine its own u, then substitute.",
+    ["lim.factor"],
+  ),
+  s(
+    "lim.squeeze",
+    "Squeeze and oscillation",
+    4,
+    "A function between two functions with the same limit has that limit too. A factor that goes to 0 holds a bounded factor down.",
+    ["lim.sub"],
+  ),
+  s(
+    "lim.cont",
+    "Find the constant",
+    4,
+    "f is continuous at a when the limit from the left, the limit from the right and f(a) are equal. Write that equation and solve it for k.",
+    ["lim.piece", "lim.factor"],
+  ),
+  s(
+    "lim.inf",
+    "Polynomials",
+    5,
+    "Divide the top and the bottom by the highest power of x in the bottom. A number over a power of x goes to 0.",
+    ["lim.sub"],
+  ),
+  s(
+    "lim.inf-root",
+    "Square roots",
+    5,
+    "Take x² out of the square root. √(x²) is x when x goes to ∞, and −x when x goes to −∞.",
+    ["lim.inf"],
+  ),
+  s(
+    "lim.inf-exp",
+    "Who grows faster",
+    5,
+    "When x goes to ∞, ln x grows slower than any power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.",
+    ["lim.inf"],
+  ),
+  s(
+    "lim.diff",
+    "The limit is a derivative",
+    6,
+    "This limit is a derivative: (f(a + h) − f(a))/h, or (f(x) − f(a))/(x − a). Find f and a. The limit is f′(a).",
+    ["lim.sub"],
+  ),
+  s(
+    "lim.lhop",
+    "L'Hôpital",
+    6,
+    "Substituting gives 0/0 or ∞/∞, and no algebra helps. Differentiate the top and the bottom separately, then substitute again.",
+    ["lim.factor", "lim.inf"],
   ),
 ];
 export const skillById = (id: string) => {

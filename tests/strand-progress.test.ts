@@ -71,24 +71,31 @@ describe('a level for each strand', () => {
     const p = freshProgress(config, NOW);
     passLevel(p, 'integrals', 1);
     unlock(p, config);
-    expect(p.unlocked).toEqual({ derivatives: 1, integrals: 2 });
+    expect(p.unlocked).toEqual({ derivatives: 1, integrals: 2, limits: 1 });
   });
 
   it('opens the next Derivatives level and leaves Integrals as it was', () => {
     const p = freshProgress(config, NOW);
     passLevel(p, 'derivatives', 1);
     unlock(p, config);
-    expect(p.unlocked).toEqual({ derivatives: 2, integrals: 1 });
+    expect(p.unlocked).toEqual({ derivatives: 2, integrals: 1, limits: 1 });
+  });
+
+  it('opens the next Limits level and leaves the other strands as they were', () => {
+    const p = freshProgress(config, NOW);
+    passLevel(p, 'limits', 1);
+    unlock(p, config);
+    expect(p.unlocked).toEqual({ derivatives: 1, integrals: 1, limits: 2 });
   });
 
   it('stops at the last level of each strand and never goes back', () => {
     const p = freshProgress(config, NOW);
     SKILLS.forEach((skill) => pass(p, skill.id));
     unlock(p, config);
-    expect(p.unlocked).toEqual({ derivatives: 6, integrals: 7 });
+    expect(p.unlocked).toEqual({ derivatives: 6, integrals: 7, limits: 6 });
     p.skills = {};
     unlock(p, config);
-    expect(p.unlocked).toEqual({ derivatives: 6, integrals: 7 });
+    expect(p.unlocked).toEqual({ derivatives: 6, integrals: 7, limits: 6 });
   });
 
   it('starts at the teacher level and passes over disabled skills', () => {
@@ -98,7 +105,7 @@ describe('a level for each strand', () => {
       ...config,
       strands: { integrals: { initialUnlockedLevel: 3, disabledSkills: ids } },
     });
-    expect(p.unlocked).toEqual({ derivatives: 1, integrals: 4 });
+    expect(p.unlocked).toEqual({ derivatives: 1, integrals: 4, limits: 1 });
   });
 
   it('answers in Integrals change no Derivatives skill, and only the shared counts', () => {
@@ -132,7 +139,7 @@ describe('a level for each strand', () => {
     expect(baseOpen(p, config, skillById('int.linear'))).toBe(false);
     p.unlocked.integrals = 2;
     expect(baseOpen(p, config, skillById('int.linear'))).toBe(true);
-    p.unlocked = { derivatives: 6, integrals: 1 };
+    p.unlocked = { derivatives: 6, integrals: 1, limits: 1 };
     expect(baseOpen(p, config, skillById('int.linear'))).toBe(false);
   });
 

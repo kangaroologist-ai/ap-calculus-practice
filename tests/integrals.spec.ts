@@ -364,7 +364,7 @@ test('the Progress panel follows the session, and its switch changes only the pa
 
 test('each strand shows its own level, and the last one practised is in front', async ({ page }) => {
   const progress = freshProgress(config, FIXED_NOW);
-  progress.unlocked = { derivatives: 1, integrals: 3 };
+  progress.unlocked = { derivatives: 1, integrals: 3, limits: 1 };
   stateFor(progress, 'power', FIXED_NOW).lastSeen = 1;
   stateFor(progress, 'int.log', FIXED_NOW).lastSeen = 2;
   await openApp(page, undefined, progress);
