@@ -62,6 +62,14 @@ describe("speakable", () => {
   });
 });
 
+describe("signs that MathLive does not speak", () => {
+  it("says that x is not equal to a number", () => {
+    const speak = (tex: string) => tex;
+    expect(speakable("x\\ne -2", speak)).toContain("is not equal to");
+    expect(speakable("f(x)=\\begin{cases}4x+4 & x\\ne -2\\\\ -5 & x=-2\\end{cases}", speak)).toMatch(/when .*is not equal to/);
+  });
+});
+
 describe("formulaParts", () => {
   it("breaks before each equals sign outside the brackets", () => {
     expect(formulaParts("\\int 2x\\,\\mathrm{d}x=\\left[x^{2}\\right]_{0}^{3}=9")).toEqual([

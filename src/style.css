@@ -1107,6 +1107,9 @@ math-field:focus-within {
 .journey[open] > .progress-summary::after {
   content: "−";
 }
+.journey[open] .progress-topic {
+  display: none;
+}
 .progress-summary span {
   margin-left: auto;
   text-align: right;
@@ -1134,6 +1137,9 @@ math-field:focus-within {
   color: var(--label);
   font-size: var(--t-footnote);
   font-weight: 600;
+}
+.strand-switch button:active {
+  background: var(--separator);
 }
 .strand-switch button[aria-pressed="true"] {
   background: var(--surface);
@@ -1945,8 +1951,8 @@ body > .ML__keyboard {
   #today-count {
     font-size: var(--t-caption);
   }
-  /* The pieces of a function cannot go on the next line, so they and their question are smaller. */
-  .with-given .formula {
+  /* The pieces of a function cannot go on the next line, so they are smaller than their question. */
+  .with-given .formula-wrap:first-child .formula {
     font-size: var(--t-brand);
   }
   .path-skills {
@@ -1982,7 +1988,7 @@ body > .ML__keyboard {
   .input-caption {
     flex-wrap: wrap;
   }
-  .with-given .formula {
+  .with-given .formula-wrap:first-child .formula {
     font-size: var(--t-body);
   }
   /* In a wide font the longest name takes the room that the short ones leave. */

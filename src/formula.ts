@@ -39,6 +39,8 @@ const nameApproach = (latex: string): string =>
   latex
     .replace(LIM, "\\text{ the limit as }$1\\text{, of }")
     .replace(/\\to(?![a-z])/gi, "\\text{ goes to }")
+    // The speech of MathLive leaves this sign out.
+    .replace(/\\neq?(?![a-z])/g, "\\text{ is not equal to }")
     .replace(/\^\{([+-])\}/g, (_, sign: string) => `\\text{ from the ${sign === "-" ? "left" : "right"}}`)
     .replace(/:\\quad/g, "\\text{: }");
 

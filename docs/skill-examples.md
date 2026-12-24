@@ -3709,7 +3709,7 @@ Level 6
 
 **Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
 
-**Hint 2.** Substituting gives 0 over 0. No factor cancels, so differentiate the top and the bottom separately.
+**Hint 2.** Substituting gives 0 over 0. No factor cancels.
 
 \[
 x\to 0:\quad e^{8x}-1\to 0,\quad \sin\left(8x\right)\to 0
@@ -3745,7 +3745,7 @@ Substitute again.
 
 **Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
 
-**Hint 2.** Substituting gives 0 over 0. No factor cancels, so differentiate the top and the bottom separately.
+**Hint 2.** Substituting gives 0 over 0. No factor cancels.
 
 \[
 x\to 1:\quad \ln\left(x\right)\to 0,\quad x^{2}-3x+2\to 0
@@ -3781,7 +3781,7 @@ Substitute again.
 
 **Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
 
-**Hint 2.** Substituting gives 0 over 0. No factor cancels, so differentiate the top and the bottom separately. Then check again what substituting gives.
+**Hint 2.** Substituting gives 0 over 0. No factor cancels. Then check again what substituting gives.
 
 \[
 x\to 0:\quad e^{2x}-1-2x\to 0,\quad x^{2}\to 0
@@ -3829,7 +3829,7 @@ Substitute again.
 
 **Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
 
-**Hint 2.** Substituting gives 0 over 0. No factor cancels, so differentiate the top and the bottom separately. Then check again what substituting gives.
+**Hint 2.** Substituting gives 0 over 0. No factor cancels. Then check again what substituting gives.
 
 \[
 x\to 0:\quad 2x^{2}\to 0,\quad 1-\cos\left(4x\right)\to 0

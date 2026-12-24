@@ -595,7 +595,7 @@ function questionView() {
     q.answerKind === "value" || q.answerKind === "improper"
       ? "Exact value, not a decimal."
       : "Equivalent forms are welcome.";
-  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span id="today-count" class="muted">${todayCount(state.progress)} practiced today</span></div><div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${q.given ? `<div class="with-given">${wrappingMath(q.given)}${prompt}</div>` : prompt}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>${caption}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
+  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span id="today-count" class="muted">${todayCount(state.progress)} practiced today</span></div><div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${q.given ? `<div class="with-given">${wrappingMath(q.given)}${prompt}</div>` : prompt}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>${q.limit ? "" : caption}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
 }
 function noteHtml(argument: string) {
   return barsNote(argument)
@@ -635,6 +635,8 @@ function feedback(v: Verdict, q: Question) {
       return esc(v.message);
   }
 }
+/** Keeps an expression inside a sentence on one line: no break around its signs. */
+const together = (sentence: string) => sentence.replace(/ ([+−=<>≤≥≠→·]) /g, "\u00a0$1\u00a0");
 function hintContent() {
   const c = state.session?.current;
   if (!c?.hintsUsed) return "";
@@ -642,9 +644,9 @@ function hintContent() {
   // The steps of an integral repeat the integral, so their lines are long.
   const show = q.answerKind ? wrappingMath : math;
   // The second sentence of a Derivatives hint is the same for every question, so it stays out (S24).
-  const second = q.answerKind && q.hints[1] ? `<p>${esc(q.hints[1])}</p>` : "";
+  const second = q.answerKind && q.hints[1] ? `<p>${esc(together(q.hints[1]))}</p>` : "";
   const solutionStep = ({ text, math: tex }: { text: string; math: string }) => {
-    const sentence = `<p>${esc(text)}</p>`;
+    const sentence = `<p>${esc(q.answerKind ? together(text) : text)}</p>`;
     if (!q.answerKind || tex !== q.hintMath) return sentence + show(tex);
     // The formula stands directly above, so it is not shown twice; in Limits its reason still shows.
     return q.limit && text !== q.hints[1] ? sentence : "";
@@ -669,6 +671,20 @@ function mountInputs() {
       c.draft[i] = mf.value;
       scheduleSave();
     });
+    // The next key replaces a word that is a whole answer: after DNE, the key ∞ gives ∞ and not DNE∞.
+    const replaceWord = () => {
+      if (!WHOLE_ANSWER_WORDS.includes(mf.value) || busy || replacing) return;
+      mf.value = "";
+      mf.mode = "math";
+    };
+    // Before MathLive reads the key: in the word it writes text, and "oo" would stay two letters.
+    mf.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) replaceWord();
+      },
+      true,
+    );
     mf.addEventListener("beforeinput", (e) => {
       if (busy || replacing) {
         e.preventDefault();
@@ -683,6 +699,7 @@ function mountInputs() {
         mf.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
         return;
       }
+      if (/^insert(?!LineBreak)/.test((e as InputEvent).inputType)) replaceWord();
       if ((e as InputEvent).inputType === "insertLineBreak") {
         e.preventDefault();
         if (c.verdict?.status === "correct") void next();

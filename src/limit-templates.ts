@@ -3830,7 +3830,7 @@ const DIFFERENTIATE = "Differentiate the top and the bottom separately.";
 const DIFFERENTIATE_AGAIN = "Differentiate the top and the bottom again.";
 // The check before each use of the rule; `far` is for x → ∞.
 const checkedFirst = (far = false): string =>
-  `Check first: ${far ? "the top and the bottom both go to ∞" : "substituting gives 0 over 0"}. So L'Hôpital's rule applies.`;
+  `${far ? "The top and the bottom both go to ∞" : "This is 0 over 0"}, so L'Hôpital's rule applies.`;
 const checkedAgain = (far = false): string =>
   `${far ? "The top and the bottom both go to ∞" : "Substituting gives 0 over 0"} again. So use the rule a second time.`;
 // The top and the bottom of the question, then of each new quotient; `values` are the
@@ -3855,7 +3855,7 @@ function lhopitalBuilt(
     limit,
     key,
     hint: {
-      text: `${ZERO_OVER_ZERO} No factor cancels, so differentiate the top and the bottom separately.${twice ? " Then check again what substituting gives." : ""}`,
+      text: `${ZERO_OVER_ZERO} No factor cancels.${twice ? " Then check again what substituting gives." : ""}`,
       math: bothToZero(limit, ...turned[0]),
     },
     steps: [

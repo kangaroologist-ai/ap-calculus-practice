@@ -474,7 +474,7 @@ describe('Limits templates', () => {
       expect(holdsFunction(q.source[0]), q.prompt).toBe(true);
       expect(q.hints[1].startsWith(`${form}. `), q.hints[1]).toBe(true);
       const steps = q.steps.map(({ text }) => text);
-      expect(steps[0]).toBe(`Check first: ${form[0].toLowerCase()}${form.slice(1)}. So L'Hôpital's rule applies.`);
+      expect(steps[0]).toMatch(/^(This is 0 over 0|The top and the bottom both go to ∞), so L'Hôpital's rule applies\.$/);
       expect(steps[1]).toBe('Differentiate the top and the bottom separately.');
       const again = steps.indexOf(`${form} again. So use the rule a second time.`);
       expect(again > 1, q.prompt).toBe(uses === 2);

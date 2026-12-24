@@ -227,6 +227,25 @@ test('the solution gives the reason of a step whose formula is already there', a
   await expect(panel.locator('.formula-wrap')).toHaveCount(question.steps.length);
 });
 
+test('the key after DNE replaces the word, typed or on the math keyboard', async ({ page }) => {
+  await openState(page, limitsSession(make('lim.pole.basic.even')));
+  const field = page.locator('math-field');
+  const value = () => field.evaluate((element) => (element as HTMLElement & { value: string }).value);
+  const writeWord = async () => {
+    await field.focus();
+    await field.evaluate((element) => { (element as HTMLElement & { value: string }).value = '\\text{DNE}'; });
+  };
+  for (const [typed, stored] of [['oo', '\\infty'], ['-oo', '-\\infty'], ['5', '5']]) {
+    await writeWord();
+    await page.keyboard.type(typed);
+    await expect.poll(value).toBe(stored);
+  }
+  await page.getByRole('button', { name: 'Math keyboard' }).click();
+  await writeWord();
+  for (const key of ['minus', 'infinity']) await page.locator(`.practice-key-${key}`).first().click();
+  await expect.poll(value).toBe('-\\infty');
+});
+
 test('a limit is spoken with its point and its side', async ({ page }) => {
   const question = make('lim.pole.basic.one_side');
   await openState(page, limitsSession(question));
