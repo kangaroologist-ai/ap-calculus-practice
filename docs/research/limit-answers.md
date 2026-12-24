@@ -8,7 +8,8 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 ## Current conclusions
 
 - The course description and the teacher's own key agree: a limit that is infinite with one sign on both sides is
-  written ∞ or −∞; different sides (also 1/x at 0) and oscillation are "does not exist". (limits-strand, 2026-12-24)
+  written ∞ or −∞; different sides (also 1/x at 0) and oscillation are "does not exist". The site marks DNE for an
+  infinite limit wrong and says why (owner). (limits-strand, 2026-12-24)
 - 121 of the 173 inventory rows give a formula or a piecewise formula and ask about a limit or continuity.
   The sets have no L'Hôpital item and no difference quotient with a formula; those templates need a new source.
   (limits-strand, 2026-12-24)
@@ -50,17 +51,14 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
   L'Hôpital is Topic 4.7.
 - [F] The review lesson (`roadmap-review/work/picks-limits.json`, read only) has one item each for a derivative as
   a limit (ft2471), L'Hôpital with a formula (ft1689) and L'Hôpital with a table (ft2544).
-- [P] Two tabs of the same version overwrite each other's progress: `putState()` in `src/storage.ts` writes the
-  state of the tab unless the stored one has a newer format or more skills; it does not compare the sequence
-  number. Known since 2026-12-23 (integrals-strand, R3). No fix is on `main` (e4966de) or on `chore/maintenance`
-  (c4fa4b1).
-- [F] A version with more skills must take new names for its own records (`src/storage.ts`, comment above `Stored`;
-  `tests/storage.test.ts` "has record names that belong to format 4 with 48 skills"). So the strand Limits changes the
-  same file as a fix of the two tabs.
 - [U] What MathLive stores for ∞ and for a DNE key, and how each is deleted. To confirm: a small browser test before
   the keyboard step, as `prompts/T7-mathlive.md` of the Integrals task.
-- [U] The size of a full progress code with the new skills, in characters and QR pictures. To confirm: the method of
-  `docs/reviews/2026-12-23-integrals-strand/evidence/size.ts` with the final skill list.
+- [F] A full progress code with 64 skills has 5,976 characters and 138 signatures (random data, the method of
+  `docs/reviews/2026-12-23-integrals-strand/evidence/size.ts`; limit online 16,384), so about 9 QR pictures of 700
+  characters.
+- [F] 83 question forms for the 16 skills, one example each, are in
+  `docs/reviews/2026-12-24-limits-strand/forms.md`. `evidence/forms.py` computes every key with SymPy: 0 wrong; with two
+  wrong keys and one wrong formula put in, it reports all three. 6 keys are DNE, 11 are infinite.
 
 ### Options examined
 
@@ -73,7 +71,19 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 
 ### Chosen method
 
-- Open: the owner decides (task document, G2). The lead recommends option 1.
+- Option 1 (the owner, 2026-12-24, task document G2). It rests on the key of the teacher's set, the course
+  description and the chart.
+
+### Technical route
+
+- [I] `Question` gets the answer kind `"limit"` and a field for what the question is about: the point (a number, ∞ or
+  −∞), the side, and one expression, two pieces, or two bounds. The key is an exact number, `"Infinity"`,
+  `["Negate","Infinity"]` or `"DNE"` in `answers`. "Find k" is `"limit"` with a number as the key.
+- [I] The words are read before the parser, as "diverges" is today (`gradeNumber()`); a number then goes the way of an
+  exact value.
+- [I] The forms get a file of their own, `src/limit-templates.ts`, beside `src/integral-templates.ts`.
+- [I] `SKILLS` grows by 16 at its end and `STRANDS` by "limits" at its end; the order on the screen is a list of its
+  own. Format 4 and profile 5 stay.
 
 ### Risks
 
