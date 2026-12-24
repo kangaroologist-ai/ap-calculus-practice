@@ -1,10 +1,11 @@
 ---
 task: 2026-12-24-limits-strand
-phase: spec           # grill | research | spec | todo | implement | acceptance | done
+phase: implement      # grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice, phase 3 of the practice strands (Limits)
 branch: documents on `feat/strands-roadmaps` (equal to `main` at e4966de when the task started); the code gets `feat/limits`, cut from `main` in the worktree `../ap-calculus-practice-limits`
 version: 1.6.0 → 1.7.0
-commits: []           # - <hash>: <key result>
+commits:
+  - a42c2c5, f93acbe: documents only - recon, Grill G1 to G8, research, Spec S1 to S23, To Do
 ---
 
 # Limits strand (phase 3 of the practice strands)
@@ -45,6 +46,8 @@ Settled before this task, not asked again:
 | G6 | A squeeze question that gives two bounds as formulas, as 4x − 4 ≤ f(x) ≤ x², and asks for the limit of f | in (rec.) / leave it to Graphs and tables, with every unknown f | "放进极限板块" | 2026-12-24 |
 | G7 | The fix for two tabs of one version that overwrite each other | with this task, in 1.7.0 (rec.) / first, as 1.6.1 / after this task | "和极限一起，放进 1.7.0" | 2026-12-24 |
 | G8 | Write the Spec by the table of 6 levels and 16 skills | yes (rec.) / change some places first | "按这张表写 Spec" | 2026-12-24 |
+| G9 | Approve S1 to S23 (after the talk-through; local code and tests only, the push, the preview and the release are asked again) | approve all and start the code (rec.) / approve, no code yet / change some first | "批准全部，开始写代码" | 2026-12-24 |
+| G10 | Which start button is highlighted for a student without any practice? | Derivatives, as now (rec.) / Limits | "改成 Limits" | 2026-12-24 |
 
 The question G3 said that the teacher's sets hold 7 such items. Counted again on 2026-12-24: 6 (continuity-inclass1 9, 10, 11 and continuity-hw1 8, 9, 16). The seventh, continuity-inclass1 2, asks how many b give a limit of 2.
 
@@ -68,9 +71,9 @@ Default assumptions (not asked; shown to the owner in the Spec talk-through):
 - D6. Not in this release: graphs, tables, given values of an unknown f (two bounds as formulas are in, G6), "is f continuous?", written reasons, the Intermediate Value Theorem, limits of sums.
 - D7. An answer in Limits moves only Limits skills, also where the solution differentiates.
 - D8. Only the answer is graded, so L'Hôpital passes wherever it works. The skill `lim.lhop` uses limits that no quick algebra solves, for example (eˣ − 1 − x)/x².
-- D9. The topics stand in the order Limits, Derivatives, Integrals. For a student without any practice the Progress panel and the teacher page still open on Derivatives, and the Derivatives button stays the highlighted one.
+- D9. The topics stand in the order Limits, Derivatives, Integrals. For a student without any practice the Limits button is the highlighted one (G10), and the Progress panel shows the same strand. The teacher page still opens on Derivatives.
 
-Owner agrees with this understanding: asked with the Spec (G9)
+Owner agrees with this understanding: 2026-12-24, "批准全部，开始写代码" (G9). G10 changed S12, S15 and D9 after the talk-through, as the owner chose.
 
 ## Research
 
@@ -120,10 +123,10 @@ Terms: a *limit question* asks for a limit; a *constant question* asks for the k
 
 ### Practice screen
 
-- **S12 → F12.1 (change)** The welcome card has the title "Choose a topic" and lists four strands in this order: Limits, Derivatives, Integrals, Graphs and tables. The first three rows each carry a start control: "Start practicing", or "Continue practicing" when any skill has progress or a question is open, with a line "Level N · <skill>" (the skill of the open question, otherwise the next skill). The Graphs and tables row shows "Coming soon" and has no start control. The first three rows each have a "Roadmap" link to that chart (F44); the Graphs and tables row says in one line that its items are the table and graph questions of the three roadmaps. *Accept:* `tests/strands.spec.ts`: three start controls and three roadmap links. *From:* the owner's start of this phase
+- **S12 → F12.1 (change)** The welcome card has the title "Choose a topic" and lists four strands in this order: Limits, Derivatives, Integrals, Graphs and tables. The first three rows each carry a start control: "Start practicing", or "Continue practicing" when any skill has progress or a question is open, with a line "Level N · <skill>" (the skill of the open question, otherwise the next skill). The Graphs and tables row shows "Coming soon" and has no start control. The highlighted start button is that of the strand practised last; before any practice it is Limits. The first three rows each have a "Roadmap" link to that chart (F44); the Graphs and tables row says in one line that its items are the table and graph questions of the three roadmaps. *Accept:* `tests/strands.spec.ts`: three start controls and three roadmap links; the highlighted button for a new student and after practice in Derivatives. *From:* the owner's start of this phase; G10
 - **S13 → F12.16 (change)** "The Limits row and the Integrals row of the topic card each have their own start control", and then the full text of F12.16. The Roadmap button of a Limits question opens the limits chart (F12.14 as it stands). *Accept:* end-to-end: start Limits, change to Derivatives, answer one question, go back to the same Limits question. *From:* integrals-strand G2
 - **S14 → F15 (new)** In Limits the sec key becomes ∞ and the csc key becomes DNE; every other key keeps its place, and the two new keys have no second symbol. −∞ is the minus key and then ∞. DNE replaces what is in the field, and one delete takes it away. The keyboard is the same for every question of Limits, constant questions included, so it gives no hint. *Accept:* `tests/math-keyboard-layout.test.ts`: one layout for every Limits template; `tests/math-keyboard.spec.ts` types −∞ and DNE by key in three browsers; the owner's iPhone check (C4). *From:* G5
-- **S15 → F18.7 (change)** The Progress panel shows one strand: that of the current session, or the last one practised; before any practice it shows Derivatives. A three-part switch, Limits, Derivatives and Integrals, changes the panel; it fits one line at 320 px. Titles, levels, statuses and review dates work as in F18.1 to F18.5, with the level names of F1.3. *Accept:* end-to-end: the switch shows 6 Limits levels and leaves the session as it is; a screenshot at 320 px. *From:* D9
+- **S15 → F18.7 (change)** The Progress panel shows one strand: that of the current session, or the last one practised; before any practice it shows Limits. A three-part switch, Limits, Derivatives and Integrals, changes the panel; it fits one line at 320 px. Titles, levels, statuses and review dates work as in F18.1 to F18.5, with the level names of F1.3. *Accept:* end-to-end: the switch shows 6 Limits levels and leaves the session as it is; a screenshot at 320 px. *From:* D9
 
 ### Progress, storage and configuration
 
@@ -143,11 +146,11 @@ Touched, not changed: F1.1, F1.2, F3.10, F3.11, F5.4, F6.1 to F6.11, F8.1, F8.2,
 
 ## To Do
 
-Start condition for every code item: the owner's yes to the Spec (G9). Prompts are written before each run into `prompts/`, from the pattern of the Integrals task. Code steps run through `code-loop` without `--writer`: the writer is the role `implementer`, the reviewer the role `codex-review`; when Codex has no quota, the `reviewer` on Opus at high effort (project memory).
+Start condition for every code item: the owner's yes to the Spec (G9, given on 2026-12-24). Prompts are written before each run into `prompts/`, from the pattern of the Integrals task. Code steps run through `code-loop` without `--writer`: the writer is the role `implementer`, the reviewer the role `codex-review`; when Codex has no quota, the `reviewer` on Opus at high effort (project memory).
 
 Lanes: **core** - grader, progress, content; **screen** - `src/main.ts`, the card, the panel, the keyboard; **teacher** - the teacher page, the SymPy check; **lead** - set-up, documents, release. Two lanes never share a file at the same time. At most three workers run at once. One browser suite at a time; unit tests with `--maxWorkers=4`.
 
-- [ ] **T0** (none) git: merge `main` (with the maintenance session's changes), make the worktree `../ap-calculus-practice-limits` on `feat/limits`, link `node_modules` (and `.venv` as `README.md` says). *Verify:* `npm test` and `npm run build` pass; `git diff main -- . :!docs` is empty. *Owner:* lead (session model) - git. *Prompt:* n/a. *Par:* lane lead; after G9
+- [ ] **T0** (none) git: make the worktree `../ap-calculus-practice-limits` on `feat/limits` from this branch (`main` at e4966de plus the documents); merge `main` again before T10, which touches files of the maintenance session, link `node_modules` (and `.venv` as `README.md` says). *Verify:* `npm test` and `npm run build` pass; `git diff main -- . :!docs` is empty. *Owner:* lead (session model) - git. *Prompt:* n/a. *Par:* lane lead; after G9
 - [ ] **T1** (S7 to S10) `src/types.ts`, `src/grading.ts`, `src/feedback.ts`, `feedback()` in `src/main.ts`, `tests/limit-grading.test.ts`, `tests/feedback.test.ts`: the grader for limits. *Verify:* the checks; the examples of S7 to S9 are tests. *Owner:* implementer (Opus, medium) - bounded files. *Prompt:* prompts/T1.md. *Par:* lane core; after T0
 - [ ] **V1** (S7 to S10) lead review of T1: 40 answers of the lead's own through `grade()`; commit. *Owner:* lead (session model) - final review. *Prompt:* n/a. *Par:* lane core; after T1
 - [ ] **T2** (S1, S16 to S21) `src/types.ts`, `src/catalog.ts`, `src/progress.ts`, `src/migrate.ts`, `src/compact-progress.ts`, `src/storage.ts`, the callers in `src/main.ts` and `src/account.ts`, tests and two new fixtures: the 16 skills, the third strand, new record names, two tabs. *Verify:* the checks; random histories against the released 1.6.0 and with two new tabs; a copy of this build is refused by 1.6.0. *Owner:* lead (session model) - persistence that must land with all its readers. *Prompt:* n/a. *Par:* lane core; after V1
