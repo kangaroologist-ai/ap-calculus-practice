@@ -1,6 +1,6 @@
 # AP Calculus Practice 设计规范
 
-本文件是练习网站界面的唯一设计依据：令牌、组件、数学键盘、动效、无障碍和文案都以这里为准。每条规则后面写明**落实位置**（代码或测试）；还没实现的写“**待实现：To Do ID**”，编号对应 [`docs/reviews/2026-09-26-design-system/plan.md`](../reviews/2026-09-26-design-system/plan.md)。发布前的设计审核流程见 [`review-workflow.md`](review-workflow.md)。
+本文件是练习网站界面的唯一设计依据：令牌、组件、数学键盘、动效、无障碍和文案都以这里为准。每条规则后面写明**落实位置**（代码或测试；写选择器、函数名、注释标题或测试名，不写行号，行号会过期）；还没实现的写“**待实现：To Do ID**”，编号对应 [`docs/reviews/2026-09-26-design-system/plan.md`](../reviews/2026-09-26-design-system/plan.md)。发布前的设计审核流程见 [`review-workflow.md`](review-workflow.md)。
 
 修改规则：改界面时先改本文件相应条目（或在任务文档里说明为什么不改），再改代码；本文件与代码不一致时，以任务文档的 Spec 裁决，并在同一轮把两者改到一致。
 
@@ -18,7 +18,7 @@
 
 | # | 原则 | 含义 | 落实位置 |
 |---|---|---|---|
-| P1 | 每个状态只有一个主操作 | 任何时刻最多一个 `.button.primary`；禁用的控件不保留主按钮样式 | `src/main.ts:398` 的 `updateControls()`；`tests/app.spec.ts` 答对状态用例 |
+| P1 | 每个状态只有一个主操作 | 任何时刻最多一个 `.button.primary`；禁用的控件不保留主按钮样式 | `src/main.ts` 的 `updateControls()`；`tests/app.spec.ts` 答对状态用例 |
 | P2 | 高频操作不做动画 | 按键、输入、提交这类每次练习重复成百上千次的操作，反馈必须即时，不加过渡 | 第 7 节 |
 | P3 | 位置稳定 | 同一个功能在不同页面、不同状态下出现在同一位置（例如键盘的导航键在两页位置相同） | 第 6 节；`tests/math-keyboard-layout.test.ts` |
 | P4 | 触屏不依赖悬停 | 悬停只能增强，不能承载信息；触屏上不出现悬停气泡或残留的高亮 | 第 6、7 节 |
@@ -29,7 +29,7 @@
 
 所有令牌定义在 `src/style.css` 顶部的 `:root`，深色值在紧随其后的 `@media (prefers-color-scheme: dark)` 中重新定义。组件里不写原始颜色，也不单独写深色覆盖。
 
-### 3.1 颜色（已实现，`src/style.css:4-56`）
+### 3.1 颜色（已实现，`src/style.css` 的 `/* Tokens */` 一节）
 
 | 令牌 | 浅色 | 深色 | 用于 |
 |---|---|---|---|
@@ -50,7 +50,7 @@
 
 对比度：全部文字与背景组合 ≥ 4.5:1，边框与控件 ≥ 3:1，由 `tests/contrast.test.ts` 检查。新增颜色令牌必须同时加进该测试。
 
-### 3.2 字号（已实现，`src/style.css:23-39`）
+### 3.2 字号（已实现，同一节的 `--t-*`）
 
 rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts` 检查。
 
@@ -70,7 +70,7 @@ rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts`
 
 字距：大标题用负字距（`h1` 为 −1.6 px），正文保持 0。
 
-### 3.3 间距（已实现，`src/style.css:40` 起）
+### 3.3 间距（已实现，同一节的 `--space-*`）
 
 `--space-N = N × 4px`，只定义用到的档位：
 
@@ -105,7 +105,7 @@ rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts`
 
 验收（Spec S2）：每处数值变化 ≤ 2 px，超出的逐条说明理由；改前改后的截图矩阵由审核者比对，不允许破版、换行变化或裁切。
 
-### 3.4 圆角（已实现，`src/style.css:51` 起）
+### 3.4 圆角（已实现，同一节的 `--radius-*`）
 
 | 令牌 | 值 | 用于 | 现值 |
 |---|---|---|---|
@@ -118,7 +118,7 @@ rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts`
 
 例外：站点图标 `.brand-mark` 的圆角随图标大小按比例设置（11 px / 手机 9 px），不使用组件圆角令牌。
 
-### 3.5 阴影（已实现，`src/style.css:57` 起，深色值在深色令牌块中）
+### 3.5 阴影（已实现，同一节的 `--shadow-*`，深色值在深色令牌块中）
 
 | 令牌 | 浅色 | 用于 |
 |---|---|---|
@@ -127,7 +127,7 @@ rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts`
 
 深色模式在深色令牌块中重新定义这三个值（已移入深色令牌块）。一个元素只用阴影或描边中的一种表示层级。
 
-### 3.6 动效（已实现，`src/style.css:57` 起）
+### 3.6 动效（已实现，同一节的 `--dur-*` 和 `--ease-*`）
 
 | 令牌 | 值 | 用于 |
 |---|---|---|
@@ -162,11 +162,11 @@ rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts`
 
 | 状态 | 规则 | 落实位置 |
 |---|---|---|
-| 默认 | 最小高度 44 px；圆角 `--radius-md` | `src/style.css:464`；圆角 `var(--radius-md)` |
-| 悬停 | 只在 `@media (hover: hover) and (pointer: fine)` 下生效 | `src/style.css:528`；`tests/motion.spec.ts` |
-| 按下 | `transform: scale(0.97)`，`--dur-press`；图标按钮只变背景 | `src/style.css:521`；`tests/motion.spec.ts` |
-| 焦点 | 3 px `--focus` 描边，偏移 4 px，只在 `:focus-visible` | `src/style.css:80-99` |
-| 禁用 | 透明度 0.5；**不保留主按钮样式**（P1） | 透明度见 `src/style.css` 的 `button:disabled`；答对后 Check answer 直接隐藏、Next 成为主按钮（`src/main.ts:398`） |
+| 默认 | 最小高度 44 px；圆角 `--radius-md` | `src/style.css` 的 `.button` |
+| 悬停 | 只在 `@media (hover: hover) and (pointer: fine)` 下生效 | `src/style.css` 的 `/* Components — button */` 一节；`tests/motion.spec.ts` |
+| 按下 | `transform: scale(0.97)`，`--dur-press`；图标按钮只变背景 | `src/style.css` 的 `.button:active`、`.icon-button:active`；`tests/motion.spec.ts` |
+| 焦点 | 3 px `--focus` 描边，偏移 4 px，只在 `:focus-visible` | `src/style.css` 的 `/* Base */` 一节 |
+| 禁用 | 透明度 0.5；**不保留主按钮样式**（P1） | 透明度见 `src/style.css` 的 `button:disabled`；答对后 Check answer 直接隐藏、Next 成为主按钮（`src/main.ts` 的 `updateControls()`） |
 
 ### 5.2 答题框
 
@@ -197,16 +197,16 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 ### 5.4 对话框
 
-原生 `<dialog>`，圆角 `--radius-lg`，阴影 `--shadow-dialog`，遮罩为 `--label` 32% 加 3 px 模糊（`src/style.css:939-956`）。
+原生 `<dialog>`，圆角 `--radius-lg`，阴影 `--shadow-dialog`，遮罩为 `--label` 32% 加 3 px 模糊（`src/style.css` 的 `dialog` 和 `dialog::backdrop`）。
 
-- 打开时焦点落在标题（`tabindex="-1"`），不自动聚焦 ×；Tab 可到达 ×（Safari 为 Option+Tab）。落实位置：`src/main.ts:565` 的 `modal()`；`tests/app.spec.ts` “opens with heading focus”。
+- 打开时焦点落在标题（`tabindex="-1"`），不自动聚焦 ×；Tab 可到达 ×（Safari 为 Option+Tab）。落实位置：`src/main.ts` 的 `modal()`；`tests/app.spec.ts` “opens with heading focus”。
 - 长内容时，头部（标题与 ×）固定，内容区滚动（`.modal-heading` 为 `position: sticky`）。
 - 标题与触发按钮用同一个动词：Move progress 对话框的标题为 “Move your progress”。
 - 进出动画见第 7 节。
 
 ### 5.5 学习路径
 
-`<details>` 列表，每个等级一行，展开和收起即时完成、不做动画（`src/style.css:687-856`）。
+`<details>` 列表，每个等级一行，展开和收起即时完成、不做动画（`src/style.css` 的 `/* Components — path */` 一节）。
 
 技能状态文字（2026-10-21 起，掌握度模型）：Locked、Not started、Learning · NN%、Basic ✓ · NN%、Ready、Rebuilding；NN 为掌握度估计的百分比。教师设置关闭的等级显示 “Not included”（当前第 6 级），这一行不可展开、没有箭头（审核 F4）。“1 skill ready” 用单数。
 
@@ -380,7 +380,7 @@ MathLive 把键帽的 `tooltip` 优先用作 `aria-label`，所以 `tooltip` 只
 
 ## 7. 动效
 
-已实现：`src/style.css:57`（令牌）、`989`（对话框）、`1373`（减少动态）；`tests/motion.spec.ts`。
+已实现：`src/style.css` 的 `/* Tokens */`（令牌）、`/* Components — dialog */`（对话框）和 `@media (prefers-reduced-motion: reduce)`（减少动态）；`tests/motion.spec.ts`。
 
 | 频率 | 例子 | 规则 |
 |---|---|---|
@@ -395,7 +395,7 @@ MathLive 把键帽的 `tooltip` 优先用作 `aria-label`，所以 `tooltip` 只
 - 只对 `transform`、`opacity`、颜色类属性做动画，写明属性名，不用 `transition: all`。例外：路线图里跟在后面的线用 `stroke-dashoffset`。
 - 不做动画：连对数字本身（不做滚动计数）、学习路径的展开收起、自动前进进度条（已经是每 50 ms 线性更新）。
 - 连对庆祝：连对达到 10 以后，每答对一题放一次满屏彩纸（1.6 秒）；连对数字跳动加火花。这是用户明确保留的设计（2026-09-26）。
-- **减少动态**（`prefers-reduced-motion: reduce`）：去掉位移、缩放和彩纸（包括长按气泡的缩放），保留颜色和透明度过渡；不再使用“所有 transition 一律关闭”的通配规则。MathLive 不检查这项设置，所以另有一条规则关闭键盘的滑入动画（`src/style.css:1373` 起）。
+- **减少动态**（`prefers-reduced-motion: reduce`）：去掉位移、缩放和彩纸（包括长按气泡的缩放），保留颜色和透明度过渡；不再使用“所有 transition 一律关闭”的通配规则。MathLive 不检查这项设置，所以另有一条规则关闭键盘的滑入动画（同一个媒体查询里的 `.ML__keyboard`）。
 
 ## 8. 无障碍底线
 
@@ -406,7 +406,7 @@ MathLive 把键帽的 `tooltip` 优先用作 `aria-label`，所以 `tooltip` 只
 | 对比度 | 文字 ≥ 4.5:1，控件边框 ≥ 3:1 | `tests/contrast.test.ts` |
 | 字号 | ≥ 12 px，使用 rem | `tests/visual-tokens.spec.ts` |
 | 触控目标 | ≥ 44 × 44 px；键盘键宽例外，见 6.2。原生 `<select>` 也算：用 `appearance: none` 才能在 WebKit 里得到 44 px（5.8） | `src/style.css` 按钮规则；`src/teacher.css` 的 `.teacher-select` |
-| 焦点 | `:focus-visible` 下 3 px `--focus` 描边 | `src/style.css:80-99` |
+| 焦点 | `:focus-visible` 下 3 px `--focus` 描边 | `src/style.css` 的 `/* Base */` 一节 |
 | 公式 | `role="math"`，`aria-label` 为 MathLive 的朗读文本，不暴露 LaTeX | `src/main.ts` 的 `math()` |
 | 反馈 | `aria-live="polite"`，颜色之外有符号或文字区分 | `src/main.ts`、5.3 |
 | 标题层级 | 每页一个 `h1` | 练习页为页眉中的站点标题 `h1.brand-heading`；帮助页为页面标题；`tests/app.spec.ts`、`tests/motion.spec.ts` |

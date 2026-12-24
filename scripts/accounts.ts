@@ -34,7 +34,7 @@ import type { Config } from "../src/types";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATABASE = "ap-calculus-practice";
 const SITE_URL = "https://ap-calculus-practice.pages.dev";
-const DEFAULT_OUT = path.join(
+export const DEFAULT_OUT = path.join(
   homedir(),
   "Documents",
   "20_Study",
@@ -280,7 +280,7 @@ export function repositoryRoots(cwd = REPO_ROOT): string[] {
 // Names and login codes: only the owner of the laptop account may read them.
 const PRIVATE_FILE = { encoding: "utf8", mode: 0o600 } as const;
 
-function prepareOut(out: string): void {
+export function prepareOut(out: string): void {
   let roots: string[];
   try {
     roots = repositoryRoots();

@@ -36,7 +36,7 @@ npm run preview
 
 在首页 Derivatives 或 Integrals 一行按 Start practicing 开始，焦点进入答题框；已有进度时按钮显示 Continue practicing，下方提示接下来的技能。输入公式后点击 Check answer 或按 Enter，失焦不会判分。答对后 Check answer 与 Need a hint? 隐藏，Next question 成为唯一的主按钮并获得焦点，再按 Enter 立即继续；不操作则倒计时 1.5 秒自动继续。答错或输入无效时焦点回到答题框。判分结果在所有设备上都直接显示在答题框里：答对时边框变绿，右侧显示 ✓ Correct，框底是倒计时线；答错时边框变琥珀色，显示 ! Not quite（答错的说明句只给读屏软件）；输入无效或无法判定时显示 Check your input，并在答题框下方用一行琥珀色小字说明原因（如括号不配对、用了本题以外的变量）；积分题漏写 + C 或把精确值写成小数时，这行小字也说明原因；长答案的末尾会在提示文字下淡出，改答案后提示和小字消失。页面下方不再显示反馈框和 Next in 3s 进度条。手机上数学键盘打开时，页面下方的按钮栏也隐藏：Check / Next、Hint?、Skip 都在键盘上（见下一段）。点提示后，新提示会滚进视野。下一题自动聚焦，手机数学键盘保持展开。打开帮助、迁移或 What’s new 窗口，或切到后台，都会取消当前倒计时。接受合理的未化简等价答案。Need a hint? 依次显示规则、结构、完整解析。查看教学帮助会作为一次非独立完成记录；输入指南不影响学习记录。
 
-电脑和手机都可点 Math keyboard 打开数学键盘。键盘只有一页，4 行 9 列，左右基本占满屏幕，所有数学键都用与题目相同的数学字体。左侧三列是 sin/cos/tan、sec/csc/cot，第 3 行是括号 ( )、e^▫，底行是 ←、→、ln；中间是 7-8-9 / 4-5-6 / 1-2-3 / 0 . 的数字块；第 7 列是运算列：分式（上下两个空框）、乘号 ·、−、+；右上是本题变量（x、t 或 θ，隐函数题为 x）和 ⇧，第 2 行右侧是幂 ▫^▫ 和根号 √▫，第 3 行右侧是删除，右下角是蓝色的确认键：判分前显示 Check，答对后显示 Next，与按 Enter 相同。等待输入的位置都画成空框。**每个键最多有一个第二功能（alt）**：sin/cos/tan → arcsin/arccos/arctan（键帽显示 sin⁻¹ 等），sec/csc/cot → 平方，分式 → ÷，幂 → 本题变量的幂，√ → 本题变量的平方根，( → 绝对值，e^▫ → 常数 e，ln → 带底数的 log，7 8 9 → x y z，4 5 6 → u v w，1 2 3 → r s t，0 → θ，小数点 → π。积分题会换键，其他键位置不变：不定积分题的小数点键变成 C（alt 仍是 π），反常积分题的 sec、csc 合成一个两格宽的 diverges 键；用实体键盘也可以直接输入 C 和 diverges。取得 alt 有两种方式：按住键约半秒，键上方的气泡显示将输入的内容，松手输入（手指移开则取消）；或点 ⇧，下一个键输入 alt，连点两次 ⇧ 锁定、再点解除；⇧ 打开时有 alt 的键会换成 alt 并变蓝。手机上键上不印 alt；窗口宽度 700 px 以上（电脑）时，有 alt 的键右上角印一个淡蓝小字提示。键盘第一次打开时顶栏中间有一行提示 Hold a key or tap ⇧ for more，用过一次长按或 ⇧ 后不再显示。立方根键已去掉，可输入 ^(1/3)。抽象函数题（含 f、g 的题）只换四个键：tan、sec、csc、cot 变成 f(▫)、f′(▫)、g(▫)、g′(▫)（g 在第 1 行第 3 列，f、f′、g′ 在第 2 行左侧），单按插入函数并选中括号里的空框；电脑上也可直接输入 `f'(x^3)`。键盘顶栏左侧是 Hint?、Skip，右侧是收起键盘按钮；提示用完时 Hint? 隐藏，答对后只剩收起按钮。收起后可以用题目下方的 Math keyboard 重新打开。按键没有悬停提示，读屏软件会读出按键名称（如 fraction、square root、sine；⇧ 打开时读 alt 的名称）。键盘上方不再有撤销／重做／剪贴板工具栏。所有角度均为弧度；`ln` 是自然对数，`log` 为常用对数（ln 的 alt 是一个可填底数的 log）。答案只输入表达式，不写 `y=`。
+电脑和手机都可点 Math keyboard 打开数学键盘。键盘只有一页，4 行 9 列，左右基本占满屏幕，所有数学键都用与题目相同的数学字体。左侧三列是 sin/cos/tan、sec/csc/cot，第 3 行是括号 ( )、e^▫，底行是 ←、→、ln；中间是 7-8-9 / 4-5-6 / 1-2-3 / 0 . 的数字块；第 7 列是运算列：分式（上下两个空框）、乘号 ·、−、+；右上是本题变量（x、t 或 θ，隐函数题为 x）和 ⇧，第 2 行右侧是幂 ▫^▫ 和根号 √▫，第 3 行右侧是删除，右下角是蓝色的确认键：判分前显示 Check，答对后显示 Next，与按 Enter 相同。等待输入的位置都画成空框。**每个键最多有一个第二功能（alt）**：sin/cos/tan → arcsin/arccos/arctan（键帽显示 sin⁻¹ 等），sec/csc/cot → 平方，分式 → ÷，幂 → 本题变量的幂，√ → 本题变量的平方根，( → 绝对值，e^▫ → 常数 e，ln → 带底数的 log，7 8 9 → x y z，4 5 6 → u v w，1 2 3 → r s t，0 → θ，小数点 → π。积分题会换键，其他键位置不变：不定积分题的小数点键变成 C（alt 仍是 π），反常积分题的 sec、csc 合成一个两格宽的 diverges 键；用实体键盘也可以直接输入 C 和 diverges。取得 alt 有两种方式：按住键约半秒，键上方的气泡显示将输入的内容，松手输入（手指移开则取消）；或点 ⇧，下一个键输入 alt，连点两次 ⇧ 锁定、再点解除；⇧ 打开时有 alt 的键会换成 alt 并变蓝。手机上键上不印 alt；窗口宽度 700 px 以上（电脑）时，有 alt 的键右上角印一个淡蓝小字提示。键盘第一次打开时顶栏中间有一行提示 Hold a key or tap ⇧ for more，用过一次长按或 ⇧ 后不再显示。立方根键已去掉，可输入 ^(1/3)。抽象函数题（含 f、g 的题）只换四个键：tan、sec、csc、cot 变成 f(▫)、f′(▫)、g(▫)、g′(▫)（g 在第 1 行第 3 列，f、f′、g′ 在第 2 行左侧），单按插入函数并选中括号里的空框；电脑上也可直接输入 `f'(x^3)`。键盘顶栏左侧是 Hint?、Skip，右侧是收起键盘按钮；提示用完时 Hint? 隐藏，答对后只剩收起按钮。收起后可以用题目下方的 Math keyboard 重新打开。按键没有悬停提示，读屏软件会读出按键名称（如 fraction、square root、sine；⇧ 打开时读 alt 的名称）。顶栏没有撤销、重做和剪贴板按钮。所有角度均为弧度；`ln` 是自然对数，`log` 为常用对数（ln 的 alt 是一个可填底数的 log）。答案只输入表达式，不写 `y=`。
 
 打开页面时如果 5 秒内无法打开本机保存的进度（iPhone Safari 偶尔会卡住或失败），页面会提示 “We couldn’t open your saved progress.”，主按钮 Reload 重新载入（通常即可恢复，已保存的进度不受影响），次要的 Continue without saving 进入不保存的临时模式（页面顶部提示先导出进度）。
 
@@ -46,7 +46,7 @@ npm run preview
 
 页面跟随系统的浅色／深色设置；公式以可朗读文本提供给读屏软件。完整的英文学生说明在 [How to use](help.html)。Progress 内直接展开各等级查看技能与复习日期。独立连对从第 5 题起每次播放局部庆祝，从第 10 题起每次增加全屏彩纸；开启“减少动态效果”时停用动画。
 
-供课程审核的 [技能层级与基础／混合题对照](docs/skill-hierarchy-review.md) 与 [二维码完整字段清单](docs/progress-payload-review.md) 已单独列出。现行实现保留原有 6 级与技能顺序，并按基础线、混合线推进；v1 进度按保守规则迁移。
+[技能层级审查](docs/skill-hierarchy-review.md) 和 [二维码字段审查](docs/progress-payload-review.md) 是 2026-09 的历史记录（26 个技能，进度代码 profile 1–3）。现行课程见下面的「六级课程」和「积分板块的七级」，现行进度代码见「在设备之间迁移」。每个技能按基础线、混合线推进；v1 进度按保守规则迁移。
 
 ## 板块和路线图
 
@@ -118,7 +118,7 @@ npm run preview
 - 约每三题一道 Mixed 题；旧的“诊断所有先修技能”和“两道新题清除补弱”规则已取消。
 - 复习时间仍由精确锁定的 `ts-fsrs 5.4.2`（FSRS-6.0）决定：目标保持率 0.9，最大间隔 180 天，关闭随机扰动，学习步 1m/10m、重学步 10m。主技能按首次结果评 Good 或 Again（到期才更新）；答对的组合题也给其中到期的组件技能记一次 Good。
 - 若所有可练技能都在等待，结束这次练习，等 FSRS 到期再继续。
-- 模拟验收（`tests/simulation.test.ts`、`tests/learning-path.test.ts`，40 名模拟学生，各带一个隐藏薄弱技能）：第一道乘积/商/链式题中位数第 29 题，补救题 9 道，31/40 名学生的薄弱技能得到针对练习；全部答对的学生第 12 题遇到乘积法则。
+- 模拟验收（`tests/simulation.test.ts`、`tests/learning-path.test.ts`，40 名模拟学生，各带一个隐藏薄弱技能）：第一道乘积/商/链式题中位数第 29 题，补救题 10 道，32/40 名学生的薄弱技能得到针对练习；全部答对的学生第 12 题遇到乘积法则。
 
 掌握度估计不是经过校准的成绩，FSRS 保持率也不是；随机变式的学习效果仍需真实课堂观察。
 
@@ -197,7 +197,7 @@ npm run accounts -- list
 
 ## 判分边界
 
-使用原始表达式解析、有限白名单、独立的实数定义条件检查和至少 24 个高精度有效采样点。学生额外引入的分母、根式、对数限制必须被原题定义域支持；无法确认时返回无法判定。可精确定位且落在原题有效域内的额外线性分母零点会被拒绝。隐函数仅沿原曲线取点；参数／极坐标检查斜率分母。40 位以上 Decimal 数学运算用于数值核验，浮点容差接受常见等价变形。表达式太复杂或无法可靠判定时不影响学习记录。
+使用原始表达式解析、有限白名单、独立的实数定义条件检查和至少 24 个高精度有效采样点。学生额外引入的分母、根式、对数限制必须被原题定义域支持；无法确认时返回无法判定。可精确定位且落在原题有效域内的额外线性分母零点会被拒绝。隐函数仅沿原曲线取点；参数／极坐标检查斜率分母。数值核验用 50 位的 Decimal 数学运算，判错之前先用 80 位复算；浮点容差接受常见等价变形。表达式太复杂或无法可靠判定时不影响学习记录。
 
 数值一致不是任意公式的形式证明，可能有残余误判；受限生成规则与独立数学回归用于降低风险。计算在 Worker 运行：题目一出现就提前加载判分程序，3 秒上限只算判分计算本身，超过返回无法判定；判分程序启动另有 20 秒上限，超过时提示 The checker is still loading（2026-10-22 起；此前首次判分会把下载和启动也算进 3 秒，手机网络慢时正确答案也会显示 Check your input）。
 
@@ -206,13 +206,20 @@ npm run accounts -- list
 ```sh
 npm test
 npm run test:progress
-python3 -m venv .venv
+python3.12 -m venv .venv
 .venv/bin/pip install -r requirements-test.txt
 npm run test:math
 npm run build
 npx playwright install chromium webkit firefox
 npm run test:e2e
 npm run test:e2e:accounts
+```
+
+`.venv` 用 Python 3.12，与 CI 相同，只装 `requirements-test.txt` 里的包，可以随时删掉重建。主文件夹 `ap-calculus-practice` 里有一份；其他工作区（worktree）不另装，和 `node_modules` 一样链接过去，在工作区根目录运行：
+
+```sh
+ln -s ../ap-calculus-practice/node_modules node_modules
+ln -s ../ap-calculus-practice/.venv .venv
 ```
 
 `test:math` 生成固定随机种子 corpus 并使用 SymPy 独立核对：导数题每个模板 100 个种子，独立求导；积分题每个模板 20 个种子，不定积分对答案求导，定积分和收敛的反常积分做数值积分，发散的用 SymPy 自己的原函数取极限，判断不了的算失败。`INTEGRAL_SEEDS=50 npx vitest run tests/integral-templates.test.ts` 用 50 个种子检查积分题的判分（平时 4 个）。`node --import tsx scripts/key-usage.ts` 统计题库答案里各运算和函数出现的比例，数学键盘的布局依据它来取舍。`test:e2e:accounts` 先构建并用 `npm run db:local` 建好本机 D1（测试班级 TEST、学生 Ada Test 和 Ben Test、测试教师码，均为编造的测试值），再在 `wrangler pages dev`（端口 8788）上跑账号、同步和教师页面测试；服务器单元测试在 Node 里直接调用处理函数，D1 用 `node:sqlite` 代替。浏览器测试使用临时测试数据；真机证据与模拟视口证据分别记录在 `docs/acceptance.md`。
@@ -248,14 +255,23 @@ npm run accounts -- teacher-code
 
 再在 Cloudflare 控制台 Pages 项目的 Settings → Runtime 选择 fail open：每日额度用完时静态页面照常打开，只有在线保存暂停。
 
-部署：
+部署正式网站只用发布脚本。它必须在 `main` 分支的工作区里运行（主文件夹 `ap-calculus-practice`）：
 
 ```sh
-npm run build
-npx wrangler login
-npx wrangler pages project create ap-calculus-practice --production-branch main --force
-npx wrangler pages deploy dist --project-name ap-calculus-practice --branch main
+npm run release              # 只检查，不部署
+npm run release -- --deploy  # 检查全部通过后部署
 ```
+
+脚本列出每项检查的结果，有一项不通过就不部署：
+
+- 本机状态：当前分支是 `main`，没有未提交或未跟踪的文件，`git fetch` 后与 `origin/main` 相同。
+- 软件包：`node_modules` 里安装的版本与 `package-lock.json` 相同。
+- GitHub 测试：从最新提交往回找，第一个有 `check.yml` 推送测试记录的提交，它的测试必须全部成功。测试还在运行、失败、取消或没有记录，都不部署。测试偶然失败时，在 GitHub 上点 Re-run failed jobs，成功后再运行脚本。
+- 之后的改动：从那个提交到最新提交，只可以改 `docs/` 里的文件和根目录的 Markdown 文件，因为它们不进入网站。改了任何其他文件，都要先推送并等测试通过。
+
+加 `--deploy` 后依次执行：在一个只含该提交文件的临时文件夹里构建；再查一次提交没有变；把班级数据库备份到 `accounts-private/`（只有本人可读，文件名带日期和版本号）；部署；最多等 5 分钟，直到线上的 `/`、`/help`、`/roadmap`、`/teacher` 与构建结果逐字节一致。任何一步失败，后面的步骤都不执行。部署后的核对失败时，脚本不会自动回退：在 Cloudflare 控制台的 Pages 项目 `ap-calculus-practice` → Deployments 里，对上一个版本选 Rollback to this deployment。
+
+需要先 `npx wrangler login` 和 `gh auth login`。Pages 项目已经建好；重建时才运行 `npx wrangler pages project create ap-calculus-practice --production-branch main --force`。
 
 预览版（发布前在真机上检查用）：
 
@@ -266,7 +282,7 @@ npx wrangler pages deploy dist --project-name ap-calculus-practice --branch <分
 
 除 `main` 以外的分支都是预览，网址是 `https://<分支名>.ap-calculus-practice.pages.dev/`（分支名里的 `/` 变成 `-`）。预览版用自己的 D1 数据库 `ap-calculus-practice-preview`（`wrangler.toml` 的 `[[env.preview.d1_databases]]`，2026-12-24 创建），里面只有测试班级 TEST 和编造的学生，登录码与本机测试相同（`tests/helpers/account-seed.ts`）；学生的真实登录码在预览版上无效，预览版也读写不到班级数据库。`npm run db:preview` 把预览库恢复成初始的测试数据；它先删除全部行，所以脚本里写死了只对预览库执行。
 
-若 Pages 项目已存在，跳过 create。GitHub 仓库（公开）用于源码和 CI；当前使用 CLI 直接上传，提交代码不会自动触发生产部署。后续需要自动部署可在 Cloudflare 连接该 GitHub 仓库。
+GitHub 仓库（公开）只用于源码和测试；推送代码不会触发部署。
 
 ## 项目改名与旧进度
 

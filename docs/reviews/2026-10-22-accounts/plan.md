@@ -19,6 +19,8 @@ commits:              # - <hash>: <key result>
 
 <!-- Write this document in English, in the ASD-STE100 core style (see SKILL.md, Writing). Owner answers stay verbatim. -->
 
+> **Dated record of release 1.4.0 (2026-10-22).** The code differs from this text in a few places; the current behaviour is in `docs/spec.md`.
+
 # Student accounts that save progress online
 
 ## Grill (decision log)
