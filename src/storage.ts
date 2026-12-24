@@ -363,7 +363,8 @@ async function newestState(store: Store): Promise<AppState | undefined> {
     : ((await store.get("account")) as AccountRecord | undefined);
   let backup = signedOutHere ? undefined : await stateIn(store, "backup");
   if (latest && current && before) {
-    if (!isOlderPage(current)) return latest;
+    // A page of 1.6.x that was just starting can have put its state there.
+    if (!isOlderPage(current)) return isOwn(current) ? current : latest;
     if (!(await olderPageGoesOn(store, current, before, latest))) {
       // A sign-in on the older page holds here too. Its mark speaks of the older
       // page's progress, so the first sync compares the two copies.
