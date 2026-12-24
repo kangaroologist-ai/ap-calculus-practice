@@ -31,6 +31,7 @@ Size class: medium - one script, but it stands before the live site.
 | G2 | Which files may differ from the tested commit? | **Only `docs/` and Markdown files in the root** / also `tests/` and `scripts/` | 只有文档 | 2026-12-24 |
 | G3 | Does `AGENTS.md` say that production is deployed only with this script? | **Yes, one rule** / only the README describes it | 加规则 | 2026-12-24 |
 | G4 | The main folder is on the merged branch `docs/practice-strands` | **Switch it to `main`** / leave it | 切换到 main | 2026-12-24 |
+| L1 | (2026-12-24, from the Codex review of T4, no question) The checkout can change while the export runs: other sessions work on this Mac | The build and the deployment use a folder that holds only the files of the checked commit, without the documents | the lead's decision: same order and same result, S4 is stricter; told to the owner in the report | 2026-12-24 |
 
 Default assumptions (not answered): after a deployment that fails its live check the script reports and stops; it does not roll back
 by itself. The flag alone deploys, with no second question: the owner's yes comes before the command.
@@ -59,8 +60,8 @@ Standing Spec: `docs/spec.md` - exists
   that is still going, a failed or cancelled run, any other file. *Accept:* one test for each case; a test that the sources of the
   build name no file in `docs/` and no Markdown file as an import; the real history of 1.6.0 (`097d91e` tested by `9c86689`) passes this check.
   *From:* G2, `research/release.md`.
-- **S4 → "Release script" (new)** `npm run release -- --deploy` runs the same checks, then builds, checks that HEAD and the tree are
-  still the same, exports the class database into the private accounts folder (only the owner can read the file, and it is not empty), and
+- **S4 → "Release script" (new)** `npm run release -- --deploy` runs the same checks, then builds in a temporary folder that holds only the
+  files of the checked commit, without the documents (L1), checks that HEAD and the tree are still the same, exports the class database into the private accounts folder (only the owner can read the file, and it is not empty), and
   deploys `dist` to the branch `main` with the commit of HEAD. A step that fails stops the steps after it. *Accept:* tests with false commands: the
   order, and no deployment after a refused check, a failed build, a moved HEAD, a failed or empty export. *From:* G1.
 - **S5 → "Release script" (new)** After the deployment it waits, at most 5 minutes, until `/`, `/help`, `/roadmap` and `/teacher` have the bytes of the

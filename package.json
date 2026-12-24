@@ -15,7 +15,8 @@
     "db:local": "node --import tsx scripts/local-d1.ts",
     "db:preview": "node --import tsx scripts/local-d1.ts --preview",
     "accounts": "node --import tsx scripts/accounts.ts",
-    "design:capture": "node --import tsx scripts/design-capture.ts"
+    "design:capture": "node --import tsx scripts/design-capture.ts",
+    "release": "node --import tsx scripts/release.ts"
   },
   "dependencies": {
     "@cortex-js/compute-engine": "0.130.0",

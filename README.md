@@ -255,14 +255,23 @@ npm run accounts -- teacher-code
 
 再在 Cloudflare 控制台 Pages 项目的 Settings → Runtime 选择 fail open：每日额度用完时静态页面照常打开，只有在线保存暂停。
 
-部署：
+部署正式网站只用发布脚本。它必须在 `main` 分支的工作区里运行（主文件夹 `ap-calculus-practice`）：
 
 ```sh
-npm run build
-npx wrangler login
-npx wrangler pages project create ap-calculus-practice --production-branch main --force
-npx wrangler pages deploy dist --project-name ap-calculus-practice --branch main
+npm run release              # 只检查，不部署
+npm run release -- --deploy  # 检查全部通过后部署
 ```
+
+脚本列出每项检查的结果，有一项不通过就不部署：
+
+- 本机状态：当前分支是 `main`，没有未提交或未跟踪的文件，`git fetch` 后与 `origin/main` 相同。
+- 软件包：`node_modules` 里安装的版本与 `package-lock.json` 相同。
+- GitHub 测试：从最新提交往回找，第一个有 `check.yml` 推送测试记录的提交，它的测试必须全部成功。测试还在运行、失败、取消或没有记录，都不部署。测试偶然失败时，在 GitHub 上点 Re-run failed jobs，成功后再运行脚本。
+- 之后的改动：从那个提交到最新提交，只可以改 `docs/` 里的文件和根目录的 Markdown 文件，因为它们不进入网站。改了任何其他文件，都要先推送并等测试通过。
+
+加 `--deploy` 后依次执行：在一个只含该提交文件的临时文件夹里构建；再查一次提交没有变；把班级数据库备份到 `accounts-private/`（只有本人可读，文件名带日期和版本号）；部署；最多等 5 分钟，直到线上的 `/`、`/help`、`/roadmap`、`/teacher` 与构建结果逐字节一致。任何一步失败，后面的步骤都不执行。部署后的核对失败时，脚本不会自动回退：在 Cloudflare 控制台的 Pages 项目 `ap-calculus-practice` → Deployments 里，对上一个版本选 Rollback to this deployment。
+
+需要先 `npx wrangler login` 和 `gh auth login`。Pages 项目已经建好；重建时才运行 `npx wrangler pages project create ap-calculus-practice --production-branch main --force`。
 
 预览版（发布前在真机上检查用）：
 
@@ -273,7 +282,7 @@ npx wrangler pages deploy dist --project-name ap-calculus-practice --branch <分
 
 除 `main` 以外的分支都是预览，网址是 `https://<分支名>.ap-calculus-practice.pages.dev/`（分支名里的 `/` 变成 `-`）。预览版用自己的 D1 数据库 `ap-calculus-practice-preview`（`wrangler.toml` 的 `[[env.preview.d1_databases]]`，2026-12-24 创建），里面只有测试班级 TEST 和编造的学生，登录码与本机测试相同（`tests/helpers/account-seed.ts`）；学生的真实登录码在预览版上无效，预览版也读写不到班级数据库。`npm run db:preview` 把预览库恢复成初始的测试数据；它先删除全部行，所以脚本里写死了只对预览库执行。
 
-若 Pages 项目已存在，跳过 create。GitHub 仓库（公开）用于源码和 CI；当前使用 CLI 直接上传，提交代码不会自动触发生产部署。后续需要自动部署可在 Cloudflare 连接该 GitHub 仓库。
+GitHub 仓库（公开）只用于源码和测试；推送代码不会触发部署。
 
 ## 项目改名与旧进度
 

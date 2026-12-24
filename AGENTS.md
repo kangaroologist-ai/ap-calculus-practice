@@ -9,6 +9,7 @@
 - 提升版本号用 `npm version <新版本> --no-git-tag-version`（`tests/version-sync.test.ts` 检查版本、锁文件和 What's new 是否一致）。
 - 更新前先对照代码核对两份文档中所有相关的说法，删除过时或相互矛盾的描述，不能只追加新内容。
 - 修改 `help.html` 就是修改线上页面：随网站一起构建、测试、推送并部署到 Cloudflare Pages，然后确认线上 `/help` 已是新版。
+- 正式网站只用 `npm run release -- --deploy` 部署，在 `main` 分支的主文件夹里运行，并且先得到项目负责人同意；不得手工运行 `wrangler pages deploy … --branch main`。不加 `--deploy` 时脚本只检查，可以随时运行。预览版仍按 README 的命令部署。
 - 如果某次修改不影响用户（例如纯重构、只改测试或内部文档），在任务文档或提交说明中写明“README / help 无需更新”及原因。
 - 交付前检查：README 与 `help.html` 是否和当前代码、线上版本一致？版本号与 What's new 条目是否已更新？
 
