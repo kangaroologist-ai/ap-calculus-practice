@@ -142,6 +142,25 @@ export function showSession(state: AppState, next: Session) {
   if (Object.keys(parked).length) state.parked = parked;
   else delete state.parked;
 }
+/**
+ * Puts the question of a page in front of the newer state that another tab saved, so that an answer counts there.
+ * False when there is nothing left to record: the other tab has finished the question after this one recorded it.
+ */
+export function bringQuestion(newest: AppState, own: Session): boolean {
+  const c = own.current;
+  if (!c) return false;
+  const session = openSession(newest, own.strand) ?? own,
+    open = session.current;
+  if (open?.question.id === c.question.id) {
+    // Both tabs show it: what the other one recorded counts, and only once.
+    c.hintsUsed = Math.max(c.hintsUsed, open.hintsUsed);
+    c.recorded ||= open.recorded;
+    c.firstOutcome ??= open.firstOutcome;
+  } else if (c.recorded) return false;
+  session.current = c;
+  showSession(newest, session);
+  return true;
+}
 /** At least one recorded answer; chooseNext() makes a skill record before it. */
 export const hasPractice = (p: Pick<Progress, "skills">, strand: Strand) =>
   skillsOf(strand).some(({ id }) => {

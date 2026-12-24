@@ -7,6 +7,16 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.6.1",
+    date: "2026-12-24",
+    title: "Practice in two tabs",
+    items: [
+      "You can keep practice open in two tabs of one browser: both use the same progress. Before, the tab that saved last could replace what you did in the other one.",
+      "When you come back to a tab, it shows your newest progress and the question that is open there. An answer that you typed but did not check is not kept.",
+      "A tab that was open before this update can say that you signed out. You did not: reload it, and your progress is there.",
+    ],
+  },
+  {
     version: "1.6.0",
     date: "2026-12-24",
     title: "Integrals",
