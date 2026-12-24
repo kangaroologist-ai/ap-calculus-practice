@@ -168,9 +168,9 @@ async function takeRecordsOver(store: Store) {
     : (await stateIn(store, NO_SIGN_OUT)) ||
       (await stateIn(store, goesOn ? BEFORE : former.before));
   if (!goesOn) {
-    // Without practice since the update there is nothing to keep.
-    const used =
-      practisedAt(shared) !== practisedAt(await stateIn(store, BEFORE));
+    // Without a change since the update there is nothing to keep.
+    const first = await stateIn(store, BEFORE),
+      used = isOwn(first) || practisedAt(shared) !== practisedAt(first);
     for (const key of Object.keys(OWN) as (keyof Records)[])
       await putOrDelete(store, OWN[key], await stateIn(store, former[key]));
     if (shared && used) await store.put(shared, BACKUP);

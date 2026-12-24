@@ -113,8 +113,9 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 
 ### Checks
 
-- Random histories with the real code of 1.5.0, 1.6.0, 1.6.1 and 1.7.0 (`evidence/older-versions-fuzz.mjs` of the task): about
-  30,000 histories of four kinds without a fault, and a fifth kind in which the site goes back to 1.6.x, with a few accepted ones
+- Random histories with the real code of 1.5.0, 1.6.0, 1.6.1 and 1.7.0 (`evidence/older-versions-fuzz.mjs` of the task), on the
+  final code: 32,400 histories of four kinds without a fault (one report was an error of the script: a state that the student had
+  restored counted as one that came back), and 7,500 of a fifth kind, in which the site goes back to 1.6.x, with one accepted loss
   (`reviews/R2-second.md`); the unit tests find 22 of 22 planted faults.
 - Real builds in three browsers (`evidence/upgrade.mjs`): the progress and the open question stay, an open older page changes
   nothing, and going back to the older version and forward again loses nothing.

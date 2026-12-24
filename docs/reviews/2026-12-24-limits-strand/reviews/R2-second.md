@@ -18,6 +18,17 @@ it is an ordinary correctness review. Every finding got a test that fails on d7a
 Found by the lead with the new histories "back": a sign-out on a page of 1.5.0 was hidden when a page of 1.6.x started after it.
 Fixed with a second mark in `backup`.
 
-Known and accepted, all with a page of 1.5.0 that is still open: when the site goes back to 1.6.x, the released code of 1.6.x takes the
-state of that page, also of a student who signed out here; a sign-out there, then an import there, and then the site going back is not
-seen; about 1 of 16,000 histories without the site going back shows an older import of that page not taken (also in 1.6.1).
+Second round (58825f8): the `reviewer` found nothing at P0 to P2 and two P3. A copy that was imported as the first change on a new device
+was not kept as the backup when the site went back: fixed. The other one is the last item below.
+
+Known and accepted:
+- With a page of 1.5.0 that is still open: when the site goes back to 1.6.x, the released code of 1.6.x takes the state of that page,
+  also of a student who signed out here.
+- With a page of 1.5.0 that is still open: the student signs out there, then imports a copy there, and then the site goes back and
+  forward. Both marks are written again, so the progress of that student in this version can return, with the sign-in, or become the
+  backup.
+- With a page of 1.5.0 that is still open: in about 1 of 16,000 histories an older copy that was imported on that page is not taken.
+  This part of the code is that of 1.6.1.
+- With a page of 1.5.0 that is still open and used after the site went back: there is one place for a backup, so the practice of this
+  version can lose it to the backup of that page (1 of 5,000 histories of the kind "back").
+- A student signs in without any progress and saves nothing; the site goes back and forward. The student has to sign in again.

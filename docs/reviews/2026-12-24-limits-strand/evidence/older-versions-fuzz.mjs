@@ -7,7 +7,8 @@
 //        back   as chain, and the site also goes back to 1.6.0 or 1.6.1 for a time;
 //        tabs   two tabs of this version beside an open page of 1.6.0 or 1.6.1 (OLD_VERSION); [ACCOUNTS=busy] [NET=fast].
 // Mode back finds a few histories of 2,500 that are accepted: a page of 1.5.0 still holds a student who signed out, and the
-// released code of 1.6.x takes that state when the site goes back; or the student signs out there and then imports a copy.
+// released code of 1.6.x takes that state when the site goes back; or the student signs out there and then imports a copy; or that
+// page takes the one place for a backup. "a state that was dealt with comes back" can also be a state that the student restored.
 // V150, V160 and V161 are checkouts of the released versions (62c3e99, e4966de, 078a204) with node_modules.
 import { createRequire } from "node:module";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";

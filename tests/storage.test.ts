@@ -1207,6 +1207,15 @@ describe.each(['1.6.0', '1.6.1'])('the records of version %s', (version) => {
     expect(get('backup-f4-s64')).toBeUndefined();
   });
 
+  it('give the backup a copy that was imported here first, when the site went back', async () => {
+    const imported = await storage.replaceState(snapshot(atThisVersion(0).progress), 'import');
+    set({ current: format3() });
+    startThere();
+    set(left(at(20_000), format3()));
+    expect(await start()).toEqual(atThisVersion(20_000));
+    expect(get('backup-f4-s64')).toEqual(imported);
+  });
+
   it('keep the backup of that version when this one had no practice of its own', async () => {
     fakeIdb.records.clear();
     set(left(at(0), at(0)));
