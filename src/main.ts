@@ -643,7 +643,13 @@ function hintContent() {
   const show = q.answerKind ? wrappingMath : math;
   // The second sentence of a Derivatives hint is the same for every question, so it stays out (S24).
   const second = q.answerKind && q.hints[1] ? `<p>${esc(q.hints[1])}</p>` : "";
-  return `<section class="hint-panel"><p class="eyebrow">${c.hintsUsed >= 3 ? "WORKED SOLUTION" : "HINT"}</p><p>${esc(q.hints[0])}</p>${c.hintsUsed >= 2 ? second + show(q.hintMath) : ""}${c.hintsUsed >= 3 ? q.steps.filter((s) => !q.answerKind || s.math !== q.hintMath).map((s) => `<p>${esc(s.text)}</p>${show(s.math)}`).join("") : ""}</section>`;
+  const solutionStep = ({ text, math: tex }: { text: string; math: string }) => {
+    const sentence = `<p>${esc(text)}</p>`;
+    if (!q.answerKind || tex !== q.hintMath) return sentence + show(tex);
+    // The formula stands directly above, so it is not shown twice; in Limits its reason still shows.
+    return q.limit && text !== q.hints[1] ? sentence : "";
+  };
+  return `<section class="hint-panel"><p class="eyebrow">${c.hintsUsed >= 3 ? "WORKED SOLUTION" : "HINT"}</p><p>${esc(q.hints[0])}</p>${c.hintsUsed >= 2 ? second + show(q.hintMath) : ""}${c.hintsUsed >= 3 ? q.steps.map((s) => solutionStep(s)).join("") : ""}</section>`;
 }
 function mountInputs() {
   const c = state.session!.current!;

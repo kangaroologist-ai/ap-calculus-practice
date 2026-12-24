@@ -217,6 +217,16 @@ test('a constant question shows its function above the question and asks for k',
   await expect(page.locator('.answer-verdict')).toHaveText('✓ Correct');
 });
 
+test('the solution gives the reason of a step whose formula is already there', async ({ page }) => {
+  const question = make('lim.lhop.basic.ln');
+  const first = question.steps[0];
+  expect(first.math).toBe(question.hintMath);
+  await openState(page, limitsSession(question, 3));
+  const panel = page.locator('.hint-panel');
+  await expect(panel.getByText(first.text, { exact: true })).toHaveCount(1);
+  await expect(panel.locator('.formula-wrap')).toHaveCount(question.steps.length);
+});
+
 test('a limit is spoken with its point and its side', async ({ page }) => {
   const question = make('lim.pole.basic.one_side');
   await openState(page, limitsSession(question));

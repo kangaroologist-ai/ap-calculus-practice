@@ -3,7 +3,7 @@
 Real generated examples for every basic and mixed template in `src/catalog.ts`.
 The student-facing prompts are in English; each skill has a Chinese type note for teacher review.
 
-Generated from `generateQuestion` version `3.0.0`; 59 skills, 279 total basic/mix templates and 279 questions.
+Generated from `generateQuestion` version `3.0.0`; 64 skills, 306 total basic/mix templates and 306 questions.
 
 > The answers preserve the production generator's expression tree, so an unsimplified form may appear. Equivalent expressions are accepted by the app's grader.
 
@@ -29,7 +29,7 @@ Level 1
 \lim_{x\to 4} \left(4x^{2}+7x-6\right)=86
 \]
 
-**Hint 1.** Substitute x = a. When a number comes out, that number is the limit.
+**Hint 1.** When the formula has no break at a, substitute x = a. The value is the limit.
 
 **Hint 2.** A polynomial has a value everywhere. Put 4 in the place of x.
 
@@ -65,12 +65,12 @@ Work out each term, then add.
 \lim_{x\to 4} \frac{x+9}{x^{2}-4}=\frac{13}{12}
 \]
 
-**Hint 1.** Substitute x = a. When a number comes out, that number is the limit.
+**Hint 1.** When the formula has no break at a, substitute x = a. The value is the limit.
 
 **Hint 2.** The bottom goes to 12, not to 0. So a number comes out.
 
 \[
-x+9\to 13,\quad x^{2}-4\to 12
+x^{2}-4\to 12
 \]
 
 **Hint 3 (worked solution).**
@@ -101,12 +101,12 @@ So substitute in the top and in the bottom.
 \lim_{x\to 3} \frac{5e^{x}}{x}=\frac{5e^{3}}{3}
 \]
 
-**Hint 1.** Substitute x = a. When a number comes out, that number is the limit.
+**Hint 1.** When the formula has no break at a, substitute x = a. The value is the limit.
 
 **Hint 2.** The bottom goes to 3, not to 0. So a number comes out.
 
 \[
-5e^{x}\to 5e^{3},\quad x\to 3
+x\to 3
 \]
 
 **Hint 3 (worked solution).**
@@ -131,12 +131,12 @@ The bottom goes to 3, not to 0. So substitute.
 \lim_{x\to 3} \frac{x-3}{x+6}=0
 \]
 
-**Hint 1.** Substitute x = a. When a number comes out, that number is the limit.
+**Hint 1.** When the formula has no break at a, substitute x = a. The value is the limit.
 
 **Hint 2.** Only the top goes to 0. The bottom goes to 9.
 
 \[
-x-3\to 0,\quad x+6\to 9
+x+6\to 9
 \]
 
 **Hint 3 (worked solution).**
@@ -167,7 +167,7 @@ When only the top is 0, the fraction is 0.
 \lim_{x\to 0} \frac{7\sin\left(x\right)+4e^{x}}{9e^{x}}=\frac{4}{9}
 \]
 
-**Hint 1.** Substitute x = a. When a number comes out, that number is the limit.
+**Hint 1.** When the formula has no break at a, substitute x = a. The value is the limit.
 
 **Hint 2.** The sine and the power of e have values at 0. The bottom does not go to 0.
 
@@ -203,7 +203,7 @@ The bottom goes to 9, not to 0. So substitute.
 \lim_{x\to 0} 2e^{x^{2}}\cdot \sqrt{x+4}=4
 \]
 
-**Hint 1.** Substitute x = a. When a number comes out, that number is the limit.
+**Hint 1.** When the formula has no break at a, substitute x = a. The value is the limit.
 
 **Hint 2.** Look at the exponent and at the inside of the root. Each goes to a number that you can put in.
 
@@ -251,7 +251,7 @@ f(x)=\begin{cases}x^{2}-6x+9 & x<5\\ 4x+6 & x\ge 5\end{cases}
 \lim_{x\to 5^{-}}f(x)=4
 \]
 
-**Hint 1.** The formula can change at a. Substitute into the formula of each side. The limit exists only when both sides give the same number.
+**Hint 1.** For a one-sided limit, use only the formula of that side.
 
 **Hint 2.** On the left of 5, the first formula holds. Substitute into that one.
 
@@ -503,7 +503,7 @@ Level 2
 \lim_{x\to 1^{-}} \frac{6}{\left(1-x\right)^{3}}=\infty
 \]
 
-**Hint 1.** A nonzero number over something that goes to 0 has no bound. Check the sign of the bottom on each side: it decides between ∞ and −∞.
+**Hint 1.** A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞. Check them on each side.
 
 **Hint 2.** Substituting gives 6 over 0, and 1 − x is positive on the left of 1.
 
@@ -513,7 +513,7 @@ x\to 1^{-}:\quad \left(1-x\right)^{3}\to 0^{+}
 
 **Hint 3 (worked solution).**
 
-The top goes to 6, and the bottom goes to 0. So the values have no bound.
+The top is 6, and the bottom goes to 0. So the values have no bound.
 
 \[
 x\to 1:\quad \left(1-x\right)^{3}\to 0
@@ -545,7 +545,7 @@ Positive over positive is positive, so the values go to ∞.
 \lim_{x\to 0} \frac{4}{x^{4}}=\infty
 \]
 
-**Hint 1.** A nonzero number over something that goes to 0 has no bound. Check the sign of the bottom on each side: it decides between ∞ and −∞.
+**Hint 1.** A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞. Check them on each side.
 
 **Hint 2.** Substituting gives 4 over 0, and x⁴ is positive on both sides of 0.
 
@@ -555,7 +555,7 @@ x\to 0:\quad x^{4}\to 0^{+}
 
 **Hint 3 (worked solution).**
 
-The top goes to 4, and the bottom goes to 0. So the values have no bound.
+The top is 4, and the bottom goes to 0. So the values have no bound.
 
 \[
 x\to 0:\quad x^{4}\to 0
@@ -587,7 +587,7 @@ Positive over positive is positive, so the values go to ∞.
 \lim_{x\to -8} \frac{-3}{\left(x+8\right)^{3}}=\text{DNE}
 \]
 
-**Hint 1.** A nonzero number over something that goes to 0 has no bound. Check the sign of the bottom on each side: it decides between ∞ and −∞.
+**Hint 1.** A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞. Check them on each side.
 
 **Hint 2.** Substituting gives −3 over 0, and (x + 8)³ changes its sign at −8. Look at each side.
 
@@ -597,7 +597,7 @@ x\to -8^{-}:\quad \left(x+8\right)^{3}\to 0^{-},\quad x\to -8^{+}:\quad \left(x+
 
 **Hint 3 (worked solution).**
 
-The top goes to −3, and the bottom goes to 0. So the values have no bound.
+The top is −3, and the bottom goes to 0. So the values have no bound.
 
 \[
 x\to -8:\quad \left(x+8\right)^{3}\to 0
@@ -635,7 +635,7 @@ So the limit does not exist (DNE).
 \lim_{x\to 6^{-}} \frac{x+1}{x-6}=-\infty
 \]
 
-**Hint 1.** A nonzero number over something that goes to 0 has no bound. Check the sign of the bottom on each side: it decides between ∞ and −∞.
+**Hint 1.** A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞. Check them on each side.
 
 **Hint 2.** Substituting gives 7 over 0, and x − 6 is negative on the left of 6.
 
@@ -648,7 +648,7 @@ x\to 6^{-}:\quad x+1\to 7,\quad x-6\to 0^{-}
 The top goes to 7, and the bottom goes to 0. So the values have no bound.
 
 \[
-x\to 6:\quad x-6\to 0
+x\to 6:\quad x+1\to 7,\quad x-6\to 0
 \]
 
 Find the sign of the bottom: x − 6 is negative on the left of 6.
@@ -677,9 +677,9 @@ Positive over negative is negative, so the values go to −∞.
 \lim_{x\to 2\pi^{+}} 4\csc\left(x\right)=\infty
 \]
 
-**Hint 1.** Write the function as a fraction with sine and cosine. A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞.
+**Hint 1.** Write the function as a fraction with sine and cosine. A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞. Check them on each side.
 
-**Hint 2.** csc x is 1 over sin x. Substituting gives 4 over 0, and sin x is positive on the right of 2π.
+**Hint 2.** csc x is 1 over sin x. Substituting gives 4 over 0, and sin x is positive just to the right of 2π.
 
 \[
 x\to 2\pi^{+}:\quad \sin\left(x\right)\to 0^{+}
@@ -693,10 +693,10 @@ Write csc x as a fraction.
 4\csc\left(x\right)=\frac{4}{\sin\left(x\right)}
 \]
 
-The top goes to 4, and the bottom goes to 0. So the values have no bound.
+The top is 4, and the bottom goes to 0. So the values have no bound.
 
 \[
-x\to 2\pi:\quad 4\to 4,\quad \sin\left(x\right)\to 0
+x\to 2\pi:\quad \sin\left(x\right)\to 0
 \]
 
 Positive over positive is positive, so the values go to ∞.
@@ -719,7 +719,7 @@ Positive over positive is positive, so the values go to ∞.
 \lim_{x\to -5^{-}} \frac{6}{1-e^{x+5}}=\infty
 \]
 
-**Hint 1.** A nonzero number over something that goes to 0 has no bound. Check the sign of the bottom on each side: it decides between ∞ and −∞.
+**Hint 1.** A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞. Check them on each side.
 
 **Hint 2.** Substituting gives 6 over 0, because e⁰ is 1. On the left of −5, the power of e is less than 1.
 
@@ -729,7 +729,7 @@ x\to -5^{-}:\quad 1-e^{x+5}\to 0^{+}
 
 **Hint 3 (worked solution).**
 
-The top goes to 6, and the bottom goes to 0. So the values have no bound.
+The top is 6, and the bottom goes to 0. So the values have no bound.
 
 \[
 x\to -5:\quad 1-e^{x+5}\to 0
@@ -793,7 +793,7 @@ ln u goes to −∞ when u goes to 0 from the right.
 \lim_{x\to 3^{-}} \ln\left(6-2x\right)=-\infty
 \]
 
-Multiply by −9. The sign changes.
+Multiply by −9. A negative number times −∞ gives ∞.
 
 \[
 \lim_{x\to 3^{-}} \left(-9\ln\left(6-2x\right)\right)=\infty
@@ -823,7 +823,7 @@ x\to -1^{+}:\quad \frac{2}{x+1}\to \infty
 
 **Hint 3 (worked solution).**
 
-Look at the exponent first. Positive over positive is positive, so the values go to ∞.
+Look at the exponent first. The bottom goes to 0, so the values have no bound. Positive over positive is positive, so they go to ∞.
 
 \[
 \lim_{x\to -1^{+}} \frac{2}{x+1}=\infty
@@ -849,7 +849,7 @@ eᵘ goes to ∞ when u goes to ∞.
 \lim_{x\to -1} \ln\left(9\left(x+1\right)^{2}\right)=-\infty
 \]
 
-**Hint 1.** First see where the inside goes. ln u goes to −∞ when u goes to 0 from the right. eᵘ goes to ∞ when u goes to ∞, and to 0 when u goes to −∞.
+**Hint 1.** First see where the inside goes. ln u goes to −∞ when u goes to 0 from the right. eᵘ goes to ∞ when u goes to ∞, and to 0 when u goes to −∞. ln u goes to ∞ when u goes to ∞.
 
 **Hint 2.** The inside goes to 0, and (x + 1)² is positive on both sides of −1.
 
@@ -961,7 +961,7 @@ The other factor goes to −5, which is negative.
 \lim_{x\to 3^{-}} \left(x-8\right)=-5
 \]
 
-So the sign changes.
+A negative number times −∞ gives ∞.
 
 \[
 \lim_{x\to 3^{-}} \left(x-8\right)\cdot \ln\left(3-x\right)=\infty
@@ -985,9 +985,9 @@ Level 3
 \lim_{x\to 3} \frac{x^{2}-9}{x-3}=6
 \]
 
-**Hint 1.** Substituting gives 0/0, so the top and the bottom share a factor. Factor, cancel it, then substitute again.
+**Hint 1.** Substituting gives 0/0. Look for a factor that the top and the bottom share. Cancel it, then substitute again.
 
-**Hint 2.** Substituting gives 0 over 0. So the top and the bottom both have the factor x − 3.
+**Hint 2.** Substituting gives 0 over 0. Both are polynomials, so both have the factor x − 3.
 
 \[
 x\to 3:\quad x^{2}-9\to 0,\quad x-3\to 0
@@ -1027,9 +1027,9 @@ Substitute again.
 \lim_{x\to -6} \frac{x^{2}+2x-24}{x^{2}-36}=\frac{5}{6}
 \]
 
-**Hint 1.** Substituting gives 0/0, so the top and the bottom share a factor. Factor, cancel it, then substitute again.
+**Hint 1.** Substituting gives 0/0. Look for a factor that the top and the bottom share. Cancel it, then substitute again.
 
-**Hint 2.** Substituting gives 0 over 0. So the top and the bottom both have the factor x + 6.
+**Hint 2.** Substituting gives 0 over 0. Both are polynomials, so both have the factor x + 6.
 
 \[
 x\to -6:\quad x^{2}+2x-24\to 0,\quad x^{2}-36\to 0
@@ -1069,9 +1069,9 @@ Substitute again.
 \lim_{x\to 7} \frac{x^{3}-5x^{2}-14x}{x-7}=63
 \]
 
-**Hint 1.** Substituting gives 0/0, so the top and the bottom share a factor. Factor, cancel it, then substitute again.
+**Hint 1.** Substituting gives 0/0. Look for a factor that the top and the bottom share. Cancel it, then substitute again.
 
-**Hint 2.** Substituting gives 0 over 0. So the top and the bottom both have the factor x − 7.
+**Hint 2.** Substituting gives 0 over 0. Both are polynomials, so both have the factor x − 7.
 
 \[
 x\to 7:\quad x^{3}-5x^{2}-14x\to 0,\quad x-7\to 0
@@ -1117,7 +1117,7 @@ Substitute again.
 \lim_{x\to -5^{-}} \frac{x^{2}+x-20}{\left(x+5\right)^{2}}=\infty
 \]
 
-**Hint 1.** Substituting gives 0/0, so the top and the bottom share a factor. Factor, cancel it, then substitute again.
+**Hint 1.** Substituting gives 0/0. Look for a factor that the top and the bottom share. Cancel it, then substitute again.
 
 **Hint 2.** Substituting gives 0 over 0. The top has the factor x + 5 once, and the bottom has it twice.
 
@@ -1142,7 +1142,7 @@ Near −5, but not at −5, x + 5 is not 0. So cancel it once.
 The top goes to −9, and the bottom goes to 0. So the values have no bound.
 
 \[
-x\to -5:\quad x+5\to 0
+x\to -5:\quad x-4\to -9,\quad x+5\to 0
 \]
 
 Find the sign of the bottom: x + 5 is negative on the left of −5.
@@ -1171,7 +1171,7 @@ Negative over negative is positive, so the values go to ∞.
 \lim_{x\to \frac{5\pi}{6}} \frac{4\left(\cos\left(x\right)\right)^{2}-3}{1-2\sin\left(x\right)}=2
 \]
 
-**Hint 1.** Substituting gives 0/0, so the top and the bottom share a factor. Factor, cancel it, then substitute again.
+**Hint 1.** Substituting gives 0/0. Look for a factor that the top and the bottom share. Cancel it, then substitute again.
 
 **Hint 2.** Substituting gives 0 over 0. The bottom has only the sine, so write the top with the sine too.
 
@@ -1239,7 +1239,7 @@ Write the small fractions in the top over one common denominator.
 \frac{1}{x}-\frac{1}{4}=\frac{4}{4x}-\frac{x}{4x}
 \]
 
-Now subtract them.
+Subtract them, then simplify the top.
 
 \[
 \frac{4-x}{4x}=\frac{-\left(x-4\right)}{4x}
@@ -1293,7 +1293,7 @@ Write the small fractions in the top over one common denominator.
 \frac{2}{x-9}+\frac{2}{9}=\frac{18}{9\left(x-9\right)}+\frac{2\left(x-9\right)}{9\left(x-9\right)}
 \]
 
-Now add them.
+Add them, then simplify the top.
 
 \[
 \frac{18+2\left(x-9\right)}{9\left(x-9\right)}=\frac{2x}{9\left(x-9\right)}
@@ -1347,7 +1347,7 @@ Write the small fractions in the top over one common denominator.
 \frac{4}{x^{2}}-4=\frac{4}{x^{2}}-\frac{4x^{2}}{x^{2}}
 \]
 
-Now subtract them.
+Subtract them, then simplify the top.
 
 \[
 \frac{4-4x^{2}}{x^{2}}=\frac{-4\left(x+1\right)\cdot \left(x-1\right)}{x^{2}}
@@ -1401,13 +1401,13 @@ Write the small fractions in the bottom over one common denominator.
 \frac{3}{x+1}-3=\frac{3}{x+1}-\frac{3\left(x+1\right)}{x+1}
 \]
 
-Now subtract them.
+Subtract them, then simplify the bottom.
 
 \[
 \frac{3-3\left(x+1\right)}{x+1}=\frac{-3x}{x+1}
 \]
 
-To divide by a fraction, multiply by it upside down.
+To divide by a fraction, multiply by its reciprocal.
 
 \[
 \lim_{x\to 0} \frac{x}{\frac{3}{x+1}-3}=\lim_{x\to 0} \frac{\left(x+1\right)\cdot x}{-3x}
@@ -1456,7 +1456,7 @@ x\to 6:\quad x-6\to 0,\quad \sqrt{x+3}-3\to 0
 Multiply the top and the bottom by the conjugate, √(x + 3) + 3.
 
 \[
-\lim_{x\to 6} \frac{x-6}{\sqrt{x+3}-3}=\lim_{x\to 6} \frac{\left(x-6\right)\cdot \left(\sqrt{x+3}+3\right)}{\left(\sqrt{x+3}-3\right)\cdot \left(\sqrt{x+3}+3\right)}
+\frac{x-6}{\sqrt{x+3}-3}=\frac{\left(x-6\right)\cdot \left(\sqrt{x+3}+3\right)}{\left(\sqrt{x+3}-3\right)\cdot \left(\sqrt{x+3}+3\right)}
 \]
 
 The product of the conjugates has no square root: (a − b)(a + b) = a² − b².
@@ -1504,7 +1504,7 @@ x\to 2:\quad \sqrt{x-1}-1\to 0,\quad 9\left(x-2\right)\to 0
 Multiply the top and the bottom by the conjugate, √(x − 1) + 1.
 
 \[
-\lim_{x\to 2} \frac{\sqrt{x-1}-1}{9\left(x-2\right)}=\lim_{x\to 2} \frac{\left(\sqrt{x-1}-1\right)\cdot \left(\sqrt{x-1}+1\right)}{9\left(x-2\right)\cdot \left(\sqrt{x-1}+1\right)}
+\frac{\sqrt{x-1}-1}{9\left(x-2\right)}=\frac{\left(\sqrt{x-1}-1\right)\cdot \left(\sqrt{x-1}+1\right)}{9\left(x-2\right)\cdot \left(\sqrt{x-1}+1\right)}
 \]
 
 The product of the conjugates has no square root: (a − b)(a + b) = a² − b².
@@ -1552,7 +1552,7 @@ x\to 2:\quad \sqrt{x-1}-1\to 0,\quad x^{2}+6x-16\to 0
 Multiply the top and the bottom by the conjugate, √(x − 1) + 1.
 
 \[
-\lim_{x\to 2} \frac{\sqrt{x-1}-1}{x^{2}+6x-16}=\lim_{x\to 2} \frac{\left(\sqrt{x-1}-1\right)\cdot \left(\sqrt{x-1}+1\right)}{\left(x^{2}+6x-16\right)\cdot \left(\sqrt{x-1}+1\right)}
+\frac{\sqrt{x-1}-1}{x^{2}+6x-16}=\frac{\left(\sqrt{x-1}-1\right)\cdot \left(\sqrt{x-1}+1\right)}{\left(x^{2}+6x-16\right)\cdot \left(\sqrt{x-1}+1\right)}
 \]
 
 The product of the conjugates has no square root: (a − b)(a + b) = a² − b².
@@ -1595,7 +1595,7 @@ Substitute again.
 
 **Hint 1.** Multiply the top and the bottom by the conjugate, so that the square root goes away. Then cancel and substitute again.
 
-**Hint 2.** Substituting gives 0 over 0. The square root is in the bottom, and the conjugate of √x − √3 is √x + √3.
+**Hint 2.** Substituting gives 0 over 0. The square roots are in the bottom, and the conjugate of √x − √3 is √x + √3.
 
 \[
 x\to 3:\quad x-3\to 0,\quad \sqrt{x}-\sqrt{3}\to 0
@@ -1606,7 +1606,7 @@ x\to 3:\quad x-3\to 0,\quad \sqrt{x}-\sqrt{3}\to 0
 Multiply the top and the bottom by the conjugate, √x + √3.
 
 \[
-\lim_{x\to 3} \frac{x-3}{\sqrt{x}-\sqrt{3}}=\lim_{x\to 3} \frac{\left(x-3\right)\cdot \left(\sqrt{x}+\sqrt{3}\right)}{\left(\sqrt{x}-\sqrt{3}\right)\cdot \left(\sqrt{x}+\sqrt{3}\right)}
+\frac{x-3}{\sqrt{x}-\sqrt{3}}=\frac{\left(x-3\right)\cdot \left(\sqrt{x}+\sqrt{3}\right)}{\left(\sqrt{x}-\sqrt{3}\right)\cdot \left(\sqrt{x}+\sqrt{3}\right)}
 \]
 
 The product of the conjugates has no square root: (a − b)(a + b) = a² − b².
@@ -1754,7 +1754,7 @@ x^{2}-9x+14=\left(x-2\right)\cdot \left(x-7\right)
 Near 2, but not at 2, x − 2 is not 0. So cancel it.
 
 \[
-\lim_{x\to 2^{-}} \frac{x^{2}-9x+14}{\left|x-2\right|}=\lim_{x\to 2^{-}} -\left(x-7\right)
+\lim_{x\to 2^{-}} \frac{x^{2}-9x+14}{\left|x-2\right|}=\lim_{x\to 2^{-}} \left(-\left(x-7\right)\right)
 \]
 
 Substitute again.
@@ -1790,7 +1790,7 @@ x<7:\quad \left|x-7\right|=-\left(x-7\right),\quad x>7:\quad \left|x-7\right|=x-
 On the left of 7, x − 7 is negative. So |x − 7| is −(x − 7). Cancel x − 7 once, then substitute again.
 
 \[
-\lim_{x\to 7^{-}} \frac{\left(x-7\right)^{2}\cdot \left(x+2\right)}{\left|x-7\right|}=\lim_{x\to 7^{-}} -\left(x-7\right)\cdot \left(x+2\right)=0
+\lim_{x\to 7^{-}} \frac{\left(x-7\right)^{2}\cdot \left(x+2\right)}{\left|x-7\right|}=\lim_{x\to 7^{-}} \left(-\left(x-7\right)\cdot \left(x+2\right)\right)=0
 \]
 
 On the right of 7, x − 7 is positive. So |x − 7| is x − 7. Cancel x − 7 once, then substitute again.
@@ -1885,7 +1885,7 @@ Level 4
 
 **Hint 1.** When u goes to 0, sin u / u goes to 1. Give each sine its own u, then substitute.
 
-**Hint 2.** Substituting gives 0 over 0. The sine holds u = x, so it needs x under it.
+**Hint 2.** Substituting gives 0 over 0. The sine holds u = x, so it needs x in the bottom.
 
 \[
 x\to 0:\quad \sin\left(x\right)\to 0,\quad 7x\to 0
@@ -1927,7 +1927,7 @@ Put 1 in the place of that part.
 
 **Hint 1.** When u goes to 0, sin u / u goes to 1. Give each sine its own u, then substitute.
 
-**Hint 2.** Substituting gives 0 over 0. The sine holds u = 8x, so it needs 8x over it.
+**Hint 2.** Substituting gives 0 over 0. The sine holds u = 8x, so it needs 8x in the top.
 
 \[
 x\to 0:\quad x\to 0,\quad \sin\left(8x\right)\to 0
@@ -1941,7 +1941,7 @@ Give the sine its own u. Here u is 8x.
 \frac{x}{\sin\left(8x\right)}=\frac{1}{8}\cdot \frac{8x}{\sin\left(8x\right)}
 \]
 
-8x goes to 0, so sin 8x over 8x goes to 1. The same fraction upside down goes to 1 too.
+8x goes to 0, so sin 8x over 8x goes to 1. The reciprocal goes to 1 too.
 
 \[
 \lim_{x\to 0} \frac{\sin\left(8x\right)}{8x}=1
@@ -1969,7 +1969,7 @@ Put 1 in the place of that part.
 
 **Hint 1.** When u goes to 0, sin u / u goes to 1. Give each sine its own u, then substitute.
 
-**Hint 2.** Substituting gives 0 over 0. The top needs 7x under it, and the bottom needs 2x over it.
+**Hint 2.** Substituting gives 0 over 0. sin 7x needs 7x in the bottom, and sin 2x needs 2x in the top.
 
 \[
 x\to 0:\quad \sin\left(7x\right)\to 0,\quad \sin\left(2x\right)\to 0
@@ -1989,7 +1989,7 @@ Give each sine its own u: 7x and 2x.
 \lim_{x\to 0} \frac{\sin\left(7x\right)}{7x}=1
 \]
 
-2x goes to 0, so sin 2x over 2x goes to 1. The same fraction upside down goes to 1 too.
+2x goes to 0, so sin 2x over 2x goes to 1. The reciprocal goes to 1 too.
 
 \[
 \lim_{x\to 0} \frac{\sin\left(2x\right)}{2x}=1
@@ -2017,7 +2017,7 @@ Put 1 in the place of each of these parts.
 
 **Hint 1.** When u goes to 0, sin u / u goes to 1. Give each sine its own u, then substitute.
 
-**Hint 2.** Substituting gives 0 over 0. Write the tangent as sine over cosine. The sine needs 9x under it.
+**Hint 2.** Substituting gives 0 over 0. Write the tangent as sine over cosine. The sine needs 9x in the bottom.
 
 \[
 x\to 0:\quad \tan\left(9x\right)\to 0,\quad 3x\cdot \sec\left(3x\right)\to 0
@@ -2127,10 +2127,10 @@ x\to 0:\quad 1-\cos\left(4x\right)\to 0,\quad 2x\to 0
 
 **Hint 3 (worked solution).**
 
-Multiply the top and the bottom by 1 + cos 4x.
+Multiply the top and the bottom by 1 + cos 4x. Near 0, 1 + cos 4x is not 0.
 
 \[
-\lim_{x\to 0} \frac{1-\cos\left(4x\right)}{2x}=\lim_{x\to 0} \frac{\left(1-\cos\left(4x\right)\right)\cdot \left(1+\cos\left(4x\right)\right)}{2x\cdot \left(1+\cos\left(4x\right)\right)}
+\frac{1-\cos\left(4x\right)}{2x}=\frac{\left(1-\cos\left(4x\right)\right)\cdot \left(1+\cos\left(4x\right)\right)}{2x\cdot \left(1+\cos\left(4x\right)\right)}
 \]
 
 The new top is 1 − cos²(4x), which is sin²(4x).
@@ -2216,7 +2216,7 @@ The function is between them, so it goes to 0 too.
 **Given.**
 
 \[
-3x-3\le f(x)\le x^{2}+7x+1
+3x-3\le f(x)\le x^{2}+7x+1,\quad x\text{ near }-2
 \]
 
 **Question.**
@@ -2231,7 +2231,7 @@ The function is between them, so it goes to 0 too.
 \lim_{x\to -2}f(x)=-9
 \]
 
-**Hint 1.** A function between two functions with the same limit has that limit too. A factor that goes to 0 holds a bounded factor down.
+**Hint 1.** A function between two functions with the same limit has that limit too.
 
 **Hint 2.** f is between two bounds for x near −2. Substituting x = −2 gives −9 in each bound.
 
@@ -2264,47 +2264,47 @@ Both bounds go to −9. f is between them, so f(x) goes to −9 too.
 **Find the limit.**
 
 \[
-\lim_{x\to 7} \left(2\left(x-7\right)^{2}\cdot \sin\left(\frac{7}{x-7}\right)-4\right)
+\lim_{x\to 0} \left(x^{4}\cdot \cos\left(\frac{2}{x}\right)-4\right)
 \]
 
 **Key.**
 
 \[
-\lim_{x\to 7} \left(2\left(x-7\right)^{2}\cdot \sin\left(\frac{7}{x-7}\right)-4\right)=-4
+\lim_{x\to 0} \left(x^{4}\cdot \cos\left(\frac{2}{x}\right)-4\right)=-4
 \]
 
 **Hint 1.** A function between two functions with the same limit has that limit too. A factor that goes to 0 holds a bounded factor down.
 
-**Hint 2.** Substituting gives no value for the sine: near 7 it oscillates between −1 and 1. But 2(x − 7)² goes to 0.
+**Hint 2.** Substituting gives no value for the cosine: near 0 it oscillates between −1 and 1. But x⁴ goes to 0.
 
 \[
--1\le \sin\left(\frac{7}{x-7}\right)\le 1,\quad 2\left(x-7\right)^{2}\to 0
+-1\le \cos\left(\frac{2}{x}\right)\le 1,\quad x^{4}\to 0
 \]
 
 **Hint 3 (worked solution).**
 
-The sine is always between −1 and 1.
+The cosine is always between −1 and 1.
 
 \[
--1\le \sin\left(\frac{7}{x-7}\right)\le 1
+-1\le \cos\left(\frac{2}{x}\right)\le 1
 \]
 
-Multiply by 2(x − 7)², which is never negative.
+Multiply by x⁴, which is never negative.
 
 \[
--2\left(x-7\right)^{2}\le 2\left(x-7\right)^{2}\cdot \sin\left(\frac{7}{x-7}\right)\le 2\left(x-7\right)^{2}
+-x^{4}\le x^{4}\cdot \cos\left(\frac{2}{x}\right)\le x^{4}
 \]
 
 Both bounds go to 0.
 
 \[
-\lim_{x\to 7} \left(-2\left(x-7\right)^{2}\right)=0,\quad \lim_{x\to 7} 2\left(x-7\right)^{2}=0
+\lim_{x\to 0} \left(-x^{4}\right)=0,\quad \lim_{x\to 0} x^{4}=0
 \]
 
 So the product goes to 0 too, and only −4 is left.
 
 \[
-\lim_{x\to 7} \left(2\left(x-7\right)^{2}\cdot \sin\left(\frac{7}{x-7}\right)-4\right)=0-4=-4
+\lim_{x\to 0} \left(x^{4}\cdot \cos\left(\frac{2}{x}\right)-4\right)=0-4=-4
 \]
 
 #### L50. `lim.squeeze.mix.bounds_trig`
@@ -2314,7 +2314,7 @@ So the product goes to 0 too, and only −4 is left.
 **Given.**
 
 \[
-3\cos\left(x\right)-8\le f(x)\le 3x^{2}-5
+3\cos\left(x\right)-8\le f(x)\le 3x^{2}-5,\quad x\text{ near }0
 \]
 
 **Question.**
@@ -2329,7 +2329,7 @@ So the product goes to 0 too, and only −4 is left.
 \lim_{x\to 0}f(x)=-5
 \]
 
-**Hint 1.** A function between two functions with the same limit has that limit too. A factor that goes to 0 holds a bounded factor down.
+**Hint 1.** A function between two functions with the same limit has that limit too.
 
 **Hint 2.** f is between two bounds for x near 0. Substituting x = 0 gives −5 in each bound.
 
@@ -2381,13 +2381,13 @@ Both bounds go to −5. f is between them, so f(x) goes to −5 too.
 
 **Hint 3 (worked solution).**
 
-For n = 1, 2, 3 and so on, these points go to −1. At each of them the sine is 1.
+Take n = 1, 2, 3 and so on. When n grows, these points go to −1. At each of them the sine is 1, so the value is 9.
 
 \[
 x=-1+\frac{5}{\pi/2+2\pi n}:\quad 9\sin\left(\frac{5}{x+1}\right)=9
 \]
 
-For n = 1, 2, 3 and so on, these points go to −1. At each of them the sine is −1.
+When n grows, these points go to −1. At each of them the sine is −1, so the value is −9.
 
 \[
 x=-1+\frac{5}{3\pi/2+2\pi n}:\quad 9\sin\left(\frac{5}{x+1}\right)=-9
@@ -2489,7 +2489,7 @@ k=8
 
 **Hint 1.** f is continuous at a when the limit from the left, the limit from the right and f(a) are equal. Write that equation and solve it for k.
 
-**Hint 2.** Substituting x = 4 in the first formula gives 0 over 0. Its top and its bottom both have the factor x − 4.
+**Hint 2.** Substituting x = 4 in the first formula gives 0 over 0. Its top and its bottom are polynomials, so both have the factor x − 4.
 
 \[
 x\to 4:\quad x^{2}-16\to 0,\quad x-4\to 0
@@ -2551,7 +2551,7 @@ k=\frac{8}{5}
 
 **Hint 1.** f is continuous at a when the limit from the left, the limit from the right and f(a) are equal. Write that equation and solve it for k.
 
-**Hint 2.** Substituting x = 0 in the first formula gives 0 over 0. The sine holds u = 8x, so it needs 8x under it.
+**Hint 2.** Substituting x = 0 in the first formula gives 0 over 0. The sine holds u = 8x, so it needs 8x in the bottom.
 
 \[
 x\to 0:\quad \sin\left(8x\right)\to 0,\quad 5x\to 0
@@ -2717,6 +2717,1202 @@ Solve for k.
 
 \[
 k=\frac{-14}{2}=-7
+\]
+
+### lim.inf — Polynomials
+
+Level 5
+
+#### L57. `lim.inf.basic.equal`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{4x^{2}+6}{9x^{2}-3x-1}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{4x^{2}+6}{9x^{2}-3x-1}=\frac{4}{9}
+\]
+
+**Hint 1.** Divide the top and the bottom by the highest power of x in the bottom. A number over a power of x goes to 0.
+
+**Hint 2.** The top and the bottom both go to ∞. The highest power of x in the bottom is x².
+
+\[
+x\to \infty:\quad 4x^{2}+6\to \infty,\quad 9x^{2}-3x-1\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Divide the top and the bottom by x², the highest power of x in the bottom.
+
+\[
+\lim_{x\to \infty} \frac{4x^{2}+6}{9x^{2}-3x-1}=\lim_{x\to \infty} \frac{4+\frac{6}{x^{2}}}{9-\frac{3}{x}-\frac{1}{x^{2}}}
+\]
+
+Each number over a power of x goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{4x^{2}+6}{9x^{2}-3x-1}=\frac{4+0}{9-0-0}=\frac{4}{9}
+\]
+
+#### L58. `lim.inf.basic.bottom`
+
+**Find the limit.**
+
+\[
+\lim_{x\to -\infty} \frac{7-3x}{8x^{3}-7x^{2}}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to -\infty} \frac{7-3x}{8x^{3}-7x^{2}}=0
+\]
+
+**Hint 1.** Divide the top and the bottom by the highest power of x in the bottom. A number over a power of x goes to 0.
+
+**Hint 2.** The top goes to ∞, and the bottom goes to −∞. An odd power of x goes to −∞ here. The highest power of x in the bottom is x³.
+
+\[
+x\to -\infty:\quad 7-3x\to \infty,\quad 8x^{3}-7x^{2}\to -\infty
+\]
+
+**Hint 3 (worked solution).**
+
+Divide the top and the bottom by x³, the highest power of x in the bottom.
+
+\[
+\lim_{x\to -\infty} \frac{7-3x}{8x^{3}-7x^{2}}=\lim_{x\to -\infty} \frac{-\frac{3}{x^{2}}+\frac{7}{x^{3}}}{8-\frac{7}{x}}
+\]
+
+Each number over a power of x goes to 0.
+
+\[
+\lim_{x\to -\infty} \frac{7-3x}{8x^{3}-7x^{2}}=\frac{0+0}{8-0}=0
+\]
+
+#### L59. `lim.inf.basic.top`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{-6x^{4}+8x^{2}}{9x^{3}+7}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{-6x^{4}+8x^{2}}{9x^{3}+7}=-\infty
+\]
+
+**Hint 1.** Divide the top and the bottom by the highest power of x in the bottom. A number over a power of x goes to 0.
+
+**Hint 2.** The top goes to −∞, and the bottom goes to ∞. The highest power of x in the bottom is x³.
+
+\[
+x\to \infty:\quad -6x^{4}+8x^{2}\to -\infty,\quad 9x^{3}+7\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Divide the top and the bottom by x³, the highest power of x in the bottom.
+
+\[
+\lim_{x\to \infty} \frac{-6x^{4}+8x^{2}}{9x^{3}+7}=\lim_{x\to \infty} \frac{-6x+\frac{8}{x}}{9+\frac{7}{x^{3}}}
+\]
+
+Each number over a power of x goes to 0. Only the power of x in the top is left.
+
+\[
+\lim_{x\to \infty} \frac{-6x^{4}+8x^{2}}{9x^{3}+7}=\lim_{x\to \infty} \frac{-6x}{9}
+\]
+
+x goes to ∞. Its coefficient is negative, so the sign changes.
+
+\[
+\lim_{x\to \infty} \frac{-6x^{4}+8x^{2}}{9x^{3}+7}=-\infty
+\]
+
+#### L60. `lim.inf.mix.product`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{5x^{2}+7x}{\left(4x+7\right)\cdot \left(6x-5\right)}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{5x^{2}+7x}{\left(4x+7\right)\cdot \left(6x-5\right)}=\frac{5}{24}
+\]
+
+**Hint 1.** Divide the top and the bottom by the highest power of x in the bottom. A number over a power of x goes to 0.
+
+**Hint 2.** The top and the bottom both go to ∞. Each factor of the product has x once, so the highest power of x in the product is x².
+
+\[
+x\to \infty:\quad 5x^{2}+7x\to \infty,\quad \left(4x+7\right)\cdot \left(6x-5\right)\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Divide the top and the bottom by x². In the product, x² is x times x: divide each factor by x.
+
+\[
+\lim_{x\to \infty} \frac{5x^{2}+7x}{\left(4x+7\right)\cdot \left(6x-5\right)}=\lim_{x\to \infty} \frac{5+\frac{7}{x}}{\left(4+\frac{7}{x}\right)\cdot \left(6-\frac{5}{x}\right)}
+\]
+
+Each number over a power of x goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{5x^{2}+7x}{\left(4x+7\right)\cdot \left(6x-5\right)}=\frac{5+0}{\left(4+0\right)\cdot \left(6-0\right)}=\frac{5}{24}
+\]
+
+#### L61. `lim.inf.mix.inside`
+
+**Find the limit.**
+
+\[
+\lim_{x\to -\infty} \sin\left(\frac{7x+2}{3x+1}\right)
+\]
+
+**Key.**
+
+\[
+\lim_{x\to -\infty} \sin\left(\frac{7x+2}{3x+1}\right)=\sin\left(\frac{7}{3}\right)
+\]
+
+**Hint 1.** First see where the inside goes. When it goes to a number and the outer function is continuous there, put that number in.
+
+**Hint 2.** Look at the inside first. Its top and its bottom both go to −∞. The highest power of x in its bottom is x.
+
+\[
+x\to -\infty:\quad 7x+2\to -\infty,\quad 3x+1\to -\infty
+\]
+
+**Hint 3 (worked solution).**
+
+Look at the inside first. Divide its top and its bottom by x.
+
+\[
+\frac{7x+2}{3x+1}=\frac{7+\frac{2}{x}}{3+\frac{1}{x}}
+\]
+
+Each number over a power of x goes to 0. So the inside goes to 7/3.
+
+\[
+\lim_{x\to -\infty} \frac{7x+2}{3x+1}=\frac{7+0}{3+0}=\frac{7}{3}
+\]
+
+sin u is continuous at u = 7/3. So put 7/3 in the place of the inside.
+
+\[
+\lim_{x\to -\infty} \sin\left(\frac{7x+2}{3x+1}\right)=\sin\left(\frac{7}{3}\right)
+\]
+
+#### L62. `lim.inf.mix.bounded`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{3x^{2}-8x}{7x^{2}-\cos\left(x\right)}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{3x^{2}-8x}{7x^{2}-\cos\left(x\right)}=\frac{3}{7}
+\]
+
+**Hint 1.** Divide the top and the bottom by the highest power of x in the bottom. A number over a power of x goes to 0.
+
+**Hint 2.** The top and the bottom both go to ∞. The cosine stays between −1 and 1, and the highest power of x is x².
+
+\[
+x\to \infty:\quad 3x^{2}-8x\to \infty,\quad 7x^{2}-\cos\left(x\right)\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Divide the top and the bottom by x², the highest power of x in the bottom.
+
+\[
+\lim_{x\to \infty} \frac{3x^{2}-8x}{7x^{2}-\cos\left(x\right)}=\lim_{x\to \infty} \frac{3-\frac{8}{x}}{7-\frac{\cos\left(x\right)}{x^{2}}}
+\]
+
+The cosine stays between −1 and 1. So divided by a power of x it goes to 0.
+
+\[
+-1\le \cos\left(x\right)\le 1,\quad \lim_{x\to \infty} \frac{\cos\left(x\right)}{x^{2}}=0
+\]
+
+Each number over a power of x goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{3x^{2}-8x}{7x^{2}-\cos\left(x\right)}=\frac{3-0}{7-0}=\frac{3}{7}
+\]
+
+### lim.inf-root — Square roots
+
+Level 5
+
+#### L63. `lim.inf-root.basic.plus`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{\sqrt{4x^{2}-3}}{9x}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{\sqrt{4x^{2}-3}}{9x}=\frac{2}{9}
+\]
+
+**Hint 1.** Take x² out of the square root. √(x²) is x when x goes to ∞, and −x when x goes to −∞.
+
+**Hint 2.** The top and the bottom both go to ∞. Under the root the highest power is x², and x is positive here.
+
+\[
+x\to \infty:\quad \sqrt{4x^{2}-3}\to \infty,\quad 9x\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Take x² out of the square root.
+
+\[
+\sqrt{4x^{2}-3}=\sqrt{x^{2}}\cdot \sqrt{4-\frac{3}{x^{2}}}
+\]
+
+√(x²) is |x|. x goes to ∞, so x is positive and |x| is x.
+
+\[
+x>0:\quad \sqrt{x^{2}}=\left|x\right|=x
+\]
+
+Now divide the top and the bottom by x.
+
+\[
+\lim_{x\to \infty} \frac{\sqrt{4x^{2}-3}}{9x}=\lim_{x\to \infty} \frac{\sqrt{4-\frac{3}{x^{2}}}}{9}
+\]
+
+Each number over a power of x goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{\sqrt{4x^{2}-3}}{9x}=\frac{\sqrt{4-0}}{9}=\frac{2}{9}
+\]
+
+#### L64. `lim.inf-root.basic.minus`
+
+**Find the limit.**
+
+\[
+\lim_{x\to -\infty} \frac{\sqrt{9x^{2}+1}}{6x-6}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to -\infty} \frac{\sqrt{9x^{2}+1}}{6x-6}=-\frac{1}{2}
+\]
+
+**Hint 1.** Take x² out of the square root. √(x²) is x when x goes to ∞, and −x when x goes to −∞.
+
+**Hint 2.** The top goes to ∞, and the bottom goes to −∞. Under the root the highest power is x², and x is negative here.
+
+\[
+x\to -\infty:\quad \sqrt{9x^{2}+1}\to \infty,\quad 6x-6\to -\infty
+\]
+
+**Hint 3 (worked solution).**
+
+Take x² out of the square root.
+
+\[
+\sqrt{9x^{2}+1}=\sqrt{x^{2}}\cdot \sqrt{9+\frac{1}{x^{2}}}
+\]
+
+√(x²) is |x|. x goes to −∞, so x is negative and |x| is −x.
+
+\[
+x<0:\quad \sqrt{x^{2}}=\left|x\right|=-x
+\]
+
+So put −x in the place of √(x²).
+
+\[
+\sqrt{9x^{2}+1}=-x\cdot \sqrt{9+\frac{1}{x^{2}}}
+\]
+
+Now divide the top and the bottom by x.
+
+\[
+\lim_{x\to -\infty} \frac{\sqrt{9x^{2}+1}}{6x-6}=\lim_{x\to -\infty} \frac{-\sqrt{9+\frac{1}{x^{2}}}}{6-\frac{6}{x}}
+\]
+
+Each number over a power of x goes to 0.
+
+\[
+\lim_{x\to -\infty} \frac{\sqrt{9x^{2}+1}}{6x-6}=\frac{-\sqrt{9+0}}{6-0}=\frac{-3}{6}=-\frac{1}{2}
+\]
+
+#### L65. `lim.inf-root.mix.two_roots`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{\sqrt{9x^{4}-7x^{2}-2}}{\sqrt{4x^{4}+5x^{3}-9}}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{\sqrt{9x^{4}-7x^{2}-2}}{\sqrt{4x^{4}+5x^{3}-9}}=\frac{3}{2}
+\]
+
+**Hint 1.** Take the highest power of x out of each square root.
+
+**Hint 2.** The top and the bottom both go to ∞. Under each root the highest power is x⁴.
+
+\[
+x\to \infty:\quad \sqrt{9x^{4}-7x^{2}-2}\to \infty,\quad \sqrt{4x^{4}+5x^{3}-9}\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Take x⁴ out of the square root in the top.
+
+\[
+\sqrt{9x^{4}-7x^{2}-2}=\sqrt{x^{4}}\cdot \sqrt{9-\frac{7}{x^{2}}-\frac{2}{x^{4}}}
+\]
+
+Do the same in the bottom.
+
+\[
+\sqrt{4x^{4}+5x^{3}-9}=\sqrt{x^{4}}\cdot \sqrt{4+\frac{5}{x}-\frac{9}{x^{4}}}
+\]
+
+√(x⁴) is |x²|, and this is x², because x² is never negative.
+
+\[
+\sqrt{x^{4}}=\left|x^{2}\right|=x^{2}
+\]
+
+The top and the bottom have the same factor, and it is not 0. So cancel it.
+
+\[
+\lim_{x\to \infty} \frac{\sqrt{9x^{4}-7x^{2}-2}}{\sqrt{4x^{4}+5x^{3}-9}}=\lim_{x\to \infty} \frac{\sqrt{9-\frac{7}{x^{2}}-\frac{2}{x^{4}}}}{\sqrt{4+\frac{5}{x}-\frac{9}{x^{4}}}}
+\]
+
+Each number over a power of x goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{\sqrt{9x^{4}-7x^{2}-2}}{\sqrt{4x^{4}+5x^{3}-9}}=\frac{\sqrt{9-0-0}}{\sqrt{4+0-0}}=\frac{3}{2}
+\]
+
+#### L66. `lim.inf-root.mix.bottom`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{5-7x}{\sqrt{4x^{2}+3x}}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{5-7x}{\sqrt{4x^{2}+3x}}=-\frac{7}{2}
+\]
+
+**Hint 1.** Take x² out of the square root. √(x²) is x when x goes to ∞, and −x when x goes to −∞.
+
+**Hint 2.** The top goes to −∞, and the bottom goes to ∞. Under the root the highest power is x², and x is positive here.
+
+\[
+x\to \infty:\quad 5-7x\to -\infty,\quad \sqrt{4x^{2}+3x}\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Take x² out of the square root.
+
+\[
+\sqrt{4x^{2}+3x}=\sqrt{x^{2}}\cdot \sqrt{4+\frac{3}{x}}
+\]
+
+√(x²) is |x|. x goes to ∞, so x is positive and |x| is x.
+
+\[
+x>0:\quad \sqrt{x^{2}}=\left|x\right|=x
+\]
+
+So put x in the place of √(x²).
+
+\[
+\sqrt{4x^{2}+3x}=x\cdot \sqrt{4+\frac{3}{x}}
+\]
+
+Now divide the top and the bottom by x.
+
+\[
+\lim_{x\to \infty} \frac{5-7x}{\sqrt{4x^{2}+3x}}=\lim_{x\to \infty} \frac{-7+\frac{5}{x}}{\sqrt{4+\frac{3}{x}}}
+\]
+
+Each number over a power of x goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{5-7x}{\sqrt{4x^{2}+3x}}=\frac{-7+0}{\sqrt{4+0}}=\frac{-7}{2}=-\frac{7}{2}
+\]
+
+### lim.inf-exp — Who grows faster
+
+Level 5
+
+#### L67. `lim.inf-exp.basic.one`
+
+**Find the limit.**
+
+\[
+\lim_{x\to -\infty} 3e^{-8x}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to -\infty} 3e^{-8x}=\infty
+\]
+
+**Hint 1.** When x goes to ∞, ln x grows slower than any positive power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.
+
+**Hint 2.** Look at the exponent first. When x goes to −∞, −8x goes to ∞.
+
+\[
+x\to -\infty:\quad -8x\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Look at the exponent first. x goes to −∞, and −8 is negative. So −8x goes to ∞.
+
+\[
+\lim_{x\to -\infty} \left(-8x\right)=\infty
+\]
+
+eᵘ goes to ∞ when u goes to ∞. A positive number times ∞ gives ∞.
+
+\[
+\lim_{x\to -\infty} 3e^{-8x}=\infty
+\]
+
+#### L68. `lim.inf-exp.basic.power_exp`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{e^{2x}}{7x^{5}}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{e^{2x}}{7x^{5}}=\infty
+\]
+
+**Hint 1.** When x goes to ∞, ln x grows slower than any positive power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.
+
+**Hint 2.** The top and the bottom both go to ∞. Which part grows faster?
+
+\[
+x\to \infty:\quad e^{2x}\to \infty,\quad 7x^{5}\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+An exponential grows faster than any power of x. The top grows faster, so the quotient goes to ∞.
+
+\[
+\lim_{x\to \infty} \frac{e^{2x}}{7x^{5}}=\infty
+\]
+
+#### L69. `lim.inf-exp.basic.ln_power`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{3x^{3}}{\ln\left(x\right)}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{3x^{3}}{\ln\left(x\right)}=\infty
+\]
+
+**Hint 1.** When x goes to ∞, ln x grows slower than any positive power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.
+
+**Hint 2.** The top and the bottom both go to ∞. Which part grows faster?
+
+\[
+x\to \infty:\quad 3x^{3}\to \infty,\quad \ln\left(x\right)\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Any positive power of x grows faster than ln x. The top grows faster, so the quotient goes to ∞.
+
+\[
+\lim_{x\to \infty} \frac{3x^{3}}{\ln\left(x\right)}=\infty
+\]
+
+#### L70. `lim.inf-exp.mix.exp_quotient`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{3+4\cdot 3^{x}}{3^{x}-1}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{3+4\cdot 3^{x}}{3^{x}-1}=4
+\]
+
+**Hint 1.** When x goes to ∞, ln x grows slower than any positive power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.
+
+**Hint 2.** The top and the bottom both go to ∞. In the top and in the bottom, 3ˣ grows fastest.
+
+\[
+x\to \infty:\quad 3+4\cdot 3^{x}\to \infty,\quad 3^{x}-1\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Divide the top and the bottom by 3ˣ, the part that grows fastest.
+
+\[
+\lim_{x\to \infty} \frac{3+4\cdot 3^{x}}{3^{x}-1}=\lim_{x\to \infty} \frac{\frac{3}{3^{x}}+4}{1-\frac{1}{3^{x}}}
+\]
+
+3ˣ goes to ∞. So each number over 3ˣ goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{3+4\cdot 3^{x}}{3^{x}-1}=\frac{0+4}{1-0}=4
+\]
+
+#### L71. `lim.inf-exp.mix.minus`
+
+**Find the limit.**
+
+\[
+\lim_{x\to -\infty} \frac{3\cdot 5^{x}-1}{1-7e^{x}}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to -\infty} \frac{3\cdot 5^{x}-1}{1-7e^{x}}=-1
+\]
+
+**Hint 1.** When x goes to ∞, ln x grows slower than any positive power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.
+
+**Hint 2.** When x goes to −∞, 5ˣ and eˣ go to 0.
+
+\[
+x\to -\infty:\quad 5^{x}\to 0,\quad e^{x}\to 0
+\]
+
+**Hint 3 (worked solution).**
+
+The bottom goes to 1, not to 0. So put 0 in the place of each exponential.
+
+\[
+\lim_{x\to -\infty} \frac{3\cdot 5^{x}-1}{1-7e^{x}}=\frac{0-1}{1-0}=-1
+\]
+
+#### L72. `lim.inf-exp.mix.two_bases`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{e^{x}+x}{5^{x}}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{e^{x}+x}{5^{x}}=0
+\]
+
+**Hint 1.** When x goes to ∞, ln x grows slower than any positive power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.
+
+**Hint 2.** The top and the bottom both go to ∞. The exponential with the greatest base grows fastest. Here it is 5ˣ.
+
+\[
+x\to \infty:\quad e^{x}+x\to \infty,\quad 5^{x}\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Put each part of the sum over 5ˣ.
+
+\[
+\frac{e^{x}+x}{5^{x}}=\frac{e^{x}}{5^{x}}+\frac{x}{5^{x}}
+\]
+
+5 is greater than e, so e/5 is less than 1. Its powers go to 0.
+
+\[
+\lim_{x\to \infty} \frac{e^{x}}{5^{x}}=\lim_{x\to \infty} \left(\frac{e}{5}\right)^{x}=0
+\]
+
+An exponential grows faster than any power of x. So the second part goes to 0 too.
+
+\[
+\lim_{x\to \infty} \frac{x}{5^{x}}=0
+\]
+
+So the sum goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{e^{x}+x}{5^{x}}=0+0=0
+\]
+
+### lim.diff — The limit is a derivative
+
+Level 6
+
+#### L73. `lim.diff.basic.power`
+
+**Find the limit.**
+
+\[
+\lim_{h\to 0} \frac{\left(9+h\right)^{2}-81}{h}
+\]
+
+**Key.**
+
+\[
+\lim_{h\to 0} \frac{\left(9+h\right)^{2}-81}{h}=18
+\]
+
+**Hint 1.** The fraction is a difference quotient: (f(a + h) − f(a))/h, or (f(x) − f(a))/(x − a). Its limit is f′(a). Find f and a.
+
+**Hint 2.** Substituting gives 0 over 0. This is f′(9) for f(x) = x².
+
+\[
+a=9,\quad f(x)=x^{2}
+\]
+
+**Hint 3 (worked solution).**
+
+This is f′(9) for f(x) = x².
+
+\[
+f'(9)=\lim_{h\to 0} \frac{f(9+h)-f(9)}{h}
+\]
+
+Check the top: f(9) is the number that is subtracted.
+
+\[
+f(9+h)=\left(9+h\right)^{2},\quad f(9)=9^{2}=81
+\]
+
+Differentiate f.
+
+\[
+f'(x)=2x
+\]
+
+Put 9 in the place of x.
+
+\[
+\lim_{h\to 0} \frac{\left(9+h\right)^{2}-81}{h}=f'(9)=2\cdot 9=18
+\]
+
+#### L74. `lim.diff.basic.exp`
+
+**Find the limit.**
+
+\[
+\lim_{h\to 0} \frac{e^{4+h}-e^{4}}{h}
+\]
+
+**Key.**
+
+\[
+\lim_{h\to 0} \frac{e^{4+h}-e^{4}}{h}=e^{4}
+\]
+
+**Hint 1.** The fraction is a difference quotient: (f(a + h) − f(a))/h, or (f(x) − f(a))/(x − a). Its limit is f′(a). Find f and a.
+
+**Hint 2.** Substituting gives 0 over 0. This is f′(4) for f(x) = eˣ.
+
+\[
+a=4,\quad f(x)=e^{x}
+\]
+
+**Hint 3 (worked solution).**
+
+This is f′(4) for f(x) = eˣ.
+
+\[
+f'(4)=\lim_{h\to 0} \frac{f(4+h)-f(4)}{h}
+\]
+
+Check the top: f(4) is the number that is subtracted.
+
+\[
+f(4+h)=e^{4+h},\quad f(4)=e^{4}
+\]
+
+Differentiate f.
+
+\[
+f'(x)=e^{x}
+\]
+
+Put 4 in the place of x.
+
+\[
+\lim_{h\to 0} \frac{e^{4+h}-e^{4}}{h}=f'(4)=e^{4}
+\]
+
+#### L75. `lim.diff.basic.at_a`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \frac{5\pi}{6}} \frac{\sin\left(x\right)-\frac{1}{2}}{x-\frac{5\pi}{6}}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \frac{5\pi}{6}} \frac{\sin\left(x\right)-\frac{1}{2}}{x-\frac{5\pi}{6}}=-\frac{\sqrt{3}}{2}
+\]
+
+**Hint 1.** The fraction is a difference quotient: (f(a + h) − f(a))/h, or (f(x) − f(a))/(x − a). Its limit is f′(a). Find f and a.
+
+**Hint 2.** Substituting gives 0 over 0. This is f′(5π/6) for f(x) = sin x.
+
+\[
+a=\frac{5\pi}{6},\quad f(x)=\sin\left(x\right)
+\]
+
+**Hint 3 (worked solution).**
+
+This is f′(5π/6) for f(x) = sin x.
+
+\[
+f'\left(\frac{5\pi}{6}\right)=\lim_{x\to \frac{5\pi}{6}} \frac{f(x)-f\left(\frac{5\pi}{6}\right)}{x-\frac{5\pi}{6}}
+\]
+
+Check the top: f(5π/6) is the number that is subtracted.
+
+\[
+f\left(\frac{5\pi}{6}\right)=\sin\left(\frac{5\pi}{6}\right)=\frac{1}{2}
+\]
+
+Differentiate f.
+
+\[
+f'(x)=\cos\left(x\right)
+\]
+
+Put 5π/6 in the place of x.
+
+\[
+\lim_{x\to \frac{5\pi}{6}} \frac{\sin\left(x\right)-\frac{1}{2}}{x-\frac{5\pi}{6}}=f'\left(\frac{5\pi}{6}\right)=\cos\left(\frac{5\pi}{6}\right)=-\frac{\sqrt{3}}{2}
+\]
+
+#### L76. `lim.diff.mix.ln`
+
+**Find the limit.**
+
+\[
+\lim_{h\to 0} \frac{4\ln\left(e+h\right)-4}{h}
+\]
+
+**Key.**
+
+\[
+\lim_{h\to 0} \frac{4\ln\left(e+h\right)-4}{h}=\frac{4}{e}
+\]
+
+**Hint 1.** The fraction is a difference quotient: (f(a + h) − f(a))/h, or (f(x) − f(a))/(x − a). Its limit is f′(a). Find f and a.
+
+**Hint 2.** Substituting gives 0 over 0. This is f′(e) for f(x) = 4 ln x.
+
+\[
+a=e,\quad f(x)=4\ln\left(x\right)
+\]
+
+**Hint 3 (worked solution).**
+
+This is f′(e) for f(x) = 4 ln x.
+
+\[
+f'(e)=\lim_{h\to 0} \frac{f(e+h)-f(e)}{h}
+\]
+
+Check the top: f(e) is the number that is subtracted.
+
+\[
+f(e+h)=4\ln\left(e+h\right),\quad f(e)=4\ln\left(e\right)=4
+\]
+
+Differentiate f.
+
+\[
+f'(x)=\frac{4}{x}
+\]
+
+Put e in the place of x.
+
+\[
+\lim_{h\to 0} \frac{4\ln\left(e+h\right)-4}{h}=f'(e)=\frac{4}{e}
+\]
+
+#### L77. `lim.diff.mix.tan`
+
+**Find the limit.**
+
+\[
+\lim_{h\to 0} \frac{\tan\left(\frac{3\pi}{4}+h\right)+1}{h}
+\]
+
+**Key.**
+
+\[
+\lim_{h\to 0} \frac{\tan\left(\frac{3\pi}{4}+h\right)+1}{h}=2
+\]
+
+**Hint 1.** The fraction is a difference quotient: (f(a + h) − f(a))/h, or (f(x) − f(a))/(x − a). Its limit is f′(a). Find f and a.
+
+**Hint 2.** Substituting gives 0 over 0. This is f′(3π/4) for f(x) = tan x.
+
+\[
+a=\frac{3\pi}{4},\quad f(x)=\tan\left(x\right)
+\]
+
+**Hint 3 (worked solution).**
+
+This is f′(3π/4) for f(x) = tan x.
+
+\[
+f'\left(\frac{3\pi}{4}\right)=\lim_{h\to 0} \frac{f\left(\frac{3\pi}{4}+h\right)-f\left(\frac{3\pi}{4}\right)}{h}
+\]
+
+Check the top: f(3π/4) is the number that is subtracted. f(3π/4) is negative, so subtracting it gives a plus sign.
+
+\[
+f\left(\frac{3\pi}{4}+h\right)=\tan\left(\frac{3\pi}{4}+h\right),\quad f\left(\frac{3\pi}{4}\right)=\tan\left(\frac{3\pi}{4}\right)=-1
+\]
+
+Differentiate f.
+
+\[
+f'(x)=\left(\sec\left(x\right)\right)^{2}
+\]
+
+The secant is one over the cosine. Use the exact value of the cosine.
+
+\[
+\cos\left(\frac{3\pi}{4}\right)=-\frac{\sqrt{2}}{2},\quad \left(\sec\left(\frac{3\pi}{4}\right)\right)^{2}=2
+\]
+
+Put 3π/4 in the place of x.
+
+\[
+\lim_{h\to 0} \frac{\tan\left(\frac{3\pi}{4}+h\right)+1}{h}=f'\left(\frac{3\pi}{4}\right)=\left(\sec\left(\frac{3\pi}{4}\right)\right)^{2}=2
+\]
+
+#### L78. `lim.diff.mix.constant`
+
+**Find the limit.**
+
+\[
+\lim_{h\to 0} \frac{4\left(2+h\right)^{2}-16}{h}
+\]
+
+**Key.**
+
+\[
+\lim_{h\to 0} \frac{4\left(2+h\right)^{2}-16}{h}=16
+\]
+
+**Hint 1.** Take the constant factor out first. The rest is a difference quotient, and its limit is f′(a).
+
+**Hint 2.** Substituting gives 0 over 0. Take the constant factor 4 out first. The rest is f′(2) for f(x) = x².
+
+\[
+a=2,\quad f(x)=x^{2}
+\]
+
+**Hint 3 (worked solution).**
+
+Take the constant factor 4 out first.
+
+\[
+\lim_{h\to 0} \frac{4\left(2+h\right)^{2}-16}{h}=4\cdot \lim_{h\to 0} \frac{\left(2+h\right)^{2}-4}{h}
+\]
+
+The rest is f′(2) for f(x) = x².
+
+\[
+f'(2)=\lim_{h\to 0} \frac{f(2+h)-f(2)}{h}
+\]
+
+Check the top: f(2) is the number that is subtracted.
+
+\[
+f(2+h)=\left(2+h\right)^{2},\quad f(2)=2^{2}=4
+\]
+
+Differentiate f.
+
+\[
+f'(x)=2x
+\]
+
+Put 2 in the place of x.
+
+\[
+\lim_{h\to 0} \frac{4\left(2+h\right)^{2}-16}{h}=4\cdot f'(2)=4\cdot 2\cdot 2=16
+\]
+
+### lim.lhop — L'Hôpital
+
+Level 6
+
+#### L79. `lim.lhop.basic.exp_sin`
+
+**Find the limit.**
+
+\[
+\lim_{x\to 0} \frac{e^{8x}-1}{\sin\left(8x\right)}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to 0} \frac{e^{8x}-1}{\sin\left(8x\right)}=1
+\]
+
+**Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
+
+**Hint 2.** Substituting gives 0 over 0. No factor cancels, so differentiate the top and the bottom separately.
+
+\[
+x\to 0:\quad e^{8x}-1\to 0,\quad \sin\left(8x\right)\to 0
+\]
+
+**Hint 3 (worked solution).**
+
+Differentiate the top and the bottom separately.
+
+\[
+\lim_{x\to 0} \frac{e^{8x}-1}{\sin\left(8x\right)}=\lim_{x\to 0} \frac{8e^{8x}}{8\cos\left(8x\right)}
+\]
+
+Substitute again.
+
+\[
+\lim_{x\to 0} \frac{e^{8x}-1}{\sin\left(8x\right)}=\frac{8e^{8\cdot 0}}{8\cos\left(8\cdot 0\right)}=\frac{8}{8}=1
+\]
+
+#### L80. `lim.lhop.basic.ln`
+
+**Find the limit.**
+
+\[
+\lim_{x\to 1} \frac{\ln\left(x\right)}{x^{2}-3x+2}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to 1} \frac{\ln\left(x\right)}{x^{2}-3x+2}=-1
+\]
+
+**Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
+
+**Hint 2.** Substituting gives 0 over 0. No factor cancels, so differentiate the top and the bottom separately.
+
+\[
+x\to 1:\quad \ln\left(x\right)\to 0,\quad x^{2}-3x+2\to 0
+\]
+
+**Hint 3 (worked solution).**
+
+Differentiate the top and the bottom separately.
+
+\[
+\lim_{x\to 1} \frac{\ln\left(x\right)}{x^{2}-3x+2}=\lim_{x\to 1} \frac{\frac{1}{x}}{2x-3}
+\]
+
+Substitute again.
+
+\[
+\lim_{x\to 1} \frac{\ln\left(x\right)}{x^{2}-3x+2}=\frac{\frac{1}{1}}{2\cdot 1-3}=\frac{1}{-1}=-1
+\]
+
+#### L81. `lim.lhop.mix.twice`
+
+**Find the limit.**
+
+\[
+\lim_{x\to 0} \frac{e^{2x}-1-2x}{x^{2}}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to 0} \frac{e^{2x}-1-2x}{x^{2}}=2
+\]
+
+**Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
+
+**Hint 2.** Substituting gives 0 over 0. No factor cancels, so differentiate the top and the bottom separately. Then check again what substituting gives.
+
+\[
+x\to 0:\quad e^{2x}-1-2x\to 0,\quad x^{2}\to 0
+\]
+
+**Hint 3 (worked solution).**
+
+Differentiate the top and the bottom separately.
+
+\[
+\lim_{x\to 0} \frac{e^{2x}-1-2x}{x^{2}}=\lim_{x\to 0} \frac{2e^{2x}-2}{2x}
+\]
+
+Substituting gives 0 over 0 again. So use the rule a second time.
+
+\[
+x\to 0:\quad 2e^{2x}-2\to 0,\quad 2x\to 0
+\]
+
+Differentiate the top and the bottom again.
+
+\[
+\lim_{x\to 0} \frac{e^{2x}-1-2x}{x^{2}}=\lim_{x\to 0} \frac{4e^{2x}}{2}
+\]
+
+Substitute again.
+
+\[
+\lim_{x\to 0} \frac{e^{2x}-1-2x}{x^{2}}=\frac{4e^{2\cdot 0}}{2}=\frac{4}{2}=2
+\]
+
+#### L82. `lim.lhop.mix.cos_twice`
+
+**Find the limit.**
+
+\[
+\lim_{x\to 0} \frac{2x^{2}}{1-\cos\left(4x\right)}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to 0} \frac{2x^{2}}{1-\cos\left(4x\right)}=\frac{1}{4}
+\]
+
+**Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
+
+**Hint 2.** Substituting gives 0 over 0. No factor cancels, so differentiate the top and the bottom separately. Then check again what substituting gives.
+
+\[
+x\to 0:\quad 2x^{2}\to 0,\quad 1-\cos\left(4x\right)\to 0
+\]
+
+**Hint 3 (worked solution).**
+
+Differentiate the top and the bottom separately.
+
+\[
+\lim_{x\to 0} \frac{2x^{2}}{1-\cos\left(4x\right)}=\lim_{x\to 0} \frac{4x}{4\sin\left(4x\right)}
+\]
+
+Substituting gives 0 over 0 again. So use the rule a second time.
+
+\[
+x\to 0:\quad 4x\to 0,\quad 4\sin\left(4x\right)\to 0
+\]
+
+Differentiate the top and the bottom again.
+
+\[
+\lim_{x\to 0} \frac{2x^{2}}{1-\cos\left(4x\right)}=\lim_{x\to 0} \frac{4}{16\cos\left(4x\right)}
+\]
+
+Substitute again.
+
+\[
+\lim_{x\to 0} \frac{2x^{2}}{1-\cos\left(4x\right)}=\frac{4}{16\cos\left(4\cdot 0\right)}=\frac{4}{16}=\frac{1}{4}
+\]
+
+#### L83. `lim.lhop.mix.infinity`
+
+**Find the limit.**
+
+\[
+\lim_{x\to \infty} \frac{5\left(\ln\left(x\right)\right)^{2}}{x}
+\]
+
+**Key.**
+
+\[
+\lim_{x\to \infty} \frac{5\left(\ln\left(x\right)\right)^{2}}{x}=0
+\]
+
+**Hint 1.** When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.
+
+**Hint 2.** The top and the bottom both go to ∞. Differentiate the top and the bottom separately. Then check again where they go.
+
+\[
+x\to \infty:\quad 5\left(\ln\left(x\right)\right)^{2}\to \infty,\quad x\to \infty
+\]
+
+**Hint 3 (worked solution).**
+
+Differentiate the top and the bottom separately.
+
+\[
+\lim_{x\to \infty} \frac{5\left(\ln\left(x\right)\right)^{2}}{x}=\lim_{x\to \infty} 10\ln\left(x\right)\cdot \frac{1}{x}
+\]
+
+Simplify the fraction.
+
+\[
+\lim_{x\to \infty} \frac{5\left(\ln\left(x\right)\right)^{2}}{x}=\lim_{x\to \infty} \frac{10\ln\left(x\right)}{x}
+\]
+
+The top and the bottom both go to ∞ again. So use the rule a second time.
+
+\[
+x\to \infty:\quad 10\ln\left(x\right)\to \infty,\quad x\to \infty
+\]
+
+Differentiate the top and the bottom again.
+
+\[
+\lim_{x\to \infty} \frac{5\left(\ln\left(x\right)\right)^{2}}{x}=\lim_{x\to \infty} \frac{10}{x}
+\]
+
+Now the top is a number and the bottom goes to ∞, so the quotient goes to 0.
+
+\[
+\lim_{x\to \infty} \frac{5\left(\ln\left(x\right)\right)^{2}}{x}=0
 \]
 
 ## Coverage and verification
