@@ -447,9 +447,13 @@ describe('number policy of Limits questions', () => {
   const MULTIPLIED_OUT = new Set([
     'lim.factor.basic.difference', 'lim.factor.basic.trinomial', 'lim.factor.mix.cubic', 'lim.factor.mix.still_zero',
     'lim.conj.mix.factor', 'lim.conj.mix.surd', 'lim.abs.mix.factor', 'lim.sin.mix.shifted', 'lim.cont.basic.hole',
+    // The number that is subtracted here is f(a): (2+h)³-8.
+    'lim.diff.basic.power', 'lim.diff.mix.constant',
   ]);
-  // These forms are about x → 0.
+  // These forms are about x → 0 or h → 0.
   const ONLY_AT_ZERO = new Set([
+    'lim.diff.basic.power', 'lim.diff.basic.exp', 'lim.diff.mix.ln', 'lim.diff.mix.tan', 'lim.diff.mix.constant',
+    'lim.lhop.basic.exp_sin', 'lim.lhop.mix.twice', 'lim.lhop.mix.cos_twice',
     'lim.frac.basic.at_zero', 'lim.sin.basic.sin', 'lim.sin.basic.bottom', 'lim.sin.mix.two', 'lim.sin.mix.tan',
     'lim.sin.mix.one_minus_cos', 'lim.cont.mix.sin',
   ]);
@@ -464,6 +468,9 @@ describe('number policy of Limits questions', () => {
         .map((part) => sourceFailure(part, inSum, node[0] === 'Add' ? inSum : most))
         .find(Boolean);
     const exponent = node[2];
+    // An exponential such as 2^x
+    if (typeof node[1] === 'number' && typeof exponent !== 'number')
+      return BASE_VALUES.has(node[1]) ? sourceFailure(exponent, inSum, most) : `base ${node[1]}`;
     return typeof exponent === 'number' && Number.isInteger(exponent) && exponent >= 1 && exponent <= 6
       ? sourceFailure(node[1], inSum, most)
       : `exponent ${JSON.stringify(exponent)}`;
@@ -471,6 +478,7 @@ describe('number policy of Limits questions', () => {
   function isNaturalPoint(point: Expr): boolean {
     if (typeof point === 'number') return Number.isInteger(point) && Math.abs(point) <= 9;
     if (point === 'ExponentialE') return true;
+    if (['"Infinity"', '["Negate","Infinity"]'].includes(JSON.stringify(point))) return true;
     if (!JSON.stringify(point).includes('"Pi"')) return false;
     const { calc } = evaluator(50);
     const turns = calc(point, {}).div(calc('Pi', {}));
@@ -478,7 +486,7 @@ describe('number policy of Limits questions', () => {
   }
 
   it.each(
-    skillsOf('limits').flatMap(({ id }) => (TEMPLATES[id] ?? []).map(({ key }) => [key, id])),
+    skillsOf('limits').flatMap(({ id }) => TEMPLATES[id].map(({ key }) => [key, id])),
   )('%s keeps natural numbers in the question and the key', (key, id) => {
     const points = new Set<string>();
     for (let seed = 0; seed < 50; seed += 1) {
@@ -502,6 +510,9 @@ describe('number policy of Limits questions', () => {
     expect(sourceFailure(['Add', ['Power', 'x', 2], -16])).toBe('number -16');
     expect(sourceFailure(['Add', ['Power', 'x', 2], -16], 99)).toBeUndefined();
     expect(sourceFailure(['Power', 'x', 7])).toBe('exponent 7');
+    expect(sourceFailure(['Power', 7, 'x'])).toBe('base 7');
+    expect(sourceFailure(['Power', 2, 'x'])).toBeUndefined();
+    expect(isNaturalPoint(['Negate', 'Infinity'])).toBe(true);
     expect(isNaturalPoint(10)).toBe(false);
     expect(isNaturalPoint(['Divide', 'Pi', 5])).toBe(false);
     expect(isNaturalPoint(['Divide', ['Multiply', 5, 'Pi'], 6])).toBe(true);
