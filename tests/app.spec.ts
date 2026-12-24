@@ -416,7 +416,7 @@ test('path uses singular skill counts and shows a level with no enabled skill as
   await openApp(page, config, undefined, progress);
   await page.locator('.progress-summary').click();
 
-  await expect(page.locator('.progress-summary span')).toHaveText('Level 1 · 1 skill ready');
+  await expect(page.locator('.progress-summary span')).toHaveText('Derivatives · Level 1 · 1 skill ready');
   const levelOne = page.locator('.path-level[data-level="1"]');
   await expect(levelOne).toHaveJSProperty('tagName', 'DETAILS');
   await expect(levelOne.locator('summary small')).toHaveText('1 of 4 skills ready');
@@ -441,7 +441,7 @@ test('path says one skill ready when a level has a single enabled skill', async 
   await openApp(page, config, undefined, progress);
   await page.locator('.progress-summary').click();
 
-  await expect(page.locator('.progress-summary span')).toHaveText('Level 1 · 1 skill ready');
+  await expect(page.locator('.progress-summary span')).toHaveText('Derivatives · Level 1 · 1 skill ready');
   await expect(page.locator('.path-level[data-level="1"] summary small')).toHaveText('1 of 1 skill ready');
 });
 

@@ -1,7 +1,6 @@
 import { COURSE_ORDER, LEVEL_NAMES, STRAND_NAMES, disabledSkills, skillsOf } from "./catalog";
 import { esc } from "./formula";
 import {
-  hasPractice,
   isReady,
   masteryOf,
   needsRemediation,
@@ -13,18 +12,15 @@ function enabledSkills(config: Config, strand: Strand): Skill[] {
   const disabled = disabledSkills(config);
   return skillsOf(strand).filter((s) => !disabled.includes(s.id));
 }
-/** The switch between the strands, when more than one has practice (S18). The strand of the open session
- * counts before its first answer, so that the way back to it stays. */
-function strandSwitch(state: AppState, shown: Strand) {
-  const strands = COURSE_ORDER.filter((s) => s === shown || s === state.session?.strand || hasPractice(state.progress, s));
-  if (strands.length < 2) return "";
-  return `<div class="strand-switch" role="group" aria-label="Topic">${strands.map((s) => `<button type="button" data-panel-strand="${s}" aria-pressed="${s === shown}">${STRAND_NAMES[s]}</button>`).join("")}</div>`;
+/** The switch between the strands (S15). A student can look at the path of a topic before practising it. */
+function strandSwitch(shown: Strand) {
+  return `<div class="strand-switch" role="group" aria-label="Topic">${COURSE_ORDER.map((s) => `<button type="button" data-panel-strand="${s}" aria-pressed="${s === shown}">${STRAND_NAMES[s]}</button>`).join("")}</div>`;
 }
 /** The Progress panel beside the practice card; the caller says which strand it shows and which parts are open. */
 export function progressPanel(state: AppState, config: Config, strand: Strand, journeyOpen: boolean, expandedLevels: ReadonlySet<number>) {
   const enabled = enabledSkills(config, strand);
   const ready = enabled.filter((s) => isReady(state.progress.skills[s.id])).length;
-  return `<details class="journey" ${journeyOpen ? "open" : ""}><summary class="progress-summary">Progress <span>${strandSwitch(state, strand) ? `${STRAND_NAMES[strand]} · ` : ""}Level ${state.progress.unlocked[strand]} · ${ready} ${ready === 1 ? "skill" : "skills"} ready</span></summary>${strandSwitch(state, strand)}<div class="aside-heading"><span class="eyebrow">YOUR LEARNING PATH</span><span class="count">${ready} / ${enabled.length}</span></div><div class="level-list">${LEVEL_NAMES[strand].map((name, i) => levelView(state, strand, enabled, name, i + 1, expandedLevels.has(i + 1))).join("")}</div></details>`;
+  return `<details class="journey" ${journeyOpen ? "open" : ""}><summary class="progress-summary">Progress <span>${STRAND_NAMES[strand]} · Level ${state.progress.unlocked[strand]} · ${ready} ${ready === 1 ? "skill" : "skills"} ready</span></summary>${strandSwitch(strand)}<div class="aside-heading"><span class="eyebrow">YOUR LEARNING PATH</span><span class="count">${ready} / ${enabled.length}</span></div><div class="level-list">${LEVEL_NAMES[strand].map((name, i) => levelView(state, strand, enabled, name, i + 1, expandedLevels.has(i + 1))).join("")}</div></details>`;
 }
 function levelView(state: AppState, strand: Strand, enabled: Skill[], name: string, level: number, expanded: boolean) {
   const skills = enabled.filter(s => s.level === level);

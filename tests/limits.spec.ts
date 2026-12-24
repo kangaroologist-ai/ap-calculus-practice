@@ -143,7 +143,7 @@ test('a change to Derivatives and back finds the same Limits question', async ({
   expect(limit.primarySkill).toBe('lim.sub');
   await expect(page.locator('.answer-equation .ML__latex')).toHaveText('=');
   await expect(field(page)).toHaveAttribute('aria-label', 'Limit');
-  await expect(page.locator('.input-caption')).toContainText(LIMIT_LINE);
+  await expect(page.locator('.domain')).toHaveText(LIMIT_LINE);
   await expect(page.getByText(LIMIT_LINE)).toHaveCount(1);
   await setMathfield(page, '7');
 
@@ -175,7 +175,13 @@ test('before any practice the panel shows Limits; after an answer in Derivatives
   await page.locator('.progress-summary').click();
   await expect(page.locator('.path-level')).toHaveCount(6);
   await expect(page.locator('.path-level').first()).toContainText('Substitute');
-  await expect(page.getByRole('group', { name: 'Topic' })).toHaveCount(0);
+  // The path of each topic is there before any practice; looking at it starts nothing.
+  const topics = page.getByRole('group', { name: 'Topic' });
+  await expect(topics.getByRole('button')).toHaveText(['Limits', 'Derivatives', 'Integrals']);
+  await expect(topics.getByRole('button', { name: 'Limits' })).toHaveAttribute('aria-pressed', 'true');
+  await topics.getByRole('button', { name: 'Integrals' }).click();
+  await expect(page.locator('.path-level')).toHaveCount(7);
+  await expect(page.getByRole('heading', { name: 'Choose a topic' })).toBeVisible();
 
   const progress = freshProgress(config, FIXED_NOW);
   stateFor(progress, 'power', FIXED_NOW).lastSeen = 1;
@@ -204,7 +210,7 @@ test('a constant question shows its function above the question and asks for k',
   await expect(formulas.nth(1)).toHaveAttribute('aria-label', /is continuous at/);
   const label = page.locator('.answer-equation');
   for (const sign of ['k', '=']) await expect(label).toContainText(sign);
-  await expect(page.locator('.input-caption')).toContainText(CONSTANT_LINE);
+  await expect(page.locator('.domain')).toHaveText(CONSTANT_LINE);
   await expect(page.getByText(CONSTANT_LINE)).toHaveCount(1);
   await expect(page.getByText(LIMIT_LINE)).toHaveCount(0);
   await check(page, keyTex(question.answers[0]));
@@ -326,6 +332,7 @@ test.describe('at 320 px no part of a question is wider than the screen', () => 
           // With all hints used the page shows the given formula, the question, hint 2 and the solution.
           await openState(page, limitsSession(question, 3));
           await expect(questionFormulas(page)).toHaveCount(question.given ? 2 : 1);
+          await expect.soft(page.locator('.question-body .formula .ML__error'), `${key} ${n}: MathLive markup`).toHaveCount(0);
           await expect(page.locator('.hint-panel')).toContainText(question.hints[1]);
           await expect(page.locator('.hint-panel .formula')).toHaveCount(
             1 + question.steps.filter(({ math }) => math !== question.hintMath).length,

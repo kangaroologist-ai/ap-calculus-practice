@@ -347,8 +347,8 @@ test('the Progress panel follows the session, and its switch changes only the pa
   await expect(levels).toHaveCount(6);
   await check(page, '7x^{99}');
   await expect(page.locator('.answer-verdict')).toHaveText('! Not quite');
-  // With practice in one strand there is nothing to switch.
-  await expect(topics).toHaveCount(0);
+  await expect(topics.getByRole('button')).toHaveText(['Limits', 'Derivatives', 'Integrals']);
+  await expect(topics.getByRole('button', { name: 'Derivatives' })).toHaveAttribute('aria-pressed', 'true');
 
   await openTopics(page);
   await integralsStart(page).click();
