@@ -6,6 +6,7 @@ import { skillById, skillsOf } from '../src/catalog';
 import { grade } from '../src/grading';
 import { checkLimit, givenTex, keyTex, limitPrompt } from '../src/limit-templates';
 import { generateQuestion } from '../src/questions';
+import { putInTex } from '../src/template-tools';
 import { TEMPLATES, type Built, type Template } from '../src/templates';
 import type { Expr, Question } from '../src/types';
 
@@ -135,7 +136,16 @@ describe('the frame of Limits questions', () => {
     expect(givenTex(['x', 5], { point: 2, form: 'pieces', closed: 'left' })).toBe(
       'f(x)=\\begin{cases}x & x\\le 2\\\\ 5 & x>2\\end{cases}',
     );
-    expect(givenTex(['x', 5], { point: 2, form: 'bounds' })).toBe('x\\le f(x)\\le 5');
+    expect(givenTex(['x', 5], { point: 2, form: 'bounds' })).toBe('x\\le f(x)\\le 5,\\quad x\\text{ near }2');
+  });
+
+  it('puts a positive number in without parentheses, and a negative one with them', () => {
+    const square: Expr = ['Power', 'x', 2];
+    expect(putInTex(['Negate', square], 3, 'x', false)).toBe('-3^{2}');
+    expect(putInTex(['Add', 7, ['Negate', square]], 0, 'x', false)).toBe('7-0^{2}');
+    expect(putInTex(['Negate', square], -3, 'x', false)).toBe('-\\left(-3\\right)^{2}');
+    // Integrals keep their form.
+    expect(putInTex(['Negate', square], 3)).toBe('-\\left(3\\right)^{2}');
   });
 });
 
@@ -221,7 +231,7 @@ describe('Limits templates', () => {
       const key = keyTex(q.answers[0]);
       expect(q.hints).toHaveLength(2);
       for (const text of texts(q)) {
-        expect(text, label).toMatch(/[.]$/);
+        expect(text, label).toMatch(/[.?]$/);
         expect(text).not.toMatch(/undefined|NaN|\\|--|−−/i);
         // Only level 6 names derivatives, and only lim.lhop names the rule.
         if (id !== 'lim.lhop') expect(text).not.toMatch(/L['’]H|H[oô]pital/i);
@@ -230,6 +240,9 @@ describe('Limits templates', () => {
       for (const tex of formulas(q)) {
         expect(convertLatexToMarkup(tex), tex).not.toContain('ML__error');
         expect(tex).not.toMatch(/undefined|NaN|Infinity|--|\+-|\}\{0\}/);
+        // After lim a minus sign stands in parentheses; a positive number has none.
+        expect(tex).not.toMatch(/\\lim_\{(?:[^{}]|\{[^{}]*\})*\}\s*-/);
+        expect(tex).not.toMatch(/\\left\(\d+\\right\)\^/);
         const sides = tex.split('=');
         for (let i = 1; i < sides.length; i++) expect(sides[i], tex).not.toBe(sides[i - 1]);
       }
@@ -359,23 +372,31 @@ describe('Limits templates', () => {
       expect(q.hints[1].endsWith(`x goes to ${goal}.`), q.prompt).toBe(true);
     }
   });
-  it.each(['lim.inf-exp.basic.power_exp', 'lim.inf-exp.basic.ln_power'])('%s: hint step 2 names the part that grows faster', (key) => {
+  it.each(['lim.inf-exp.basic.power_exp', 'lim.inf-exp.basic.ln_power'])('%s: hint step 2 asks which part grows faster, and the solution says it', (key) => {
     for (const q of ofKey(key, 100)) {
       const faster = q.answers[0] === 0 ? 'bottom' : 'top';
-      expect(q.hints[1], q.prompt).toBe(`Substituting gives ∞ over ∞. The ${faster} grows faster.`);
-      expect(q.steps[0].text).toContain('ln x, then powers of x, then exponentials');
+      expect(q.hints[1], q.prompt).toBe('The top and the bottom both go to ∞. Which part grows faster?');
+      expect(q.hintMath.match(/\\to \\infty/g), q.hintMath).toHaveLength(3);
+      expect(q.steps[0].text).toContain('From slowest to fastest: ln x, then powers of x, then exponentials.');
+      expect(q.steps[1].text).toContain(`The ${faster} grows faster`);
       // x⁻¹ does not grow faster than ln x.
       if (key.endsWith('ln_power')) expect(q.steps[1].text).toContain('ny positive power of x grows faster than ln x.');
     }
   });
-  it('says in hint step 2 which numbers are left when the exponentials go to 0', () => {
-    // The number of a sum such as 7-2^x
-    const numberOf = (e: Expr) => (e as Expr[]).slice(1).find((part) => typeof part === 'number');
-    for (const q of ofKey('lim.inf-exp.mix.minus', 100)) {
-      const [, top, bottom] = q.source[0] as [string, Expr, Expr];
-      const words = (e: Expr) => String(numberOf(e)).replace('-', '−');
-      expect(q.hints[1].endsWith(` So the top goes to ${words(top)}, and the bottom goes to ${words(bottom)}.`), q.prompt).toBe(true);
-    }
+  it('says in hint step 2 only that the exponentials go to 0', () => {
+    for (const q of ofKey('lim.inf-exp.mix.minus', 100))
+      expect(q.hints[1], q.prompt).toMatch(/^When x goes to −∞, [^.]+ (go|goes) to 0\.$/);
+  });
+  it('takes √x and the powers up to 4 against ln x', () => {
+    const shown = ofKey('lim.inf-exp.basic.ln_power').map((q) => q.prompt);
+    for (const part of ['\\sqrt{x}', 'x^{2}', 'x^{3}', 'x^{4}'])
+      expect(shown.some((prompt) => prompt.includes(part)), part).toBe(true);
+    expect(shown.some((prompt) => /x\^\{[56]\}/.test(prompt))).toBe(false);
+  });
+  it.each(KEYS.filter(([key, id]) => skillById(id).level === 5 || key === 'lim.lhop.mix.infinity'))('%s: substitutes nothing at ±∞', (key, id, template) => {
+    for (const q of questions(id, template))
+      // Hint step 1 of lim.lhop is the rule of the skill, for both forms.
+      for (const text of texts(q).slice(key.startsWith('lim.lhop') ? 1 : 0)) expect(text).not.toMatch(/substitut|∞ over/i);
   });
 
   it('names the sign of an odd power at −∞', () => {
@@ -397,6 +418,35 @@ describe('Limits templates', () => {
     }
   });
 
+  it.each(['basic.minus', 'mix.bottom'])('lim.inf-root.%s: writes the root with x in front before the division', (name) => {
+    for (const q of ofKey(`lim.inf-root.${name}`, 50)) {
+      const sign = q.limit!.point === 'Infinity' ? '' : '-';
+      const at = q.steps.findIndex(({ math }) => /^\\sqrt\{.+\}=-?x\\cdot \\sqrt\{/.test(math));
+      const division = q.steps.findIndex(({ text }) => text === 'Now divide the top and the bottom by x.');
+      expect(at, q.prompt).toBe(division - 1);
+      const [root, out] = q.steps[at].math.split('=');
+      expect(q.prompt).toContain(root);
+      expect(out.startsWith(`${sign}x\\cdot \\sqrt{`), q.steps[at].math).toBe(true);
+    }
+  });
+
+  it.each(['basic.power', 'basic.at_a', 'mix.tan', 'mix.constant'])('lim.diff.%s: explains the plus sign when f(a) is negative', (name) => {
+    const list = ofKey(`lim.diff.${name}`);
+    const negative = list.filter((q) => {
+      const check = q.steps.find(({ text }) => text.startsWith('Check the top: '))!;
+      const isNegative = check.math.split('=').at(-1)!.startsWith('-');
+      expect(/ f\([^)]+\) is negative, so subtracting it gives a plus sign\.$/.test(check.text), check.math).toBe(isNegative);
+      return isNegative;
+    });
+    expect(negative.length).toBeGreaterThan(0);
+    expect(negative.length).toBeLessThan(list.length);
+  });
+
+  it.each(['basic.bounds', 'mix.bounds_trig'])('lim.squeeze.%s: says where the bounds hold', (name) => {
+    for (const q of ofKey(`lim.squeeze.${name}`, 50))
+      expect(q.given!.endsWith(`,\\quad x\\text{ near }${keyTex(q.limit!.point)}`), q.given).toBe(true);
+  });
+
   it.each(KEYS.filter(([, id]) => id === 'lim.diff'))('%s: names f and a, and uses f′(a)', (_key, id, template) => {
     for (const q of questions(id, template, 50)) {
       expect(q.hints[1]).toMatch(/^Substituting gives 0 over 0\. .*f′\(.+\) for f\(x\) = .+\.$/);
@@ -406,9 +456,9 @@ describe('Limits templates', () => {
       expect(maths.at(-1), q.prompt).toContain("f'");
       expect(q.domain.variable).toBe(q.templateKey === 'lim.diff.basic.at_a' ? 'x' : 'h');
       if (q.templateKey === 'lim.diff.mix.constant') {
-        // The whole limit is not f′(a) here, so hint step 1 names the number too.
-        expect(q.hints[0]).toMatch(/^Take the number in front out first\. .*multiply f′\(a\) by that number\.$/);
-        expect(q.steps[0].text).toMatch(/^Take the number .+ out first\.$/);
+        // The whole limit is not f′(a) here, so hint step 1 names the factor too.
+        expect(q.hints[0]).toBe('Take the constant factor out first. The rest is a difference quotient, and its limit is f′(a).');
+        expect(q.steps[0].text).toMatch(/^Take the constant factor .+ out first\.$/);
       } else expect(q.hints[0]).toBe(skillById(id).rule);
     }
   });
@@ -417,18 +467,19 @@ describe('Limits templates', () => {
   const holdsFunction = (e: Expr): boolean =>
     Array.isArray(e) && (['Exp', 'Ln', 'Sin', 'Cos'].includes(e[0]) || (e.slice(1) as Expr[]).some(holdsFunction));
   it.each(KEYS.filter(([, id]) => id === 'lim.lhop'))('%s: checks the form before each use of the rule', (key, id, template) => {
-    const form = key === 'lim.lhop.mix.infinity' ? '∞ over ∞' : '0 over 0';
+    const far = key === 'lim.lhop.mix.infinity';
+    const form = far ? 'The top and the bottom both go to ∞' : 'Substituting gives 0 over 0';
     const uses = key.includes('.basic.') ? 1 : 2;
     for (const q of questions(id, template, 50)) {
       expect(holdsFunction(q.source[0]), q.prompt).toBe(true);
-      expect(q.hints[1].startsWith(`Substituting gives ${form}. `), q.hints[1]).toBe(true);
+      expect(q.hints[1].startsWith(`${form}. `), q.hints[1]).toBe(true);
       const steps = q.steps.map(({ text }) => text);
-      expect(steps[0]).toBe(`Check first: substituting gives ${form}. So L'Hôpital's rule applies.`);
+      expect(steps[0]).toBe(`Check first: ${form[0].toLowerCase()}${form.slice(1)}. So L'Hôpital's rule applies.`);
       expect(steps[1]).toBe('Differentiate the top and the bottom separately.');
-      const again = steps.indexOf(`Substituting gives ${form} again. So use the rule a second time.`);
+      const again = steps.indexOf(`${form} again. So use the rule a second time.`);
       expect(again > 1, q.prompt).toBe(uses === 2);
       if (uses === 2) expect(steps[again + 1]).toBe('Differentiate the top and the bottom again.');
-      expect(steps.at(-1)).toMatch(/^Substitute again\./);
+      expect(steps.at(-1)).toMatch(far ? /^Now the top .+ so the quotient goes to (0|∞)\.$/ : /^Substitute again\./);
     }
   });
 

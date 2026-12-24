@@ -36,8 +36,14 @@ export const plusMinus = (c: Ctx, base?: number): number =>
 
 // The expression as a formula with a number in the place of the variable, and nothing
 // worked out: 2·1·e^{1} with dots, and e^{-(1)^{3}} with parentheses.
+// With `guarded` false a positive number after a minus sign has none: -3^{2}, as in Limits.
 // No command that latex() writes for these functions holds an x or a u.
-export function putInTex(e: Expr, value: Expr, name = "x"): string {
+export function putInTex(
+  e: Expr,
+  value: Expr,
+  name = "x",
+  guarded = true,
+): string {
   const number = latex(value);
   return latex(e).replace(
     new RegExp(`(.?)${name}(\\^?)`, "g"),
@@ -46,7 +52,7 @@ export function putInTex(e: Expr, value: Expr, name = "x"): string {
         ? power || (before && !"{(|".includes(before))
         : power &&
           (Array.isArray(value) ||
-            (before === "-" && typeof value === "number"));
+            (guarded && before === "-" && typeof value === "number"));
       const dot = /\d/.test(before) && value !== "ExponentialE" ? "\\cdot " : "";
       return `${before}${dot}${grouped ? `\\left(${number}\\right)` : number}${power}`;
     },

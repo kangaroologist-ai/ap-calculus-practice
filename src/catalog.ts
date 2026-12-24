@@ -364,7 +364,7 @@ export const SKILLS: Skill[] = [
     "lim.sub",
     "A number comes out",
     1,
-    "Substitute x = a. When a number comes out, that number is the limit.",
+    "When the formula has no break at a, substitute x = a. The value is the limit.",
   ),
   s(
     "lim.piece",
@@ -377,7 +377,7 @@ export const SKILLS: Skill[] = [
     "lim.pole",
     "Nonzero over zero",
     2,
-    "A nonzero number over something that goes to 0 has no bound. Check the sign of the bottom on each side: it decides between ∞ and −∞.",
+    "A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞. Check them on each side.",
     ["lim.sub"],
   ),
   s(
@@ -391,7 +391,7 @@ export const SKILLS: Skill[] = [
     "lim.factor",
     "Factor and cancel",
     3,
-    "Substituting gives 0/0, so the top and the bottom share a factor. Factor, cancel it, then substitute again.",
+    "Substituting gives 0/0. Look for a factor that the top and the bottom share. Cancel it, then substitute again.",
     ["lim.sub"],
   ),
   s(
@@ -461,14 +461,14 @@ export const SKILLS: Skill[] = [
     "lim.diff",
     "The limit is a derivative",
     6,
-    "This limit is a derivative: (f(a + h) − f(a))/h, or (f(x) − f(a))/(x − a). Find f and a. The limit is f′(a).",
+    "The fraction is a difference quotient: (f(a + h) − f(a))/h, or (f(x) − f(a))/(x − a). Its limit is f′(a). Find f and a.",
     ["lim.sub"],
   ),
   s(
     "lim.lhop",
     "L'Hôpital",
     6,
-    "Substituting gives 0/0 or ∞/∞, and no algebra helps. Differentiate the top and the bottom separately, then substitute again.",
+    "When substituting gives 0/0 or ∞/∞, L'Hôpital's rule applies. Differentiate the top and the bottom separately, then substitute again.",
     ["lim.factor", "lim.inf"],
   ),
 ];
