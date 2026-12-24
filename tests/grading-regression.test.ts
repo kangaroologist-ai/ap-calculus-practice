@@ -171,9 +171,10 @@ describe('grading regressions for generated calculus questions', () => {
     expect(grade(question, [latex(question.answers[0])])).toMatchObject({ status: 'correct' });
   });
 
-  it(
-    'grades 20 independent seeds for every template of every catalog skill',
-    () => {
+  // Two halves, so that each stays far below its time limit and they can run at the same time.
+  it.each([0, 1])(
+    'grades 20 independent seeds for every template of every catalog skill, half %i',
+    (half) => {
       const failures: Array<{
         skill: string;
         template: number;
@@ -186,7 +187,7 @@ describe('grading regressions for generated calculus questions', () => {
       let checked = 0;
       let expectedChecked = 0;
 
-      for (const skill of SKILLS) {
+      for (const skill of SKILLS.filter((_, i) => i % 2 === half)) {
         expectedChecked += TEMPLATES[skill.id].length * 20;
         for (let template = 0; template < TEMPLATES[skill.id].length; template++) {
           for (let seedIndex = 0; seedIndex < 20; seedIndex++) {
@@ -216,6 +217,7 @@ describe('grading regressions for generated calculus questions', () => {
       }
 
       expect(checked).toBe(expectedChecked);
+      expect(checked).toBeGreaterThan(0);
       expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
     },
     120_000,

@@ -182,10 +182,13 @@ describe('generated LaTeX round-trips through the grader parser', () => {
 });
 
 describe('grading stays unchanged for canonical LaTeX', () => {
-  it('grades the serialized answer of every generated question as correct', () => {
+  // Two halves, so that each stays far below its time limit and they can run at the same time.
+  it.each([0, 1])('grades the serialized answer of every generated question as correct, half %i', (half) => {
     const failures: string[] = [];
     // tests/integral-templates.test.ts grades the keys of the Integrals templates.
-    for (const q of questions().filter((question) => !question.answerKind)) {
+    const all = questions().filter((question) => !question.answerKind);
+    expect(all.length).toBeGreaterThan(2000);
+    for (const q of all.filter((_, i) => i % 2 === half)) {
       const verdict = grade(
         q,
         q.answers.map((answer) => latex(answer)),
