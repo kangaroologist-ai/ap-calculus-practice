@@ -60,6 +60,7 @@ Size class: large - a new strand, a new grader, a progress-format change and new
 | G14 | Full progress in both strands needs up to about 7 QR pictures instead of 1 | accept, use the present multi-picture export (rec.) / export each strand on its own | "无所谓，之后cf付费，要加登录、线上存进度". Read as: no objection, so the recommended option stands. The rest is a direction for a later task (see Open) | 2026-12-23 |
 | G15 | Who reviews when Codex has no quota | - | "codex没额度就改用opus high review" | 2026-12-23 |
 | G16 | Create the free preview database now (G11); push `feat/integrals` when the tests pass | both (rec.) / not yet | "创建"; "测试通过后推送" | 2026-12-24 |
+| G17 | Release 1.6.0. The question said: try the preview on the iPhone and read the examples; when both checks are fine, answer 「可以发布」 | - | "可以发布" | 2026-12-24 |
 
 Default assumptions (not asked; shown to the owner in the Spec talk-through):
 - D1. The streak and "practiced today" count all strands together.
@@ -183,7 +184,7 @@ Before the release
 - [x] **T12** (S27, C1, C2, C3) `README.md`, `help.html`, `src/whats-new.ts`, `npm version 1.6.0 --no-git-tag-version`, `docs/design/DESIGN.md`: the documents. *Verify:* `tests/version-sync.test.ts`; each statement read against the running page. *Owner:* lead (session model) - documents. *Prompt:* n/a. *Par:* lane lead; after V8, V9 *Result:* 22927ba, README also in 5a7a0b4, 16b8c3a and 9c86689. Read against the final code on 2026-12-23. The date in What's new is set at the release (T16).
 - [x] **T13** (all) push `feat/integrals` after the owner's yes; the full browser run is CI. *Verify:* the `check.yml` run is green on the last commit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T10, T12 *Result:* pushed on 2026-12-24 after the owner's yes (G16). The run on 9c86689 is green (https://github.com/kangaroologist-ai/ap-calculus-practice/actions/runs/51462216264): 1,573 unit tests, SymPy 11,200 + 2,220 questions with 0 failures, 352 browser tests (65 skipped). Later commits change this document only.
 - [x] **T14** (S14 to S18, S25; C3) `reviews/context.md`, `npm run design:capture`, then the full design review (new components). *Verify:* no P0 or P1 finding is open; `reviews/release-review.md`. *Owner:* `design-reviewer` (Sonnet, medium) - required by `AGENTS.md`; the lead grades the findings. *Prompt:* prompts/T14.md. *Par:* lane lead; after V8, V9 *Result:* no P0 or P1 finding; 11 suggestions done in 747a659, the small limits in 7d01d6b, the operator spaces and the caption "Exact value, not a decimal." in d491bc1. No line of 666 generated solutions (3,680 lines) is wider than the screen at 390 px and at 320 px; the same measurement at 230 px finds 225, so it can fail.
-- [ ] **T15** (S5, S17; C4) owner: read the Integrals part of `docs/skill-examples.md`; on a real iPhone, on the preview, enter ln|x| + C and "diverges", and change the topic in the middle of a question. *Verify:* the owner's answer in the Grill table. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T11, T13, T14
+- [x] **T15** (S5, S17; C4) owner: read the Integrals part of `docs/skill-examples.md`; on a real iPhone, on the preview, enter ln|x| + C and "diverges", and change the topic in the middle of a question. *Verify:* the owner's answer in the Grill table. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T11, T13, T14 *Result:* 2026-12-24, G17: "可以发布", the answer agreed for "both checks are fine". No remark on a single example or key was given.
 - [ ] **T16** (all) release after the owner's yes: export the class database to the private accounts folder (`~/Documents/20_Study/AP Calculus/accounts-private/`, outside the repository), `git fetch`, `git merge --ff-only`, deploy. *Verify:* live `/help` and version 1.6.0; a test student with 1.5.0 progress keeps every Derivatives value; an old open tab shows the reload message. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T15
 
 Project obligations:
@@ -191,7 +192,7 @@ Project obligations:
 - [ ] **P2** "Current conclusions" of `docs/research/integral-answers.md` and `docs/research/practice-strands-site.md`: applies
 - [x] **P3** README, `help.html`, version, What's new (`AGENTS.md`): applies - T12
 - [x] **P4** `docs/design/DESIGN.md` and the full design review: applies - T12, T14
-- [ ] **P5** iPhone check for keyboard changes: applies - T15
+- [x] **P5** iPhone check for keyboard changes: applies - T15
 - [ ] **P6** Deploy and check the live `/help`: applies - T16
 - [x] **P7** The entry of this project in `~/Developer/projects.toml` (the preview database): applies - with T11 *Result:* `~/Developer/projects.toml` names both databases.
 
