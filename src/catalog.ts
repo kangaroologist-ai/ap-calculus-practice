@@ -454,7 +454,7 @@ export const SKILLS: Skill[] = [
     "lim.inf-exp",
     "Who grows faster",
     5,
-    "When x goes to ∞, ln x grows slower than any power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.",
+    "When x goes to ∞, ln x grows slower than any positive power of x, and any power of x grows slower than eˣ. When x goes to −∞, eˣ goes to 0.",
     ["lim.inf"],
   ),
   s(

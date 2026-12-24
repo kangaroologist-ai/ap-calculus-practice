@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { convertLatexToMarkup } from 'mathlive/ssr';
 import { describe, expect, it } from 'vitest';
 import { skillById, skillsOf } from '../src/catalog';
@@ -11,7 +12,7 @@ import type { Expr, Question } from '../src/types';
 // LIMIT_SEEDS=50 runs every seed of the Spec.
 const SEEDS = Number(process.env.LIMIT_SEEDS ?? 8);
 const KEYS = skillsOf('limits').flatMap(({ id }) =>
-  (TEMPLATES[id] ?? []).map((template) => [template.key, id, template] as const),
+  TEMPLATES[id].map((template) => [template.key, id, template] as const),
 );
 const questions = (id: string, template: Template, seeds = SEEDS): Question[] =>
   Array.from({ length: seeds }, (_, seed) =>
@@ -104,7 +105,17 @@ describe('the frame of Limits questions', () => {
     ['x+1 at 2 as 4', [['Add', 'x', 1]], { point: 2, form: 'one' }, 4, /numbers say/],
     ['two pieces', ['x', ['Power', 'x', 2]], { point: 1, form: 'pieces' }, 1, undefined],
     ['two bounds', [['Add', ['Multiply', 4, 'x'], -4], ['Power', 'x', 2]], { point: 2, form: 'bounds' }, 4, undefined],
-    ['bounds in the wrong order', [['Power', 'x', 2], ['Add', ['Multiply', 4, 'x'], -4]], { point: 1, form: 'bounds' }, 1, /bounds/],
+    ['1/x far out', [['Divide', 1, 'x']], { point: 'Infinity', form: 'one' }, 0, undefined],
+    ['x³ at −∞', [['Power', 'x', 3]], { point: MINUS, form: 'one' }, MINUS, undefined],
+    ['x³ at −∞ as ∞', [['Power', 'x', 3]], { point: MINUS, form: 'one' }, 'Infinity', /numbers say/],
+    ['x⁶/eˣ at ∞', [['Divide', ['Power', 'x', 6], ['Exp', 'x']]], { point: 'Infinity', form: 'one' }, 0, undefined],
+    ['x⁶/eˣ at ∞ as ∞', [['Divide', ['Power', 'x', 6], ['Exp', 'x']]], { point: 'Infinity', form: 'one' }, 'Infinity', /numbers say/],
+    ['3ˣ/2ˣ at ∞', [['Divide', ['Power', 3, 'x'], ['Power', 2, 'x']]], { point: 'Infinity', form: 'one' }, 'Infinity', undefined],
+    ['√x/ln x at ∞', [['Divide', ['Sqrt', 'x'], ['Ln', 'x']]], { point: 'Infinity', form: 'one' }, 'Infinity', undefined],
+    ['sin x at ∞', [['Sin', 'x']], { point: 'Infinity', form: 'one' }, 'DNE', undefined],
+    ['ln x at −∞', [['Ln', 'x']], { point: MINUS, form: 'one' }, 'Infinity', /no value far out/],
+    ['a side at ∞', ['x'], { point: 'Infinity', side: 'left', form: 'one' }, 'Infinity', /no side/],
+    ['bounds in the wrong order',[['Power', 'x', 2], ['Add', ['Multiply', 4, 'x'], -4]], { point: 1, form: 'bounds' }, 1, /bounds/],
   ])('checks the key with numbers: %s', (_name, source, limit, key, error) => {
     const run = () => checkLimit('test', false, source, limit, key);
     if (error) expect(run).toThrow(error);
@@ -151,6 +162,19 @@ describe('Limits templates', () => {
     ]);
   });
 
+  it('has exactly the 83 keys of forms.md, with at least 2 Basic and 2 Mixed templates for each skill', () => {
+    const forms = readFileSync('docs/reviews/2026-12-24-limits-strand/forms.md', 'utf8');
+    const planned = [...forms.matchAll(/^\| `(lim\.[^`]+)` \|/gm)].map(([, key]) => key);
+    expect(planned).toHaveLength(83);
+    expect(KEYS.map(([key]) => key)).toEqual(planned);
+    for (const { id } of skillsOf('limits'))
+      for (const role of ['basic', 'mix'] as const) {
+        const list = TEMPLATES[id].filter((template) => template.role === role);
+        expect(list.length, `${id} ${role}`).toBeGreaterThanOrEqual(2);
+        expect(list.every(({ key }) => key.startsWith(`${id}.${role}.`))).toBe(true);
+      }
+  });
+
   it.each(KEYS)('%s: the key is correct, and the other kinds of answer are wrong', (_key, id, template) => {
     for (const q of questions(id, template)) {
       const [key] = q.answers;
@@ -181,7 +205,7 @@ describe('Limits templates', () => {
       );
       expect(q.source).toHaveLength(q.limit!.form === 'one' ? 1 : 2);
       expect(q.prompt).toBe(
-        constant ? `f\\text{ is continuous at }x=${keyTex(q.limit!.point)}` : limitPrompt(q.source, q.limit!),
+        constant ? `f\\text{ is continuous at }x=${keyTex(q.limit!.point)}` : limitPrompt(q.source, q.limit!, q.domain.variable),
       );
       expect(!!q.given).toBe(constant || q.prompt.endsWith('f(x)'));
       // A constant question says which formula holds at the point.
@@ -198,7 +222,10 @@ describe('Limits templates', () => {
       expect(q.hints).toHaveLength(2);
       for (const text of texts(q)) {
         expect(text, label).toMatch(/[.]$/);
-        expect(text).not.toMatch(/L['’]H|derivative|differentiate|undefined|NaN|\\|--|−−/i);
+        expect(text).not.toMatch(/undefined|NaN|\\|--|−−/i);
+        // Only level 6 names derivatives, and only lim.lhop names the rule.
+        if (id !== 'lim.lhop') expect(text).not.toMatch(/L['’]H|H[oô]pital/i);
+        if (skillById(id).level < 6) expect(text).not.toMatch(/derivative|differentiate|′/i);
       }
       for (const tex of formulas(q)) {
         expect(convertLatexToMarkup(tex), tex).not.toContain('ML__error');
@@ -230,7 +257,7 @@ describe('Limits templates', () => {
   const INFINITE = [
     'lim.pole.basic.one_side', 'lim.pole.basic.even', 'lim.pole.mix.top_sign', 'lim.pole.mix.trig',
     'lim.pole.mix.exp_bottom', 'lim.pole-fn.basic.ln', 'lim.pole-fn.mix.ln_square', 'lim.pole-fn.mix.ln_factor',
-    'lim.factor.mix.still_zero',
+    'lim.factor.mix.still_zero', 'lim.inf.basic.top',
   ];
   const share = (list: Question[], is: (q: Question) => boolean) => list.filter(is).length / list.length;
   const aboutHalf = (value: number, label: string) => {
@@ -242,11 +269,9 @@ describe('Limits templates', () => {
     expect(list.every((q) => isInfinite(q.answers[0]))).toBe(true);
     aboutHalf(share(list, (q) => q.answers[0] === 'Infinity'), key);
   });
-  it('takes the left side in about half of the one-sided questions', () => {
-    for (const [key, id, template] of KEYS) {
-      const list = questions(id, template, 300).filter((q) => q.limit!.side);
-      if (list.length) aboutHalf(share(list, (q) => q.limit!.side === 'left'), key);
-    }
+  it.each(KEYS)('%s: takes the left side in about half of the one-sided questions', (key, id, template) => {
+    const list = questions(id, template, 300).filter((q) => q.limit!.side);
+    if (list.length) aboutHalf(share(list, (q) => q.limit!.side === 'left'), key);
   });
   it('gives e to a pole the limits 0 and ∞ equally often', () => {
     aboutHalf(share(ofKey('lim.pole-fn.basic.exp', 300), (q) => q.answers[0] === 0), 'exp');
@@ -298,20 +323,131 @@ describe('Limits templates', () => {
     expect(seen.size).toBe(4);
   });
 
-  // These forms have one key, or only ∞ and −∞.
+  // The other forms of level 5 are about one end only.
+  it.each([
+    'lim.inf.basic.equal', 'lim.inf.basic.bottom', 'lim.inf.basic.top', 'lim.inf.mix.product', 'lim.inf.mix.inside',
+    'lim.inf.mix.bounded', 'lim.inf-root.mix.two_roots', 'lim.inf-root.mix.bottom', 'lim.inf-exp.basic.one',
+  ])('%s: x goes to ∞ and to −∞ equally often', (key) => {
+    const list = ofKey(key, 300);
+    expect(list.every((q) => isInfinite(q.limit!.point))).toBe(true);
+    aboutHalf(share(list, (q) => q.limit!.point === 'Infinity'), key);
+  });
+  it.each(['lim.inf-exp.basic.one', 'lim.inf-exp.basic.power_exp', 'lim.inf-exp.basic.ln_power'])('%s: the keys are 0 and ∞, equally often', (key) => {
+    const list = ofKey(key, 300);
+    expect(list.every((q) => q.answers[0] === 0 || q.answers[0] === 'Infinity')).toBe(true);
+    aboutHalf(share(list, (q) => q.answers[0] === 0), key);
+  });
+  it('takes the end that the form names', () => {
+    const ends: Record<string, Expr> = {
+      'lim.inf-root.basic.plus': 'Infinity',
+      'lim.inf-root.basic.minus': MINUS,
+      'lim.inf-exp.mix.exp_quotient': 'Infinity',
+      'lim.inf-exp.mix.minus': MINUS,
+      'lim.inf-exp.mix.two_bases': 'Infinity',
+      'lim.lhop.mix.infinity': 'Infinity',
+    };
+    for (const [key, point] of Object.entries(ends))
+      for (const q of ofKey(key, 50)) expect(q.limit!.point, key).toEqual(point);
+  });
+
+  it('says in hint step 2 where the exponent goes', () => {
+    for (const q of ofKey('lim.inf-exp.basic.one', 100)) {
+      const end = q.limit!.point === 'Infinity' ? '∞' : '−∞';
+      const goal = q.answers[0] === 0 ? '−∞' : '∞';
+      expect(q.hints[1]).toMatch(/^Look at the exponent first\. When x goes to −?∞, −?\dx goes to −?∞\.$/);
+      expect(q.hints[1]).toContain(`When x goes to ${end}, `);
+      expect(q.hints[1].endsWith(`x goes to ${goal}.`), q.prompt).toBe(true);
+    }
+  });
+  it.each(['lim.inf-exp.basic.power_exp', 'lim.inf-exp.basic.ln_power'])('%s: hint step 2 names the part that grows faster', (key) => {
+    for (const q of ofKey(key, 100)) {
+      const faster = q.answers[0] === 0 ? 'bottom' : 'top';
+      expect(q.hints[1], q.prompt).toBe(`Substituting gives ∞ over ∞. The ${faster} grows faster.`);
+      expect(q.steps[0].text).toContain('ln x, then powers of x, then exponentials');
+      // x⁻¹ does not grow faster than ln x.
+      if (key.endsWith('ln_power')) expect(q.steps[1].text).toContain('ny positive power of x grows faster than ln x.');
+    }
+  });
+  it('says in hint step 2 which numbers are left when the exponentials go to 0', () => {
+    // The number of a sum such as 7-2^x
+    const numberOf = (e: Expr) => (e as Expr[]).slice(1).find((part) => typeof part === 'number');
+    for (const q of ofKey('lim.inf-exp.mix.minus', 100)) {
+      const [, top, bottom] = q.source[0] as [string, Expr, Expr];
+      const words = (e: Expr) => String(numberOf(e)).replace('-', '−');
+      expect(q.hints[1].endsWith(` So the top goes to ${words(top)}, and the bottom goes to ${words(bottom)}.`), q.prompt).toBe(true);
+    }
+  });
+
+  it('names the sign of an odd power at −∞', () => {
+    for (const q of ofKey('lim.inf.basic.top', 100)) {
+      if (q.limit!.point === 'Infinity') continue;
+      expect(q.steps.at(-1)!.text).toMatch(/^(x goes to −∞|x[³⁵] is an odd power, so it goes to −∞ when x goes to −∞|x[²⁴] is an even power, so it goes to ∞ when x goes to −∞)\. /);
+    }
+  });
+
+  it.each(['basic.plus', 'basic.minus', 'mix.bottom', 'mix.two_roots'])('lim.inf-root.%s: writes the root of the power of x with bars', (name) => {
+    for (const q of ofKey(`lim.inf-root.${name}`, 50)) {
+      const line = q.limit!.point === 'Infinity'
+        ? 'x>0:\\quad \\sqrt{x^{2}}=\\left|x\\right|=x'
+        : 'x<0:\\quad \\sqrt{x^{2}}=\\left|x\\right|=-x';
+      const maths = q.steps.map(({ math }) => math);
+      // Under a root with x⁴, x² comes out, which is never negative.
+      const fourth = '\\sqrt{x^{4}}=\\left|x^{2}\\right|=x^{2}';
+      expect(maths, q.prompt).toContain(name === 'mix.two_roots' && q.prompt.includes('x^{4}') ? fourth : line);
+    }
+  });
+
+  it.each(KEYS.filter(([, id]) => id === 'lim.diff'))('%s: names f and a, and uses f′(a)', (_key, id, template) => {
+    for (const q of questions(id, template, 50)) {
+      expect(q.hints[1]).toMatch(/^Substituting gives 0 over 0\. .*f′\(.+\) for f\(x\) = .+\.$/);
+      expect(q.hintMath).toMatch(/^a=.+,\\quad f\(x\)=/);
+      const maths = q.steps.map(({ math }) => math);
+      expect(maths.some((math) => math.startsWith("f'(x)=")), q.prompt).toBe(true);
+      expect(maths.at(-1), q.prompt).toContain("f'");
+      expect(q.domain.variable).toBe(q.templateKey === 'lim.diff.basic.at_a' ? 'x' : 'h');
+      if (q.templateKey === 'lim.diff.mix.constant') {
+        // The whole limit is not f′(a) here, so hint step 1 names the number too.
+        expect(q.hints[0]).toMatch(/^Take the number in front out first\. .*multiply f′\(a\) by that number\.$/);
+        expect(q.steps[0].text).toMatch(/^Take the number .+ out first\.$/);
+      } else expect(q.hints[0]).toBe(skillById(id).rule);
+    }
+  });
+
+  // A quotient of polynomials has quick algebra.
+  const holdsFunction = (e: Expr): boolean =>
+    Array.isArray(e) && (['Exp', 'Ln', 'Sin', 'Cos'].includes(e[0]) || (e.slice(1) as Expr[]).some(holdsFunction));
+  it.each(KEYS.filter(([, id]) => id === 'lim.lhop'))('%s: checks the form before each use of the rule', (key, id, template) => {
+    const form = key === 'lim.lhop.mix.infinity' ? '∞ over ∞' : '0 over 0';
+    const uses = key.includes('.basic.') ? 1 : 2;
+    for (const q of questions(id, template, 50)) {
+      expect(holdsFunction(q.source[0]), q.prompt).toBe(true);
+      expect(q.hints[1].startsWith(`Substituting gives ${form}. `), q.hints[1]).toBe(true);
+      const steps = q.steps.map(({ text }) => text);
+      expect(steps[0]).toBe(`Check first: substituting gives ${form}. So L'Hôpital's rule applies.`);
+      expect(steps[1]).toBe('Differentiate the top and the bottom separately.');
+      const again = steps.indexOf(`Substituting gives ${form} again. So use the rule a second time.`);
+      expect(again > 1, q.prompt).toBe(uses === 2);
+      if (uses === 2) expect(steps[again + 1]).toBe('Differentiate the top and the bottom again.');
+      expect(steps.at(-1)).toMatch(/^Substitute again\./);
+    }
+  });
+
+  // These forms have one key, or only ∞, −∞ and 0.
   const FEW_KEYS = [
     'lim.factor.mix.still_zero', 'lim.abs.basic.both', 'lim.abs.mix.vanishes', 'lim.abs.mix.with_ln',
     'lim.sin.mix.one_minus_cos', 'lim.squeeze.basic.product', 'lim.squeeze.mix.free',
+    'lim.inf.basic.bottom', 'lim.inf.basic.top', 'lim.inf-exp.basic.one', 'lim.inf-exp.basic.power_exp',
+    'lim.inf-exp.basic.ln_power', 'lim.inf-exp.mix.two_bases', 'lim.lhop.mix.infinity',
   ];
   const LATER = KEYS.filter(([, id]) => [3, 4].includes(skillById(id).level));
-  it.each(LATER.filter(([key]) => !FEW_KEYS.includes(key)))('%s: has at least 8 different keys in 50 questions', (_key, id, template) => {
+  it.each(KEYS.filter(([key, id]) => skillById(id).level > 2 && !FEW_KEYS.includes(key)))('%s: has at least 8 different keys in 50 questions', (_key, id, template) => {
     const keys = new Set(questions(id, template, 50).map((q) => keyTex(q.answers[0])));
     expect(keys.size, [...keys].join(' ')).toBeGreaterThanOrEqual(8);
   });
   it.each(['lim.abs.basic.both', 'lim.abs.mix.with_ln', 'lim.squeeze.mix.free'])('%s: the limit never exists', (key) => {
     expect(ofKey(key, 50).every((q) => q.answers[0] === 'DNE')).toBe(true);
   });
-  it.each(['lim.abs.mix.vanishes', 'lim.sin.mix.one_minus_cos', 'lim.squeeze.basic.product'])('%s: the limit is 0', (key) => {
+  it.each(['lim.abs.mix.vanishes', 'lim.sin.mix.one_minus_cos', 'lim.squeeze.basic.product', 'lim.inf.basic.bottom'])('%s: the limit is 0', (key) => {
     expect(ofKey(key, 50).every((q) => q.answers[0] === 0)).toBe(true);
   });
 

@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SKILLS as ALL } from '../src/catalog';
+import { SKILLS } from '../src/catalog';
 import { TEMPLATES } from '../src/templates';
-import { WITHOUT_TEMPLATES } from './helpers/without-templates';
-
-const SKILLS = ALL.filter((skill) => !WITHOUT_TEMPLATES.includes(skill.id));
 
 describe('template registry keys', () => {
   it('covers every catalog skill with at least one template', () => {

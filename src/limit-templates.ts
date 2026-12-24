@@ -1,3 +1,4 @@
+import type Decimal from "decimal.js";
 import type { Expr, Question } from "./types";
 import type { Built, Ctx, Template } from "./templates";
 import {
@@ -7,6 +8,7 @@ import {
   pow as P,
   neg as N,
   fn as F,
+  evaluator,
   latex,
 } from "./math";
 import {
@@ -138,6 +140,46 @@ function numberAt(e: Expr, values: Record<string, number> = {}): number {
 // No closer than 1e-6: 1-cos x is then 5e-13, and an ordinary number still holds enough
 // of its digits. Eight uneven distances, so that no oscillation looks settled or growing.
 const DISTANCES = [1e-4, 4.3e-5, 2.1e-5, 1.1e-5, 6e-6, 3.7e-6, 1.9e-6, 1e-6];
+// The same for x → ±∞. At 1e12, 9·ln x/√x is below 3e-4. An ordinary number cannot hold
+// 2^x there, so farValue() works with 60 digits and an exponent of any size.
+const FAR = [1e8, 4.3e8, 2.1e9, 1.1e10, 6e10, 1.7e11, 4.1e11, 1e12];
+const { D: Far } = evaluator(60);
+function farValue(e: Expr, variable: string, x: Decimal): Decimal {
+  if (typeof e === "number") return new Far(e);
+  if (e === variable) return x;
+  if (e === "Pi") return Far.acos(-1);
+  if (e === "ExponentialE") return Far.exp(1);
+  if (typeof e === "string") return new Far(NaN);
+  const [op, ...args] = e;
+  const values = args.map((part) => farValue(part, variable, x));
+  const [u, v] = values;
+  switch (op) {
+    case "Add":
+      return values.reduce((sum, value) => sum.plus(value));
+    case "Multiply":
+      return values.reduce((product, value) => product.times(value));
+    case "Negate":
+      return u.neg();
+    case "Subtract":
+      return u.minus(v);
+    case "Divide":
+      return u.div(v);
+    case "Power":
+      return u.pow(v);
+    case "Sqrt":
+      return u.sqrt();
+    case "Exp":
+      return u.exp();
+    case "Ln":
+      return u.ln();
+    case "Sin":
+      return u.sin();
+    case "Cos":
+      return u.cos();
+    default:
+      throw Error(`A limit question for x → ±∞ cannot hold ${op}.`);
+  }
+}
 const same = (a: number, b: number): boolean =>
   a === b || Math.abs(a - b) < 1e-3 * Math.max(1, Math.abs(a));
 // Where the values close to the point go: a number, ±Infinity, or "unsettled".
@@ -151,7 +193,7 @@ function approach(values: number[]): number | "unsettled" {
   );
   return grows ? Math.sign(last) * Infinity : "unsettled";
 }
-/** Throws when the key is not what the values close to the point say. */
+/** Throws when the key is not what the values close to the point, or far out, say. */
 export function checkLimit(
   name: string,
   constant: boolean,
@@ -162,9 +204,19 @@ export function checkLimit(
 ): void {
   const { form, side, value } = limit;
   const point = numberAt(limit.point);
-  if (!Number.isFinite(point)) throw Error(`${name}: the point is not a number.`);
+  if (Number.isNaN(point)) throw Error(`${name}: the point is not a number.`);
+  const far = !Number.isFinite(point);
+  if (far && (constant || side || form !== "one"))
+    throw Error(`${name}: a limit for x → ±∞ has one formula and no side.`);
   const [first, second = first] = source;
   const near = (e: Expr, from: Side, k: number): number[] => {
+    if (far) {
+      const seen = FAR.map((x) =>
+        farValue(e, variable, new Far(Math.sign(point) * x)).toNumber(),
+      );
+      if (seen.some(Number.isNaN)) throw Error(`${name}: no value far out.`);
+      return seen;
+    }
     const seen = DISTANCES.map((distance) =>
       numberAt(e, {
         k,
@@ -192,7 +244,8 @@ export function checkLimit(
       throw Error(`${name}: the two bounds do not hold f at the point.`);
     return a;
   };
-  const sides: Side[] = side ? [side] : ["left", "right"];
+  // Far out there is one direction only.
+  const sides: Side[] = side ? [side] : far ? ["left"] : ["left", "right"];
   const found = (k = NaN): number | "DNE" => {
     const [a, b = a] = sides.map((from) => oneSided(from, k));
     return a !== "unsettled" && b !== "unsettled" && same(a, b) ? a : "DNE";
@@ -229,6 +282,7 @@ interface Parts {
   rule?: string;
   // "constant": the question asks for the k that makes f continuous.
   answerKind?: "limit" | "constant";
+  variable?: "x" | "h";
 }
 function limitBuilt({
   source,
@@ -238,12 +292,16 @@ function limitBuilt({
   steps,
   rule,
   answerKind = "limit",
+  variable = "x",
 }: Parts): Built {
-  const at = numberAt(limit.point);
+  const point = numberAt(limit.point);
+  // For x → ±∞ the points lie around ±4.
+  const at = Number.isFinite(point) ? point : Math.sign(point) * 4;
   return {
     answerKind,
     source,
     limit,
+    variable,
     answers: [key],
     intervals: [
       limit.side === "left" ? [at - 0.5, at - 0.1] : [at + 0.1, at + 0.5],
@@ -849,7 +907,14 @@ function functionPiecesBuilt(c: Ctx): Built {
 }
 
 // Level 2. The bottom of a pole: x-a, a-x or a power of it.
-const RAISED: Record<number, string> = { 1: "", 2: "²", 3: "³", 4: "⁴" };
+const RAISED: Record<number, string> = {
+  1: "",
+  2: "²",
+  3: "³",
+  4: "⁴",
+  5: "⁵",
+  6: "⁶",
+};
 const raisedInWords = (base: Expr, n: number): string =>
   n === 1
     ? inWords(base)
@@ -2755,6 +2820,1138 @@ function constantSineBuilt(c: Ctx): Built {
   });
 }
 
+// Level 5. x goes to ∞ or to −∞; `end` is the sign.
+type End = 1 | -1;
+const atEnd = (end: End): Place => ({ point: infinite(end), form: "one" });
+const powerInWords = (n: number): string => `x${RAISED[n]}`;
+// Where the parts go: x → −∞: 3x+2 → −∞. The part x alone says nothing new.
+const goalsOf = (limit: Place, ...parts: [Expr, Expr][]): string =>
+  `${arrow(limit.point)}:\\quad ${parts
+    .filter(([e]) => e !== "x")
+    .map(([e, to]) => goes(e, keyTex(to)))
+    .join(",\\quad ")}`;
+const gives = (top: number, bottom: number): string =>
+  `Substituting gives ${infinityName(top)} over ${infinityName(bottom)}.`;
+const EACH_TO_ZERO = "Each number over a power of x goes to 0.";
+const fractionTex = (top: string, bottom: string): string =>
+  bottom === "1" ? top : `\\frac{${top}}{${bottom}}`;
+// 4+0-0: the numbers that stay, and 0 for each part that goes to 0.
+const withZeros = (...parts: [k: number, stays: boolean][]): string =>
+  parts
+    .map(([k, stays], i) => {
+      const size = stays ? String(Math.abs(k)) : "0";
+      if (k < 0 && (i || stays)) return `-${size}`;
+      return i ? `+${size}` : size;
+    })
+    .join("");
+
+// A polynomial as its coefficients, from the highest power down.
+type Coefficients = number[];
+const formulaOf = (p: Coefficients): Expr => polynomial(...p).e;
+// lead·xⁿ and one or two terms of a degree less than `below`
+function drawTerms(c: Ctx, lead: number, n: number, below = n): Coefficients {
+  const all = [lead, ...Array<number>(n).fill(0)];
+  const add = () => {
+    all[n - whole(c, 0, below - 1)] = plusMinus(c);
+  };
+  add();
+  if (below > 1 && c.r() < 0.3) add();
+  return all;
+}
+const areProportional = (p: Coefficients, q: Coefficients): boolean =>
+  p.length === q.length && p.every((k, i) => k * q[0] === q[i] * p[0]);
+// The sign of the infinity that the polynomial goes to.
+const endOf = (p: Coefficients, end: End): number =>
+  Math.sign(p[0]) * end ** (p.length - 1);
+// Each term over xᵐ
+const overPower = (p: Coefficients, m: number): Expr =>
+  A(
+    ...p.map((k, i) => {
+      const n = p.length - 1 - i - m;
+      if (k === 0) return 0;
+      return n >= 0
+        ? piece(k, 1, P("x", n))
+        : signed(k, Q(Math.abs(k), P("x", -n)));
+    }),
+  );
+// The same when x is far out; no term has a power above xᵐ.
+const farOut = (p: Coefficients, m: number): string =>
+  withZeros(
+    ...p.flatMap((k, i): [number, boolean][] =>
+      k === 0 ? [] : [[k, p.length - 1 - i === m]],
+    ),
+  );
+const oddPowerNote = (end: End, ...degrees: number[]): string =>
+  end < 0 && degrees.some((n) => n % 2 && n > 1)
+    ? " An odd power of x goes to −∞ here."
+    : "";
+function polynomialsHint(
+  limit: Place,
+  end: End,
+  top: Coefficients,
+  bottom: Coefficients,
+): Step {
+  const [p, q] = [endOf(top, end), endOf(bottom, end)],
+    m = bottom.length - 1;
+  return {
+    text: `${gives(p, q)}${oddPowerNote(end, top.length - 1, m)} The highest power of x in the bottom is ${powerInWords(m)}.`,
+    math: goalsOf(
+      limit,
+      [formulaOf(top), infinite(p)],
+      [formulaOf(bottom), infinite(q)],
+    ),
+  };
+}
+const dividedByPower = (
+  source: Expr[],
+  limit: Place,
+  m: number,
+  e: Expr,
+): Step => ({
+  text: `Divide the top and the bottom by ${powerInWords(m)}, the highest power of x in the bottom.`,
+  math: rewritten(source, limit, e),
+});
+function polynomialsBuilt(c: Ctx, larger: "none" | "bottom" | "top"): Built {
+  const end = either(c),
+    limit = atEnd(end);
+  const { top, bottom } = until(() => {
+    const m = larger === "bottom" ? whole(c, 2, 4) : whole(c, 1, 3);
+    const n =
+      larger === "none"
+        ? m
+        : larger === "bottom"
+          ? whole(c, 1, m - 1)
+          : whole(c, m + 1, m + 3);
+    const top = drawTerms(c, plusMinus(c), n, Math.min(n, m)),
+      bottom = drawTerms(c, coefficient(c), m);
+    return areProportional(top, bottom) ? undefined : { top, bottom };
+  });
+  const m = bottom.length - 1,
+    over = top.length - 1 - m,
+    [p, q] = [top[0], bottom[0]];
+  const source = [Q(formulaOf(top), formulaOf(bottom))];
+  const ask = limitPrompt(source, limit),
+    hint = polynomialsHint(limit, end, top, bottom),
+    divided = dividedByPower(
+      source,
+      limit,
+      m,
+      Q(overPower(top, m), overPower(bottom, m)),
+    );
+  if (over <= 0) {
+    const key = over < 0 ? 0 : fractionOf(p, q);
+    return limitBuilt({
+      source,
+      limit,
+      key,
+      hint,
+      steps: [
+        divided,
+        {
+          text: EACH_TO_ZERO,
+          math: chain(
+            ask,
+            fractionTex(farOut(top, m), farOut(bottom, m)),
+            ...(over < 0 ? [] : [latex(Q(p, q))]),
+            latex(key),
+          ),
+        },
+      ],
+    });
+  }
+  const sign = Math.sign(p) * end ** over,
+    name = powerInWords(over);
+  const powerSentence =
+    end > 0 || over === 1
+      ? `${name} goes to ${infinityName(end)}.`
+      : `${name} is an ${over % 2 ? "odd" : "even"} power, so it goes to ${infinityName(end ** over)} when x goes to −∞.`;
+  return limitBuilt({
+    source,
+    limit,
+    key: infinite(sign),
+    hint,
+    steps: [
+      divided,
+      {
+        text: `${EACH_TO_ZERO} Only the power of x in the top is left.`,
+        math: rewritten(source, limit, Q(piece(p, 1, P("x", over)), q)),
+      },
+      {
+        text: `${powerSentence} Its coefficient is ${signName(p)}, so the sign ${p < 0 ? "changes" : "stays the same"}.`,
+        math: `${ask}=${keyTex(infinite(sign))}`,
+      },
+    ],
+  });
+}
+// (ax+b)(cx+d) over a quadratic, or upside down
+function productAtEndBuilt(c: Ctx): Built {
+  const end = either(c),
+    limit = atEnd(end),
+    onTop = c.r() < 0.7;
+  const factors = until(() => {
+    const drawn = [0, 1].map(() => [whole(c, 1, 6), plusMinus(c)]);
+    // One order only, so that a question does not come back with its factors changed.
+    drawn.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return areProportional(drawn[0], drawn[1]) ? undefined : drawn;
+  });
+  const other = drawTerms(c, coefficient(c), 2);
+  const product = M(...factors.map(formulaOf)),
+    productOver = M(...factors.map((p) => overPower(p, 1)));
+  const productTex = factors
+    .map((p) => `\\left(${farOut(p, 1)}\\right)`)
+    .join("\\cdot ");
+  const lead = factors[0][0] * factors[1][0];
+  const [p, q] = onTop ? [lead, other[0]] : [other[0], lead];
+  const pair = <T>(ofProduct: T, ofOther: T): [T, T] =>
+    onTop ? [ofProduct, ofOther] : [ofOther, ofProduct];
+  const [top, bottom] = pair(product, formulaOf(other));
+  const source = [Q(top, bottom)],
+    key = fractionOf(p, q);
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${gives(1, 1)} Each factor of the product has x once, so the highest power of x in the product is x².`,
+      math: goalsOf(limit, [top, "Infinity"], [bottom, "Infinity"]),
+    },
+    steps: [
+      {
+        text: `Divide the top and the bottom by x². In the product, x² is x times x: divide each factor by x.`,
+        math: rewritten(
+          source,
+          limit,
+          Q(...pair(productOver, overPower(other, 2))),
+        ),
+      },
+      {
+        text: EACH_TO_ZERO,
+        math: chain(
+          limitPrompt(source, limit),
+          fractionTex(...pair(productTex, farOut(other, 2))),
+          latex(Q(p, q)),
+          latex(key),
+        ),
+      },
+    ],
+  });
+}
+const OUTER_NAMES: Record<string, string> = {
+  Sin: "sin u",
+  Cos: "cos u",
+  Exp: "eᵘ",
+  Ln: "ln u",
+};
+// cos, sin, e or ln of a quotient that goes to a number
+function insideAtEndBuilt(c: Ctx): Built {
+  const end = either(c),
+    limit = atEnd(end),
+    op = c.pick(["Cos", "Sin", "Exp", "Ln"]);
+  const { top, bottom } = until(() => {
+    const top = [coefficient(c), plusMinus(c)],
+      bottom = [whole(c, 1, 5), c.r() < 0.6 ? 0 : plusMinus(c)];
+    return top[0] === bottom[0] ||
+      areProportional(top, bottom) ||
+      (op === "Exp" && top[0] > 4 * bottom[0])
+      ? undefined
+      : { top, bottom };
+  });
+  const [p, q] = [top[0], bottom[0]],
+    inside = Q(formulaOf(top), formulaOf(bottom)),
+    value = ratio(p, q);
+  const source = [F(op, inside)],
+    key = F(op, value),
+    at = pointInWords(value),
+    name = OUTER_NAMES[op];
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    rule: "First see where the inside goes. When it goes to a number and the outer function is continuous there, put that number in.",
+    hint: {
+      text: `Look at the inside first. ${gives(end, end).replace("Substituting", "Substituting there")} The highest power of x in its bottom is x.`,
+      math: goalsOf(
+        limit,
+        [formulaOf(top), limit.point],
+        [formulaOf(bottom), limit.point],
+      ),
+    },
+    steps: [
+      {
+        text: "Look at the inside first. Divide its top and its bottom by x.",
+        math: `${latex(inside)}=${latex(Q(overPower(top, 1), overPower(bottom, 1)))}`,
+      },
+      {
+        text: `${EACH_TO_ZERO} So the inside goes to ${at}.`,
+        math: chain(
+          `${limTex(limit.point)} ${latex(inside)}`,
+          fractionTex(farOut(top, 1), farOut(bottom, 1)),
+          latex(value),
+        ),
+      },
+      {
+        text: `${name} is continuous at u = ${at}. So put ${at} in the place of the inside.`,
+        math: `${limitPrompt(source, limit)}=${latex(key)}`,
+      },
+    ],
+  });
+}
+// (axⁿ+k·cos x) over a polynomial of the same degree, or upside down
+function boundedBuilt(c: Ctx): Built {
+  const end = either(c),
+    limit = atEnd(end),
+    onTop = c.r() < 0.7,
+    op = c.pick(["Cos", "Sin"]),
+    n = whole(c, 1, 3);
+  const lead = coefficient(c),
+    k = c.r() < 0.5 ? either(c) : plusMinus(c),
+    other = drawTerms(c, coefficient(c), n);
+  const wave = F(op, "x"),
+    power = P("x", n),
+    name = FUNCTION_NAMES[op],
+    sign = end ** n;
+  const pair = <T>(ofWave: T, ofOther: T): [T, T] =>
+    onTop ? [ofWave, ofOther] : [ofOther, ofWave];
+  const [top, bottom] = pair(
+    A(M(lead, power), piece(k, 1, wave)),
+    formulaOf(other),
+  );
+  const small = Q(M(Math.abs(k), wave), power);
+  const [p, q] = pair(lead, other[0]);
+  const source = [Q(top, bottom)],
+    key = fractionOf(p, q);
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${gives(sign, sign)}${oddPowerNote(end, n)} The ${name} stays between −1 and 1, and the highest power of x is ${powerInWords(n)}.`,
+      math: goalsOf(limit, [top, infinite(sign)], [bottom, infinite(sign)]),
+    },
+    steps: [
+      dividedByPower(
+        source,
+        limit,
+        n,
+        Q(...pair(A(lead, signed(k, small)), overPower(other, n))),
+      ),
+      {
+        text: `The ${name} stays between −1 and 1. So divided by a power of x it goes to 0.`,
+        math: `-1\\le ${latex(wave)}\\le 1,\\quad ${limTex(limit.point)} ${latex(small)}=0`,
+      },
+      {
+        text: EACH_TO_ZERO,
+        math: chain(
+          limitPrompt(source, limit),
+          fractionTex(
+            ...pair(withZeros([lead, true], [k, false]), farOut(other, n)),
+          ),
+          latex(Q(p, q)),
+          latex(key),
+        ),
+      },
+    ],
+  });
+}
+
+// √(r²xⁿ+…), so that its leading coefficient has a whole root
+const drawUnderRoot = (c: Ctx, n: number) => {
+  const r = whole(c, 1, 3),
+    inside = drawTerms(c, r * r, n);
+  return {
+    r,
+    inside,
+    root: F("Sqrt", formulaOf(inside)),
+    // What is left under the root when xⁿ is out, also far out
+    rest: F("Sqrt", overPower(inside, n)),
+    restTex: `\\sqrt{${farOut(inside, n)}}`,
+  };
+};
+const takenOut = (root: Expr, n: number, rest: Expr): string =>
+  `${latex(root)}=${latex(M(F("Sqrt", P("x", n)), rest))}`;
+const rootOfSquare = (end: End): Step => ({
+  text: `√(x²) is |x|. x goes to ${infinityName(end)}, so x is ${signName(end)} and |x| is ${end > 0 ? "x" : "−x"}.`,
+  math: `x${end > 0 ? ">" : "<"}0:\\quad ${latex(F("Sqrt", P("x", 2)))}=${latex(F("Abs", "x"))}=${latex(signed(end, "x"))}`,
+});
+// √(r²x²+…) over a line, or a line over the root
+function rootAtEndBuilt(c: Ctx, end: End, onTop: boolean): Built {
+  const limit = atEnd(end),
+    { r, root, rest, restTex } = drawUnderRoot(c, 2);
+  const line = onTop
+    ? [coefficient(c), c.r() < 0.5 ? 0 : plusMinus(c)]
+    : [plusMinus(c), plusMinus(c)];
+  const pair = <T>(ofRoot: T, ofLine: T): [T, T] =>
+    onTop ? [ofRoot, ofLine] : [ofLine, ofRoot];
+  const [top, bottom] = pair(root, formulaOf(line)),
+    [topEnd, bottomEnd] = pair(1, endOf(line, end)),
+    [p, q] = pair(end * r, line[0]);
+  const source = [Q(top, bottom)],
+    key = fractionOf(p, q);
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${gives(topEnd, bottomEnd)} Under the root the highest power is x², and x is ${signName(end)} here.`,
+      math: goalsOf(
+        limit,
+        [top, infinite(topEnd)],
+        [bottom, infinite(bottomEnd)],
+      ),
+    },
+    steps: [
+      {
+        text: "Take x² out of the square root.",
+        math: takenOut(root, 2, rest),
+      },
+      rootOfSquare(end),
+      {
+        text: "Now divide the top and the bottom by x.",
+        math: rewritten(
+          source,
+          limit,
+          Q(...pair(M(end, rest), overPower(line, 1))),
+        ),
+      },
+      {
+        text: EACH_TO_ZERO,
+        math: chain(
+          limitPrompt(source, limit),
+          fractionTex(
+            ...pair(`${end < 0 ? "-" : ""}${restTex}`, farOut(line, 1)),
+          ),
+          latex(Q(p, q)),
+          latex(key),
+        ),
+      },
+    ],
+  });
+}
+function twoRootsBuilt(c: Ctx): Built {
+  const end = either(c),
+    limit = atEnd(end),
+    n = c.pick([2, 4]),
+    k = c.r() < 0.4 ? 1 : whole(c, 2, 5);
+  const { up, down } = until(() => {
+    const up = drawUnderRoot(c, n),
+      down = drawUnderRoot(c, n);
+    return areProportional(up.inside, down.inside) ? undefined : { up, down };
+  });
+  const top = M(k, up.root),
+    source = [Q(top, down.root)],
+    p = k * up.r,
+    key = fractionOf(p, down.r),
+    name = powerInWords(n);
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${gives(1, 1)} Under each root the highest power is ${name}.`,
+      math: goalsOf(limit, [top, "Infinity"], [down.root, "Infinity"]),
+    },
+    steps: [
+      {
+        text: `Take ${name} out of the square root in the top.`,
+        math: takenOut(up.root, n, up.rest),
+      },
+      {
+        text: "Do the same in the bottom.",
+        math: takenOut(down.root, n, down.rest),
+      },
+      n === 2
+        ? rootOfSquare(end)
+        : {
+            text: "√(x⁴) is |x²|, and this is x², because x² is never negative.",
+            math: `${latex(F("Sqrt", P("x", 4)))}=${latex(F("Abs", P("x", 2)))}=${latex(P("x", 2))}`,
+          },
+      {
+        text: "The top and the bottom have the same factor, and it is not 0. So cancel it.",
+        math: rewritten(source, limit, Q(M(k, up.rest), down.rest)),
+      },
+      {
+        text: EACH_TO_ZERO,
+        math: chain(
+          limitPrompt(source, limit),
+          fractionTex(`${k === 1 ? "" : k}${up.restTex}`, down.restTex),
+          latex(Q(p, down.r)),
+          latex(key),
+        ),
+      },
+    ],
+  });
+}
+
+// k·e^(mx)
+function exponentialBuilt(c: Ctx): Built {
+  const end = either(c),
+    limit = atEnd(end),
+    m = either(c) * whole(c, 2, 9),
+    k = c.r() < 0.5 ? 1 : coefficient(c);
+  const exponent = M(m, "x"),
+    goal = m * end,
+    key: Expr = goal > 0 ? "Infinity" : 0;
+  const source = [M(k, F("Exp", exponent))],
+    name = `${numberInWords(m)}x`;
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `Look at the exponent first. When x goes to ${infinityName(end)}, ${name} goes to ${infinityName(goal)}.`,
+      math: goalsOf(limit, [exponent, infinite(goal)]),
+    },
+    steps: [
+      {
+        text: `Look at the exponent first. x goes to ${infinityName(end)}, and ${numberInWords(m)} is ${signName(m)}. So ${name} goes to ${infinityName(goal)}.`,
+        math: `${limTex(limit.point)} ${grouped(exponent)}=${keyTex(infinite(goal))}`,
+      },
+      {
+        text: `eᵘ goes to ${goal > 0 ? "∞" : "0"} when u goes to ${infinityName(goal)}.`,
+        math: `${limitPrompt(source, limit)}=${keyTex(key)}`,
+      },
+    ],
+  });
+}
+const GROWTH_ORDER =
+  "For positive powers, and for bases greater than 1, the order of growth is ln x, then powers of x, then exponentials.";
+const EXPONENTIAL_WINS = "An exponential grows faster than any power of x.";
+// Two parts that go to ∞ when x does; `fast` grows faster.
+function growthBuilt(c: Ctx, slow: Expr, fast: Expr, reason: string): Built {
+  const limit = atEnd(1),
+    fastOnTop = c.r() < 0.5,
+    [top, bottom] = fastOnTop ? [fast, slow] : [slow, fast];
+  const source = [Q(top, bottom)],
+    key: Expr = fastOnTop ? "Infinity" : 0;
+  const goals = goalsOf(limit, [top, "Infinity"], [bottom, "Infinity"]);
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${gives(1, 1)} The ${fastOnTop ? "top" : "bottom"} grows faster.`,
+      math: goals,
+    },
+    steps: [
+      {
+        text: `${gives(1, 1)} So compare how fast the two parts grow. ${GROWTH_ORDER}`,
+        math: goals,
+      },
+      {
+        text: `${reason} The ${fastOnTop ? "top" : "bottom"} grows faster, so the quotient goes to ${fastOnTop ? "∞" : "0"}.`,
+        math: `${limitPrompt(source, limit)}=${keyTex(key)}`,
+      },
+    ],
+  });
+}
+type Base = 2 | 3 | 5 | "ExponentialE";
+const BASES: readonly Base[] = [2, 3, 5, "ExponentialE"];
+const toTheX = (base: Base): Expr =>
+  base === "ExponentialE" ? F("Exp", "x") : P(base, "x");
+const baseInWords = (base: Base): string =>
+  base === "ExponentialE" ? "e" : String(base);
+const toTheXInWords = (base: Base): string => `${baseInWords(base)}ˣ`;
+// 5·5ˣ is no natural product.
+const besideBase = (c: Ctx, base: Base): number =>
+  c.r() < 0.4 ? 1 : coefficient(c, base === "ExponentialE" ? undefined : base);
+const powerOverExponentialBuilt = (c: Ctx): Built =>
+  growthBuilt(
+    c,
+    M(c.r() < 0.5 ? 1 : coefficient(c), P("x", whole(c, 1, 6))),
+    c.r() < 0.3
+      ? F("Exp", M(whole(c, 2, 4), "x"))
+      : toTheX(c.pick(BASES)),
+    EXPONENTIAL_WINS,
+  );
+function logOverPowerBuilt(c: Ctx): Built {
+  const root = c.r() < 0.4;
+  return growthBuilt(
+    c,
+    M(c.r() < 0.4 ? 1 : coefficient(c), F("Ln", "x")),
+    root ? F("Sqrt", "x") : P("x", whole(c, 1, 5)),
+    root
+      ? "√x is a positive power of x too, and any positive power of x grows faster than ln x."
+      : "Any positive power of x grows faster than ln x.",
+  );
+}
+// A number and k·bˣ, with a positive part first
+interface Mixed {
+  number: number;
+  k: number;
+  power: Expr;
+}
+const inOrder = <T>(m: Mixed, ofNumber: T, ofPower: T): [T, T] =>
+  m.number > 0 ? [ofNumber, ofPower] : [ofPower, ofNumber];
+const mixedFormula = (m: Mixed): Expr =>
+  A(...inOrder<Expr>(m, m.number, piece(m.k, 1, m.power)));
+// (a+p·bˣ)/(c+q·bˣ) for x → ∞
+function exponentialQuotientBuilt(c: Ctx): Built {
+  const limit = atEnd(1),
+    base = c.pick(BASES),
+    power = toTheX(base),
+    name = toTheXInWords(base);
+  const { up, down } = until(() => {
+    const [up, down] = [0, 1].map(
+      (): Mixed => ({ number: plusMinus(c), k: besideBase(c, base), power }),
+    );
+    return up.number * down.k === down.number * up.k ? undefined : { up, down };
+  });
+  const [top, bottom] = [mixedFormula(up), mixedFormula(down)],
+    source = [Q(top, bottom)],
+    key = fractionOf(up.k, down.k);
+  const divided = (m: Mixed): Expr =>
+    A(...inOrder<Expr>(m, signed(m.number, Q(Math.abs(m.number), power)), m.k));
+  const left = (m: Mixed): string =>
+    withZeros(...inOrder<[number, boolean]>(m, [m.number, false], [m.k, true]));
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${gives(1, 1)} In the top and in the bottom, ${name} grows fastest.`,
+      math: goalsOf(limit, [top, "Infinity"], [bottom, "Infinity"]),
+    },
+    steps: [
+      {
+        text: `Divide the top and the bottom by ${name}, the part that grows fastest.`,
+        math: rewritten(source, limit, Q(divided(up), divided(down))),
+      },
+      {
+        text: `${name} goes to ∞. So each number over ${name} goes to 0.`,
+        math: chain(
+          limitPrompt(source, limit),
+          fractionTex(left(up), left(down)),
+          latex(Q(up.k, down.k)),
+          latex(key),
+        ),
+      },
+    ],
+  });
+}
+// The same form for x → −∞, where the exponentials go to 0
+function exponentialsVanishBuilt(c: Ctx): Built {
+  const limit = atEnd(-1);
+  const { up, down, bases } = until(() => {
+    const bases = [c.pick(BASES), c.pick(BASES)];
+    const [up, down] = bases.map((base): Mixed => {
+      const number = plusMinus(c);
+      // With a negative number the power stands first, and it is positive.
+      const sign = number < 0 ? 1 : either(c);
+      return { number, k: sign * besideBase(c, base), power: toTheX(base) };
+    });
+    return bases[0] === bases[1] && up.number * down.k === down.number * up.k
+      ? undefined
+      : { up, down, bases };
+  });
+  const source = [Q(mixedFormula(up), mixedFormula(down))],
+    key = fractionOf(up.number, down.number);
+  const powers = [...new Set(bases)],
+    names = powers.map(toTheXInWords).join(" and "),
+    goals = goalsOf(
+      limit,
+      ...powers.map((base): [Expr, Expr] => [toTheX(base), 0]),
+    );
+  const left = (m: Mixed): string =>
+    withZeros(...inOrder<[number, boolean]>(m, [m.number, true], [m.k, false]));
+  const vanish = `When x goes to −∞, ${names} ${powers.length > 1 ? "go" : "goes"} to 0.`;
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${vanish} So the top goes to ${numberInWords(up.number)}, and the bottom goes to ${numberInWords(down.number)}.`,
+      math: goals,
+    },
+    steps: [
+      { text: vanish, math: goals },
+      {
+        text: `The bottom goes to ${numberInWords(down.number)}, not to 0. So put 0 in the place of each exponential.`,
+        math: chain(
+          limitPrompt(source, limit),
+          fractionTex(left(up), left(down)),
+          latex(Q(up.number, down.number)),
+          latex(key),
+        ),
+      },
+    ],
+  });
+}
+const BASE_PAIRS: readonly (readonly [Base, Base])[] = [
+  [2, 3],
+  [2, 5],
+  [3, 5],
+  [2, "ExponentialE"],
+  ["ExponentialE", 3],
+  ["ExponentialE", 5],
+];
+// (2ˣ+kxⁿ)/3ˣ, or upside down
+function twoBasesBuilt(c: Ctx): Built {
+  const limit = atEnd(1),
+    [small, great] = c.pick(BASE_PAIRS),
+    n = whole(c, 1, 6),
+    upsideDown = c.r() < 0.4;
+  const slow = toTheX(small),
+    fast = toTheX(great),
+    power = M(c.r() < 0.5 ? 1 : coefficient(c), P("x", n)),
+    sum = A(slow, power);
+  const [top, bottom] = upsideDown ? [fast, sum] : [sum, fast],
+    source = [Q(top, bottom)],
+    key: Expr = upsideDown ? "Infinity" : 0;
+  const ask = limitPrompt(source, limit),
+    lim = limTex(limit.point),
+    name = toTheXInWords(great),
+    [low, high] = [baseInWords(small), baseInWords(great)];
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${gives(1, 1)} The exponential with the greatest base grows fastest. Here it is ${name}.`,
+      math: goalsOf(limit, [top, "Infinity"], [bottom, "Infinity"]),
+    },
+    steps: [
+      {
+        text: `${upsideDown ? "Turn the fraction upside down first. Then put" : "Put"} each part of the sum over ${name}.`,
+        math: `${latex(Q(sum, fast))}=${latex(A(Q(slow, fast), Q(power, fast)))}`,
+      },
+      {
+        text: `${high} is greater than ${low}, so ${low}/${high} is less than 1. Its powers go to 0.`,
+        math: `${lim} ${latex(Q(slow, fast))}=${lim} ${latex(P(Q(small, great), "x"))}=0`,
+      },
+      {
+        text: `${EXPONENTIAL_WINS} So the second part goes to 0 too.`,
+        math: `${lim} ${latex(Q(power, fast))}=0`,
+      },
+      upsideDown
+        ? {
+            text: "The fraction upside down is positive and goes to 0. So the fraction itself goes to ∞.",
+            math: `${ask}=\\infty`,
+          }
+        : { text: "So the sum goes to 0.", math: `${ask}=0+0=0` },
+    ],
+  });
+}
+
+// Level 6. The two skills that name derivatives.
+const opposite = (e: Expr): Expr => {
+  if (e === 0) return 0;
+  return Array.isArray(e) && e[0] === "Negate" ? e[1] : N(e);
+};
+const applied = (f: string, inside: string): string =>
+  inside.includes("\\frac") ? `${f}\\left(${inside}\\right)` : `${f}(${inside})`;
+interface DerivativeLimit {
+  f: Expr;
+  // f in a sentence: x³
+  name: string;
+  a: Expr;
+  // f(a) and f′(x)
+  value: Expr;
+  slope: Expr;
+  key: Expr;
+  // f(a+h); without it the question is the form with x → a.
+  shifted?: Expr;
+  // [k, m]: the question is k/m times the limit.
+  front?: [number, number];
+  // The exact value that the last line needs
+  exact?: Step;
+}
+function derivativeBuilt(parts: DerivativeLimit): Built {
+  const { f, name, a, value, slope, key, shifted, front, exact } = parts;
+  const [k, m] = front ?? [1, 1],
+    variable = shifted === undefined ? "x" : "h",
+    under = shifted === undefined ? A("x", opposite(a)) : "h",
+    changed = shifted ?? f;
+  const plain = Q(A(changed, opposite(value)), under);
+  const source = [
+    front && typeof value === "number"
+      ? Q(A(M(k, changed), -k * value), M(m, "h"))
+      : plain,
+  ];
+  const limit: Place = { point: shifted === undefined ? a : 0, form: "one" };
+  const ask = limitPrompt(source, limit, variable),
+    lim = limTex(limit.point, undefined, variable),
+    at = pointInWords(a),
+    aTex = latex(a);
+  const atA = applied("f", aTex),
+    slopeAtA = applied("f'", aTex),
+    moved =
+      variable === "x"
+        ? "f(x)"
+        : applied("f", a === 0 ? "h" : `${aTex}+h`);
+  const valueLine = chain(atA, putInTex(f, a), latex(value));
+  const number = ratio(k, m),
+    inFront = front ? `${latex(number)}\\cdot ` : "";
+  const isSlope = `is f′(${at}) for f(x) = ${name}.`;
+  const takeOut = `Take the number ${pointInWords(number)} out first.`;
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    variable,
+    rule: front
+      ? "Take the number in front out first. The rest is a derivative: (f(a + h) − f(a))/h. Find f and a, then multiply f′(a) by that number."
+      : undefined,
+    hint: {
+      text: `${ZERO_OVER_ZERO} ${front ? `${takeOut} The rest` : "This"} ${isSlope}`,
+      math: `a=${aTex},\\quad f(x)=${latex(f)}`,
+    },
+    steps: [
+      ...(front
+        ? [{ text: takeOut, math: `${ask}=${inFront}${lim} ${latex(plain)}` }]
+        : []),
+      {
+        text: `${front ? "The rest" : "This"} ${isSlope}`,
+        math: `${slopeAtA}=${lim} \\frac{${moved}-${atA}}{${latex(under)}}`,
+      },
+      {
+        text: `Check the top: f(${at}) is the number that is subtracted.`,
+        math:
+          shifted === undefined
+            ? valueLine
+            : `${moved}=${latex(shifted)},\\quad ${valueLine}`,
+      },
+      { text: "Differentiate f.", math: `f'(x)=${latex(slope)}` },
+      ...(exact ? [exact] : []),
+      {
+        text: `Put ${at} in the place of x.`,
+        math: chain(
+          ask,
+          `${inFront}${slopeAtA}`,
+          `${inFront}${putInTex(slope, a)}`,
+          latex(key),
+        ),
+      },
+    ],
+  });
+}
+// xⁿ at a whole number a
+function powerRuleParts(n: number, a: number) {
+  return {
+    f: P("x", n),
+    name: powerInWords(n),
+    a,
+    value: a ** n,
+    slope: M(n, P("x", n - 1)),
+    shifted: P(A(a, "h"), n),
+  };
+}
+function derivativePowerBuilt(c: Ctx): Built {
+  const { n, a, key } = until(() => {
+    const n = c.pick([2, 3, 3, 4, 5, 6]),
+      a = c.pick(NONZERO),
+      key = n * a ** (n - 1);
+    return Math.abs(a ** n) <= 99 && Math.abs(key) <= 99
+      ? { n, a, key }
+      : undefined;
+  });
+  return derivativeBuilt({ ...powerRuleParts(n, a), key });
+}
+function derivativeConstantBuilt(c: Ctx): Built {
+  const { n, a, k, m, slope } = until(() => {
+    const n = whole(c, 2, 5),
+      a = either(c) * whole(c, 1, 4),
+      k = coefficient(c),
+      m = c.r() < 0.3 ? 1 : coefficient(c),
+      slope = k * n * a ** (n - 1);
+    return k !== m &&
+      gcd(k, m) === 1 &&
+      Math.abs(k * a ** n) <= 99 &&
+      Math.abs(slope) <= 99
+      ? { n, a, k, m, slope }
+      : undefined;
+  });
+  return derivativeBuilt({
+    ...powerRuleParts(n, a),
+    front: [k, m],
+    key: fractionOf(slope, m),
+  });
+}
+// A coefficient in a sentence: 3eˣ, 2 ln x
+const timesName = (k: number, name: string, gap = " "): string =>
+  k === 1 ? name : `${k}${gap}${name}`;
+const smallNumber = (c: Ctx): number => (c.r() < 0.5 ? 1 : whole(c, 2, 5));
+function derivativeExpBuilt(c: Ctx): Built {
+  const a = whole(c, -4, 4),
+    k = smallNumber(c);
+  const power: Expr =
+    a === 0 ? 1 : a === 1 ? "ExponentialE" : F("Exp", a);
+  const f = M(k, F("Exp", "x")),
+    value = M(k, power);
+  return derivativeBuilt({
+    f,
+    name: timesName(k, "eˣ", ""),
+    a,
+    value,
+    slope: f,
+    key: value,
+    shifted: M(k, F("Exp", A(a, "h"))),
+  });
+}
+function derivativeLnBuilt(c: Ctx): Built {
+  const a = c.pick<number | "ExponentialE">([
+      "ExponentialE",
+      "ExponentialE",
+      ...SIZES,
+    ]),
+    k = smallNumber(c);
+  const value: Expr =
+    a === "ExponentialE" ? k : a === 1 ? 0 : M(k, F("Ln", a));
+  return derivativeBuilt({
+    f: M(k, F("Ln", "x")),
+    name: timesName(k, "ln x"),
+    a,
+    value,
+    slope: Q(k, "x"),
+    key: a === "ExponentialE" ? Q(k, a) : fractionOf(k, a),
+    shifted: M(k, F("Ln", A(a, "h"))),
+  });
+}
+const HALF = Q(1, 2);
+const ROOT_TWO_HALVES = Q(F("Sqrt", 2), 2);
+const ROOT_THREE_HALVES = Q(F("Sqrt", 3), 2);
+// nπ/d with its sine and its cosine
+const EXACT_VALUES: readonly (readonly [number, number, Expr, Expr])[] = [
+  [1, 6, HALF, ROOT_THREE_HALVES],
+  [1, 4, ROOT_TWO_HALVES, ROOT_TWO_HALVES],
+  [1, 3, ROOT_THREE_HALVES, HALF],
+  [1, 2, 1, 0],
+  [2, 3, ROOT_THREE_HALVES, N(HALF)],
+  [3, 4, ROOT_TWO_HALVES, N(ROOT_TWO_HALVES)],
+  [5, 6, HALF, N(ROOT_THREE_HALVES)],
+  [1, 1, 0, -1],
+  [2, 1, 0, 1],
+  [-1, 6, N(HALF), ROOT_THREE_HALVES],
+  [-1, 4, N(ROOT_TWO_HALVES), ROOT_TWO_HALVES],
+  [-1, 3, N(ROOT_THREE_HALVES), HALF],
+  [-1, 2, -1, 0],
+];
+function derivativeTrigBuilt(c: Ctx): Built {
+  const [n, d, sine, cosine] = c.pick(EXACT_VALUES),
+    isSine = c.r() < 0.5;
+  return derivativeBuilt({
+    f: F(isSine ? "Sin" : "Cos", "x"),
+    name: isSine ? "sin x" : "cos x",
+    a: angle(n, d),
+    value: isSine ? sine : cosine,
+    slope: isSine ? F("Cos", "x") : N(F("Sin", "x")),
+    key: isSine ? cosine : opposite(sine),
+  });
+}
+// nπ/d with the signs of its tangent and of its cosine
+const TANGENT_POINTS = [
+  [1, 4, 1, 1],
+  [-1, 4, -1, 1],
+  [3, 4, -1, -1],
+  [5, 4, 1, -1],
+  [1, 3, 1, 1],
+  [-1, 3, -1, 1],
+  [2, 3, -1, -1],
+  [4, 3, 1, -1],
+  [1, 6, 1, 1],
+  [-1, 6, -1, 1],
+  [5, 6, -1, -1],
+  [7, 6, 1, -1],
+] as const;
+function derivativeTanBuilt(c: Ctx): Built {
+  const [n, d, tangentSign, cosineSign] = c.pick(TANGENT_POINTS),
+    k = c.pick([1, 1, 2, 4, 5]),
+    a = angle(n, d);
+  const size: Expr =
+    d === 4
+      ? k
+      : d === 3
+        ? M(k, F("Sqrt", 3))
+        : Q(M(k, F("Sqrt", 3)), 3);
+  const cosine =
+    d === 4 ? ROOT_TWO_HALVES : d === 3 ? HALF : ROOT_THREE_HALVES;
+  // sec² of the point is p/q.
+  const [p, q] = d === 4 ? [2, 1] : d === 3 ? [4, 1] : [4, 3];
+  const secant = P(F("Sec", a), 2);
+  return derivativeBuilt({
+    f: M(k, F("Tan", "x")),
+    name: timesName(k, "tan x"),
+    a,
+    value: signed(tangentSign, size),
+    slope: M(k, P(F("Sec", "x"), 2)),
+    key: ratio(k * p, q),
+    shifted: M(k, F("Tan", A(a, "h"))),
+    exact: {
+      text: "The secant is one over the cosine. Use the exact value of the cosine.",
+      math: `${latex(F("Cos", a))}=${latex(signed(cosineSign, cosine))},\\quad ${latex(secant)}=${latex(ratio(p, q))}`,
+    },
+  });
+}
+
+const DIFFERENTIATE = "Differentiate the top and the bottom separately.";
+const DIFFERENTIATE_AGAIN = "Differentiate the top and the bottom again.";
+const checkedFirst = (what: string): string =>
+  `Check first: substituting gives ${what}. So L'Hôpital's rule applies.`;
+const checkedAgain = (what: string): string =>
+  `Substituting gives ${what} again. So use the rule a second time.`;
+// The top and the bottom of the question, then of each new quotient; `values` are the
+// numbers of the last one.
+function lhopitalBuilt(
+  point: number,
+  stages: [Expr, Expr][],
+  values: [number, number],
+  upsideDown: boolean,
+): Built {
+  const turned = stages.map(([top, bottom]): [Expr, Expr] =>
+    upsideDown ? [bottom, top] : [top, bottom],
+  );
+  const [p, q] = upsideDown ? [values[1], values[0]] : values;
+  const quotients = turned.map(([top, bottom]) => Q(top, bottom)),
+    source = [quotients[0]],
+    limit: Place = { point, form: "one" },
+    key = fractionOf(p, q),
+    twice = stages.length > 2;
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${ZERO_OVER_ZERO} No factor cancels, so differentiate the top and the bottom separately.${twice ? " Then check again what substituting gives." : ""}`,
+      math: bothToZero(limit, ...turned[0]),
+    },
+    steps: [
+      ...quotients.slice(1).flatMap((quotient, i): Step[] => [
+        {
+          text: i ? checkedAgain("0 over 0") : checkedFirst("0 over 0"),
+          math: bothToZero(limit, ...turned[i]),
+        },
+        {
+          text: i ? DIFFERENTIATE_AGAIN : DIFFERENTIATE,
+          math: rewritten(source, limit, quotient),
+        },
+      ]),
+      substituted(source, limit, quotients[quotients.length - 1], Q(p, q), key),
+    ],
+  });
+}
+// (e^(ax)-1)/sin bx, or upside down
+function expOverSineBuilt(c: Ctx): Built {
+  // Not -1: with 0 in the place of x the exponent would be -0.
+  const a = c.r() < 0.3 ? -whole(c, 2, 9) : coefficient(c),
+    b = coefficient(c);
+  const power = F("Exp", M(a, "x")),
+    u = multiple(b);
+  return lhopitalBuilt(
+    0,
+    [
+      [A(power, -1), F("Sin", u)],
+      [M(a, power), M(b, F("Cos", u))],
+    ],
+    [a, b],
+    c.r() < 0.4,
+  );
+}
+// k·ln x over (x-1)(x-b), or upside down
+function lnOverQuadraticBuilt(c: Ctx): Built {
+  const k = c.r() < 0.5 ? 1 : coefficient(c),
+    b = c.pick([-9, -8, -7, -6, -5, -4, -3, -2, -1, -1, 2, 3, 4, 5, 6, 7, 8]);
+  return lhopitalBuilt(
+    1,
+    [
+      [M(k, F("Ln", "x")), quadratic(1, b)],
+      [Q(k, "x"), polynomial(2, -(1 + b)).e],
+    ],
+    [k, 1 - b],
+    c.r() < 0.4,
+  );
+}
+// (e^(ax)-1-ax)/(kx²)
+function expTwiceBuilt(c: Ctx): Built {
+  const a = c.pick([1, 2, 3, 4, 5, -2, -3]),
+    k = c.r() < 0.4 ? 1 : coefficient(c),
+    power = F("Exp", M(a, "x"));
+  return lhopitalBuilt(
+    0,
+    [
+      [A(power, -1, M(-a, "x")), M(k, P("x", 2))],
+      [A(M(a, power), -a), M(2 * k, "x")],
+      [M(a * a, power), 2 * k],
+    ],
+    [a * a, 2 * k],
+    false,
+  );
+}
+// (1-cos ax)/(kx²), or upside down
+function cosTwiceBuilt(c: Ctx): Built {
+  const a = coefficient(c),
+    k = c.r() < 0.4 ? 1 : coefficient(c),
+    u = multiple(a);
+  return lhopitalBuilt(
+    0,
+    [
+      [A(1, N(F("Cos", u))), M(k, P("x", 2))],
+      [M(a, F("Sin", u)), M(2 * k, "x")],
+      [M(a * a, F("Cos", u)), 2 * k],
+    ],
+    [a * a, 2 * k],
+    c.r() < 0.3,
+  );
+}
+// k(ln x)² over xᵐ, or upside down
+function lnSquaredBuilt(c: Ctx): Built {
+  const m = c.pick([1, 3]),
+    k = c.pick(SIZES.filter((n) => gcd(n, m) === 1)),
+    upsideDown = c.r() < 0.4,
+    limit = atEnd(1),
+    ln = F("Ln", "x");
+  const turned = (top: Expr, bottom: Expr): [Expr, Expr] =>
+    upsideDown ? [bottom, top] : [top, bottom];
+  const question = turned(M(k, P(ln, 2)), P("x", m)),
+    second = turned(M(2 * k, ln), M(m, P("x", m)));
+  const source = [Q(...question)],
+    key: Expr = upsideDown ? "Infinity" : 0;
+  const goals = ([top, bottom]: [Expr, Expr]): string =>
+    goalsOf(limit, [top, "Infinity"], [bottom, "Infinity"]);
+  // The new quotient, then the same without a fraction inside it
+  const differentiated = (
+    text: string,
+    quotient: [Expr, Expr],
+    simple: [Expr, Expr],
+  ): Step[] => {
+    const [first, then] = [quotient, simple].map((parts) =>
+      rewritten(source, limit, Q(...parts)),
+    );
+    return [
+      { text, math: first },
+      ...(first === then ? [] : [{ text: "Simplify the fraction.", math: then }]),
+    ];
+  };
+  const below = P("x", m - 1);
+  return limitBuilt({
+    source,
+    limit,
+    key,
+    hint: {
+      text: `${gives(1, 1)} Differentiate the top and the bottom separately. Then check again what substituting gives.`,
+      math: goals(question),
+    },
+    steps: [
+      { text: checkedFirst("∞ over ∞"), math: goals(question) },
+      ...differentiated(
+        DIFFERENTIATE,
+        turned(M(2 * k, ln, Q(1, "x")), M(m, below)),
+        second,
+      ),
+      { text: checkedAgain("∞ over ∞"), math: goals(second) },
+      ...differentiated(
+        DIFFERENTIATE_AGAIN,
+        turned(Q(2 * k, "x"), M(m * m, below)),
+        turned(2 * k, M(m * m, P("x", m))),
+      ),
+      {
+        text: upsideDown
+          ? "Substitute again. The top goes to ∞ and the bottom is a positive number, so the quotient goes to ∞."
+          : "Substitute again. The top is a number and the bottom goes to ∞, so the quotient goes to 0.",
+        math: `${limitPrompt(source, limit)}=${keyTex(key)}`,
+      },
+    ],
+  });
+}
+
 export const LIMIT_TEMPLATES: Record<string, readonly Template[]> = {
   "lim.sub": [
     { key: "lim.sub.basic.poly", role: "basic", build: polynomialBuilt },
@@ -3088,6 +4285,178 @@ export const LIMIT_TEMPLATES: Record<string, readonly Template[]> = {
       role: "mix",
       requires: ["lim.piece"],
       build: constantRootBuilt,
+    },
+  ],
+  "lim.inf": [
+    {
+      key: "lim.inf.basic.equal",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: (c) => polynomialsBuilt(c, "none"),
+    },
+    {
+      key: "lim.inf.basic.bottom",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: (c) => polynomialsBuilt(c, "bottom"),
+    },
+    {
+      key: "lim.inf.basic.top",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: (c) => polynomialsBuilt(c, "top"),
+    },
+    {
+      key: "lim.inf.mix.product",
+      role: "mix",
+      requires: ["lim.sub"],
+      build: productAtEndBuilt,
+    },
+    {
+      key: "lim.inf.mix.inside",
+      role: "mix",
+      requires: ["lim.sub"],
+      build: insideAtEndBuilt,
+    },
+    {
+      key: "lim.inf.mix.bounded",
+      role: "mix",
+      requires: ["lim.squeeze"],
+      build: boundedBuilt,
+    },
+  ],
+  "lim.inf-root": [
+    {
+      key: "lim.inf-root.basic.plus",
+      role: "basic",
+      requires: ["lim.inf"],
+      build: (c) => rootAtEndBuilt(c, 1, true),
+    },
+    {
+      key: "lim.inf-root.basic.minus",
+      role: "basic",
+      requires: ["lim.inf"],
+      build: (c) => rootAtEndBuilt(c, -1, true),
+    },
+    {
+      key: "lim.inf-root.mix.two_roots",
+      role: "mix",
+      requires: ["lim.inf"],
+      build: twoRootsBuilt,
+    },
+    {
+      key: "lim.inf-root.mix.bottom",
+      role: "mix",
+      requires: ["lim.inf"],
+      build: (c) => rootAtEndBuilt(c, either(c), false),
+    },
+  ],
+  "lim.inf-exp": [
+    {
+      key: "lim.inf-exp.basic.one",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: exponentialBuilt,
+    },
+    {
+      key: "lim.inf-exp.basic.power_exp",
+      role: "basic",
+      requires: ["lim.inf"],
+      build: powerOverExponentialBuilt,
+    },
+    {
+      key: "lim.inf-exp.basic.ln_power",
+      role: "basic",
+      requires: ["lim.inf"],
+      build: logOverPowerBuilt,
+    },
+    {
+      key: "lim.inf-exp.mix.exp_quotient",
+      role: "mix",
+      requires: ["lim.inf"],
+      build: exponentialQuotientBuilt,
+    },
+    {
+      key: "lim.inf-exp.mix.minus",
+      role: "mix",
+      requires: ["lim.sub"],
+      build: exponentialsVanishBuilt,
+    },
+    {
+      key: "lim.inf-exp.mix.two_bases",
+      role: "mix",
+      requires: ["lim.inf"],
+      build: twoBasesBuilt,
+    },
+  ],
+  "lim.diff": [
+    {
+      key: "lim.diff.basic.power",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: derivativePowerBuilt,
+    },
+    {
+      key: "lim.diff.basic.exp",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: derivativeExpBuilt,
+    },
+    {
+      key: "lim.diff.basic.at_a",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: derivativeTrigBuilt,
+    },
+    {
+      key: "lim.diff.mix.ln",
+      role: "mix",
+      requires: ["lim.sub"],
+      build: derivativeLnBuilt,
+    },
+    {
+      key: "lim.diff.mix.tan",
+      role: "mix",
+      requires: ["lim.sub"],
+      build: derivativeTanBuilt,
+    },
+    {
+      key: "lim.diff.mix.constant",
+      role: "mix",
+      requires: ["lim.sub"],
+      build: derivativeConstantBuilt,
+    },
+  ],
+  "lim.lhop": [
+    {
+      key: "lim.lhop.basic.exp_sin",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: expOverSineBuilt,
+    },
+    {
+      key: "lim.lhop.basic.ln",
+      role: "basic",
+      requires: ["lim.sub"],
+      build: lnOverQuadraticBuilt,
+    },
+    {
+      key: "lim.lhop.mix.twice",
+      role: "mix",
+      requires: ["lim.sub"],
+      build: expTwiceBuilt,
+    },
+    {
+      key: "lim.lhop.mix.cos_twice",
+      role: "mix",
+      requires: ["lim.sub"],
+      build: cosTwiceBuilt,
+    },
+    {
+      key: "lim.lhop.mix.infinity",
+      role: "mix",
+      requires: ["lim.inf"],
+      build: lnSquaredBuilt,
     },
   ],
 };
