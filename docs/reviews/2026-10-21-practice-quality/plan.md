@@ -10,6 +10,8 @@ commits:
 
 <!-- Write this document in English, in the ASD-STE100 core style (see SKILL.md, Writing). Owner answers stay verbatim. -->
 
+> **Dated record of release 1.3.0 (2026-10-21).** Later tasks changed some of it; the current behaviour is in `docs/spec.md`.
+
 # Question quality, promotion speed, learning path, and an abstract-function skill
 
 Source: the owner's request of 2026-10-21, six points (verbatim in substance):
