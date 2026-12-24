@@ -8,7 +8,7 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 ## Current conclusions
 
 - Two tabs of one version overwrite each other: a tab that only goes to the background can take the saved progress
-  back to zero. The owner wants it fixed in 1.7.0. (limits-strand, 2026-12-24)
+  back to zero. The owner wants it fixed at once, as 1.6.1, in a task of its own. (limits-strand, 2026-12-24)
 - A version with more skills needs record names of its own; 1.6.0 is then the older page. Random histories against the
   real code of the older version find what reviews miss. (integrals-strand and limits-strand, 2026-12-24)
 
