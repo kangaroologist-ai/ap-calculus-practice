@@ -76,7 +76,7 @@ describe('the frame of Limits questions', () => {
       title: 'Find k',
       labels: ['k'],
       domainText: 'Give the exact value of k.',
-      given: 'f(x)=\\begin{cases}k\\cdot x+1 & x<2\\\\ x^{2}+3 & x\\ge 2\\end{cases}',
+      given: 'f(x)=\\begin{cases}kx+1 & x<2\\\\ x^{2}+3 & x\\ge 2\\end{cases}',
     });
     expect(() => generate({ ...constant, answers: [4] })).toThrow(/only k/);
   });
@@ -138,28 +138,54 @@ describe('Limits templates', () => {
     ]);
   });
 
+  it('has the keys of the question forms, levels 3 and 4', () => {
+    const level = (id: string) => skillById(id).level;
+    expect(KEYS.filter(([, id]) => level(id) === 3 || level(id) === 4).map(([key]) => key)).toEqual([
+      ...['basic.difference', 'basic.trinomial', 'mix.cubic', 'mix.still_zero', 'mix.trig'].map((name) => `lim.factor.${name}`),
+      ...['basic.at_a', 'basic.at_zero', 'mix.square', 'mix.upside_down'].map((name) => `lim.frac.${name}`),
+      ...['basic.bottom', 'basic.top', 'mix.factor', 'mix.surd'].map((name) => `lim.conj.${name}`),
+      ...['basic.one_side', 'basic.both', 'mix.factor', 'mix.vanishes', 'mix.with_ln'].map((name) => `lim.abs.${name}`),
+      ...['basic.sin', 'basic.bottom', 'mix.two', 'mix.tan', 'mix.shifted', 'mix.one_minus_cos'].map((name) => `lim.sin.${name}`),
+      ...['basic.product', 'basic.bounds', 'mix.sum', 'mix.bounds_trig', 'mix.free'].map((name) => `lim.squeeze.${name}`),
+      ...['basic.pieces', 'basic.hole', 'mix.sin', 'mix.both', 'mix.root'].map((name) => `lim.cont.${name}`),
+    ]);
+  });
+
   it.each(KEYS)('%s: the key is correct, and the other kinds of answer are wrong', (_key, id, template) => {
     for (const q of questions(id, template)) {
       const [key] = q.answers;
       const right = isInfinite(key) || key === 'DNE' ? [keyTex(key), key === 'DNE' ? 'DNE' : keyTex(key).replace('\\infty', '∞')] : [keyTex(key)];
       const all = ['\\infty', '-\\infty', 'DNE'];
       for (const answer of right) expect(grade(q, [answer]), `${q.prompt} = ${answer}`).toMatchObject({ status: 'correct' });
+      // k is a number, so a word is not graded there.
+      const wrong = q.answerKind === 'constant' ? 'invalid' : 'incorrect';
       for (const answer of all.filter((word) => !right.includes(word)))
-        expect(grade(q, [answer]), `${q.prompt} = ${answer}`).toMatchObject({ status: 'incorrect' });
+        expect(grade(q, [answer]), `${q.prompt} = ${answer}`).toMatchObject({ status: wrong });
+      if (q.answerKind === 'constant')
+        expect(grade(q, [`${keyTex(key)}+1`]), `${q.given}, k + 1`).toMatchObject({ status: 'incorrect' });
     }
   });
 
   it.each(KEYS)('%s: carries the point, the form and only Limits skills', (_key, id, template) => {
+    const constant = id === 'lim.cont';
     for (const q of questions(id, template)) {
-      expect(q).toMatchObject({
-        answerKind: 'limit',
-        title: 'Find the limit',
-        labels: ['Limit'],
-        domainText: 'Give the exact value, ∞, −∞ or DNE.',
-      });
+      expect(q).toMatchObject(
+        constant
+          ? { answerKind: 'constant', title: 'Find k', labels: ['k'], domainText: 'Give the exact value of k.' }
+          : {
+              answerKind: 'limit',
+              title: 'Find the limit',
+              labels: ['Limit'],
+              domainText: 'Give the exact value, ∞, −∞ or DNE.',
+            },
+      );
       expect(q.source).toHaveLength(q.limit!.form === 'one' ? 1 : 2);
-      expect(q.prompt).toBe(limitPrompt(q.source, q.limit!));
-      expect(!!q.given).toBe(q.prompt.endsWith('f(x)'));
+      expect(q.prompt).toBe(
+        constant ? `f\\text{ is continuous at }x=${keyTex(q.limit!.point)}` : limitPrompt(q.source, q.limit!),
+      );
+      expect(!!q.given).toBe(constant || q.prompt.endsWith('f(x)'));
+      // A constant question says which formula holds at the point.
+      if (constant) expect(q.limit!.closed ?? q.limit!.value).toBeDefined();
       expect(q.requiredSkills).toEqual(template.requires ?? []);
       expect(q.requiredSkills!.every((skill) => skill.startsWith('lim.'))).toBe(true);
     }
@@ -172,7 +198,7 @@ describe('Limits templates', () => {
       expect(q.hints).toHaveLength(2);
       for (const text of texts(q)) {
         expect(text, label).toMatch(/[.]$/);
-        expect(text).not.toMatch(/L['’]H|undefined|NaN|\\|--|−−/);
+        expect(text).not.toMatch(/L['’]H|derivative|differentiate|undefined|NaN|\\|--|−−/i);
       }
       for (const tex of formulas(q)) {
         expect(convertLatexToMarkup(tex), tex).not.toContain('ML__error');
@@ -191,6 +217,7 @@ describe('Limits templates', () => {
         continue;
       }
       expect(last).toBe(`${q.prompt}\\text{ does not exist}`);
+      if (q.templateKey === 'lim.squeeze.mix.free') continue;
       const both = q.steps.at(-2)!.math.split(',\\quad ');
       expect(both).toHaveLength(2);
       const [left, right] = both.map((side) => side.split('=').at(-1));
@@ -203,6 +230,7 @@ describe('Limits templates', () => {
   const INFINITE = [
     'lim.pole.basic.one_side', 'lim.pole.basic.even', 'lim.pole.mix.top_sign', 'lim.pole.mix.trig',
     'lim.pole.mix.exp_bottom', 'lim.pole-fn.basic.ln', 'lim.pole-fn.mix.ln_square', 'lim.pole-fn.mix.ln_factor',
+    'lim.factor.mix.still_zero',
   ];
   const share = (list: Question[], is: (q: Question) => boolean) => list.filter(is).length / list.length;
   const aboutHalf = (value: number, label: string) => {
@@ -268,6 +296,97 @@ describe('Limits templates', () => {
       expect(parts.at(-1)).toMatch(/^\\(sin|cos).*\\to 0\^\{[+-]\}$/);
     }
     expect(seen.size).toBe(4);
+  });
+
+  // These forms have one key, or only ∞ and −∞.
+  const FEW_KEYS = [
+    'lim.factor.mix.still_zero', 'lim.abs.basic.both', 'lim.abs.mix.vanishes', 'lim.abs.mix.with_ln',
+    'lim.sin.mix.one_minus_cos', 'lim.squeeze.basic.product', 'lim.squeeze.mix.free',
+  ];
+  const LATER = KEYS.filter(([, id]) => [3, 4].includes(skillById(id).level));
+  it.each(LATER.filter(([key]) => !FEW_KEYS.includes(key)))('%s: has at least 8 different keys in 50 questions', (_key, id, template) => {
+    const keys = new Set(questions(id, template, 50).map((q) => keyTex(q.answers[0])));
+    expect(keys.size, [...keys].join(' ')).toBeGreaterThanOrEqual(8);
+  });
+  it.each(['lim.abs.basic.both', 'lim.abs.mix.with_ln', 'lim.squeeze.mix.free'])('%s: the limit never exists', (key) => {
+    expect(ofKey(key, 50).every((q) => q.answers[0] === 'DNE')).toBe(true);
+  });
+  it.each(['lim.abs.mix.vanishes', 'lim.sin.mix.one_minus_cos', 'lim.squeeze.basic.product'])('%s: the limit is 0', (key) => {
+    expect(ofKey(key, 50).every((q) => q.answers[0] === 0)).toBe(true);
+  });
+
+  it.each(LATER.filter(([, id]) => id !== 'lim.squeeze' && id !== 'lim.cont'))('%s: hint step 2 starts with 0 over 0', (_key, id, template) => {
+    for (const q of questions(id, template)) {
+      expect(q.hints[1]).toMatch(/^Substituting gives 0 over 0( in the fraction)?\. ./);
+      if (id !== 'lim.abs') expect(q.hintMath.match(/\\to 0(?![\d:^])/g), q.hintMath).toHaveLength(2);
+    }
+  });
+
+  it('gives the side of a pole that is left after the cancelling, unless its power is even', () => {
+    for (const q of ofKey('lim.factor.mix.still_zero')) {
+      const once = q.prompt.endsWith('^{2}}');
+      expect(!!q.limit!.side, q.prompt).toBe(once);
+    }
+  });
+
+  it('shows two sequences of points with different values when nothing holds the sine down', () => {
+    for (const q of ofKey('lim.squeeze.mix.free', 50)) {
+      const [high, low] = q.steps.slice(1, 3).map(({ math }) => math);
+      for (const math of [high, low]) expect(math).toMatch(/^x=.*2\\pi n\}:\\quad /);
+      expect(high.split('=').at(-1)).toBe(low.split('=').at(-1)!.replace('-', ''));
+      // The points of the solution have these values.
+      const [, start, m, under] = /^x=(-?\d+\+)?\\frac\{(\d)\}\{(.*?)\+?2\\pi n\}/.exec(high)!;
+      const angles: Record<string, number> = { '': 0, '\\pi/2': Math.PI / 2 };
+      const x = parseInt(start ?? '0', 10) + Number(m) / (angles[under] + 6 * Math.PI);
+      const inside = Number(m) / (x - Number(q.limit!.point));
+      const wave = q.prompt.includes('\\sin') ? Math.sin(inside) : Math.cos(inside);
+      expect(wave, q.prompt).toBeCloseTo(1, 6);
+    }
+  });
+
+  it.each(['lim.squeeze.basic.bounds', 'lim.squeeze.mix.bounds_trig'])('%s: hint step 2 says what each bound gives', (key) => {
+    for (const q of ofKey(key, 50)) {
+      const value = keyTex(q.answers[0]);
+      expect(q.hints[1]).toContain(`gives ${value.replace('-', '−')} in each bound.`);
+      expect(q.hintMath.split(':\\quad ')[1].split(',\\quad '), q.hintMath).toEqual(
+        q.source.map((bound) => `${keyTex(bound)}\\to ${value}`),
+      );
+    }
+  });
+
+  it.each(KEYS.filter(([, id]) => id === 'lim.cont'))('%s: writes left limit = right limit = f(a) before k is found', (_key, id, template) => {
+    for (const q of questions(id, template, 50)) {
+      const a = keyTex(q.limit!.point);
+      const line = `\\lim_{x\\to ${a}^{-}}f(x)=\\lim_{x\\to ${a}^{+}}f(x)=f(${a})`;
+      const at = q.steps.findIndex(({ math }) => math === line);
+      expect(at, q.given).toBeGreaterThan(0);
+      expect(at).toBeLessThan(q.steps.length - 1);
+    }
+  });
+
+  it('writes a dot after k only before a number', () => {
+    const shown: Record<string, string> = {
+      'lim.cont.basic.pieces': 'kx',
+      'lim.cont.mix.both': 'kx',
+      'lim.cont.mix.root': 'k\\sqrt{',
+    };
+    for (const [key, product] of Object.entries(shown))
+      for (const q of ofKey(key, 50)) {
+        expect(q.given).toContain(product);
+        expect(q.hintMath).toContain(product);
+        for (const tex of formulas(q)) expect(tex).not.toMatch(/k\\cdot (?!\d|\\left\(-\d)/);
+        // The number in the place of x keeps its dot.
+        if (product === 'kx')
+          expect(q.steps.slice(0, 2).some(({ math }) => /k\\cdot (\d|\\left\(-\d)/.test(math)), q.given).toBe(true);
+      }
+  });
+
+  it('asks for exactly one k, also where k is squared', () => {
+    for (const q of ofKey('lim.cont.mix.both', 50)) {
+      const k = q.answers[0] as number;
+      expect(q.steps.at(-2)!.math.endsWith('^{2}=0'), q.steps.at(-2)!.math).toBe(true);
+      expect(grade(q, [String(-k)])).toMatchObject({ status: 'incorrect' });
+    }
   });
 });
 

@@ -143,7 +143,9 @@ describe('generated LaTeX round-trips through the grader parser', () => {
     for (const q of questions()) {
       const variables = q.domain.curve
         ? ['x', 'y']
-        : [q.domain.variable];
+        : q.answerKind === 'constant'
+          ? [q.domain.variable, 'k']
+          : [q.domain.variable];
       const functions = q.domain.functions ?? [];
       const instantiateIfAbstract = (expr: Expr) =>
         functions.length ? instantiate(expr, ABSTRACT_CHOICES[0]) : expr;

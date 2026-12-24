@@ -440,19 +440,32 @@ describe('number and natural-form policy', () => {
 });
 
 // Limits (S3): coefficients 1 to 9; exponents 1 to 6; a point from -9 to 9, a multiple of
-// π/6 or π/4, or e; no whole number above 99 in the question or in the key.
+// π/6 or π/4, or e; no whole number above 99 in the question or in the key. A product of
+// factors with such numbers is shown multiplied out, as in x²+2x-15 and x³-16x: there a
+// number in a sum can go up to 99.
 describe('number policy of Limits questions', () => {
-  function sourceFailure(node: Expr): string | undefined {
+  const MULTIPLIED_OUT = new Set([
+    'lim.factor.basic.difference', 'lim.factor.basic.trinomial', 'lim.factor.mix.cubic', 'lim.factor.mix.still_zero',
+    'lim.conj.mix.factor', 'lim.conj.mix.surd', 'lim.abs.mix.factor', 'lim.sin.mix.shifted', 'lim.cont.basic.hole',
+  ]);
+  // These forms are about x → 0.
+  const ONLY_AT_ZERO = new Set([
+    'lim.frac.basic.at_zero', 'lim.sin.basic.sin', 'lim.sin.basic.bottom', 'lim.sin.mix.two', 'lim.sin.mix.tan',
+    'lim.sin.mix.one_minus_cos', 'lim.cont.mix.sin',
+  ]);
+  function sourceFailure(node: Expr, inSum = 9, most = 9): string | undefined {
     if (typeof node === 'number')
-      return Number.isInteger(node) && Math.abs(node) >= 1 && Math.abs(node) <= 9
+      return Number.isInteger(node) && Math.abs(node) >= 1 && Math.abs(node) <= most
         ? undefined
         : `number ${node}`;
     if (!Array.isArray(node)) return undefined;
     if (node[0] !== 'Power')
-      return (node.slice(1) as Expr[]).map(sourceFailure).find(Boolean);
+      return (node.slice(1) as Expr[])
+        .map((part) => sourceFailure(part, inSum, node[0] === 'Add' ? inSum : most))
+        .find(Boolean);
     const exponent = node[2];
     return typeof exponent === 'number' && Number.isInteger(exponent) && exponent >= 1 && exponent <= 6
-      ? sourceFailure(node[1])
+      ? sourceFailure(node[1], inSum, most)
       : `exponent ${JSON.stringify(exponent)}`;
   }
   function isNaturalPoint(point: Expr): boolean {
@@ -472,18 +485,22 @@ describe('number policy of Limits questions', () => {
       const q = generateQuestion(id, `number-policy:${key}:${seed}`, { key, ok: () => true });
       const { point, value } = q.limit!;
       for (const e of [...q.source, ...(value === undefined ? [] : [value])])
-        expect(sourceFailure(e), q.given ?? q.prompt).toBeUndefined();
+        expect(sourceFailure(e, MULTIPLIED_OUT.has(key) ? 99 : 9), q.given ?? q.prompt).toBeUndefined();
       expect(isNaturalPoint(point), q.prompt).toBe(true);
       points.add(JSON.stringify(point));
       const shown = `${q.given ?? ''} ${q.prompt} ${JSON.stringify(q.answers[0])}`;
       const numbers = shown.match(/\d+(?:\.\d+)?/g) ?? [];
       expect(numbers.every((n) => Number.isInteger(Number(n)) && Number(n) <= 99), shown).toBe(true);
     }
-    expect([...points], key).not.toEqual(['0']);
+    if (ONLY_AT_ZERO.has(key)) expect([...points], key).toEqual(['0']);
+    else expect([...points], key).not.toEqual(['0']);
   });
 
   it('refuses an unnatural formula or point', () => {
     expect(sourceFailure(['Multiply', 12, 'x'])).toBe('number 12');
+    expect(sourceFailure(['Multiply', 12, 'x'], 99)).toBe('number 12');
+    expect(sourceFailure(['Add', ['Power', 'x', 2], -16])).toBe('number -16');
+    expect(sourceFailure(['Add', ['Power', 'x', 2], -16], 99)).toBeUndefined();
     expect(sourceFailure(['Power', 'x', 7])).toBe('exponent 7');
     expect(isNaturalPoint(10)).toBe(false);
     expect(isNaturalPoint(['Divide', 'Pi', 5])).toBe(false);

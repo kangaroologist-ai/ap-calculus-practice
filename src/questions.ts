@@ -223,7 +223,7 @@ function finalizeLimit(
     requiredSkills,
     title: constant ? "Find k" : "Find the limit",
     prompt: constant
-      ? `f(${variable})\\text{ is continuous at }${variable}=${L(limit.point)}`
+      ? `f\\text{ is continuous at }${variable}=${L(limit.point)}`
       : limitPrompt(source, limit, variable),
     source,
     answers,
