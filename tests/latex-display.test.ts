@@ -147,8 +147,10 @@ describe('generated LaTeX round-trips through the grader parser', () => {
       const functions = q.domain.functions ?? [];
       const instantiateIfAbstract = (expr: Expr) =>
         functions.length ? instantiate(expr, ABSTRACT_CHOICES[0]) : expr;
-      // "Diverges" is a word, not an expression; tests/integral-templates.test.ts grades it.
-      for (const expr of [...q.source, ...q.answers.filter((answer) => answer !== 'Diverges')]) {
+      // "Diverges", DNE and ±∞ are not expressions; tests/integral-templates.test.ts and
+      // tests/limit-templates.test.ts grade them.
+      const isWord = (answer: Expr) => /Diverges|DNE|Infinity/.test(JSON.stringify(answer));
+      for (const expr of [...q.source, ...q.answers.filter((answer) => !isWord(answer))]) {
         const tex = latex(expr);
         let parsed: Expr;
         try {
@@ -182,13 +184,13 @@ describe('generated LaTeX round-trips through the grader parser', () => {
 });
 
 describe('grading stays unchanged for canonical LaTeX', () => {
-  // Two halves, so that each stays far below its time limit and they can run at the same time.
-  it.each([0, 1])('grades the serialized answer of every generated question as correct, half %i', (half) => {
+  // Four parts, so that each stays far below its time limit and they can run at the same time.
+  it.each([0, 1, 2, 3])('grades the serialized answer of every generated question as correct, part %i', (part) => {
     const failures: string[] = [];
     // tests/integral-templates.test.ts grades the keys of the Integrals templates.
     const all = questions().filter((question) => !question.answerKind);
     expect(all.length).toBeGreaterThan(2000);
-    for (const q of all.filter((_, i) => i % 2 === half)) {
+    for (const q of all.filter((_, i) => i % 4 === part)) {
       const verdict = grade(
         q,
         q.answers.map((answer) => latex(answer)),

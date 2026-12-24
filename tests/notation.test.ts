@@ -57,8 +57,19 @@ describe('generated formulas use an upright differential d', () => {
       }
   });
 
+  it('no Limits template of levels 1 and 2 writes a differential', () => {
+    for (const s of skillsOf('limits').filter(({ level }) => level <= 2))
+      for (let t = 0; t < TEMPLATES[s.id].length; t++) {
+        const q = generateQuestion(s.id, `notation:${s.id}:${t}`, t);
+        for (const tex of [q.prompt, q.given ?? '', q.hintMath, ...q.steps.map((step) => step.math)]) {
+          expect(tex).not.toMatch(ITALIC_D);
+          expect(tex).not.toContain('\\mathrm{d}');
+        }
+      }
+  });
+
   it('keeps italic differential d out of the source tree', () => {
-    for (const file of ['src/main.ts', 'src/questions.ts', 'src/templates.ts', 'src/integral-templates.ts','scripts/skill-examples.ts'])
+    for (const file of ['src/main.ts', 'src/questions.ts', 'src/templates.ts', 'src/integral-templates.ts', 'src/limit-templates.ts','scripts/skill-examples.ts'])
       expect(readFileSync(file, 'utf8')).not.toMatch(/\\\\frac\{d/);
   });
 });

@@ -3,9 +3,8 @@ import { LEVEL_NAMES, SKILLS, STRANDS, skillById, skillsOf } from "../src/catalo
 import { generateQuestion } from "../src/questions";
 import { TEMPLATES } from "../src/templates";
 import type { Strand } from "../src/types";
+import { WITHOUT_TEMPLATES } from "./helpers/without-templates";
 
-// The templates of these skills are not written yet; the list is empty at the end of the task.
-const WITHOUT_TEMPLATES = skillsOf("limits").map((skill) => skill.id);
 const WRITTEN = SKILLS.filter((skill) => !WITHOUT_TEMPLATES.includes(skill.id));
 
 const allowAll = () => true;

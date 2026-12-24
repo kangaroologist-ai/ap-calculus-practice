@@ -439,6 +439,58 @@ describe('number and natural-form policy', () => {
   });
 });
 
+// Limits (S3): coefficients 1 to 9; exponents 1 to 6; a point from -9 to 9, a multiple of
+// π/6 or π/4, or e; no whole number above 99 in the question or in the key.
+describe('number policy of Limits questions', () => {
+  function sourceFailure(node: Expr): string | undefined {
+    if (typeof node === 'number')
+      return Number.isInteger(node) && Math.abs(node) >= 1 && Math.abs(node) <= 9
+        ? undefined
+        : `number ${node}`;
+    if (!Array.isArray(node)) return undefined;
+    if (node[0] !== 'Power')
+      return (node.slice(1) as Expr[]).map(sourceFailure).find(Boolean);
+    const exponent = node[2];
+    return typeof exponent === 'number' && Number.isInteger(exponent) && exponent >= 1 && exponent <= 6
+      ? sourceFailure(node[1])
+      : `exponent ${JSON.stringify(exponent)}`;
+  }
+  function isNaturalPoint(point: Expr): boolean {
+    if (typeof point === 'number') return Number.isInteger(point) && Math.abs(point) <= 9;
+    if (point === 'ExponentialE') return true;
+    if (!JSON.stringify(point).includes('"Pi"')) return false;
+    const { calc } = evaluator(50);
+    const turns = calc(point, {}).div(calc('Pi', {}));
+    return [4, 6].some((d) => turns.times(d).minus(turns.times(d).round()).abs().lt('1e-30'));
+  }
+
+  it.each(
+    skillsOf('limits').flatMap(({ id }) => (TEMPLATES[id] ?? []).map(({ key }) => [key, id])),
+  )('%s keeps natural numbers in the question and the key', (key, id) => {
+    const points = new Set<string>();
+    for (let seed = 0; seed < 50; seed += 1) {
+      const q = generateQuestion(id, `number-policy:${key}:${seed}`, { key, ok: () => true });
+      const { point, value } = q.limit!;
+      for (const e of [...q.source, ...(value === undefined ? [] : [value])])
+        expect(sourceFailure(e), q.given ?? q.prompt).toBeUndefined();
+      expect(isNaturalPoint(point), q.prompt).toBe(true);
+      points.add(JSON.stringify(point));
+      const shown = `${q.given ?? ''} ${q.prompt} ${JSON.stringify(q.answers[0])}`;
+      const numbers = shown.match(/\d+(?:\.\d+)?/g) ?? [];
+      expect(numbers.every((n) => Number.isInteger(Number(n)) && Number(n) <= 99), shown).toBe(true);
+    }
+    expect([...points], key).not.toEqual(['0']);
+  });
+
+  it('refuses an unnatural formula or point', () => {
+    expect(sourceFailure(['Multiply', 12, 'x'])).toBe('number 12');
+    expect(sourceFailure(['Power', 'x', 7])).toBe('exponent 7');
+    expect(isNaturalPoint(10)).toBe(false);
+    expect(isNaturalPoint(['Divide', 'Pi', 5])).toBe(false);
+    expect(isNaturalPoint(['Divide', ['Multiply', 5, 'Pi'], 6])).toBe(true);
+  });
+});
+
 // Integrals (S3): coefficients 1 to 9; exponents 2 to 6, -1 to -4, or a fraction
 // with denominator 2 or 3; every whole number in the key below 100.
 describe('number policy of Integrals questions', () => {

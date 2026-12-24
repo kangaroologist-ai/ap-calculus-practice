@@ -11,6 +11,24 @@ import {
 } from "./math";
 import { DIFF } from "./notation";
 import { skillById } from "./catalog";
+import {
+  SIZES,
+  chain,
+  coefficient,
+  either,
+  gcd,
+  inWords,
+  numberInWords,
+  piece,
+  plusMinus,
+  putInTex,
+  ratio,
+  reduced,
+  scale,
+  signed,
+  whole,
+  type Scaled,
+} from "./template-tools";
 
 const dOf = (e: Expr): string => `${DIFF}\\left(${latex(e)}\\right)`;
 type Limits = [Expr, Expr];
@@ -39,29 +57,10 @@ export function integralTex(
   return `\\int${range} ${integrand === 1 ? "" : `${body}\\,`}${differential}`;
 }
 
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-const reduced = (n: number, d: number): [number, number] => {
-  const g = gcd(n, d);
-  return [n / g, d / g];
-};
-const signed = (sign: number, e: Expr): Expr => (sign < 0 ? N(e) : e);
-// p/q in lowest terms with the sign in front; q is positive.
-const ratio = (p: number, q: number): Expr =>
-  signed(p, Q(...reduced(Math.abs(p), q)));
-
-// n/d times an expression, for positive n and d without a common factor.
-type Scaled = (n: number, d: number) => Expr;
-const scale =
-  (...factors: Expr[]): Scaled =>
-  (n, d) =>
-    Q(M(n, ...factors), d);
 const under =
   (bottom: Expr): Scaled =>
   (n, d) =>
     Q(n, M(d, bottom));
-// The same with a sign, and in lowest terms; d is positive.
-const piece = (n: number, d: number, ...factors: Expr[]): Expr =>
-  signed(n, scale(...factors)(...reduced(Math.abs(n), d)));
 // -e, without a double minus sign.
 function opposite(e: Expr): Expr {
   if (Array.isArray(e) && e[0] === "Negate") return e[1];
@@ -550,23 +549,6 @@ const putIn = (e: Expr, value: Expr, name: Name = "x"): Expr =>
     : e === name
       ? value
       : e;
-// The same as a formula: 2·1·e^{1} with dots, and e^{-(1)^{3}} with parentheses.
-// No command that latex() writes for these functions holds an x or a u.
-function putInTex(e: Expr, value: Expr, name: Name): string {
-  const number = latex(value);
-  return latex(e).replace(
-    new RegExp(`(.?)${name}(\\^?)`, "g"),
-    (_match: string, before: string, power: string) => {
-      const grouped = number.startsWith("-")
-        ? power || (before && !"{(|".includes(before))
-        : power &&
-          (Array.isArray(value) ||
-            (before === "-" && typeof value === "number"));
-      const dot = /\d/.test(before) && value !== "ExponentialE" ? "\\cdot " : "";
-      return `${before}${dot}${grouped ? `\\left(${number}\\right)` : number}${power}`;
-    },
-  );
-}
 // What stands in front of the logarithm of F at this limit, when F has only one.
 function logFactorAt(anti: Expr, limit: Expr, name: Name): Ratio | undefined {
   if (JSON.stringify(anti).split('"Ln"').length !== 2) return undefined;
@@ -746,13 +728,6 @@ const overBracket = (lead: string): string =>
   lead === ANTIDERIVATIVE ? WITH_LIMITS : lead;
 const callF = (lead: string, name: Name = "x"): string =>
   `${lead} Call ${[INSIDE_D, WITH_LIMITS, SAME_AGAIN].includes(lead) ? "it" : "the result"} F(${name}).`;
-// A formula in a sentence: 3x − 1.
-const inWords = (e: Expr): string =>
-  latex(e).replace(/[+-]/g, (sign) => (sign === "+" ? " + " : " − "));
-const numberInWords = (n: number): string => String(n).replace("-", "−");
-// Equal formulas in one line; a part that repeats the one before is left out.
-const chain = (...parts: string[]): string =>
-  parts.filter((part, i) => part !== parts[i - 1]).join("=");
 // The law that joins the logarithms of F(b) and F(a) in the key.
 function logLaw(upper: Expr, lower: Expr, key: Expr): string {
   const logIn = (e: Expr): Expr | undefined =>
@@ -922,15 +897,6 @@ function antiderivativeBuilt(parts: Parts): Built {
   };
 }
 
-const whole = (c: Ctx, min: number, max: number): number =>
-  min + Math.floor(c.r() * (max - min + 1));
-const either = (c: Ctx): 1 | -1 => (c.r() < 0.5 ? 1 : -1);
-const SIZES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-// `base` keeps 5·5ˣ out: a coefficient is never the base of its exponential.
-const coefficient = (c: Ctx, base?: number): number =>
-  c.pick(SIZES.filter((n) => n !== base));
-const plusMinus = (c: Ctx, base?: number): number =>
-  either(c) * coefficient(c, base);
 // k, or 1/m, so that a table function on its own has enough different questions.
 const numberInFront = (c: Ctx): [number, number] =>
   c.r() < 0.5 ? [coefficient(c), 1] : [1, whole(c, 2, 9)];

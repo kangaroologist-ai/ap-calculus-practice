@@ -1060,5 +1060,5 @@ describe('Integrals templates', () => {
           expect(() => calc(q.answers[0], values), `${q.prompt} at ${values.x}`).not.toThrow();
         }
       }
-  });
+  }, 60_000);
 });

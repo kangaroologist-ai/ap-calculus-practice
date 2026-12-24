@@ -56,7 +56,8 @@ export function speakable(latex: string, speak: (tex: string) => string = conver
     .join(" ");
 }
 
-// Cuts a formula at each of the tokens outside every bracket. A sign directly after another
+// Cuts a formula at each of the tokens outside every bracket and every environment, and not
+// between "=" and an environment: f(x)= stays beside its pieces. A sign directly after another
 // operator belongs to its number, so it is no place to cut.
 function cut(latex: string, tokens: readonly string[]): string[] {
   const parts: string[] = [];
@@ -66,9 +67,9 @@ function cut(latex: string, tokens: readonly string[]): string[] {
   for (const { 0: token, index } of latex.matchAll(
     /\\left(?![a-z])|\\right(?![a-z])|\\[a-z]+|\\.|,\\quad|[^\s\\]/gi,
   )) {
-    if (token === "\\left" || token === "{") depth++;
-    else if (token === "\\right" || token === "}") depth--;
-    else if (depth === 0 && index > start && tokens.includes(token) && !["", "=", "+", "-", "\\cdot", "\\to", "\\quad", ":", ","].includes(after)) {
+    if (["\\left", "\\begin", "{"].includes(token)) depth++;
+    else if (["\\right", "\\end", "}"].includes(token)) depth--;
+    else if (depth === 0 && index > start && tokens.includes(token) && !(token === "=" && /^\s*\\begin\s*\{/.test(latex.slice(index + 1))) && !["", "=", "+", "-", "\\cdot", "\\to", "\\quad", ":", ","].includes(after)) {
       const comma = token.startsWith(",");
       parts.push(latex.slice(start, comma ? index + 1 : index));
       start = comma ? index + token.length : index;

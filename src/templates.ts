@@ -3,6 +3,7 @@ import type {
   Curve,
   Domain,
   Expr,
+  Question,
   QuestionMeta,
   Role,
 } from "./types";
@@ -19,6 +20,7 @@ import {
 } from "./math";
 import { dydx } from "./notation";
 import { INTEGRAL_TEMPLATES } from "./integral-templates";
+import { LIMIT_TEMPLATES } from "./limit-templates";
 export type { QuestionMeta, Role };
 export interface Ctx {
   r: () => number;
@@ -60,10 +62,13 @@ export interface Built {
   // `source`/`e` (e.g. root.sqrt shows a radical but derives from its
   // rewritten x^(1/2) form). Defaults to `source[0]`.
   derivationBasis?: Expr;
-  // Integrals questions only. With an answer kind, finalize() uses no
-  // derivative default: source[0] is the integrand, and answers, intervals,
-  // steps and `hint` are all required.
+  // Integrals and Limits questions only. With an answer kind, finalize() uses no
+  // derivative default: source[0] is the integrand (for Limits, `limit.form`
+  // says what `source` holds), and answers, intervals, steps and `hint` are all
+  // required.
   answerKind?: AnswerKind;
+  // Limits questions only, and required there, with its `form`.
+  limit?: Question["limit"];
   // The lower and upper limit; "Infinity" and ["Negate", "Infinity"] can stand
   // for an infinite one.
   limits?: [Expr, Expr];
@@ -1357,6 +1362,7 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
     },
   ],
   ...INTEGRAL_TEMPLATES,
+  ...LIMIT_TEMPLATES,
 };
 
 for (const id of ["sin", "cos", "tan", "cot", "sec", "csc"] as const) {

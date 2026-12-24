@@ -73,6 +73,20 @@ describe("formulaParts", () => {
     expect(termParts("2\\cdot -3")).toEqual(["2", "\\cdot -3"]);
   });
 
+  it("keeps a piecewise formula in one part", () => {
+    const tex = "f(x)=\\begin{cases}x^{2}-4x+8 & x<2\\\\ 5\\cdot 2^{x}+1 & x=2,\\quad x>2\\end{cases}";
+    expect(formulaParts(tex)).toEqual([tex]);
+    const spaced = tex.replace("=\\begin", "= \\begin");
+    expect(formulaParts(spaced)).toEqual([spaced]);
+    // A comma still separates two formulas, also when the second one starts with its pieces.
+    const pieces = tex.slice("f(x)=".length);
+    expect(formulaParts(`x=1,\\quad ${pieces}`)).toEqual(["x=1,", ` ${pieces}`]);
+    expect(termParts(tex)).toEqual([tex]);
+    expect(formulaParts(`${tex},\\quad g(x)=x-1`)).toEqual([`${tex},`, " g(x)=x-1"]);
+    expect(termParts(`${tex}+7`)).toEqual([tex, "+7"]);
+    expect(formulaParts("a=\\begin{aligned}b=c\\end{aligned}=d")).toEqual(["a=\\begin{aligned}b=c\\end{aligned}", "=d"]);
+  });
+
   it("loses nothing", () => {
     const tex = "\\leq=\\{a\\}=\\left|x\\right|";
     expect(formulaParts(tex).join("")).toBe(tex);
