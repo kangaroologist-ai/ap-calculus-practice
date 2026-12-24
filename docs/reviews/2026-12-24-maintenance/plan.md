@@ -33,6 +33,8 @@ Size class: medium - one script, but it stands before the live site.
 | G3 | Does `AGENTS.md` say that production is deployed only with this script? | **Yes, one rule** / only the README describes it | 加规则 | 2026-12-24 |
 | G4 | The main folder is on the merged branch `docs/practice-strands` | **Switch it to `main`** / leave it | 切换到 main | 2026-12-24 |
 | L1 | (2026-12-24, from the Codex review of T4, no question) The checkout can change while the export runs: other sessions work on this Mac | The build and the deployment use a folder that holds only the files of the checked commit, without the documents | the lead's decision: same order and same result, S4 is stricter; told to the owner in the report | 2026-12-24 |
+| G5 | Push `chore/maintenance` and merge it? | **Push, and fast-forward `main` when the tests are green** / push only / not yet | 推送，测试成功后合并 | 2026-12-24 |
+| G6 | The second hint text of Integrals questions never shows | **Show it in 1.7.0** / delete it / leave it | 在 1.7.0 显示 | 2026-12-24 |
 
 Default assumptions (not answered): after a deployment that fails its live check the script reports and stops; it does not roll back
 by itself. The flag alone deploys, with no second question: the owner's yes comes before the command.
@@ -120,6 +122,7 @@ GRSTA findings: none
 Changed from the Spec: S4 is stricter than the talk-through (L1), and it compares the packages again (R4).
 Open / deferred / owner checks:
 - The export and the deployment of the script run for the first time at the next release.
-- For a release that raises the version (from the drift list): the second hint text that no page shows; the description in `index.html`.
+- For a release that raises the version (from the drift list): the second hint text of Integrals questions (the owner:
+  shown in 1.7.0, G6; handed to the session of the Limits strand); the description in `index.html`.
 - `pendingDiagnostics` stays as an unused field of the progress format.
 - T7: the owner decides on the push and on `main`.
