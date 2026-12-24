@@ -84,3 +84,23 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 - A sign-out on an open page of 1.6.0 still clears the device, also practice of the new tab that is not online yet. That is not only the last seconds: after a failed upload the practice waits for the network, a new answer or the next start. Two tabs of 1.6.0 lose the same way. Accepted for 1.6.1 (the reviews T6 to T6d): no class exists, so nobody can sign in. Look at it again if a class exists before the release.
 - [P] After a sign-out on a page of 1.5.0, an open newer page says so and goes on as a temporary session, but it keeps the account: later answers there still go to the account of the student who signed out, until the reload. 1.6.0 does the same.
 - [P] A check that ends while a dialog is open opens the math keyboard over it (Input guide during a slow check). 1.6.0 does the same.
+
+## 2026-12-24 limits-strand, second entry: the records of 1.7.0
+
+### Chosen method (replaces the first version of this task, commit aaf451a)
+
+- [I] The two-tab mechanism of 1.6.1 stays as it is. 1.7.0 has names of its own that hold the format and the number of skills
+  (`state-f4-s64`, and so on for backup, account, older page, sign-out and the state before the update).
+- [I] First start: when none of these names exists, the six records of 1.6.x are renamed as they are, and then the usual start
+  runs on them. So nothing has to be decided about the pages of 1.6.x, and their sign-out mark keeps its meaning (it speaks of
+  pages older than 1.6.0). This removes the P0 of `reviews/R2-part-A.md` (finding 1) and finding 4.
+- [F] An open page of 1.6.0 refuses each save when `latest` is there and `pre-migration` is falsy; one of 1.6.1 when `latest` has
+  progress and `pre-migration` is missing (`refuseAfterSignOut()` in both versions). So 1.7.0 keeps an empty state with progress in
+  `latest` and no `pre-migration`: both older pages save nothing more and ask for a reload.
+- [I] `pre-migration` was also the sign of a sign-out on a page of 1.5.0. That page clears `backup` too, so 1.7.0 keeps an empty state
+  there; when it is gone, the older page has signed out. 1.5.0 refuses to restore it, because its format is newer.
+
+### Risks
+
+- A page of 1.6.x that signs out clears the old names - then `backup` is missing, and 1.7.0 treats it as a sign-out there.
+- Random histories against the released 1.6.0 and 1.6.1, with frequent sign-ins, before the review.
