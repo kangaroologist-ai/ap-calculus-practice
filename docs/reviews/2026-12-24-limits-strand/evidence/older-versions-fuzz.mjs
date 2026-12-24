@@ -4,7 +4,10 @@
 //   node docs/reviews/2026-12-24-limits-strand/evidence/older-versions-fuzz.mjs <mode> <seed> <histories> [history to trace]
 // Modes: page   one tab of this version beside an open page of 1.5.0;
 //        chain  the same, but the tab starts as 1.6.0 or 1.6.1 and gets this version at a later reload;
+//        back   as chain, and the site also goes back to 1.6.0 or 1.6.1 for a time;
 //        tabs   two tabs of this version beside an open page of 1.6.0 or 1.6.1 (OLD_VERSION); [ACCOUNTS=busy] [NET=fast].
+// Mode back finds a few histories of 2,500 that are accepted: a page of 1.5.0 still holds a student who signed out, and the
+// released code of 1.6.x takes that state when the site goes back; or the student signs out there and then imports a copy.
 // V150, V160 and V161 are checkouts of the released versions (62c3e99, e4966de, 078a204) with node_modules.
 import { createRequire } from "node:module";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -76,14 +79,21 @@ export const openDB = async () => ({ get: async (_, k) => copy(R.get(k)), put: a
   change('const B = t === n ? "latest-backup"', 'const B = t === n ? at("latest-backup")');
   change('["current", "latest", "latest-backup"]) if', '["current", at("latest"), at("latest-backup")]) if');
   change("const R = globalThis.__R;", `const R = globalThis.__R;\n${names}`);
-  if (mode === "chain") {
+  if (mode === "back") {
+    // The start of the older version cannot open the newer progress, unless a page of 1.5.0 has saved since.
+    change('n = await open(N, "new"); boots++; say("N loads");', 'if (ran && rnd() < 0.35) { ran = false; N = pick([V160, V161]); say("SITE BACK"); try { n = await open(N, "new"); backs++; return; } catch (e) { if (!/newer version/.test(e.message)) throw e; say("cannot open"); N = NEWEST; } } n = await open(N, "new"); boots++; say("N loads"); ran = N === NEWEST;');
+    change('["current", at("latest"), at("latest-backup")]) if', '["current", "latest", "latest-backup", "state-f4-s64", "backup-f4-s64"]) if');
+    change("prompts, needless, counts }", "prompts, needless, backs, counts }");
+  }
+  if (mode === "chain" || mode === "back") {
     bundle(checkout("V160"), "v160.mjs");
     bundle(checkout("V161"), "v161.mjs");
-    change('import * as N from "./new.mjs";', 'import * as NEWEST from "./new.mjs"; import * as V160 from "./v160.mjs"; import * as V161 from "./v161.mjs"; let N, updated = 0;');
+    change('import * as N from "./new.mjs";', 'import * as NEWEST from "./new.mjs"; import * as V160 from "./v160.mjs"; import * as V161 from "./v161.mjs"; let N, updated = 0, backs = 0, ran = false;');
     change("  R.clear(); const T0", "  R.clear(); N = pick([V160, V161]); const T0");
     change('n = await open(N, "new"); boots++; say("N loads");', 'if (N !== NEWEST && rnd() < 0.5) { N = NEWEST; updated++; say("UPDATE"); } n = await open(N, "new"); boots++; say("N loads");');
     change("await save(n); await boot(); } catch", "await save(n); await boot(); if (N !== NEWEST) { await save(n); N = NEWEST; updated++; say(\"UPDATE\"); await boot(); } } catch");
-    change("prompts, needless, counts }", "prompts, needless, updated, counts }");
+    if (mode === "back") change("  R.clear(); N = pick([V160, V161]);", "  R.clear(); ran = false; N = pick([V160, V161]);");
+    change("needless, ", "needless, updated, ", text.split("needless, ").length - 1);
   }
   process.argv.splice(2, 4, seed, runs, ...(trace ? [trace] : []));
 }

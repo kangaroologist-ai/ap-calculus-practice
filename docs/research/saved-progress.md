@@ -102,8 +102,10 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
   own format and number of skills, and no value in `pre-migration`: both older pages save nothing more and ask for a reload.
 - [F] IndexedDB can store the value `undefined`: `get` gives `undefined`, and `count` gives 1. Tested in Chromium 153, Firefox 155 and
   WebKit 26.6, also after a reload. So `pre-migration` is there without a value, and a sign-out on a page of 1.5.0, which deletes
-  it, can still be seen. The first plan, an empty state in `backup` as the sign, is not used: an import on that page after its
-  sign-out writes `backup` again.
+  it, can still be seen. `backup` gets the same mark, because each of the two can be written again after a sign-out: `backup` by an
+  import on that page, `pre-migration` by a start of 1.6.x when the site goes back.
+- [F] `current` of this version proves that nobody signed out since: every sign-out deletes it, and only this version writes it.
+  Without this, a start of 1.6.x after the site went back looks like a sign-out.
 - [F] A page of 1.6.x that signs out deletes `latest` or empties it. So 1.7.0 knows it by the missing mark, and at its next start it
   takes the records of that page over as at the first start.
 - [F] Only pages up to 1.5.0 (format 3) still write `current` beside 1.7.0. The state from before the update therefore stays the one
@@ -112,7 +114,8 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 ### Checks
 
 - Random histories with the real code of 1.5.0, 1.6.0, 1.6.1 and 1.7.0 (`evidence/older-versions-fuzz.mjs` of the task): about
-  13,000 histories of four kinds without a fault; the unit tests find eight of eight planted faults.
+  30,000 histories of four kinds without a fault, and a fifth kind in which the site goes back to 1.6.x, with a few accepted ones
+  (`reviews/R2-second.md`); the unit tests find 22 of 22 planted faults.
 - Real builds in three browsers (`evidence/upgrade.mjs`): the progress and the open question stay, an open older page changes
   nothing, and going back to the older version and forward again loses nothing.
 

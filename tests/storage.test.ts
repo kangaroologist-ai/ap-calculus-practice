@@ -101,7 +101,7 @@ function snapshot(progress: Progress, exportedAt = NOW) {
 }
 
 // What stops the pages of 1.6.0 and 1.6.1, and tells this version that no older page signed out.
-const marks = { latest: { version: 1, progress: { formatVersion: 4, skillCount: 64 } }, 'pre-migration': undefined };
+const marks = { latest: { version: 1, progress: { formatVersion: 4, skillCount: 64 } }, 'pre-migration': undefined, backup: undefined };
 
 beforeEach(async () => {
   fakeIdb.records.clear();
@@ -251,6 +251,17 @@ describe('serialized local persistence and backup replacement', () => {
       expect(Object.fromEntries(fakeIdb.records)).toEqual({ 'state-f4-s64': {}, ...marks });
     });
 
+    it('does not get its sign-out undone by an update that was under way', async () => {
+      const old = format3();
+      fakeIdb.records.set('current', old);
+      fakeIdb.records.set('account', account(1));
+      await storage.loadState();
+      signOutOnOldPage();
+      await expect(storage.commitMigration(old, validateLocalState(old).state)).rejects.toThrow('signed out');
+      expect(await storage.loadState()).toBeUndefined();
+      expect(await storage.loadAccount()).toBeUndefined();
+    });
+
     it('does not bring the signed-out student back when it saves the state of the next one', async () => {
       const state = await upgradeAndPractise();
       await storage.saveAccount(account(1), true);
@@ -390,6 +401,7 @@ describe('serialized local persistence and backup replacement', () => {
       expect(own('backup-f4-s64')).toEqual(stale);
 
       fakeIdb.records.clear();
+      await storage.loadState();
       await storage.commitMigration(old, state);
       fakeIdb.records.set('backup', old);
       fakeIdb.records.set('current', stale);
@@ -719,7 +731,7 @@ describe('account record and sign-out clearing', () => {
     await storage.clearDevice();
 
     // The time says that an older page can still hold the student (S22 of 1.6.0).
-    expect([...fakeIdb.records.keys()].sort()).toEqual(['latest', 'pre-migration', 'signed-out-f4-s64', 'state-f4-s64']);
+    expect([...fakeIdb.records.keys()].sort()).toEqual(['backup', 'latest', 'pre-migration', 'signed-out-f4-s64', 'state-f4-s64']);
     expect(Object.fromEntries(fakeIdb.records)).toMatchObject(marks);
     expect(fakeIdb.records.get('state-f4-s64')).toEqual({});
     expect(await storage.loadState()).toBeUndefined();
@@ -1054,6 +1066,20 @@ describe.each(['1.6.0', '1.6.1'])('the records of version %s', (version) => {
     expect(refused()).toBe(true);
   });
 
+  it('go on after a sign-out there, also when the practice of this version is newer', async () => {
+    // An import on a page of 1.5.0 after that writes "backup" again.
+    for (const backup of [undefined, format3()]) {
+      fakeIdb.records.clear();
+      set(left(at(0), at(-9)));
+      await start();
+      await storage.saveState(atThisVersion(9_000));
+      signOut();
+      set({ ...left(at(70), at(60)), ...(backup && { backup }) });
+      expect(await start()).toEqual(atThisVersion(70));
+      expect(get('backup-f4-s64')).toBeUndefined();
+    }
+  });
+
   it('leave nothing after a sign-out on its open page', async () => {
     fakeIdb.records.clear();
     set({ ...left(at(0), at(-9)), 'latest-backup': at(-5), 'latest-account': A });
@@ -1061,7 +1087,7 @@ describe.each(['1.6.0', '1.6.1'])('the records of version %s', (version) => {
     signOut();
     expect(await start()).toBeUndefined();
     expect(await storage.loadAccount()).toBeUndefined();
-    expect([...fakeIdb.records.keys()].sort()).toEqual(['latest', 'pre-migration', 'signed-out-f4-s64', 'state-f4-s64']);
+    expect([...fakeIdb.records.keys()].sort()).toEqual(['backup', 'latest', 'pre-migration', 'signed-out-f4-s64', 'state-f4-s64']);
   });
 
   it('stay the newer progress when a page of 1.5.0 goes on after both updates', async () => {
@@ -1108,13 +1134,200 @@ describe.each(['1.6.0', '1.6.1'])('the records of version %s', (version) => {
     }
   });
 
+  // A page of that version starts while this version has the device: the site went back to it.
+  const startThere = () => {
+    fakeIdb.records.delete('latest');
+    if (version === '1.6.1') set({ latest: {} });
+  };
+
+  it('give the backup the practice of this version when the site went back and that version went on', async () => {
+    fakeIdb.records.clear();
+    set({ ...left(at(0), format3()), 'latest-account': A });
+    await start();
+    const used = atThisVersion(9_000);
+    await storage.saveState(used);
+    // A page of 1.5.0 saves, and a page of 1.6.x goes on from there.
+    set({ current: format3() });
+    startThere();
+    set(left(at(20_000), format3()));
+    expect(await start()).toEqual(atThisVersion(20_000));
+    expect(get('backup-f4-s64')).toEqual(used);
+    // It is not for another student.
+    await storage.saveAccount(A, true);
+    startThere();
+    set({ ...left(at(30_000), format3()), 'latest-account': B });
+    await start();
+    expect(await storage.loadAccount()).toEqual(B);
+    expect(get('backup-f4-s64')).toBeUndefined();
+  });
+
+  it('leave the newer progress alone when the site went back and an open page only saved its old state', async () => {
+    fakeIdb.records.clear();
+    set({ ...left(at(0), at(-9)), 'latest-backup': at(-5), 'latest-account': A });
+    await start();
+    const used = atThisVersion(9_000);
+    await storage.saveState(used);
+    startThere();
+    // The same student, whose sign-in that page still knows or has lost; or an empty state.
+    const empty = at(20_000);
+    empty.progress = { ...empty.progress, sequence: 0, skills: {} };
+    for (const saved of [{ ...left(at(0), at(0)), 'latest-account': A }, left(at(0), at(0)), left(empty, empty)]) {
+      set(saved);
+      expect(await start()).toEqual(used);
+      expect(await storage.loadAccount()).toEqual(A);
+      expect(get('backup-f4-s64')).toEqual(at(-5));
+      startThere();
+      fakeIdb.records.delete('latest-account');
+    }
+  });
+
+  it('do not bring a student back who signed out on a page of 1.5.0 before the site went back', async () => {
+    fakeIdb.records.clear();
+    set({ ...left(at(0), format3()), 'latest-account': A });
+    await start();
+    await storage.saveState(atThisVersion(9_000));
+    for (const key of ['current', 'backup', 'pre-migration', 'account'] as const) fakeIdb.records.delete(key);
+    startThere();
+    const empty = at(20_000);
+    empty.progress = { ...empty.progress, sequence: 0, skills: {} };
+    set(left(empty, empty));
+    expect((await start())?.progress.skills).toEqual({});
+    expect(await storage.loadAccount()).toBeUndefined();
+    expect(get('backup-f4-s64')).toBeUndefined();
+
+    // The next student has practised in that version.
+    fakeIdb.records.clear();
+    set(left(at(0), format3()));
+    await start();
+    await storage.saveState(atThisVersion(9_000));
+    for (const key of ['current', 'backup', 'pre-migration', 'account'] as const) fakeIdb.records.delete(key);
+    startThere();
+    set(left(at(20_000), at(20_000)));
+    expect(await start()).toEqual(atThisVersion(20_000));
+    expect(get('backup-f4-s64')).toBeUndefined();
+  });
+
+  it('keep the backup of that version when this one had no practice of its own', async () => {
+    fakeIdb.records.clear();
+    set(left(at(0), at(0)));
+    await start();
+    set({ current: format3() });
+    startThere();
+    set({ ...left(at(20_000), format3()), 'latest-backup': at(-5) });
+    expect(await start()).toEqual(atThisVersion(20_000));
+    expect(get('backup-f4-s64')).toEqual(at(-5));
+  });
+
+  it('do not sign a student without progress out when the site went back', async () => {
+    await storage.saveState(appState(freshProgress(config, NOW)));
+    await storage.saveAccount(A, true);
+    startThere();
+    await start();
+    expect(await storage.loadAccount()).toEqual(A);
+  });
+
+  it('let an open page of this version go on after the site went back', async () => {
+    const state = appState({ ...freshProgress(config, NOW), sequence: 3 });
+    await storage.saveState(state);
+    startThere();
+    state.progress.sequence = 4;
+    await storage.saveState(state);
+    expect(refused()).toBe(true);
+    expect(await start()).toEqual(state);
+  });
+
+  it('keep a student of a page of 1.5.0 away after every later sign-out', async () => {
+    // A signed out there while a page of 1.5.0 held A, B signed in, and then B signed out on the page of that version.
+    for (const saved of [false, true]) {
+      fakeIdb.records.clear();
+      signOut(true);
+      set({ ...left(at(0), at(0)), 'latest-account': B });
+      const state = (await start())!;
+      if (saved) await storage.clearDevice();
+      signOut();
+      if (saved) await storage.saveState({ version: 1, progress: { ...state.progress, sequence: 0, skills: {} } });
+      const older = format3();
+      older.progress.updatedAt = Date.now() + 60_000;
+      set({ current: older, account: A });
+      expect((await start())?.progress.sequence ?? 0).toBe(0);
+      expect(await storage.loadAccount()).toBeUndefined();
+      expect(get('backup-f4-s64')).toBeUndefined();
+    }
+  });
+
+  it('sign a student without progress out in this version too', async () => {
+    const signOut150 = () => {
+      for (const key of ['current', 'backup', 'pre-migration', 'account'] as const) fakeIdb.records.delete(key);
+    };
+    for (const leave of [signOut, signOut150]) {
+      fakeIdb.records.clear();
+      if (version === '1.6.1') set({ latest: {} });
+      set({ 'latest-account': A });
+      expect(await start()).toBeUndefined();
+      expect(await storage.loadAccount()).toEqual(A);
+      // The sign-in itself is no reason to say that the student signed out.
+      await storage.saveAccount(A);
+      leave();
+      await expect(storage.saveState(appState(freshProgress(config, NOW)))).rejects.toThrow('signed out');
+      expect(await start()).toBeUndefined();
+      expect(await storage.loadAccount()).toBeUndefined();
+      // The next sign-in holds.
+      await storage.saveAccount(B, true);
+      await storage.saveState(appState(freshProgress(config, NOW)));
+      await start();
+      expect(await storage.loadAccount()).toEqual(B);
+    }
+  });
+
+  it('keep the sign-in that follows a sign-out on its open page', async () => {
+    fakeIdb.records.clear();
+    if (version === '1.6.1') set({ latest: {} });
+    await start();
+    signOut();
+    await storage.saveAccount(A, true);
+    await start();
+    expect(await storage.loadAccount()).toEqual(A);
+  });
+
+  it('do not take the place of this version when its page was just starting', async () => {
+    fakeIdb.records.clear();
+    set({ current: format3() });
+    await start();
+    const used = appState({ ...atThisVersion(60_000).progress });
+    await storage.saveState(used);
+    // commitMigration() of that version looks at no mark.
+    set({ current: at(0), ...before(format3()), 'latest-backup': at(-5) });
+    expect(await start()).toEqual(used);
+    expect(refused()).toBe(true);
+    expect(get('latest-backup')).toBeUndefined();
+  });
+
+  it('do not get a sign-out undone by an update that was under way', async () => {
+    fakeIdb.records.clear();
+    set({ ...left(at(0), at(-9)), 'latest-account': A });
+    const saved = (await storage.loadState())!;
+    signOut();
+    await expect(storage.commitMigration(saved, validateLocalState(saved).state)).rejects.toThrow('signed out');
+    expect(await start()).toBeUndefined();
+  });
+
+  it('are not cleared by a sign-out here when the next student is there already', async () => {
+    fakeIdb.records.clear();
+    set({ ...left(at(0), at(-9)), 'latest-account': A });
+    await start();
+    signOut();
+    set({ ...left(at(70), at(60)), 'latest-account': B });
+    await expect(storage.clearDevice()).rejects.toThrow('signed out in another tab');
+    expect(await start()).toEqual(atThisVersion(70));
+    expect(await storage.loadAccount()).toEqual(B);
+  });
+
   it('do not count when that version starts once more after this one', async () => {
     fakeIdb.records.clear();
     set({ ...left(at(0), at(-9)), 'latest-account': A });
     const state = await start();
     // It cannot read the progress of this version, but its start takes the mark away.
-    fakeIdb.records.delete('latest');
-    if (version === '1.6.1') set({ latest: {} });
+    startThere();
     expect(await start()).toEqual(state);
     expect(await storage.loadAccount()).toEqual(A);
     expect(refused()).toBe(true);
