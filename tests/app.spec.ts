@@ -143,7 +143,7 @@ async function openApp(
   await page.goto('/practice-config.json');
   await seedCurrentState(page, config, progress);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
 }
 
 async function setMathfield(field: ReturnType<Page['locator']>, value: string): Promise<void> {
@@ -249,7 +249,7 @@ test('practice has one site heading and an accessible SVG keyboard button', asyn
   await openApp(page, onlySkill('constant', 1));
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveAccessibleName(/^AP Calculus/);
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveAccessibleName(/^AP Calculus/);
   const keyboard = page.getByRole('button', { name: 'Math keyboard', exact: true });
@@ -261,7 +261,7 @@ test('practice has one site heading and an accessible SVG keyboard button', asyn
 test('correct answers make Next the sole primary action and Enter continues', async ({ page }) => {
   await page.clock.install();
   await openApp(page, onlySkill('constant', 1));
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect(page.locator('math-field').first()).toBeFocused();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   await setMathfield(page.locator('math-field').first(), '0');
@@ -287,7 +287,7 @@ test('correct answers make Next the sole primary action and Enter continues', as
 for (const [status, answer] of [['incorrect', '5'], ['invalid', '']] as const) {
   test(`${status} answers retain Check, hint, and Skip controls`, async ({ page }) => {
     await openApp(page, onlySkill('constant', 1));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     const field = page.locator('math-field').first();
     await setMathfield(field, answer);
     await page.locator('#submit').click();
@@ -307,7 +307,7 @@ for (const [status, answer] of [['incorrect', '5'], ['invalid', '']] as const) {
 
 test('worked solution keeps Check and the text-button Next action', async ({ page }) => {
   await openApp(page, onlySkill('constant', 1));
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   await page.locator('#hint').click();
   await expect(page.locator('#hints')).toContainText('HINT');
   await screenshot(page, 'constant-03-hint');
@@ -359,7 +359,7 @@ test('welcome resumes practice and names the next skill when progress exists', a
   const progress = freshProgress(config);
   stateFor(progress, 'constant', Date.now());
   await openApp(page, config, undefined, progress);
-  await expect(page.getByRole('button', { name: /Continue practicing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Derivatives: continue practicing/ })).toBeVisible();
   await expect(page.getByText('Level 1 · Constants', { exact: true })).toBeVisible();
 });
 
@@ -376,7 +376,7 @@ test('boots with a frozen v1 state, migrates it, and retains the original before
   await page.goto('/practice-config.json');
   await writeCurrentState(page, saved);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /Continue practicing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Derivatives: continue practicing/ })).toBeVisible();
 
   await page.locator('.progress-summary').click();
   const levelOne = page.locator('.path-level[data-level="1"]');
@@ -456,7 +456,7 @@ test.describe('Derivative Studio browser flows', () => {
     await expect(page.locator('.welcome-equation .ML__mathit', { hasText: /^d$/ })).toHaveCount(0);
     await expect(page.locator('.welcome-equation')).toContainText('d');
 
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     await expect.poll(async () => (await readStoredState(page)).session?.current?.question.primarySkill).toBe('constant');
     const field = page.locator('math-field').first();
     await expect(field).toHaveAttribute('aria-label', "f'(x)");
@@ -491,7 +491,7 @@ test.describe('Derivative Studio browser flows', () => {
     await page.locator('#reset').click();
     await expect(page.locator('#confirm-reset')).toBeVisible();
     await page.locator('#confirm-reset').click();
-    await expect(page.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
 
     // Reset created a local backup. Restore swaps the full prior app state
     // back in, including the submitted question and its feedback.
@@ -509,7 +509,7 @@ test.describe('Derivative Studio browser flows', () => {
     await page.locator('#reset').click();
     await expect(page.locator('#confirm-reset')).toBeVisible();
     await page.locator('#confirm-reset').click();
-    await expect(page.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
 
     await page.getByRole('button', { name: 'Move progress' }).click();
     await page.getByRole('button', { name: 'Import progress' }).click();
@@ -523,14 +523,14 @@ test.describe('Derivative Studio browser flows', () => {
 
     // Closing the preview is a true cancellation: fresh welcome state remains.
     await page.locator('#close-modal').click();
-    await expect(page.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
 
     await page.getByRole('button', { name: 'Move progress' }).click();
     await page.getByRole('button', { name: 'Import progress' }).click();
     await page.locator('#import-code').fill(code);
     await page.getByRole('button', { name: 'Review import' }).click();
     await page.getByRole('button', { name: 'Replace with this progress' }).click();
-    await expect(page.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
     await screenshot(page, 'constant-07-import-replaced');
 
     await page.getByRole('button', { name: 'Move progress' }).click();
@@ -594,7 +594,7 @@ test('the import review shows a level for each strand that has progress', async 
 test('immediate MathLive draft survives reset and restore', async ({ page }) => {
   const config = onlySkill('constant', 1);
   await openApp(page, config);
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   const field = page.locator('math-field').first();
   await setMathfield(field, '7');
 
@@ -602,7 +602,7 @@ test('immediate MathLive draft survives reset and restore', async ({ page }) => 
   // draft before replacing the live state, then restore must recover it.
   await page.locator('#reset').click();
   await page.locator('#confirm-reset').click();
-  await expect(page.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
   await page.locator('#restore').click();
   await page.locator('#confirm-restore').click();
   await expect(page.locator('math-field').first()).toHaveJSProperty('value', '7');
@@ -620,7 +620,7 @@ const levelCases = [
 for (const item of levelCases) {
   test(`level ${item.level} ${item.label} accepts its answer fields`, async ({ page }) => {
     await openApp(page, onlySkill(item.skill, item.level));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     await expect.poll(async () => (await readStoredState(page)).session?.current?.question.primarySkill).toBe(item.skill);
     await expect(page.locator('#streak')).toContainText('in a row');
     await expect(page.locator('.session-track')).toHaveCount(0);
@@ -646,7 +646,7 @@ for (const item of levelCases) {
 
 test('mobile vector layout has no horizontal clipping', async ({ page }) => {
   await openApp(page, onlySkill('vector', 6), { width: 390, height: 844 });
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect.poll(async () => (await readStoredState(page)).session?.current?.question.primarySkill).toBe('vector');
   await setMathfield(page.locator('math-field').nth(0), 't');
   await setMathfield(page.locator('math-field').nth(1), 'cos(t)');
@@ -726,7 +726,7 @@ test('cross-context transfer preserves FSRS fields and imports a generated QR im
     const qrBuffer = Buffer.from(qrDataUrl.split(',')[1], 'base64');
     await source.locator('#close-modal').click();
 
-    await source.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await source.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     await setMathfield(source.locator('math-field').first(), '0');
     await source.locator('.question-body h2').click();
     await source.getByRole('button', { name: 'Check answer' }).click();
@@ -745,7 +745,7 @@ test('cross-context transfer preserves FSRS fields and imports a generated QR im
     await target.getByRole('button', { name: 'Replace with this progress' }).click();
     await expect(target.locator('#dialog')).toHaveCount(0);
     await expect.poll(async () => (await readStoredProgress(target)).sequence).toBe(sourceProgress.sequence);
-    await expect(target.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+    await expect(target.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
     const targetProgress = await readStoredProgress(target);
     expect(targetProgress.skills.constant.card).toEqual(sourceProgress.skills.constant.card);
     expect(targetProgress.skills.constant.basic).toEqual(sourceProgress.skills.constant.basic);
@@ -784,9 +784,9 @@ test('delayed start config keeps global actions disabled until session starts', 
   await page.goto('/practice-config.json');
   await seedCurrentState(page, config);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
 
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect(page.locator('#start')).toBeDisabled();
   await expect(page.locator('#transfer')).toBeDisabled();
   await expect(page.locator('#restore')).toBeDisabled();
@@ -848,7 +848,7 @@ test('Level 2 remediation round trip preserves FSRS and due across contexts', as
   try {
     await desktop.clock.install({ time: fixedNow });
     await openApp(desktop, config, undefined, seeded);
-    await desktop.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await desktop.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     await expect.poll(async () => (await readStoredState(desktop)).session?.current?.question.primarySkill).toBe('constant');
     await setMathfield(desktop.locator('math-field').first(), '0');
     await desktop.locator('.question-body h2').click();
@@ -901,7 +901,7 @@ test('Level 2 remediation round trip preserves FSRS and due across contexts', as
     // screen as proof that the transaction has committed.
     await expect(mobile.locator('#dialog')).toHaveCount(0);
     await expect.poll(async () => (await readStoredProgress(mobile)).sequence).toBe(relearning.sequence);
-    await expect(mobile.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+    await expect(mobile.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
     const imported = await readStoredProgress(mobile);
     const { exportedAt: _exportTime, ...portableRelearning } = makePortableProgress(relearning);
     expect(imported).toEqual(portableRelearning);
@@ -915,7 +915,7 @@ test('Level 2 remediation round trip preserves FSRS and due across contexts', as
     // The repaired exp question returns only after two other questions, and
     // the fresh log skill is the only available new Basic work. Skipping does
     // not record an outcome, so two skips bring the repair question back.
-    await mobile.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await mobile.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     await expect.poll(async () => (await readStoredState(mobile)).session?.current?.question.primarySkill).toBe('log');
     await mobile.locator('#next').click();
     await expect.poll(async () => (await readStoredState(mobile)).session?.current?.question.primarySkill).toBe('log');
@@ -975,7 +975,7 @@ test('Level 2 remediation round trip preserves FSRS and due across contexts', as
     await desktop.getByRole('button', { name: 'Replace with this progress' }).click();
     await expect(desktop.locator('#dialog')).toHaveCount(0);
     await expect.poll(async () => (await readStoredProgress(desktop)).sequence).toBe(recovered.sequence);
-    await expect(desktop.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+    await expect(desktop.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
     const returned = await readStoredProgress(desktop);
     const { exportedAt: _returnTime, ...portableRecovered } = makePortableProgress(recovered);
     expect(returned).toEqual(portableRecovered);
@@ -1020,7 +1020,7 @@ test('mobile visual representatives: 360, 390 keyboard, 430, landscape, and 200%
     await page.goto('/practice-config.json');
     await seedCurrentState(page, config);
     await page.goto('/');
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     await setMathfield(page.locator('math-field').first(), 't');
     await setMathfield(page.locator('math-field').nth(1), 'cos(t)');
     await page.locator('.question-body h2').click();
@@ -1071,7 +1071,7 @@ test('mobile keyboard keeps the answer above keys, hides, and grades', async ({ 
   try {
     const page = await context.newPage();
     await openApp(page, onlySkill('constant', 1));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     const field = page.locator('math-field').first();
     await field.focus();
     await setMathfield(field, await currentAnswer(page));
@@ -1123,7 +1123,7 @@ test('phone keyboard keeps the in-field verdict and new hints above the keyboard
   try {
     const page = await context.newPage();
     await openApp(page, onlySkill('constant', 1, 3));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     const field = page.locator('math-field').first();
     await field.focus();
     await page.evaluate(() => window.mathVirtualKeyboard.show());
@@ -1168,7 +1168,7 @@ test('phone keyboard shows in-field verdicts and clears them when the answer cha
   try {
     const page = await context.newPage();
     await openApp(page, onlySkill('constant', 1));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     const field = page.locator('math-field').first();
     await field.focus();
     await page.evaluate(() => window.mathVirtualKeyboard.show());
@@ -1244,7 +1244,7 @@ test('after Skip on the phone keyboard the keys go into the new question', async
     const pageErrors: Error[] = [];
     page.on('pageerror', (error) => pageErrors.push(error));
     await openApp(page, configFor({ initialUnlockedLevel: 2, sessionLength: 12 }));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     const field = page.locator('math-field').first();
     await field.focus();
     // On a touch screen the keyboard opens with the focus.
@@ -1264,7 +1264,7 @@ test('after Skip on the phone keyboard the keys go into the new question', async
     }
     // The same when the student goes to the topics and comes back.
     await page.getByRole('link', { name: 'AP Calculus Practice: all topics' }).click();
-    await page.getByRole('button', { name: /Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: continue practicing/ }).click();
     await expect(field).toBeFocused();
     expect(pageErrors).toEqual([]);
   } finally {
@@ -1280,7 +1280,7 @@ test('phone keyboard tab-row controls preserve focus and skip to another questio
     const pageErrors: Error[] = [];
     page.on('pageerror', (error) => pageErrors.push(error));
     await openApp(page, onlySkill('constant', 1, 3));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     const field = page.locator('math-field').first();
     await field.focus();
     await page.evaluate(() => window.mathVirtualKeyboard.show());
@@ -1339,7 +1339,7 @@ test('phone keyboard enter key grades and advances in two taps', async ({ browse
     const pageErrors: Error[] = [];
     page.on('pageerror', (error) => pageErrors.push(error));
     await openApp(page, onlySkill('constant', 1, 3));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     const field = page.locator('math-field').first();
     const firstQuestion = (await readStoredState(page)).session?.current?.question.signature;
     await field.focus();
@@ -1369,7 +1369,7 @@ test('phone keyboard enter key grades and advances in two taps', async ({ browse
 test('one-page math keyboard exposes y and inverse-trig through shift and long press', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'MathLive keyboard insertion is verified in the Chromium representative.');
   await openApp(page, onlySkill('implicit', 5), { width: 390, height: 844 });
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   const field = page.locator('math-field').first();
   await field.focus();
   await openMathKeyboard(page, field);
@@ -1410,7 +1410,7 @@ test('abstract questions replace tan, sec, csc, cot with f and g keys', async ({
   await page.clock.setFixedTime(ABSTRACT_KEYBOARD_NOW);
   const config = onlySkill('abstract', 5);
   await openApp(page, config, { width: 390, height: 844 }, freshProgress(config, ABSTRACT_KEYBOARD_NOW));
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect.poll(async () => (await readStoredState(page)).session?.current?.question.primarySkill).toBe('abstract');
   const question = (await readStoredState(page)).session!.current!.question;
   expect(question.templateKey).toBe('abstract.basic.inner');
@@ -1447,7 +1447,7 @@ test('a slow checker download does not use up the calculation time', async ({ pa
   });
   const config = onlySkill('abstract', 5);
   await openApp(page, config, { width: 390, height: 844 }, freshProgress(config, ABSTRACT_KEYBOARD_NOW));
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect.poll(async () => (await readStoredState(page)).session?.current?.question.primarySkill).toBe('abstract');
 
   const field = page.locator('math-field').first();
@@ -1468,7 +1468,7 @@ for (const width of [390, 320]) {
     await page.clock.setFixedTime(ABSTRACT_KEYBOARD_NOW);
     const config = onlySkill('abstract', 5);
     await openApp(page, config, { width, height: 844 }, freshProgress(config, ABSTRACT_KEYBOARD_NOW));
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     await expect.poll(async () => (await readStoredState(page)).session?.current?.question.primarySkill).toBe('abstract');
     const field = page.locator('math-field').first();
     await field.focus();
@@ -1501,7 +1501,7 @@ for (const width of [390, 320]) {
 test('non-abstract questions keep tan, sec, csc and cot in the same positions', async ({ page, browserName }) => {
   test.skip(browserName === 'firefox', 'The plain keyboard layout is checked in Chromium and WebKit (S6).');
   await openApp(page, onlySkill('constant', 1), { width: 390, height: 844 });
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect.poll(async () => (await readStoredState(page)).session?.current?.question.primarySkill).toBe('constant');
   const field = page.locator('math-field').first();
   await field.focus();
@@ -1524,7 +1524,7 @@ test('first-use keyboard alt tip disappears after Shift and stays dismissed afte
     const page = await context.newPage();
     await openApp(page, onlySkill('constant', 1));
     expect(await page.evaluate(() => localStorage.getItem('apcalc.keyboardAltTipSeen'))).toBeNull();
-    await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
     const field = page.locator('math-field').first();
     await field.focus();
     await page.evaluate(() => window.mathVirtualKeyboard.show());
@@ -1537,7 +1537,7 @@ test('first-use keyboard alt tip disappears after Shift and stays dismissed afte
     expect(await page.evaluate(() => localStorage.getItem('apcalc.keyboardAltTipSeen'))).toBe('true');
 
     await page.reload();
-    const resume = page.getByRole('button', { name: /Start practicing|Continue practicing/ });
+    const resume = page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ });
     if (await resume.count()) await resume.click();
     const resumedField = page.locator('math-field').first();
     await resumedField.waitFor({ state: 'visible' });
@@ -1564,7 +1564,7 @@ for (const view of [
     try {
       const page = await context.newPage();
       await openApp(page, onlySkill('constant', 1, 5), { width: view.width, height: view.height });
-      await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+      await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
       const field = page.locator('math-field').first();
       const verdict = page.locator('.answer-verdict');
       const message = page.locator('#answer-message');
@@ -1698,6 +1698,6 @@ for (const failure of ['hangs', 'fails'] as const) {
     await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
     await page.getByRole('button', { name: 'Continue without saving' }).click();
     await expect(page.locator('#notice')).toContainText('Temporary session');
-    await expect(page.getByRole('button', { name: /Start practicing|Continue practicing/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ })).toBeVisible();
   });
 }

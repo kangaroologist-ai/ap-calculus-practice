@@ -93,7 +93,7 @@ async function setMathfield(
 
 async function startAndAnswer(page: Page): Promise<void> {
   await page
-    .getByRole("button", { name: /Start practicing|Continue practicing/ })
+    .getByRole("button", { name: /Derivatives: (start|continue) practicing/ })
     .click();
   await page.locator("math-field").first().waitFor({ state: "visible" });
   await setMathfield(page.locator("math-field").first(), await currentAnswer(page));
@@ -117,7 +117,7 @@ async function openPage(context: BrowserContext): Promise<Page> {
   const page = await context.newPage();
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: /Start practicing|Continue practicing/ }),
+    page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ }),
   ).toBeVisible();
   return page;
 }
@@ -201,7 +201,7 @@ test("one code carries progress between two browsers", async ({
     const pageB = await openPage(contextB);
     await signIn(pageB, ADA.code, ADA.name);
     await expect(
-      pageB.getByRole("button", { name: /Continue practicing/ }),
+      pageB.getByRole("button", { name: /Derivatives: continue practicing/ }),
     ).toBeVisible();
     await expect
       .poll(async () => (await storedProgress(pageB))?.updatedAt)
@@ -226,7 +226,7 @@ test("offline changes on two devices open the conflict prompt and restore the ba
     // Start both sessions while online; only the answers happen offline.
     for (const page of [pageA, pageB]) {
       await page
-        .getByRole("button", { name: /Start practicing|Continue practicing/ })
+        .getByRole("button", { name: /Derivatives: (start|continue) practicing/ })
         .click();
       await page.locator("math-field").first().waitFor({ state: "visible" });
     }
@@ -368,7 +368,7 @@ test("two tabs of a signed-in student share the progress, the online copy and th
 
   const a = await openPage(context);
   await signIn(a, ADA.code, ADA.name);
-  await a.getByRole("button", { name: /Start practicing/ }).click();
+  await a.getByRole("button", { name: /Derivatives: start practicing/ }).click();
   await skip(a, 1);
   await expect.poll(() => online(a, ADA.code)).toBe(1);
   // A page that starts beside an open question shows that question, not the topics.
@@ -404,7 +404,7 @@ test("two tabs of a signed-in student share the progress, the online copy and th
   await expect(b.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   await changeTab(b, a);
   await expect(a.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
-  await expect(a.getByRole("button", { name: /Start practicing/ })).toBeVisible();
+  await expect(a.getByRole("button", { name: /Derivatives: start practicing/ })).toBeVisible();
   await setHidden(a, true);
   await a.waitForTimeout(300);
   expect(await readStored(a, "state-f4-s64")).toEqual({});
@@ -413,7 +413,7 @@ test("two tabs of a signed-in student share the progress, the online copy and th
   // The next student signs in, and the tab behind goes on with that account.
   await setHidden(b, false);
   await signIn(b, BEN.code, BEN.name);
-  await b.getByRole("button", { name: /Start practicing/ }).click();
+  await b.getByRole("button", { name: /Derivatives: start practicing/ }).click();
   await skip(b, 1);
   await changeTab(b, a);
   await expect(signedIn(a, BEN.name)).toBeVisible();
@@ -448,7 +448,7 @@ test("practice waits while sign out saves, then sign out finishes", async ({
   await page.goto("/");
   await signIn(page, ADA.code, ADA.name);
   await page
-    .getByRole("button", { name: /Start practicing|Continue practicing/ })
+    .getByRole("button", { name: /Derivatives: (start|continue) practicing/ })
     .click();
   await page.locator("math-field").first().waitFor({ state: "visible" });
 
@@ -529,7 +529,7 @@ for (const width of [320, 375]) {
     ).toBe(true);
 
     await page
-      .getByRole("button", { name: /Start practicing|Continue practicing/ })
+      .getByRole("button", { name: /Derivatives: (start|continue) practicing/ })
       .click();
     await page.locator("math-field").first().waitFor({ state: "visible" });
     await page.context().setOffline(true);
@@ -562,7 +562,7 @@ test("at 390 px the offline sync status stays readable", async ({ page }) => {
   await signIn(page, ADA.code, ADA.name);
   // Starting practice loads the teacher settings, so start online.
   await page
-    .getByRole("button", { name: /Start practicing|Continue practicing/ })
+    .getByRole("button", { name: /Derivatives: (start|continue) practicing/ })
     .click();
   await page.locator("math-field").first().waitFor({ state: "visible" });
   await page.context().setOffline(true);

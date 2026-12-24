@@ -32,7 +32,7 @@ test("normal motion and mobile heading and footer alignment", async ({ browser, 
     });
     expect(Math.max(...footerTextBottoms) - Math.min(...footerTextBottoms)).toBeLessThanOrEqual(1);
 
-    await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ }).click();
     const submit = page.locator("#submit");
     await expect(submit).toBeVisible();
     const buttonTransition = await submit.evaluate((button) => getComputedStyle(button).transition);
@@ -71,7 +71,7 @@ test("reduced motion keeps color and opacity transitions without scale", async (
 
   try {
     await page.goto("/");
-    await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).click();
+    await page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ }).click();
     const submit = page.locator("#submit");
     const buttonTransition = await submit.evaluate((button) => getComputedStyle(button).transition);
     expect(buttonTransition).not.toMatch(/\btransform\b/);

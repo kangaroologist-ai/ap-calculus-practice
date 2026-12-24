@@ -11,7 +11,7 @@ const SKILLS = skillsOf('derivatives');
 // S1 (strand rows on the welcome card) and S3 (the Roadmap button and its dialog).
 
 const FIXED_NOW = Date.UTC(2026, 8, 19, 0, 0, 0);
-const START = /Start practicing|Continue practicing/;
+const START = /Derivatives: (start|continue) practicing/;
 
 function strandConfig(): Config {
   return {
@@ -98,7 +98,7 @@ test.describe('strands and roadmaps', () => {
     const starts = page.getByRole('button', { name: START });
     await expect(starts).toHaveCount(1);
     await expect(rows.nth(1).getByRole('button', { name: START })).toBeVisible();
-    // The other two buttons show the same words; their spoken names also have the topic (S12).
+    // All three buttons show the same words; their spoken names also have the topic (S12).
     const limits = rows.nth(0).getByRole('button', { name: 'Limits: start practicing' });
     const integrals = rows.nth(2).getByRole('button', { name: 'Integrals: start practicing' });
     for (const button of [limits, integrals]) await expect(button).toHaveText(/^Start practicing/);
@@ -243,7 +243,7 @@ test.describe('strands and roadmaps', () => {
     // The open question is kept.
     expect((await readStoredState(page)).session?.current?.question).toEqual(before);
 
-    await page.getByRole('button', { name: /Continue practicing/ }).click();
+    await page.getByRole('button', { name: /Derivatives: continue practicing/ }).click();
     await expect(page.locator('math-field').first()).toBeVisible();
     expect((await readStoredState(page)).session?.current?.question).toEqual(before);
 

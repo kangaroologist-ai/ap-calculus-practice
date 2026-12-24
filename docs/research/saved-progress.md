@@ -7,11 +7,14 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 
 ## Current conclusions
 
-- Two tabs of one version overwrite each other: a tab that only goes to the background can take the saved progress
-  back to zero. The owner wants it fixed in 1.7.0. (limits-strand, 2026-12-24)
-- A version with more skills needs record names of its own; 1.6.0 is then the older page. Random histories against the
-  real code of the older version find what reviews miss. (integrals-strand and limits-strand, 2026-12-24)
-- The fix is in 1.6.1. It adds the record `before-update` and the field `signedInAt` of the account record, and changes
+- Since 1.6.1 two tabs of one version share one progress: each change goes on top of the newest saved state. Before, a tab that
+  only went to the background could take the saved progress back to zero. (two-tabs, 2026-12-24)
+- Each version has records of its own, with the format and the number of skills in their names, since 1.7.0. `latest` says which
+  version the device belongs to; `pre-migration` is there without a value until an older page signs out. A later version takes the
+  records over without new code (`recordsOf`). (limits-strand, 2026-12-24)
+- Random histories against the real code of the older versions find what reviews miss; keep them for each change of the records.
+  (integrals-strand and limits-strand, 2026-12-24)
+- 1.6.1 adds the record `before-update` and the field `signedInAt` of the account record, and changes
   what `pre-migration` (`false`) and `latest` (`{}`) can hold. A rollback to 1.6.0 keeps the progress, but not the
   sign-in and not the local backup. (two-tabs, 2026-12-24)
 
@@ -48,7 +51,7 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 3. Keep the state with the higher sequence number. Against: a reset or an import has a lower number and would be undone;
    the answers of the other tab are still lost.
 
-### Chosen method
+### Chosen method (superseded 2026-12-24 by two-tabs for the two-tab fix, and by the second entry below for the records)
 
 - [I] Option 1, inside the transaction that `write()` in `src/storage.ts` opens for every change, so that no third tab
   comes between reading and writing. The account record is taken over with the state.
@@ -95,12 +98,26 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
   runs on them. So nothing has to be decided about the pages of 1.6.x, and their sign-out mark keeps its meaning (it speaks of
   pages older than 1.6.0). This removes the P0 of `reviews/R2-part-A.md` (finding 1) and finding 4.
 - [F] An open page of 1.6.0 refuses each save when `latest` is there and `pre-migration` is falsy; one of 1.6.1 when `latest` has
-  progress and `pre-migration` is missing (`refuseAfterSignOut()` in both versions). So 1.7.0 keeps an empty state with progress in
-  `latest` and no `pre-migration`: both older pages save nothing more and ask for a reload.
-- [I] `pre-migration` was also the sign of a sign-out on a page of 1.5.0. That page clears `backup` too, so 1.7.0 keeps an empty state
-  there; when it is gone, the older page has signed out. 1.5.0 refuses to restore it, because its format is newer.
+  progress and `pre-migration` is `undefined` (`refuseAfterSignOut()` in both versions). So 1.7.0 keeps in `latest` a mark with its
+  own format and number of skills, and no value in `pre-migration`: both older pages save nothing more and ask for a reload.
+- [F] IndexedDB can store the value `undefined`: `get` gives `undefined`, and `count` gives 1. Tested in Chromium 153, Firefox 155 and
+  WebKit 26.6, also after a reload. So `pre-migration` is there without a value, and a sign-out on a page of 1.5.0, which deletes
+  it, can still be seen. The first plan, an empty state in `backup` as the sign, is not used: an import on that page after its
+  sign-out writes `backup` again.
+- [F] A page of 1.6.x that signs out deletes `latest` or empties it. So 1.7.0 knows it by the missing mark, and at its next start it
+  takes the records of that page over as at the first start.
+- [F] Only pages up to 1.5.0 (format 3) still write `current` beside 1.7.0. The state from before the update therefore stays the one
+  that such a page shares; the 48-skill state of 1.6.x must not take its place (a planted fault lost practice in the histories).
+
+### Checks
+
+- Random histories with the real code of 1.5.0, 1.6.0, 1.6.1 and 1.7.0 (`evidence/older-versions-fuzz.mjs` of the task): about
+  13,000 histories of four kinds without a fault; the unit tests find eight of eight planted faults.
+- Real builds in three browsers (`evidence/upgrade.mjs`): the progress and the open question stay, an open older page changes
+  nothing, and going back to the older version and forward again loses nothing.
 
 ### Risks
 
-- A page of 1.6.x that signs out clears the old names - then `backup` is missing, and 1.7.0 treats it as a sign-out there.
-- Random histories against the released 1.6.0 and 1.6.1, with frequent sign-ins, before the review.
+- A page of 1.6.0 or 1.6.1 that is open during the update shows "You signed out in another tab" or "Temporary session" at its next
+  save, although nobody signed out; What's new says so.
+- An iPhone can differ from WebKit on a computer. The upgrade on the owner's iPhone is a part of T13.

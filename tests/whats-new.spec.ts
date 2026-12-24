@@ -32,7 +32,7 @@ const dialog = (page: Page) => page.locator('dialog.whats-new');
 
 test('a first visit shows no notes and records the current version', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /Start practicing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Derivatives: start practicing/ })).toBeVisible();
   await expect(page.locator('#dialog')).toHaveCount(0);
   expect(await seen(page)).toBe(LATEST);
 });
@@ -48,7 +48,7 @@ test('a returning learner sees every unread note once', async ({ page }) => {
   await dialog(page).getByRole('button', { name: 'Got it' }).click();
   await expect(page.locator('#dialog')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('button', { name: /Continue practicing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Derivatives: continue practicing/ })).toBeVisible();
   await expect(page.locator('#dialog')).toHaveCount(0);
 });
 
@@ -82,13 +82,13 @@ test('practice still opens when browser storage for the notes is blocked', async
     Storage.prototype.setItem = blocked;
   });
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /Continue practicing/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Derivatives: continue practicing/ })).toBeVisible();
   await expect(page.locator('#dialog')).toHaveCount(0);
 });
 
 test('the footer shows the version, reopens all notes, and returns focus to the answer', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Start practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: start practicing/ }).click();
   // MathLive finishes its own initial focus 60 ms later; a real click never lands inside that window.
   await expect(page.locator('math-field').first()).toBeFocused();
   const footer = page.getByRole('button', { name: `What’s new · v${LATEST}` });

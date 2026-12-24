@@ -93,7 +93,7 @@ async function append(page: Page, text = 'z'): Promise<MathState> {
 async function openPracticeKeyboard(page: Page): Promise<void> {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
+  await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
   const field = page.locator('math-field').first();
   await field.waitFor({ state: 'visible' });
   await field.focus();
