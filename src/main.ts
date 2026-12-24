@@ -22,7 +22,6 @@ import {
   showSession,
   type AppState,
   type Progress,
-  type Current,
   type Session,
 } from "./progress";
 import {
@@ -39,7 +38,6 @@ import {
   saveAccount,
   saveBackup,
   clearDevice,
-  type News,
 } from "./storage";
 import {
   AccountError,
@@ -53,7 +51,6 @@ import {
   type SyncController,
 } from "./account";
 import { normalizeLoginCode } from "./account-code";
-import { followNews } from "./follow-tab";
 import { LATEST_FORMAT, NewerProgressError } from "./migrate";
 import {
   makePortableProgress,
@@ -286,13 +283,8 @@ document.addEventListener("visibilitychange", () => {
     clearTimeout(saveTimer);
     void persist();
     sync?.flush();
-  } else if (state) {
-    updateActivity();
-    void followOtherTab();
-  }
+  } else if (state) updateActivity();
 });
-// Two windows beside each other are both visible; the one that gets the focus follows.
-window.addEventListener("focus", () => void followOtherTab());
 window.addEventListener("online", () => sync?.retry());
 function refreshFormulaCues() {
   document.querySelectorAll<HTMLElement>(".formula").forEach((el) => {
@@ -384,85 +376,28 @@ function clearLocalDevice() {
     ),
   ]);
 }
-async function persistAccount(record: AccountRecord, signIn: boolean) {
-  if (!temporary) await saveAccount(record, signIn);
+async function persistAccount(record: AccountRecord) {
+  if (!temporary) await saveAccount(record);
 }
-/** Takes over what another tab has saved. Says what to draw again. */
-function takeOver(news: News, keepQuestion: boolean): "all" | "counts" {
-  const before = state,
-    { account } = news;
-  state = followNews(state, news, config, keepQuestion);
-  if (account) sync?.follow(account === "none" ? undefined : account);
-  return account || state !== before ? "all" : "counts";
-}
-interface Change {
-  // Changes the state. It runs once, on the newest progress, also when saving fails.
-  apply?: () => void;
-  // The question that the change is about; without it the change is not made.
-  question?: Current;
-  // The tab came to the front, so it shows what the other tab shows.
-  follow?: boolean;
-}
-/** Applies a change to the newest progress and saves it (S20). */
-async function save({ apply, question, follow = false }: Change = {}) {
-  let ran = false,
-    failure: { error: unknown } | undefined,
-    draw: "all" | "counts" | undefined;
-  const run = () => {
-    if (ran) return;
-    ran = true;
-    if (!apply || (question && state.session?.current !== question)) return;
-    try {
-      apply();
-    } catch (error) {
-      failure = { error };
-    }
-  };
-  if (temporary) run();
-  else
-    try {
-      await saveState((news) => {
-        if (news) draw = takeOver(news, !follow && !document.hidden && !showTopics);
-        run();
-        return state;
-      });
-    } catch (error) {
-      run();
-      temporary = true;
-      showError(
-        error instanceof SignedOutElsewhereError
-          ? error
-          : Error(
-              "Storage is unavailable. You can keep practicing, but export your progress before leaving.",
-            ),
-      );
-    }
-  if (draw === "all") render();
-  else if (draw === "counts") {
-    updateActivity();
-    refreshPanel();
+async function persist() {
+  if (replacing || !state) return;
+  if (temporary) {
+    sync?.localSaved();
+    return;
   }
-  if (failure) throw failure.error;
-}
-async function persist(change?: Change) {
-  if (!state) return;
-  // The state is about to be replaced; the operation that does it saves.
-  if (replacing) return change?.apply?.();
-  await save(change);
-  sync?.localSaved();
-}
-/** Before the whole progress is replaced: what is replaced is the newest progress. */
-async function saveNewest() {
-  await saveState((news) => {
-    if (news) takeOver(news, false);
-    return state;
-  });
-}
-/** The tab comes to the front: another tab can have gone on (S20). */
-async function followOtherTab() {
-  if (!state || busy || replacing || temporary || document.hidden) return;
-  clearTimeout(saveTimer);
-  await persist({ follow: true });
+  try {
+    await saveState(state);
+    sync?.localSaved();
+  } catch (error) {
+    temporary = true;
+    showError(
+      error instanceof SignedOutElsewhereError
+        ? error
+        : Error(
+            "Storage is unavailable. You can keep practicing, but export your progress before leaving.",
+          ),
+    );
+  }
 }
 function scheduleSave() {
   clearTimeout(saveTimer);
@@ -492,14 +427,6 @@ function wirePanel() {
   document.querySelectorAll<HTMLButtonElement>("[data-panel-strand]").forEach((b) =>
     b.addEventListener("click", () => showPanelStrand(b.dataset.panelStrand as Strand)),
   );
-}
-/** Draws the Progress panel again, with the same parts open. */
-function refreshPanel() {
-  const panel = document.querySelector<HTMLDetailsElement>(".journey");
-  if (!panel) return;
-  const open = Array.from(panel.querySelectorAll<HTMLDetailsElement>(".path-level[open]"), (el) => Number(el.dataset.level));
-  panel.outerHTML = panelView(panel.open, new Set(open));
-  wirePanel();
 }
 /** Changes the strand of the Progress panel and nothing else on the page (S18). */
 function showPanelStrand(strand: Strand) {
@@ -800,21 +727,16 @@ function openTopics() {
  * Leaves the first screen for the question of a strand that was open, or for a new session.
  * The open question of the other strand waits as it is (S14).
  */
-async function openStrand(strand: Strand) {
+function openStrand(strand: Strand) {
   if (busy || replacing) return;
-  if (!openSession(state, strand)) return startSession(strand);
-  await persist({
-    apply: () => {
-      const session = openSession(state, strand);
-      if (session) showSession(state, session);
-    },
-  });
-  // Another tab can have finished that session in the meantime.
-  if (!openSession(state, strand)) return startSession(strand);
+  const session = openSession(state, strand);
+  if (!session) return startSession(strand);
+  showSession(state, session);
   showTopics = false;
   panelStrand = undefined;
   render();
   focusAnswer();
+  return persist();
 }
 async function startSession(strand: Strand) {
   if (busy || replacing) return;
@@ -838,14 +760,11 @@ async function startSession(strand: Strand) {
       finished: false,
     };
     // When the strand has no enabled skill this throws, and the open session stays in front.
-    await persist({
-      apply: () => {
-        setNext(session);
-        showSession(state, session);
-      },
-    });
+    setNext(session);
+    showSession(state, session);
     showTopics = false;
     panelStrand = undefined;
+    await persist();
     render();
   } finally {
     busy = false;
@@ -887,17 +806,10 @@ async function submit() {
   try {
     const v = await grader.check(c.question, [...c.draft]);
     if (state !== checkedState || state.session?.current !== c) return;
-    let recorded = false;
-    await persist({
-      question: c,
-      apply: () => {
-        c.verdict = v;
-        recorded = recordOutcome(state.progress, c, s.config, v);
-      },
-    });
-    // Another tab replaced the progress, and the page shows that now.
-    if (state.session?.current !== c) return;
+    c.verdict = v;
+    const recorded = recordOutcome(state.progress, c, s.config, v);
     updateActivity(recorded && v.status === "correct" && c.hintsUsed === 0);
+    await persist();
     const f = document.getElementById("feedback")!;
     f.hidden = false;
     f.className = `feedback ${v.status}`;
@@ -907,11 +819,10 @@ async function submit() {
     busy = false;
     updateControls();
     if (state === checkedState && state.session?.current === c) {
-      const verdict = c.verdict as Verdict | undefined;
-      if (verdict?.status === "correct") {
+      if (c.verdict?.status === "correct") {
         document.getElementById("next")?.focus({ preventScroll: true });
         if (keepKeyboard) window.mathVirtualKeyboard.show();
-        if (verdict.note) requestAnimationFrame(keepAnswerVisible);
+        if (c.verdict.note) requestAnimationFrame(keepAnswerVisible);
         startAutoNext();
       } else focusAnswer(keepKeyboard, true);
     }
@@ -926,12 +837,9 @@ async function hint() {
   busy = true;
   updateControls();
   try {
-    await persist({
-      question: c,
-      apply: () => recordHint(state.progress, c, s.config),
-    });
-    if (state.session?.current !== c) return;
+    recordHint(state.progress, c, s.config);
     updateActivity();
+    await persist();
     document.getElementById("hints")!.innerHTML = hintContent();
     observeFormulas();
     const h = document.getElementById("hint")!;
@@ -960,14 +868,10 @@ async function next() {
   busy = true;
   updateControls();
   try {
-    await persist({
-      question: state.session.current,
-      apply: () => {
-        finishQuestion(state, true);
-        if (!state.session!.finished) setNext(state.session!);
-      },
-    });
+    finishQuestion(state, true);
+    if (!state.session!.finished) setNext(state.session!);
     panelStrand = undefined;
+    await persist();
     leaveAnswer();
     render();
     document
@@ -1909,7 +1813,7 @@ function showImportPreview(p: PortableProgress, id: string, resume = false) {
         throw Error(
           "Local storage is unavailable. Import cannot safely replace progress.",
         );
-      await saveNewest();
+      await saveState(state);
       state = await replaceState(p, id);
       sync?.localSaved();
       modalCleanup();
@@ -1935,7 +1839,7 @@ function confirmRestore() {
     updateControls();
     try {
       clearTimeout(saveTimer);
-      await saveNewest();
+      await saveState(state);
       state = await restoreBackup();
       sync?.localSaved();
       render();
@@ -1960,7 +1864,7 @@ function confirmReset() {
     try {
       clearTimeout(saveTimer);
       const fresh: AppState = { version: 1, progress: freshProgress(config) };
-      await saveNewest();
+      await saveState(state);
       await resetState(fresh);
       state = fresh;
       sync?.localSaved();
@@ -2053,9 +1957,6 @@ async function boot() {
         getState: () => state,
         replaceState: replaceLocalState,
         saveAccount: persistAccount,
-        catchUp: async () => {
-          if (!replacing) await save();
-        },
         clearLocal: clearLocalDevice,
         setStatus: setSyncStatus,
         openConflict,

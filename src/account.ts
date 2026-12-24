@@ -1,7 +1,6 @@
 import { normalizeLoginCode } from "./account-code";
 import { NewerProgressError } from "./migrate";
 import type { AppState, Progress } from "./progress";
-import { OtherTabError } from "./storage";
 import {
   createSaveScheduler,
   decideSync,
@@ -229,10 +228,7 @@ export interface SyncHost {
     id: string,
     keepBackup: boolean,
   ): Promise<AppState>;
-  // `signIn` false: only the sync mark is new.
-  saveAccount(record: AccountRecord, signIn: boolean): Promise<unknown>;
-  // Takes over what another tab of the page has saved since.
-  catchUp(): Promise<void>;
+  saveAccount(record: AccountRecord): Promise<unknown>;
   clearLocal(): Promise<void>;
   setStatus(status: AccountStatus, message?: string): void;
   openConflict(online: ConflictCopy): void;
@@ -290,45 +286,23 @@ export function createSyncController({
   const changed = () =>
     !!account && host.getState().progress.updatedAt !== account.mark?.updatedAt;
 
-  // The states that this page has had. An online copy that is one of them is no
-  // other practice: another tab of this device saved it, and this one went on.
-  const passed = new Set<number>();
-  const decide = (record: AccountRecord, online: OnlineCopy): SyncAction => {
-    const local = host.getState().progress,
-      at = online.progress?.updatedAt;
-    if (record.mark && at !== undefined && at !== local.updatedAt && passed.has(at))
-      record.mark = { revision: online.revision, updatedAt: at };
-    return decideSync(record.mark, local, {
-      revision: online.revision,
-      progress: online.progress,
-    });
-  };
-  let askedAgain = false;
   const publish = (next: AccountStatus, message?: string) => {
     status = next;
     statusMessage = message;
     if (next === "stopped") stopped = true;
-    if (next === "saved") askedAgain = false;
     host.setStatus(next, message);
   };
 
-  const remember = async (signIn = false) => {
+  const remember = async () => {
     if (!account) return;
     try {
-      await host.saveAccount(structuredClone(account), signIn);
+      await host.saveAccount(structuredClone(account));
     } catch {
       // The code and mark still work for this session.
     }
   };
 
   const failSync = (error: unknown) => {
-    // Another tab saved while the answer was on its way: ask again from there, once.
-    if (error instanceof OtherTabError) {
-      if (askedAgain) publish("offline");
-      else void syncNow();
-      askedAgain = !askedAgain;
-      return;
-    }
     if (error instanceof NewerProgressError) {
       publish("stopped", RELOAD_MESSAGE);
       return;
@@ -426,7 +400,10 @@ export function createSyncController({
   async function conflict(online: OnlineCopy) {
     const record = account;
     if (!record) return "resolved" as const;
-    const action = decide(record, online);
+    const action = decideSync(record.mark, host.getState().progress, {
+      revision: online.revision,
+      progress: online.progress,
+    });
     if (action === "prompt" && online.progress) {
       host.openConflict({
         revision: online.revision,
@@ -440,8 +417,6 @@ export function createSyncController({
   }
 
   const saveWaiting = async (keepalive: boolean) => {
-    // A page that is being hidden sends at once; it has just saved.
-    if (!keepalive) await host.catchUp();
     const record = account;
     if (!record || stopped) return;
     const progress = host.getState().progress;
@@ -484,27 +459,10 @@ export function createSyncController({
   }, timer);
 
   function localSaved() {
-    passed.add(host.getState().progress.updatedAt);
     if (!account || stopped || signingOut || !changed()) return;
     // The newest answer is only on this device until the waiting save runs.
     publish(globalThis.navigator?.onLine === false ? "offline" : "saving");
     scheduler.request();
-  }
-
-  /** Another tab signed in, signed out or saved online. */
-  function follow(next: AccountRecord | undefined) {
-    if (signingOut) return;
-    passed.add(host.getState().progress.updatedAt);
-    if (next && account?.code === next.code) {
-      // A record without a mark is a new sign-in, so the old mark goes too.
-      delete account.mark;
-      Object.assign(account, structuredClone(next));
-      return;
-    }
-    scheduler.cancel();
-    account = next && structuredClone(next);
-    stopped = false;
-    publish("saved");
   }
 
   function retry() {
@@ -525,7 +483,6 @@ export function createSyncController({
   }
 
   async function syncOnce() {
-    await host.catchUp();
     const record = account;
     if (!record || stopped || signingOut) return;
     publish("saving");
@@ -550,7 +507,10 @@ export function createSyncController({
       if (record.mark !== mark) continue;
       try {
         await apply(
-          decide(record, answer),
+          decideSync(record.mark, host.getState().progress, {
+            revision: answer.revision,
+            progress: answer.progress,
+          }),
           answer,
         );
       } catch (error) {
@@ -572,7 +532,7 @@ export function createSyncController({
     };
     stopped = false;
     publish("saved");
-    await remember(true);
+    await remember();
     return answer;
   }
 
@@ -643,7 +603,6 @@ export function createSyncController({
   async function saveForSignOut(): Promise<
     "saved" | "dead" | "dead-changed" | "blocked" | "changed" | "prompt"
   > {
-    await host.catchUp();
     const record = account;
     if (!record) return "saved";
     const progress = host.getState().progress;
@@ -750,7 +709,6 @@ export function createSyncController({
     afterSignIn,
     syncNow,
     localSaved,
-    follow,
     retry,
     flush,
     signOut,
