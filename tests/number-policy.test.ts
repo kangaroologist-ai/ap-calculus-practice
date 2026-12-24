@@ -455,7 +455,7 @@ describe('number policy of Limits questions', () => {
     'lim.diff.basic.power', 'lim.diff.basic.exp', 'lim.diff.mix.ln', 'lim.diff.mix.tan', 'lim.diff.mix.constant',
     'lim.lhop.basic.exp_sin', 'lim.lhop.mix.twice', 'lim.lhop.mix.cos_twice',
     'lim.frac.basic.at_zero', 'lim.sin.basic.sin', 'lim.sin.basic.bottom', 'lim.sin.mix.two', 'lim.sin.mix.tan',
-    'lim.sin.mix.one_minus_cos', 'lim.cont.mix.sin',
+    'lim.sin.mix.one_minus_cos', 'lim.cont.mix.sin', 'lim.squeeze.mix.sum',
   ]);
   function sourceFailure(node: Expr, inSum = 9, most = 9): string | undefined {
     if (typeof node === 'number')

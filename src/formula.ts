@@ -78,14 +78,15 @@ function cut(latex: string, tokens: readonly string[]): string[] {
   let start = 0;
   let after = "";
   for (const { 0: token, index } of latex.matchAll(
-    /\\left(?![a-z])|\\right(?![a-z])|\\[a-z]+|\\.|,\\quad|[^\s\\]/gi,
+    /\\left(?![a-z])|\\right(?![a-z])|\\[a-z]+|\\.|[,:]\\quad|[^\s\\]/gi,
   )) {
     if (["\\left", "\\begin", "{"].includes(token)) depth++;
     else if (["\\right", "\\end", "}"].includes(token)) depth--;
-    else if (depth === 0 && index > start && tokens.includes(token) && !(token === "=" && /^\s*\\begin\s*\{/.test(latex.slice(index + 1))) && !["", "=", "+", "-", "\\cdot", "\\to", "\\quad", ":", ","].includes(after)) {
-      const comma = token.startsWith(",");
-      parts.push(latex.slice(start, comma ? index + 1 : index));
-      start = comma ? index + token.length : index;
+    else if (depth === 0 && index > start && tokens.includes(token) && !(token === "=" && /^\s*\\begin\s*\{/.test(latex.slice(index + 1))) && !["", "=", "+", "-", "\\cdot", "\\to", "\\quad", ":\\quad", ":", ","].includes(after)) {
+      // The mark stays at the end of its part.
+      const mark = /^[,:]/.test(token);
+      parts.push(latex.slice(start, mark ? index + 1 : index));
+      start = mark ? index + token.length : index;
     }
     after = token;
   }
@@ -93,10 +94,10 @@ function cut(latex: string, tokens: readonly string[]): string[] {
 }
 /**
  * The places where a formula can go on the next line of a narrow screen: after a comma between two
- * formulas, or else before each equals sign outside every bracket.
+ * formulas and after the colon of "x → 2⁻:", or else before each equals sign outside every bracket.
  */
 export function formulaParts(latex: string): string[] {
-  const list = cut(latex, [",\\quad"]);
+  const list = cut(latex, [",\\quad", ":\\quad"]);
   return list.length > 1 ? list : cut(latex, ["="]);
 }
 /** Where one of those parts can break when it is wider than the screen itself. */

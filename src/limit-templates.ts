@@ -1862,11 +1862,7 @@ function conjugateBuilt(parts: Conjugate): Built {
     steps: [
       {
         text: `Multiply the top and the bottom by the conjugate, ${pair("+")}.`,
-        math: rewritten(
-          source,
-          limit,
-          onTop ? Q(product, longer) : Q(longer, product),
-        ),
+        math: `${latex(source[0])}=${latex(onTop ? Q(product, longer) : Q(longer, product))}`,
       },
       {
         text: "The product of the conjugates has no square root: (a − b)(a + b) = a² − b².",
@@ -2386,7 +2382,7 @@ function oneMinusCosBuilt(c: Ctx): Built {
     steps: [
       {
         text: `Multiply the top and the bottom by 1 + cos ${name}.`,
-        math: rewritten(source, limit, Q(M(less, more), M(b, "x", more))),
+        math: `${latex(source[0])}=${latex(Q(M(less, more), M(b, "x", more)))}`,
       },
       {
         text: `The new top is 1 − ${squared("cos")}, which is ${squared("sin")}.`,
@@ -2415,7 +2411,8 @@ function oneMinusCosBuilt(c: Ctx): Built {
 
 // (x-a)ⁿ·sin(m/(x-a)) with an even n, alone or with a number added
 function squeezeBuilt(c: Ctx, added: number): Built {
-  const point = c.r() < 0.5 ? 0 : c.pick(NONZERO),
+  // With a number added the formula cannot break, and at 320 px only x fits in it, not x + 7.
+  const point = added || c.r() < 0.5 ? 0 : c.pick(NONZERO),
     n = c.pick([2, 2, 4]),
     k = c.r() < 0.5 ? 1 : coefficient(c),
     op = c.pick(["Sin", "Cos"]),

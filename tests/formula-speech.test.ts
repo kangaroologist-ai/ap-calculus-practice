@@ -93,6 +93,10 @@ describe("formulaParts", () => {
     expect(termParts("2\\cdot -3")).toEqual(["2", "\\cdot -3"]);
   });
 
+  it("can go on the next line after the colon of an approach", () => {
+    expect(formulaParts("x\\to 2^{-}:\\quad x-2\\to 0^{-},\\quad x\\to 2")).toEqual(["x\\to 2^{-}:", " x-2\\to 0^{-},", " x\\to 2"]);
+  });
+
   it("keeps a piecewise formula in one part", () => {
     const tex = "f(x)=\\begin{cases}x^{2}-4x+8 & x<2\\\\ 5\\cdot 2^{x}+1 & x=2,\\quad x>2\\end{cases}";
     expect(formulaParts(tex)).toEqual([tex]);
