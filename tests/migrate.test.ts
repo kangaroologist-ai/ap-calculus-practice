@@ -226,9 +226,10 @@ describe('versioned progress migration', () => {
     ['no levels', (p: LegacyProgress) => { delete p.unlocked; }],
     ['one level', (p: LegacyProgress) => { p.unlocked = 3; }],
     ['a missing strand', (p: LegacyProgress) => { delete p.unlocked.integrals; }],
-    ['an unknown strand', (p: LegacyProgress) => { p.unlocked.limits = 1; }],
+    ['an unknown strand', (p: LegacyProgress) => { p.unlocked.graphs = 1; }],
     ['Derivatives level 7', (p: LegacyProgress) => { p.unlocked.derivatives = 7; }],
     ['Integrals level 8', (p: LegacyProgress) => { p.unlocked.integrals = 8; }],
+    ['Limits level 7', (p: LegacyProgress) => { p.unlocked.limits = 7; }],
     ['no skill count', (p: LegacyProgress) => { delete p.skillCount; }],
     ['an unknown skill', (p: LegacyProgress) => { p.skills['int.none'] = p.skills.power; }],
   ])('refuses format 4 progress with %s', (_name, corrupt) => {
@@ -240,7 +241,7 @@ describe('versioned progress migration', () => {
   it('accepts level 7 in Integrals', () => {
     const progress = format4();
     progress.unlocked.integrals = 7;
-    expect(migrateProgress(progress).progress.unlocked).toEqual({ derivatives: 4, integrals: 7 });
+    expect(migrateProgress(progress).progress.unlocked).toEqual({ derivatives: 4, integrals: 7, limits: 1 });
   });
 
   // A later page adds a strand without a new format number.
@@ -248,14 +249,15 @@ describe('versioned progress migration', () => {
     const progress = format4();
     progress.skillCount = 28;
     delete progress.unlocked.integrals;
+    delete progress.unlocked.limits;
     expect(migrateProgress(progress).progress).toEqual(format4());
   });
 
   it('refuses a copy from a page with more skills, with the update instruction', () => {
     const progress = format4();
     progress.skillCount += 1;
-    progress.unlocked.limits = 2;
-    progress.skills['lim.new'] = progress.skills.power;
+    progress.unlocked.graphs = 2;
+    progress.skills['tab.new'] = progress.skills.power;
     expect(() => migrateProgress(progress)).toThrow(NewerProgressError);
     expect(() => migrateProgress(progress)).toThrow(/reload the page to update/i);
   });

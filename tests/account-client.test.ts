@@ -23,6 +23,7 @@ import {
   type AppState,
   type Progress,
 } from '../src/progress';
+import { OtherTabError } from '../src/storage';
 import { sameProgress, type SaveTimer, type SyncMark } from '../src/sync';
 import {
   decodeProgress,
@@ -292,6 +293,7 @@ function makeHost(initial: Progress) {
     async saveAccount(record) {
       accounts.push(structuredClone(record));
     },
+    async catchUp() {},
     async clearLocal() {
       clears++;
     },
@@ -562,6 +564,116 @@ describe('sync controller', () => {
     expect(c.calls.save[0].base).toBe(3);
     expect(c.h.conflicts).toHaveLength(1);
     expect(c.controller.account?.mark).toEqual(mark);
+  });
+
+  describe('beside another tab of this device', () => {
+    // The server, as two tabs of one device see it.
+    function server(progress: Progress, revision: number) {
+      const online = { revision, progress: portable(progress) };
+      const save: AccountApi['save'] = async (record, next) => {
+        if ((record.mark?.revision ?? 0) !== online.revision)
+          return { status: 'conflict', ...online, updatedAt: online.progress.updatedAt };
+        Object.assign(online, { revision: online.revision + 1, progress: portable(next) });
+        return { status: 'saved', revision: online.revision };
+      };
+      const session = async (): Promise<SessionAnswer> => ({ ...emptyAnswer(), ...online, updatedAt: online.progress.updatedAt });
+      return { online, save, session };
+    }
+
+    it('goes on from a copy that the other tab saved, without a prompt', async () => {
+      const first = practised(NOW, 3);
+      const s = server(first, 3);
+      const c = controllerFor(first, account({ revision: 3, updatedAt: first.updatedAt }), s);
+      const second = practised(NOW + 1_000, 5);
+      c.h.setProgress(second);
+      c.controller.localSaved();
+      // The other tab sends this state, and its answer never reaches the stored mark.
+      await s.save(account({ revision: 3, updatedAt: first.updatedAt }), second, false);
+      const third = practised(NOW + 2_000, 7);
+      c.h.setProgress(third);
+      c.controller.localSaved();
+      await c.t.advance(5_000);
+      expect(c.h.conflicts).toHaveLength(0);
+      expect(s.online.revision).toBe(5);
+      expect(s.online.progress.sequence).toBe(7);
+      expect(c.controller.account?.mark).toEqual({ revision: 5, updatedAt: third.updatedAt });
+    });
+
+    it('asks after a new sign-in in the other tab, although it knows the online copy', async () => {
+      const first = practised(NOW, 3);
+      const s = server(first, 3);
+      const c = controllerFor(first, account({ revision: 3, updatedAt: first.updatedAt }), s);
+      c.controller.localSaved();
+      // There: signed out, practised without an account, signed in again.
+      c.h.setProgress(practised(NOW + 9_000, 1));
+      c.controller.follow(account());
+      expect(c.controller.account?.mark).toBeUndefined();
+      c.controller.localSaved();
+      await c.t.advance(5_000);
+      expect(c.h.conflicts).toHaveLength(1);
+      expect(s.online.progress.sequence).toBe(3);
+    });
+
+    it('saves nothing more after a sign-out there, and follows another student', async () => {
+      const first = practised(NOW, 3);
+      const c = controllerFor(first, account({ revision: 3, updatedAt: NOW - 1 }));
+      c.controller.localSaved();
+      c.controller.follow(undefined);
+      await c.t.advance(10_000);
+      expect(c.calls.save).toHaveLength(0);
+      expect(c.controller.account).toBeUndefined();
+      const other = { ...account({ revision: 1, updatedAt: NOW - 1 }), code: 'TESTB7QM4ZX9B2', name: 'Bo Test' };
+      c.controller.follow(other);
+      c.controller.localSaved();
+      await c.t.advance(5_000);
+      expect(c.calls.save.map(({ base }) => base)).toEqual([1]);
+      expect(c.controller.account?.name).toBe('Bo Test');
+    });
+
+    it('takes the newest state over before it asks or saves, but not while the page is hidden', async () => {
+      const first = practised(NOW, 3);
+      const c = controllerFor(first, account({ revision: 3, updatedAt: first.updatedAt }));
+      let caughtUp = 0;
+      c.h.host.catchUp = async () => {
+        caughtUp++;
+        c.h.setProgress(practised(NOW + 5_000, 9));
+      };
+      c.h.setProgress(practised(NOW + 1_000, 5));
+      c.controller.localSaved();
+      await c.t.advance(5_000);
+      expect(caughtUp).toBe(1);
+      expect(c.calls.save[0].progress.sequence).toBe(9);
+      c.h.setProgress(practised(NOW + 6_000, 11));
+      c.controller.localSaved();
+      c.controller.flush();
+      await settle();
+      expect(caughtUp).toBe(1);
+      expect(c.calls.save[1]).toMatchObject({ keepalive: true, progress: { sequence: 11 } });
+    });
+
+    it('asks again once when the other tab was faster than a download', async () => {
+      const first = practised(NOW, 3);
+      const s = server(practised(NOW + 60_000, 8), 4);
+      const c = controllerFor(first, account({ revision: 3, updatedAt: first.updatedAt }), s);
+      const { replaceState } = c.h.host;
+      let refusals = 1;
+      c.h.host.replaceState = async (...args) => {
+        if (refusals-- > 0) throw new OtherTabError();
+        return replaceState(...args);
+      };
+      await c.controller.syncNow();
+      await settle();
+      expect(c.h.current.progress.sequence).toBe(8);
+      expect(c.h.statuses.at(-1)).toEqual({ status: 'saved', message: undefined });
+
+      refusals = 5;
+      s.online.revision = 9;
+      s.online.progress = portable(practised(NOW + 90_000, 12));
+      await c.controller.syncNow();
+      await settle();
+      expect(refusals).toBe(3);
+      expect(c.h.statuses.at(-1)?.status).toBe('offline');
+    });
   });
 
   it('goes offline and retries with the waiting change when the network returns', async () => {
