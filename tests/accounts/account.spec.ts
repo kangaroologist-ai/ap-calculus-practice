@@ -370,7 +370,8 @@ test("two tabs of a signed-in student share the progress, the online copy and th
   await signIn(a, ADA.code, ADA.name);
   await a.getByRole("button", { name: /Derivatives: start practicing/ }).click();
   await skip(a, 1);
-  await expect.poll(() => online(a, ADA.code)).toBe(1);
+  // The page saves online 5 s after the last change (SAVE_DELAY_MS), which is the usual time limit of a poll.
+  await expect.poll(() => online(a, ADA.code), { timeout: 10_000 }).toBe(1);
   // A page that starts beside an open question shows that question, not the topics.
   const b = await context.newPage();
   await b.goto("/");
