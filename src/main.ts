@@ -55,7 +55,7 @@ import {
   type SyncController,
 } from "./account";
 import { normalizeLoginCode } from "./account-code";
-import { LATEST_FORMAT, NewerProgressError } from "./migrate";
+import { NewerProgressError } from "./migrate";
 import { OtherTabError } from "./sync";
 import {
   makePortableProgress,
@@ -2111,12 +2111,7 @@ async function boot() {
       const result = validateLocalState(saved);
       state = result.state;
       if (result.migrated && !temporary)
-        state =
-          (await commitMigration(
-            saved,
-            state,
-            result.from < LATEST_FORMAT,
-          )) ?? fresh();
+        state = (await commitMigration(saved, state)) ?? fresh();
     } else state = fresh();
     let savedAccount: AccountRecord | undefined;
     if (!temporary) {

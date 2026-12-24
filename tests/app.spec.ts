@@ -392,7 +392,7 @@ test('boots with a frozen v1 state, migrates it, and retains the original before
       const transaction = database.transaction('state', 'readonly');
       const store = transaction.objectStore('state');
       const current = store.get('current');
-      const preMigration = store.get('before-update');
+      const preMigration = store.get('before-update-f4-s64');
       transaction.oncomplete = () => {
         database.close();
         resolve({ current: current.result, preMigration: preMigration.result });

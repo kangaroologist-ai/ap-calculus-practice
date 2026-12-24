@@ -53,7 +53,7 @@ const start = (page: Page) => page.locator('.strand[data-strand="derivatives"] b
 const field = (page: Page) => page.locator('math-field').first();
 const shownQuestion = (page: Page) => page.locator('.question-body .formula, .question-body [role="math"]').first().getAttribute('aria-label');
 
-async function stored(page: Page, key = 'latest'): Promise<AppState> {
+async function stored(page: Page, key = 'state-f4-s64'): Promise<AppState> {
   return page.evaluate((name) => new Promise((resolve, reject) => {
     const request = indexedDB.open('derivative-studio', 1);
     request.onerror = () => reject(request.error);
@@ -210,7 +210,7 @@ test('a reset and a restored backup in one tab hold in the other one', async ({ 
   await setHidden(b, true);
   await b.waitForTimeout(300);
   expect(await sequence(b)).toBe(0);
-  expect((await stored(b, 'latest-backup')).progress.sequence).toBe(3);
+  expect((await stored(b, 'backup-f4-s64')).progress.sequence).toBe(3);
 
   await setHidden(b, false);
   await b.getByRole('button', { name: 'Restore backup' }).click();

@@ -23,7 +23,7 @@ test.afterAll(seedDatabase);
 
 async function readStored(
   page: Page,
-  key: "current" | "latest" | "latest-backup" | "latest-account",
+  key: "current" | "state-f4-s64" | "backup-f4-s64" | "account-f4-s64",
 ): Promise<unknown> {
   return page.evaluate(
     (requested) =>
@@ -328,9 +328,9 @@ test("sign out clears the code and this device's progress", async ({ page }) => 
   await expect(page.locator("#footer-note")).toHaveText(
     "No account. No uploaded answers.",
   );
-  expect(await readStored(page, "latest-account")).toBeUndefined();
+  expect(await readStored(page, "account-f4-s64")).toBeUndefined();
   expect(await readStored(page, "current")).toBeUndefined();
-  expect(await readStored(page, "latest-backup")).toBeUndefined();
+  expect(await readStored(page, "backup-f4-s64")).toBeUndefined();
 });
 
 test("two tabs of a signed-in student share the progress, the online copy and the sign-out", async ({
@@ -407,8 +407,8 @@ test("two tabs of a signed-in student share the progress, the online copy and th
   await expect(a.getByRole("button", { name: /Start practicing/ })).toBeVisible();
   await setHidden(a, true);
   await a.waitForTimeout(300);
-  expect(await readStored(a, "latest")).toEqual({});
-  expect(await readStored(a, "latest-account")).toBeUndefined();
+  expect(await readStored(a, "state-f4-s64")).toEqual({});
+  expect(await readStored(a, "account-f4-s64")).toBeUndefined();
 
   // The next student signs in, and the tab behind goes on with that account.
   await setHidden(b, false);
@@ -439,7 +439,7 @@ test("offline sign out keeps the account and progress on this device", async ({
   await expect(dialog.locator("#modal-error")).toHaveText(
     "You're offline. Your latest progress isn't saved online yet. Connect to the internet, then sign out.",
   );
-  expect(await readStored(page, "latest-account")).toBeDefined();
+  expect(await readStored(page, "account-f4-s64")).toBeDefined();
 });
 
 test("practice waits while sign out saves, then sign out finishes", async ({
@@ -478,7 +478,7 @@ test("practice waits while sign out saves, then sign out finishes", async ({
 
   releaseSave();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-  expect(await readStored(page, "latest-account")).toBeUndefined();
+  expect(await readStored(page, "account-f4-s64")).toBeUndefined();
 });
 
 test("at 390 px the signed-in header is one line without page scroll", async ({
