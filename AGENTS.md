@@ -17,4 +17,5 @@
 
 - 界面规则以 `docs/design/DESIGN.md` 为准。改界面时同一轮更新它，或在任务文档里写明不需要更新的理由。
 - 凡是要提升版本号的改动，发布前必须按 `docs/design/review-workflow.md` 做设计审核。默认是**常规审核**：运行 `npm run design:capture`，只比对受本次改动影响的界面状态，不调用评审技能。只有新增界面或组件、修改 DESIGN.md 的原则或令牌、较大改版或用户要求时，才做**完整审核**：派全局子代理 `design-reviewer`（模型和强度见 `~/.claude/models.toml`，运行全局技能 `design-review`）一次完成三个视角；评审结论与任务 Spec 冲突时，先回到任务文档的 Grill 问负责人。P0 / P1 清零后才能发布，结论写进任务文档或 `release-review.md`。
+- 线上线程（「备课」项目）没有 `design-reviewer` 和它用的设计技能，只做常规审核。需要完整审核的改动，在 PR 里写明「待 Mac 完整审核」，审核完才能发布。
 - 涉及键盘、触控或安全区的改动，发布前请项目负责人在 iPhone 真机上确认一次。
