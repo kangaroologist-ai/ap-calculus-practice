@@ -7,8 +7,8 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 
 ## Current conclusions
 
-- A push starts the tests on GitHub (`check.yml`); a deployment is a separate command on this Mac. Nothing but a person
-  connected the two before 2026-12-24-maintenance.
+- A push starts the tests on GitHub (`check.yml`); a deployment is a separate command on this Mac. `npm run release` connects
+  the two (standing Spec F45). (2026-12-24-maintenance, 2026-12-24)
 - The commit that is deployed is usually not the commit that was tested: documents-only commits with `[skip ci]` follow it.
 - The build is repeatable: the same sources and packages give the same bytes, so "live equals the build" can be checked
   byte for byte. (2026-12-24-maintenance, 2026-12-24)
@@ -59,6 +59,10 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 - Option 2. The list of permitted files is short and positive (`docs/` and Markdown files in the root): a new kind of file refuses.
 - The script compares trees (`git diff <tested> HEAD`), so a wrong pick of the tested commit can only refuse too much, never
   accept too much.
+- The build and the deployment use a temporary folder with the files of the checked commit (`git archive`), because other sessions
+  work in the same checkouts. `docs/` and the Markdown files of the root are left out, so a build that needs one fails. A build there has the bytes
+  of the live site too (2026-12-24, `e4966de`). `npx wrangler` starts there through the linked `node_modules`.
+- The installed packages stay shared, so the script compares them with the lock file again right before the deployment.
 - The steps after the checks are those of 1.6.0, in the same order. They get their commands from outside, so the tests run them
   with false commands. The private folder and the owner-only permission are those of `scripts/accounts.ts`.
 
@@ -67,3 +71,4 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 - A test on GitHub that sometimes fails blocks a release - "Re-run failed jobs" gives the same run a new result.
 - The first real deployment is the first real test of the last steps - the comparison with the live site is read-only and was
   tried on its own.
+- [U] `wrangler pages deploy` and `wrangler d1 export` from the temporary folder have not run yet. To confirm: the next release.

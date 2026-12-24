@@ -1,12 +1,13 @@
 ---
 task: maintenance
-phase: implement           # grill | research | spec | todo | implement | acceptance | done
+phase: acceptance           # grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (release script, Python environment, documents); ~/Developer/projects.toml
 branch: chore/maintenance
 version: 1.6.0, not raised - no user sees any of these changes
 commits:              # - <hash>: <key result>
   - c4fa4b1: Python environment; `npm run test:math` 11,200 + 2,220 questions, 0 failures
   - 5736d96: the drift list settled, documents fixed
+  - 7154a53: the release script; 1,627 unit tests; check mode tried on the main folder and on the history of 1.6.0
 ---
 
 # Maintenance after 1.6.0: release script, Python environment, drift, registry
@@ -85,27 +86,40 @@ Lanes: script - the release script; lead - documents, environment, registry. The
   page (reported), the documents of the others are fixed or marked as dated records. 7 unknowns settled, one of them in part.
 - [x] **T3** (-) `~/Developer/projects.toml`: the entry `class-live`. *Verify:* `~/.claude/bin/projects check`; the copy in `claude-config`. *Owner:* lead (session model) - one
   entry. *Prompt:* n/a. *Par:* lane lead; after none *Result:* "14 projects, ok"; backup commit c8ae70f of `claude-config`, the copy is identical.
-- [ ] **T4** (S1 to S5) `scripts/release.ts`, `tests/release.test.ts`, `package.json` (script `release`): write. *Verify:* `npx tsc --noEmit`, the new tests. *Owner:* `implementer` (Opus,
-  medium) through `code-loop` - a bounded file set. *Prompt:* prompts/T4.md. *Par:* lane script; after G1, G2
-- [ ] **V4** (S1 to S5) lead review of T4; the check mode in this worktree; the live comparison; full unit tests; commit. *Verify:* the acceptance of S1 to S5. *Owner:* lead (session
-  model). *Prompt:* n/a. *Par:* lane script; after T4
-- [ ] **T5** (S6) `README.md` (Cloudflare Pages), `AGENTS.md`. *Verify:* read against the script. *Owner:* lead (session model) - documents. *Prompt:* n/a. *Par:* lane lead; after V4, G3
+- [x] **T4** (S1 to S5) `scripts/release.ts`, `tests/release.test.ts`, `package.json` (script `release`): write. *Verify:* `npx tsc --noEmit`, the new tests. *Owner:* `implementer` (Opus,
+  medium) through `code-loop` - a bounded file set. *Prompt:* prompts/T4.md. *Par:* lane script; after G1, G2 *Result:* 7154a53. code-loop: 3 writer rounds, 2 Codex reviews (5 and 4 findings, all fixed), then no quota.
+- [x] **V4** (S1 to S5) lead review of T4; the check mode in this worktree; the live comparison; full unit tests; commit. *Verify:* the acceptance of S1 to S5. *Owner:* lead (session
+  model). *Prompt:* n/a. *Par:* lane script; after T4 *Result:* 7154a53. R4 by `reviewer` (Opus, high; prompts/R4.md): no P0 or P1; one P2 (the
+  shared packages can change after the check) and one P3 (the way back could mislead), both fixed. The lead made the document search in the tests shorter. 1,627 unit
+  tests, `tsc`. Check mode: refuses here with 3 reasons, passes for the main folder; the history of 1.6.0 as in S3; live pages equal to a build in the temporary folder.
+- [x] **T5** (S6) `README.md` (Cloudflare Pages), `AGENTS.md`. *Verify:* read against the script. *Owner:* lead (session model) - documents. *Prompt:* n/a. *Par:* lane lead; after V4, G3 *Result:* 7154a53.
 - [x] **T6** (-) the main folder on `main`, only after the owner's yes. *Verify:* `git status`, `npm run accounts -- --help` there. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after G4 *Result:* 2026-12-24. The folder was clean; `main` equals `origin/main` (e4966de); `npm run accounts -- --help` answers, `new-class.command` parses.
 - [ ] **T7** (all) push and `main`, only after the owner's yes. *Verify:* the run on GitHub. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5
 
 Project obligations:
-- [ ] **P1** Merge the Spec change into the standing Spec at acceptance: applies
-- [ ] **P2** "Current conclusions" of each topic document this task wrote to: applies
-- [ ] **P3** README and `help.html` in step (C1): README applies; `help.html` not applicable - it is for students, and nothing they see changes
-- [ ] **P4** Version and What's new (C2): not applicable - no user sees these changes
-- [ ] **P5** DESIGN.md and a design review (C3): the line references of DESIGN.md are fixed in T2; no review - no interface changed
-- [ ] **P6** iPhone check (C4), deployment and live `/help` check (C6): not applicable - nothing is deployed in this task
+- [x] **P1** Merge the Spec change into the standing Spec at acceptance: applies *Result:* S1 to S6 merged on 2026-12-24.
+- [x] **P2** "Current conclusions" of each topic document this task wrote to: applies *Result:* `release.md` and `docs-and-code-drift.md`.
+- [x] **P3** README and `help.html` in step (C1): README applies; `help.html` not applicable - it is for students, and nothing they see changes *Result:* 7154a53.
+- [x] **P4** Version and What's new (C2): not applicable - no user sees these changes
+- [x] **P5** DESIGN.md and a design review (C3): the line references of DESIGN.md are fixed in T2; no review - no interface changed
+- [x] **P6** iPhone check (C4), deployment and live `/help` check (C6): not applicable - nothing is deployed in this task
 
 ## Acceptance
 
 | Spec | To Do | Evidence | Result |
 |---|---|---|---|
+| S1 | T4, V4 | `tests/release.test.ts`; `npm run release` here: exit 1 with the reasons branch, unpushed commits, files | pass |
+| S2 | T4, V4 | "repository checks" and "package check"; the main folder passes: 124 packages, 0 and 0 commits | pass |
+| S3 | T4, V4 | "tests on GitHub"; `097d91e` passes through `9c86689`; `30953cb` (failure) and `e9b0cfc` (cancelled) refuse | pass |
+| S4 | T4, V4 | "deployment" with false commands; the real build in the temporary folder. Not run against Cloudflare: this task deploys nothing | pass, first real run at the next release |
+| S5 | T4, V4 | tests with false pages; the four live pages have the bytes of a build of `main` (`e4966de`) | pass |
+| S6 | T5 | `README.md` "Cloudflare Pages", `AGENTS.md` | pass |
 
-Standing Spec merged:
+Standing Spec merged: 2026-12-24; new F45.1 to F45.5, changed C6. `Last merged` was the same as at the check.
 GRSTA findings: none
+Changed from the Spec: S4 is stricter than the talk-through (L1), and it compares the packages again (R4).
 Open / deferred / owner checks:
+- The export and the deployment of the script run for the first time at the next release.
+- For a release that raises the version (from the drift list): the second hint text that no page shows; the description in `index.html`.
+- `pendingDiagnostics` stays as an unused field of the progress format.
+- T7: the owner decides on the push and on `main`.

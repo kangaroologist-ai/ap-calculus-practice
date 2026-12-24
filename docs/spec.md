@@ -6,8 +6,8 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-24 2026-12-23-integrals-strand (S1 to S28)
-Describes: branch `main` at commit `097d91e` (2026-12-24); site version 1.6.0, generator 3.0.0, curriculum `ap-calculus-1`
+Last merged: 2026-12-24 2026-12-24-maintenance (S1 to S6)
+Describes: branch `chore/maintenance` at commit `7154a53` (2026-12-24); site version 1.6.0, generator 3.0.0, curriculum `ap-calculus-1`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
 `docs/reviews/`, by four reading workers (one per code area) and a join script
@@ -65,6 +65,7 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F42 | Class set-up double-click script | implemented | draft |
 | F43 | Local D1 and account end-to-end setup | implemented | draft |
 | F44 | Roadmap page and the interactive charts | implemented | verified |
+| F45 | Release script (`npm run release`) | implemented | draft |
 
 ## Project-wide requirements
 
@@ -73,7 +74,7 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 - **C3 Design rules and review.** `docs/design/DESIGN.md` is the rule for the interface; a change of the interface updates it or says why not. A change that raises the version passes the design review of `docs/design/review-workflow.md` (routine or full) with no P0 or P1 finding open before release. *From:* `AGENTS.md` "练习网站设计规范与发布前设计审核"
 - **C4 iPhone check.** A change to the keyboard, to touch handling or to the safe area is confirmed once by the owner on a real iPhone before release. *From:* `AGENTS.md` "练习网站设计规范与发布前设计审核"
 - **C5 Languages.** The student interface and the help page are in English; the README and the teacher's documents are in Chinese. *From:* `AGENTS.md` "练习网站文档同步"
-- **C6 Hosting and cost.** The site is static, on Cloudflare Pages; fonts, the formula component and the grading worker are served with the site; it uses no paid API. Student accounts use Pages Functions and one D1 database of the free plan. A change to `help.html` is a change to the live page: it is built, tested, deployed, and the live `/help` is checked. *From:* `README.md` "本地启动"; `AGENTS.md` "练习网站文档同步"
+- **C6 Hosting and cost.** The site is static, on Cloudflare Pages; fonts, the formula component and the grading worker are served with the site; it uses no paid API. Student accounts use Pages Functions and one D1 database of the free plan. A change to `help.html` is a change to the live page: it is built, tested, deployed, and the live `/help` is checked. Production is deployed with `npm run release -- --deploy` (F45), after the owner's yes. *From:* `README.md` "本地启动"; `AGENTS.md` "练习网站文档同步"; `2026-12-24-maintenance` S6
 - **C7 Devices and access.** The site works on a computer and on a phone, follows the system light or dark setting, and gives formulas as text that a screen reader can read. *From:* `README.md` "学生操作"
 - **C8 Where learning data lives.** Without sign-in, the learning state stays in the browser of that device; with a login code it is also saved online. *From:* `README.md` first paragraph; `2026-10-22-accounts`
 - **C9 Previews have their own database.** Preview deployments use their own D1 database, which holds test accounts only; no preview reads or writes the class database. *Accept:* the Cloudflare project names two databases, one for production and one for previews; an unknown code on a preview leaves its row in the preview database only. *From:* `2026-12-23-integrals-strand` S28.
@@ -1718,3 +1719,36 @@ Not doing, or rejected:
 - A classification tree with up to six branches at one decision - the owner wants small yes-or-no decisions in a loop. *From:* `2026-12-18-practice-strands` G15.
 - A diagram library (Mermaid) - 2.6 MB, fixed colours, no focus order. *From:* `2026-12-18-practice-strands` S2.
 - Codex's guided walk without an expression (`exp/astra-roadmap`) - replaced by the worked examples. *From:* `2026-12-18-practice-strands` G29.
+
+### F45 Release script (`npm run release`)
+
+Status: implemented
+
+Requirements:
+- **F45.1** `npm run release` only checks. It prints each check with its result and exits 0 only when all pass; otherwise it names every reason and exits 1. It changes nothing except that it runs `git fetch`. An unknown option is refused. *Accept:* `tests/release.test.ts` "names every reason at once, and at most 10 files", "does not write the index", "deploys with no option except --deploy". *From:* `2026-12-24-maintenance` S1.
+- **F45.2** It refuses when the branch is not `main`, when the tree has a changed or an untracked file, when `main` and `origin/main` differ after the fetch (it says how many commits each has alone), and when an installed package does not have the version of `package-lock.json`. *Accept:* `tests/release.test.ts` "repository checks", "package check". *From:* `2026-12-24-maintenance` S2.
+- **F45.3** The tests on GitHub decide. The script takes the newest ancestor of HEAD, HEAD included, that has a `push` run of `check.yml`. Every such run of this commit must be finished with success, and every file that differs between this commit and HEAD must be a file that cannot enter the build or the server functions: a file in `docs/`, or a Markdown file in the root. Everything else refuses: no run, a run that is still going, a failed or cancelled run, any other file. *Accept:* `tests/release.test.ts` "tests on GitHub", "facts of a temporary repository", "sources of the build". *From:* `2026-12-24-maintenance` S3.
+- **F45.4** `npm run release -- --deploy` runs the same checks, then builds in a temporary folder that holds only the files of the checked commit, without the documents, checks that HEAD, the tree and the installed packages are still the same, exports the class database into the private accounts folder (only the owner can read the file, and it is not empty), checks the same again, and deploys `dist` to the branch `main` with the commit of HEAD. A step that fails stops the steps after it. *Accept:* `tests/release.test.ts` "deployment". *From:* `2026-12-24-maintenance` S4.
+- **F45.5** After the deployment it waits, at most 5 minutes, until `/`, `/help`, `/roadmap` and `/teacher` have the bytes of the build. Then it prints the version, the commit, the name of the main bundle and the backup file. When they do not match in time it names the pages, says that the live site can have changed and how to go back, and exits 1. *Accept:* `tests/release.test.ts` "passes when a live page becomes equal at the third try", "times out with the names of the pages and the way back". *From:* `2026-12-24-maintenance` S5.
+
+Flow (status: draft):
+
+Trigger: the lead runs `npm run release` in the folder that has `main`; with `--deploy` only after the owner's yes.
+1. Read the branch, the tree, `origin/main`, the installed packages and the runs on GitHub; print one line for each check.
+   - Failure: a line with ✗ and its reason; "Refused. Nothing was deployed."; exit code 1.
+2. Without `--deploy`: "All checks passed. Nothing was deployed." and the command that deploys.
+3. With `--deploy`: build, check again, export the class database, check again, deploy.
+   - Failure before the deployment: "Stopped. Nothing was deployed."; exit code 1.
+4. Compare the live pages with the build every 5 seconds.
+   - Failure: the pages that differ and the way back in the Cloudflare dashboard; exit code 1. The script does not roll back by itself.
+
+States: refused; checked; deployed and equal; deployed and not equal
+Result: production has the build of a commit whose sources passed the tests, and the class database has a backup from just before.
+Earlier live checks: `2026-12-24-maintenance` V4 (2026-12-24): steps 1 and 2 on `main` and on the history of 1.6.0, and the comparison of step 4 with the live site. Step 3 has not run against Cloudflare; the next release is its first run.
+
+Shared with other features: the private accounts folder (F41); the tests of `check.yml` (F10).
+
+Not doing, or rejected:
+- A green run on the deployed commit itself - a release ends with documents-only commits that skip the tests. *From:* `2026-12-24-maintenance`, `docs/research/release.md`.
+- Files under `tests/` and `scripts/` after the tested commit - the owner permits documents only. *From:* `2026-12-24-maintenance` G2.
+- An automatic rollback, and a deployment from GitHub on a tag. *From:* `2026-12-24-maintenance`, `docs/research/release.md`.
