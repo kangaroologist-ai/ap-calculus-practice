@@ -23,7 +23,7 @@ import {
   type AppState,
   type Progress,
 } from '../src/progress';
-import { sameProgress, type SaveTimer, type SyncMark } from '../src/sync';
+import { OtherTabError, sameProgress, type SaveTimer, type SyncMark } from '../src/sync';
 import {
   decodeProgress,
   encodeProgress,
@@ -281,9 +281,17 @@ function makeHost(initial: Progress) {
   const backups: boolean[] = [];
   let clears = 0;
   let renders = 0;
+  // What another tab of this version left on the device; `newest` false: it saved other progress.
+  const device: { newest: boolean; mark?: SyncMark } = { newest: true };
+  let onMark: (mark: SyncMark) => void = () => {};
   const host: SyncHost = {
     getState: () => current,
-    async replaceState(snapshot, id, keepBackup) {
+    async refresh() {
+      if (device.newest && device.mark) onMark(device.mark);
+      return device.newest;
+    },
+    async replaceState(snapshot, id, keepBackup, stillRight) {
+      if (!stillRight()) throw new OtherTabError();
       backups.push(keepBackup);
       const { exportedAt, ...progress } = snapshot;
       current = { version: 1, progress, lastImportedId: id };
@@ -308,6 +316,10 @@ function makeHost(initial: Progress) {
   };
   return {
     host,
+    device,
+    onMark(run: (mark: SyncMark) => void) {
+      onMark = run;
+    },
     statuses,
     conflicts,
     accounts,
@@ -364,13 +376,17 @@ function controllerFor(
       return (overrides.save ?? defaultSave)(record, progress, keepalive);
     },
   };
+  const controller = createSyncController({
+    host: h.host,
+    initialAccount,
+    api,
+    timer: t.timer,
+  });
+  h.onMark((mark) =>
+    controller.takeAccount({ ...controller.account!, mark }),
+  );
   return {
-    controller: createSyncController({
-      host: h.host,
-      initialAccount,
-      api,
-      timer: t.timer,
-    }),
+    controller,
     h,
     t,
     calls,
@@ -909,5 +925,181 @@ describe('sync controller', () => {
     expect(c.h.conflicts[0].revision).toBe(4);
     expect(c.h.clears).toBe(0);
     expect(c.controller.account).toBeDefined();
+  });
+});
+
+describe('a tab that is not up to date', () => {
+  const online = (p: Progress, revision: number): SessionAnswer => ({
+    ...emptyAnswer(), revision, progress: portable(p), updatedAt: p.updatedAt,
+  });
+
+  it('downloads nothing and asks nothing after a sync', async () => {
+    for (const local of [practised(), practised(NOW + 1, 4)]) {
+      const { controller, h } = controllerFor(local, account({ revision: 2, updatedAt: NOW }), {
+        session: async () => online(practised(NOW + 9, 9), 3),
+      });
+      h.device.newest = false;
+      await controller.syncNow();
+      expect(h.backups).toEqual([]);
+      expect(h.conflicts).toEqual([]);
+      expect(controller.status).toBe('saved');
+    }
+  });
+
+  it('opens no prompt when its save finds the copy of the other tab', async () => {
+    const { controller, h, t } = controllerFor(practised(NOW + 1, 4), account({ revision: 2, updatedAt: NOW }), {
+      save: async () => ({ status: 'conflict', ...online(practised(NOW + 9, 9), 3) }),
+    });
+    h.device.newest = false;
+    controller.localSaved();
+    await t.advance(5_000);
+    expect(h.conflicts).toEqual([]);
+    expect(controller.account?.mark?.revision).toBe(2);
+  });
+
+  it('saves on top of the online save of the other tab', async () => {
+    let revision = 3;
+    const { controller, h, t, calls } = controllerFor(practised(NOW + 9, 9), account({ revision: 2, updatedAt: NOW }), {
+      save: async (record) =>
+        record.mark?.revision === revision
+          ? { status: 'saved', revision: ++revision }
+          : { status: 'conflict', ...online(practised(NOW + 1, 4), revision) },
+    });
+    // The newest progress holds what the other tab sent, and the device has its mark.
+    h.device.mark = { revision: 3, updatedAt: NOW + 1 };
+    controller.localSaved();
+    await t.advance(5_000);
+    expect(calls.save.map((c) => c.base)).toEqual([2, 3]);
+    expect(h.conflicts).toEqual([]);
+    expect(controller.account?.mark).toEqual({ revision: 4, updatedAt: NOW + 9 });
+  });
+
+  it('does not go back to an answer from before the online save of the other tab', async () => {
+    // The other tab sent this very progress as revision 4 after the server had answered with revision 3.
+    const { controller, h, t, calls } = controllerFor(practised(NOW + 9, 9), account({ revision: 2, updatedAt: NOW }), {
+      save: async () => ({ status: 'conflict', ...online(practised(NOW + 1, 4), 3) }),
+    });
+    h.device.mark = { revision: 4, updatedAt: NOW + 9 };
+    controller.localSaved();
+    await t.advance(5_000);
+    expect(h.backups).toEqual([]);
+    expect(h.current.progress.sequence).toBe(9);
+    expect(calls.save).toHaveLength(1);
+    expect(controller.account?.mark?.revision).toBe(4);
+  });
+
+  it('does not ask when the student went on while the sync was pending', async () => {
+    const before = practised();
+    const { controller, h, calls } = controllerFor(before, account({ revision: 2, updatedAt: NOW - 5 }), {
+      session: async () => {
+        h.setProgress(practised(NOW + 9, 9));
+        return online(before, 3);
+      },
+    });
+    await controller.syncNow();
+    expect(h.conflicts).toEqual([]);
+    expect(calls.save.map((c) => c.base)).toEqual([3]);
+  });
+
+  it('does not clear the device when the other tab saved during the sign-out', async () => {
+    const { controller, h } = controllerFor(practised(), account({ revision: 2, updatedAt: NOW }));
+    h.host.clearLocal = async () => {
+      throw new OtherTabError();
+    };
+    await expect(controller.signOut()).resolves.toEqual({ ok: false, message: SIGN_OUT_UNSAVED_MESSAGE });
+    expect(controller.account?.code).toBe(TEST_CODE);
+  });
+
+  it('drops the answer to an account that is not here any more', async () => {
+    const other = { ...account({ revision: 1, updatedAt: NOW - 1 }), code: 'TESTB7QM4ZX9B2' };
+    for (const status of ['saved', 'conflict', 'dead'] as const) {
+      const c = controllerFor(practised(NOW + 1, 4), account({ revision: 2, updatedAt: NOW }), {
+        save: async () => {
+          c.controller.takeAccount(undefined);
+          c.controller.takeAccount(other);
+          if (status === 'dead') throw new AccountError('unknown-code');
+          return status === 'saved'
+            ? { status, revision: 3 }
+            : { status, ...online(practised(NOW + 9, 9), 3) };
+        },
+      });
+      c.controller.localSaved();
+      await c.t.advance(5_000);
+      expect(c.controller.account).toEqual(other);
+      expect(c.controller.status).toBe('saved');
+      expect(c.h.conflicts).toEqual([]);
+      expect(c.h.current.progress.sequence).toBe(4);
+    }
+  });
+
+  it('drops a choice of a copy when the student changed before its turn', async () => {
+    const other = { ...account({ revision: 1, updatedAt: NOW }), code: 'TESTB7QM4ZX9B2' };
+    const theirs = { ...online(practised(NOW + 9, 9), 3), progress: portable(practised(NOW + 9, 9)) };
+    for (const choose of ['useOnlineCopy', 'keepLocalCopy'] as const) {
+      let answer = () => {};
+      const c = controllerFor(practised(NOW + 1, 4), account({ revision: 2, updatedAt: NOW }), {
+        session: () => new Promise((resolve) => { answer = () => resolve(online(practised(NOW + 9, 9), 3)); }),
+      });
+      const open = c.controller.syncNow();
+      await settle();
+      const choice = c.controller[choose](theirs);
+      c.controller.takeAccount(undefined);
+      c.controller.takeAccount(other);
+      answer();
+      await Promise.all([open, choice]);
+      expect(c.h.backups).toEqual([]);
+      expect(c.calls.save).toEqual([]);
+      expect(c.controller.account).toEqual(other);
+    }
+  });
+
+  it('does not replace an answer that came after the decision to download', async () => {
+    const c = controllerFor(practised(), account({ revision: 2, updatedAt: NOW }), {
+      session: async () => online(practised(NOW + 9, 9), 3),
+    });
+    const replace = c.h.host.replaceState;
+    c.h.host.replaceState = (snapshot, id, keep, stillRight) => {
+      c.h.setProgress(practised(NOW + 5, 6));
+      return replace(snapshot, id, keep, stillRight);
+    };
+    await c.controller.syncNow();
+    expect(c.h.current.progress.sequence).toBe(6);
+    expect(c.controller.account?.mark?.revision).toBe(2);
+  });
+
+  it('takes a new sign-in with the same code without the old mark', async () => {
+    const { controller } = controllerFor(practised(), account({ revision: 5, updatedAt: NOW }));
+    const again = { ...account(), signedInAt: NOW + 1 };
+    controller.takeAccount(again);
+    expect(controller.account).toEqual(again);
+  });
+
+  it('does not sign in over the sign-in of the other tab', async () => {
+    const other = { ...account({ revision: 1, updatedAt: NOW }), code: 'TESTB7QM4ZX9B2' };
+    const c = controllerFor(practised(), undefined, {
+      session: async () => {
+        c.controller.takeAccount(other);
+        return emptyAnswer();
+      },
+    });
+    await expect(c.controller.signIn(TEST_CODE)).rejects.toThrow(OtherTabError);
+    expect(c.controller.account).toEqual(other);
+    expect(c.h.accounts).toEqual([]);
+  });
+
+  it('goes on with the account of the other tab', async () => {
+    const { controller, h, t, calls } = controllerFor(practised(NOW + 1, 4), account({ revision: 2, updatedAt: NOW }));
+    controller.localSaved();
+    controller.takeAccount(undefined);
+    await t.advance(5_000);
+    expect(controller.account).toBeUndefined();
+    expect(calls.save).toEqual([]);
+    const other = { ...account({ revision: 7, updatedAt: NOW }), code: 'TESTB7QM4ZX9B2' };
+    controller.takeAccount(other);
+    expect(controller.account).toEqual(other);
+    // An older mark of the same account does not come back.
+    controller.takeAccount({ ...other, mark: { revision: 6, updatedAt: NOW - 1 } });
+    expect(controller.account?.mark?.revision).toBe(7);
+    expect(h.conflicts).toEqual([]);
   });
 });

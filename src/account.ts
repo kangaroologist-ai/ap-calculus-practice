@@ -4,6 +4,9 @@ import type { AppState, Progress } from "./progress";
 import {
   createSaveScheduler,
   decideSync,
+  OtherTabError,
+  sameProgress,
+  signInOf,
   type SaveTimer,
   type SyncAction,
   type SyncMark,
@@ -24,6 +27,8 @@ export interface AccountRecord {
   className: string;
   classPrefix: string;
   mark?: SyncMark;
+  // Tells two sign-ins with one code apart. Records of 1.6.0 have none.
+  signedInAt?: number;
 }
 
 export type AccountErrorKind =
@@ -223,12 +228,18 @@ export async function putProgress(
 
 export interface SyncHost {
   getState(): AppState;
+  // Brings in the mark that another tab saved. False when this tab does not have the
+  // newest progress or the account of the device: then it decides nothing.
+  refresh(): Promise<boolean>;
   replaceState(
     snapshot: PortableProgress,
     id: string,
     keepBackup: boolean,
+    // Asked at the moment of the change; the host refuses with an OtherTabError when it says no.
+    stillRight: () => boolean,
   ): Promise<AppState>;
-  saveAccount(record: AccountRecord): Promise<unknown>;
+  // Refused with an OtherTabError when the account of the device is another one.
+  saveAccount(record: AccountRecord, signIn: boolean): Promise<unknown>;
   clearLocal(): Promise<void>;
   setStatus(status: AccountStatus, message?: string): void;
   openConflict(online: ConflictCopy): void;
@@ -296,13 +307,18 @@ export function createSyncController({
   const remember = async () => {
     if (!account) return;
     try {
-      await host.saveAccount(structuredClone(account));
+      await host.saveAccount(structuredClone(account), false);
     } catch {
       // The code and mark still work for this session.
     }
   };
 
   const failSync = (error: unknown) => {
+    // The page goes on from the other tab's progress and syncs again.
+    if (error instanceof OtherTabError) {
+      publish("saved");
+      return;
+    }
     if (error instanceof NewerProgressError) {
       publish("stopped", RELOAD_MESSAGE);
       return;
@@ -329,7 +345,17 @@ export function createSyncController({
     const snapshot = online.progress;
     if (!record || !snapshot) return;
     publish("saving");
-    await host.replaceState(snapshot, `online:${online.revision}`, keepBackup);
+    const local = host.getState(),
+      { updatedAt } = local.progress;
+    await host.replaceState(
+      snapshot,
+      `online:${online.revision}`,
+      keepBackup,
+      () =>
+        account === record &&
+        host.getState() === local &&
+        local.progress.updatedAt === updatedAt,
+    );
     if (account !== record) return;
     record.mark = { revision: online.revision, updatedAt: snapshot.updatedAt };
     await remember();
@@ -351,9 +377,11 @@ export function createSyncController({
       result = await sendNow(record, progress);
     } catch (error) {
       record.mark = previous;
-      failSync(error);
+      if (account === record) failSync(error);
       return;
     }
+    // Another tab changed the account while the request was pending.
+    if (account !== record) return;
     if (result.status === "saved") {
       record.mark = { revision: result.revision, updatedAt: sentAt };
       await remember();
@@ -361,7 +389,7 @@ export function createSyncController({
       return;
     }
     record.mark = previous;
-    await conflict(result);
+    await conflict(record, result);
   }
 
   async function apply(action: SyncAction, online: OnlineCopy) {
@@ -397,9 +425,21 @@ export function createSyncController({
     }
   }
 
-  async function conflict(online: OnlineCopy) {
-    const record = account;
-    if (!record) return "resolved" as const;
+  // `record` is the account that got this answer.
+  async function conflict(record: AccountRecord, online: OnlineCopy) {
+    if (account !== record) return "resolved" as const;
+    // The other copy can be the one that another tab of this device has saved.
+    if (!(await host.refresh())) {
+      publish("saved");
+      return "resolved" as const;
+    }
+    if (account !== record) return "resolved" as const;
+    // Another tab has saved after the server gave this answer.
+    if (record.mark && record.mark.revision > online.revision) {
+      if (changed()) await upload(record.mark.revision);
+      else publish("saved");
+      return "resolved" as const;
+    }
     const action = decideSync(record.mark, host.getState().progress, {
       revision: online.revision,
       progress: online.progress,
@@ -427,18 +467,18 @@ export function createSyncController({
     try {
       result = await api.save(record, progress, keepalive);
     } catch (error) {
-      failSync(error);
+      if (account === record) failSync(error);
       return;
     }
+    if (account !== record) return;
     if (result.status === "conflict") {
       try {
-        await conflict(result);
+        await conflict(record, result);
       } catch (error) {
         failSync(error);
       }
       return;
     }
-    if (account !== record) return;
     record.mark = { revision: result.revision, updatedAt: sentAt };
     await remember();
     publish("saved");
@@ -488,11 +528,12 @@ export function createSyncController({
     publish("saving");
     while (account === record && !stopped && !signingOut) {
       const mark = record.mark;
+      const asked = structuredClone(host.getState().progress);
       let answer: SessionAnswer;
       try {
         answer = await api.session(record.code);
       } catch (error) {
-        failSync(error);
+        if (account === record) failSync(error);
         return;
       }
       if (account !== record || stopped || signingOut) return;
@@ -501,10 +542,23 @@ export function createSyncController({
       record.classPrefix = answer.classPrefix;
       await remember();
       if (account !== record || stopped || signingOut) return;
+      if (!(await host.refresh())) {
+        publish("saved");
+        return;
+      }
+      if (account !== record || stopped || signingOut) return;
       // A save that finished while this response was pending moved the mark
       // forward, so the response describes an older copy. Ask again rather
       // than applying it over newer progress.
       if (record.mark !== mark) continue;
+      // The student went on while the request was pending: an online copy equal to
+      // what this device had then is no second copy.
+      if (
+        answer.progress &&
+        answer.revision !== mark?.revision &&
+        sameProgress(asked, answer.progress)
+      )
+        record.mark = { revision: answer.revision, updatedAt: asked.updatedAt };
       try {
         await apply(
           decideSync(record.mark, host.getState().progress, {
@@ -524,27 +578,43 @@ export function createSyncController({
     const code = normalizeLoginCode(input);
     if (code === null) throw new AccountError("unknown-code");
     const answer = await api.session(code);
-    account = {
+    const next: AccountRecord = {
       code,
       name: answer.name,
       className: answer.className,
       classPrefix: answer.classPrefix,
+      signedInAt: Date.now(),
     };
+    // Another tab can have signed in while the request was pending.
+    if (account) throw new OtherTabError();
+    try {
+      await host.saveAccount(structuredClone(next), true);
+    } catch (error) {
+      if (error instanceof OtherTabError) throw error;
+      // The code still works for this session.
+    }
+    account = next;
     stopped = false;
     publish("saved");
-    await remember();
     return answer;
   }
 
   function afterSignIn(answer: SessionAnswer) {
-    return exclusive(() => applySignIn(answer));
+    const record = account;
+    return exclusive(() => applySignIn(record, answer));
   }
 
-  async function applySignIn(answer: SessionAnswer) {
-    const record = account;
-    if (!record) return;
+  async function applySignIn(
+    record: AccountRecord | undefined,
+    answer: SessionAnswer,
+  ) {
+    if (!record || account !== record) return;
     publish("saving");
     try {
+      if (!(await host.refresh())) throw new OtherTabError();
+      if (account !== record) return;
+      // Another tab has the same account and has synced it.
+      if (record.mark) return await syncOnce();
       await apply(
         decideSync(record.mark, host.getState().progress, {
           revision: answer.revision,
@@ -557,11 +627,17 @@ export function createSyncController({
     }
   }
 
+  // A choice waits for the open request, and the student can change meanwhile.
   function useOnlineCopy(online: ConflictCopy) {
-    return exclusive(() => downloadChosen(online));
+    const record = account;
+    return exclusive(() => downloadChosen(record, online));
   }
 
-  async function downloadChosen(online: ConflictCopy) {
+  async function downloadChosen(
+    record: AccountRecord | undefined,
+    online: ConflictCopy,
+  ) {
+    if (account !== record) return;
     try {
       await download(online, true);
     } catch (error) {
@@ -571,12 +647,15 @@ export function createSyncController({
   }
 
   function keepLocalCopy(online: ConflictCopy) {
-    return exclusive(() => uploadChosen(online));
+    const record = account;
+    return exclusive(() => uploadChosen(record, online));
   }
 
-  async function uploadChosen(online: ConflictCopy) {
-    const record = account;
-    if (!record || stopped) return;
+  async function uploadChosen(
+    record: AccountRecord | undefined,
+    online: ConflictCopy,
+  ) {
+    if (!record || account !== record || stopped) return;
     const progress = host.getState().progress;
     const sentAt = progress.updatedAt;
     const previous = record.mark;
@@ -587,14 +666,16 @@ export function createSyncController({
       result = await sendNow(record, progress);
     } catch (error) {
       record.mark = previous;
+      if (account !== record) return;
       failSync(error);
       throw error;
     }
     if (result.status === "conflict") {
       record.mark = previous;
-      await conflict(result);
+      await conflict(record, result);
       return;
     }
+    if (account !== record) return;
     record.mark = { revision: result.revision, updatedAt: sentAt };
     await remember();
     publish("saved");
@@ -624,7 +705,7 @@ export function createSyncController({
     }
     if (result.status === "conflict") {
       try {
-        const outcome = await conflict(result);
+        const outcome = await conflict(record, result);
         if (outcome === "prompt") return "prompt";
         // A choice that did not save this device's copy leaves it changed;
         // clearing now would lose it.
@@ -682,6 +763,12 @@ export function createSyncController({
         await host.clearLocal();
       } catch (error) {
         account = record;
+        // Another tab saved an answer while the online save was pending.
+        if (error instanceof OtherTabError) {
+          publish("saving");
+          resave = true;
+          return { ok: false, message: SIGN_OUT_UNSAVED_MESSAGE };
+        }
         host.reportError((error as Error)?.message || "Could not clear this device.");
         return { ok: false, message: "Could not clear this device. Try again." };
       }
@@ -695,6 +782,28 @@ export function createSyncController({
     }
   }
 
+  // Another tab signed in, signed out or synced: this tab goes on with its record.
+  function takeAccount(next: AccountRecord | undefined) {
+    if (account && next && signInOf(next) === signInOf(account)) {
+      const { mark } = next,
+        own = account.mark;
+      if (
+        mark &&
+        (!own ||
+          mark.revision > own.revision ||
+          (mark.revision === own.revision && mark.updatedAt !== own.updatedAt))
+      )
+        account.mark = { ...mark };
+      return;
+    }
+    if (!account && !next) return;
+    scheduler.cancel();
+    keepaliveNext = false;
+    account = next && structuredClone(next);
+    stopped = false;
+    publish("saved");
+  }
+
   return {
     get account() {
       return account;
@@ -705,6 +814,7 @@ export function createSyncController({
     get statusMessage() {
       return statusMessage;
     },
+    takeAccount,
     signIn,
     afterSignIn,
     syncNow,

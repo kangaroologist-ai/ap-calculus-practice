@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SKILLS, skillById, skillsOf } from '../src/catalog';
 import {
   allEnabledReady,
+  bringQuestion,
   baseOpen,
   chooseNext,
   finishQuestion,
@@ -12,6 +13,7 @@ import {
   type AppState,
   type Current,
   type Progress,
+  type Session,
 } from '../src/progress';
 import type { Config, Question, Strand } from '../src/types';
 
@@ -198,5 +200,55 @@ describe('a session of one strand', () => {
       expect(skillById(id).strand).toBe('integrals');
       p.sequence++;
     }
+  });
+});
+
+describe('the question of a page in front of the newer state of another tab', () => {
+  const at = (id: string, question: string, part: Partial<Current> = {}): Session => ({
+    strand: skillById(id).strand, config, completed: 2, independent: 0, assisted: 0, skipped: 2, finished: false,
+    current: { ...answer(id), ...part, question: { ...answer(id).question, id: question } },
+  });
+  const newest = (session?: Session, parked?: AppState['parked']): AppState => ({
+    version: 1, progress: freshProgress(config, NOW), ...(session ? { session } : {}), ...(parked ? { parked } : {}),
+  });
+
+  it('puts a question that is not recorded yet into the session of its topic', () => {
+    const own = at('power', 'q1');
+    const state = newest(at('power', 'q6'));
+    const theirs = state.session!;
+    theirs.completed = 7;
+    expect(bringQuestion(state, own)).toBe(true);
+    expect(state.session).toBe(theirs);
+    expect(state.session!.current).toBe(own.current);
+    expect(state.session!.completed).toBe(7);
+  });
+
+  it('keeps the open question of the other topic, and uses its own session when there is none', () => {
+    const own = at('power', 'q1');
+    const integrals = at('int.log', 'i1');
+    const state = newest(integrals);
+    expect(bringQuestion(state, own)).toBe(true);
+    expect(state.session).toBe(own);
+    expect(state.parked).toEqual({ integrals });
+    const fresh = newest();
+    expect(bringQuestion(fresh, own)).toBe(true);
+    expect(fresh.session).toBe(own);
+  });
+
+  it('counts a question that both tabs show once', () => {
+    const own = at('power', 'q1', { draft: ['2x'] });
+    const state = newest(at('power', 'q1', { recorded: true, hintsUsed: 2, firstOutcome: 'again' }));
+    expect(bringQuestion(state, own)).toBe(true);
+    expect(own.current).toMatchObject({ draft: ['2x'], recorded: true, hintsUsed: 2, firstOutcome: 'again' });
+    expect(recordOutcome(state.progress, own.current!, config, { status: 'correct', evidence: 'numeric' }, NOW)).toBe(false);
+  });
+
+  it('has nothing to record when the other tab finished a question that was recorded here', () => {
+    const own = at('power', 'q1', { recorded: true });
+    const state = newest(at('power', 'q2'));
+    const before = structuredClone(state);
+    expect(bringQuestion(state, own)).toBe(false);
+    expect(state).toEqual(before);
+    expect(bringQuestion(state, { ...own, current: undefined })).toBe(false);
   });
 });

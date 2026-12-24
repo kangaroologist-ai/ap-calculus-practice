@@ -10,8 +10,8 @@ reading of the code could not settle. Entries are marked [F] fact, [I] inference
   four reading workers found on the way.
 - [F] On 2026-12-24 each entry under "Drift" was checked against the code of 1.6.0 (`e4966de`) and carries its
   result: documents fixed, dated records marked at their head, two entries that were no drift.
-- [F] Open, because the code or a page is what must change: the second hint text that no page shows, the
-  description in `index.html`, and the unused field `pendingDiagnostics`.
+- [F] Open, because the code or a page is what must change: the second hint text that no page shows and
+  the unused field `pendingDiagnostics`. (The description in `index.html` is fixed in 1.6.1.)
 - [U] Entries under "Unknowns" without a result are still open; each needs more than one or two commands,
   a real device or the owner.
 - [U] The lead checked 23 sampled requirements against the code (20 matched in full; for 3 the lines
@@ -74,7 +74,7 @@ Count: 10 candidates: 8 named, 2 silent (items 3 for the 1.5 s change, and 8).
 - `docs/acceptance.md` 2026-09-19 update says a 3 s progress bar auto-continues; the code uses 1.5 s: `src/main.ts:207`. **[2026-12-24: dated record; one line at its head now says so]**
 - `src/main.ts:512` writes "Next in 2s" in the initial `#auto-next` markup; the countdown overwrites it at once (`src/main.ts:227`). Hidden text, no user effect. **[2026-12-24: no drift: the countdown is 1.5 s and rounds up, so its first value is "Next in 2s" (`src/main.ts:236`, `:259`)]**
 - `docs/design/DESIGN.md` cites code lines such as `src/style.css:57`, `:989`, `:1373` that no longer match the file (media query for reduced motion is at `src/style.css:1840`). **[2026-12-24: fixed: all 18 lines name the selector, function or section comment; the head of the file now asks for names, not line numbers]**
-- `index.html` meta description says "Private, local progress and spaced repetition"; signed-in accounts (1.4.0) store progress online too. **[2026-12-24: the text changed since; it now says "Your progress stays on your device", which is still not true for a signed-in student. Reported: page text, so it changes with the next release]**
+- `index.html` meta description says "Private, local progress and spaced repetition"; signed-in accounts (1.4.0) store progress online too. **[2026-12-24: the text changed since; it now says "Your progress stays on your device", which is still not true for a signed-in student. Reported: page text, so it changes with the next release. Fixed on 2026-12-24 for 1.6.1, `2026-12-24-two-tabs` S5]**
 - `README.md` 学生操作 states "键盘上方不再有撤销／重做／剪贴板工具栏", but `src/math-keyboard.ts:195` sets `displayEditToolbar: true` (the toolbar slot carries Hint?, Skip, hide). Wording only. **[2026-12-24: README fixed: the top row has no undo, redo or clipboard buttons]**
 
 #### Unknowns and questions

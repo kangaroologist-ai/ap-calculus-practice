@@ -8,9 +8,12 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 ## Current conclusions
 
 - Two tabs of one version overwrite each other: a tab that only goes to the background can take the saved progress
-  back to zero. The owner wants it fixed at once, as 1.6.1, in a task of its own. (limits-strand, 2026-12-24)
+  back to zero. The owner wants it fixed in 1.7.0. (limits-strand, 2026-12-24)
 - A version with more skills needs record names of its own; 1.6.0 is then the older page. Random histories against the
   real code of the older version find what reviews miss. (integrals-strand and limits-strand, 2026-12-24)
+- The fix is in 1.6.1. It adds the record `before-update` and the field `signedInAt` of the account record, and changes
+  what `pre-migration` (`false`) and `latest` (`{}`) can hold. A rollback to 1.6.0 keeps the progress, but not the
+  sign-in and not the local backup. (two-tabs, 2026-12-24)
 
 ## 2026-12-24 limits-strand
 
@@ -54,3 +57,30 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 
 - The same records serve an open 1.6.0 page - random histories with two tabs of the new build and one tab of 1.6.0,
   before the review (method: `docs/reviews/2026-12-23-integrals-strand/evidence/two-versions-fuzz.mjs`).
+
+## 2026-12-24 two-tabs
+
+### Problem
+
+- [F] A signed-in student loses more than the device copy in 1.6.0. Random histories with the code of 1.6.0 in both tabs (`docs/reviews/2026-12-24-two-tabs/evidence/two-tabs-fuzz.mjs`, seed 3, 150 histories, mode `old`) lose practice on the device 585 times and replace the online copy without a question 18 times.
+
+### Findings
+
+- [F] Drawing the page changes the state: `masteryOf()` fills in estimates. A tab with nothing new then writes a state that differs, and the other tab counts as out of date. The page therefore says itself when something is unsaved (`unsaved` in `src/main.ts`).
+- [F] 1.6.0 saves nothing and asks for a reload when `latest` is there and `pre-migration` reads as missing (`refuseAfterSignOut()` in its `src/storage.ts`, e4966de). `pre-migration` = `false` and an empty `latest` use this; the state from before the update is in `before-update`. Its message is "You signed out in another tab. Reload this page.", which is not exact.
+- [F] A 409 answer can be older than the online save of the other tab. With that tab's mark, the page then downloaded the older copy and dropped practice. Found by the histories, fixed in `conflict()` of `src/account.ts`.
+- [F] The reviews of the sibling fix (`feat/limits`, `reviews/R2-part-A.md` and `R2-part-B.md`) named two faults that were here too: a reply that belongs to the student before, and a late mark on a new sign-in with the same code. The histories missed both until sign-ins were frequent (`ACCOUNTS=busy`): 23 faults in 6,000 histories before the fix, 0 in 3,000 after it. Each reply is now bound to the record that was sent, and `signedInAt` in the account record tells two sign-ins apart.
+- [P] Practice on a page of 1.5.0 after a sign-out on both pages goes into `older-page`, where the student cannot reach it (`evidence/older-page-fuzz.mjs`, seed 6, history 1858). 1.6.0 does the same; once in about 40,000 histories.
+- [F] MathLive puts the focus into a new field about 70 ms after the page is drawn.
+- [F] A return to 1.6.0 after this release keeps the progress, signs the student out on the device and drops the local backup, because 1.6.0 reads the records as a sign-out on an older page (`evidence/rollback.mjs`, run with the code of both versions).
+
+### Chosen method
+
+- A tab holds the text of `latest` and the code of the account that it last read or wrote. `updateState()` compares them inside the transaction and gives the page what is newer before it records.
+
+### Risks
+
+- The prompt "Two copies of your progress" can open without need when a student answers while a request is on its way: 86 of 214 prompts in seed 3. The model uses slow requests and many sign-ins. Not compared with one tab of 1.6.0.
+- A sign-out on an open page of 1.6.0 still clears the device, also practice of the new tab that is not online yet. That is not only the last seconds: after a failed upload the practice waits for the network, a new answer or the next start. Two tabs of 1.6.0 lose the same way. Accepted for 1.6.1 (the reviews T6 to T6d): no class exists, so nobody can sign in. Look at it again if a class exists before the release.
+- [P] After a sign-out on a page of 1.5.0, an open newer page says so and goes on as a temporary session, but it keeps the account: later answers there still go to the account of the student who signed out, until the reload. 1.6.0 does the same.
+- [P] A check that ends while a dialog is open opens the math keyboard over it (Input guide during a slow check). 1.6.0 does the same.

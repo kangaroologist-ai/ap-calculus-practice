@@ -21,6 +21,22 @@ export interface OnlineCopy {
   progress: PortableProgress | undefined;
 }
 
+// One sign-in on this device. The same code after a sign-out is another one: its first
+// sync compares the two copies, and a mark from before it says nothing.
+export const signInOf = (
+  account: { code: string; signedInAt?: number } | undefined,
+): string | undefined =>
+  account && `${account.code} ${account.signedInAt ?? ""}`;
+
+// Another tab of this version saved other progress, or changed the account, since
+// this tab last looked. The page takes that over before it tries again.
+export class OtherTabError extends Error {
+  constructor() {
+    super("Your progress changed in another tab. Try again.");
+    this.name = "OtherTabError";
+  }
+}
+
 export type SyncAction =
   // Nothing to do.
   | "none"

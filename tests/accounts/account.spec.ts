@@ -3,6 +3,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { TEST_STUDENTS } from "../helpers/account-seed";
 import { latex } from "../../src/math";
 import type { AppState } from "../../src/progress";
+import { decodeProgress } from "../../src/transfer";
 
 const ADA = TEST_STUDENTS[0];
 const BEN = TEST_STUDENTS[1];
@@ -22,7 +23,7 @@ test.afterAll(seedDatabase);
 
 async function readStored(
   page: Page,
-  key: "current" | "latest-backup" | "latest-account",
+  key: "current" | "latest" | "latest-backup" | "latest-account",
 ): Promise<unknown> {
   return page.evaluate(
     (requested) =>
@@ -330,6 +331,96 @@ test("sign out clears the code and this device's progress", async ({ page }) => 
   expect(await readStored(page, "latest-account")).toBeUndefined();
   expect(await readStored(page, "current")).toBeUndefined();
   expect(await readStored(page, "latest-backup")).toBeUndefined();
+});
+
+test("two tabs of a signed-in student share the progress, the online copy and the sign-out", async ({
+  context,
+}) => {
+  // Playwright keeps every page visible, so the test says which tab is in front.
+  const setHidden = (page: Page, hidden: boolean) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, "hidden", { value, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+  const changeTab = async (from: Page, to: Page) => {
+    await setHidden(from, true);
+    await setHidden(to, false);
+  };
+  const online = async (page: Page, code: string) => {
+    const saved = await page.evaluate(async (value) => {
+      const response = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: value }),
+      });
+      return ((await response.json()) as { progress: string | null }).progress;
+    }, code);
+    return saved === null ? 0 : decodeProgress(saved).sequence;
+  };
+  const sequence = async (page: Page) => (await storedProgress(page))?.sequence;
+  const signedIn = (page: Page, name: string) =>
+    page.getByRole("button", { name: `Signed in as ${name}`, exact: true });
+  const skip = async (page: Page, to: number) => {
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await expect.poll(() => sequence(page)).toBe(to);
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
+  };
+
+  const a = await openPage(context);
+  await signIn(a, ADA.code, ADA.name);
+  await a.getByRole("button", { name: /Start practicing/ }).click();
+  await skip(a, 1);
+  await expect.poll(() => online(a, ADA.code)).toBe(1);
+  // A page that starts beside an open question shows that question, not the topics.
+  const b = await context.newPage();
+  await b.goto("/");
+  await expect(signedIn(b, ADA.name)).toBeVisible();
+  await setHidden(b, true);
+
+  // The tab behind sends nothing old, also when it is closed or comes back to the network.
+  for (let to = 2; to <= 5; to++) await skip(a, to);
+  await setHidden(b, true);
+  await b.evaluate(() => window.dispatchEvent(new Event("online")));
+  await setHidden(a, true);
+  await expect.poll(() => online(a, ADA.code)).toBe(5);
+  await b.waitForTimeout(500);
+  expect(await sequence(a)).toBe(5);
+
+  // The other tab goes on from there, with no question about two copies.
+  await setHidden(b, false);
+  await skip(b, 6);
+  await setHidden(b, true);
+  await expect.poll(() => online(a, ADA.code)).toBe(6);
+  await setHidden(a, false);
+  await skip(a, 7);
+  await changeTab(a, b);
+  await expect.poll(() => online(a, ADA.code)).toBe(7);
+  for (const page of [a, b]) await expect(page.locator("#dialog")).toHaveCount(0);
+
+  // A sign-out holds in both tabs, and nothing of the student comes back.
+  await expect(signedIn(b, ADA.name)).toBeEnabled();
+  await signedIn(b, ADA.name).click();
+  await b.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(b.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await changeTab(b, a);
+  await expect(a.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(a.getByRole("button", { name: /Start practicing/ })).toBeVisible();
+  await setHidden(a, true);
+  await a.waitForTimeout(300);
+  expect(await readStored(a, "latest")).toEqual({});
+  expect(await readStored(a, "latest-account")).toBeUndefined();
+
+  // The next student signs in, and the tab behind goes on with that account.
+  await setHidden(b, false);
+  await signIn(b, BEN.code, BEN.name);
+  await b.getByRole("button", { name: /Start practicing/ }).click();
+  await skip(b, 1);
+  await changeTab(b, a);
+  await expect(signedIn(a, BEN.name)).toBeVisible();
+  await skip(a, 2);
+  await setHidden(a, true);
+  await expect.poll(() => online(a, BEN.code)).toBe(2);
+  expect(await online(a, ADA.code)).toBe(7);
 });
 
 test("offline sign out keeps the account and progress on this device", async ({

@@ -20,6 +20,7 @@ import {
   lastStrand,
   openSession,
   showSession,
+  bringQuestion,
   type AppState,
   type Progress,
   type Session,
@@ -27,6 +28,7 @@ import {
 import {
   loadState,
   saveState,
+  updateState,
   replaceState,
   restoreBackup,
   resetState,
@@ -37,7 +39,9 @@ import {
   SignedOutElsewhereError,
   saveAccount,
   saveBackup,
+  accountOfNewest,
   clearDevice,
+  type Newer,
 } from "./storage";
 import {
   AccountError,
@@ -52,6 +56,7 @@ import {
 } from "./account";
 import { normalizeLoginCode } from "./account-code";
 import { LATEST_FORMAT, NewerProgressError } from "./migrate";
+import { OtherTabError } from "./sync";
 import {
   makePortableProgress,
   encodeProgress,
@@ -79,6 +84,11 @@ let config: Config,
   busy = false,
   temporary = false,
   replacing = false,
+  // A draft, or a question that was opened, is not saved yet. Drawing the page also changes `state` (it fills in
+  // estimates), and that is nothing to save: the other tabs would take it for something new.
+  unsaved = false,
+  // The page came to the front while it was busy, so it still has to look for newer progress.
+  lookAgain = false,
   saveTimer: ReturnType<typeof setTimeout> | undefined;
 let modalCleanup: () => void = () => {};
 // The first screen over a session that is still open (G27): the site logo shows it, and
@@ -283,7 +293,15 @@ document.addEventListener("visibilitychange", () => {
     clearTimeout(saveTimer);
     void persist();
     sync?.flush();
-  } else if (state) updateActivity();
+  } else if (state) {
+    updateActivity();
+    void catchUp();
+  }
+});
+// Two windows can both be visible, and a page can come back from the browser's page cache.
+window.addEventListener("focus", () => void catchUp());
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) void catchUp();
 });
 window.addEventListener("online", () => sync?.retry());
 function refreshFormulaCues() {
@@ -353,14 +371,32 @@ async function replaceLocalState(
   snapshot: PortableProgress,
   id: string,
   keepBackup: boolean,
+  stillRight: () => boolean,
 ) {
   if (temporary) {
     const { exportedAt, ...progress } = snapshot;
     state = { version: 1, progress, lastImportedId: id };
     return state;
   }
-  state = await replaceState(snapshot, id, keepBackup);
+  try {
+    goOnWith(await replaceState(snapshot, id, keepBackup, stillRight));
+  } catch (error) {
+    // The page has changed since the decision, so the two copies are compared again.
+    if (error instanceof OtherTabError)
+      void catchUp().then((taken) => (taken ? undefined : sync?.syncNow()));
+    throw error;
+  }
   return state;
+}
+async function refreshMark() {
+  if (temporary) return true;
+  try {
+    const account = await accountOfNewest();
+    if (account) sync?.takeAccount(account);
+    return !!account;
+  } catch {
+    return false;
+  }
 }
 // A temporary session never wrote to storage; a hanging store must not keep
 // practice blocked after sign-out.
@@ -376,30 +412,124 @@ function clearLocalDevice() {
     ),
   ]);
 }
-async function persistAccount(record: AccountRecord) {
-  if (!temporary) await saveAccount(record);
+async function persistAccount(record: AccountRecord, signIn: boolean) {
+  if (!temporary) await saveAccount(record, signIn);
 }
-async function persist() {
-  if (replacing || !state) return;
-  if (temporary) {
-    sync?.localSaved();
-    return;
-  }
+/**
+ * Saves the state of this page. `record` changes it first, on the newest saved progress: another tab can have saved
+ * since (S1). False when nothing was recorded; the page then has to show the newest state. Without `record`, a page
+ * that has nothing new, or is not up to date, writes nothing.
+ */
+async function persist(record?: () => void): Promise<boolean> {
+  if (replacing || !state) return false;
+  let kept: boolean | undefined, failure: unknown;
+  const student = sync?.account;
+  if (temporary) record?.();
+  else if (record || unsaved)
+    try {
+      await updateState((newer) => {
+        if (!record && newer) return {};
+        unsaved = false;
+        if (!record) return { save: state };
+        kept = !newer || goOnFrom(newer);
+        try {
+          if (kept) record();
+        } catch (error) {
+          failure = error;
+        }
+        return { taken: true, save: kept && !failure ? state : undefined };
+      });
+    } catch (error) {
+      storageFailed(error);
+      if (kept === undefined) record?.();
+      return true;
+    }
+  if (failure) throw failure;
+  // The other tab signed in. The question stays as it is, with the focus.
+  if (kept && sync?.account !== student) showAccount();
+  sync?.localSaved();
+  return kept ?? true;
+}
+function storageFailed(error: unknown) {
+  temporary = true;
+  showError(
+    error instanceof SignedOutElsewhereError
+      ? error
+      : Error(
+          "Storage is unavailable. You can keep practicing, but export your progress before leaving.",
+        ),
+  );
+}
+/** Another state takes the place of the one on this page. */
+function goOnWith(next: AppState) {
+  state = next;
+  unsaved = false;
+}
+function takeOver({ state: newest, account }: Newer) {
+  goOnWith(newest ?? { version: 1, progress: freshProgress(config) });
+  sync?.takeAccount(account);
+}
+/**
+ * Goes on from what another tab saved, with the question of this page in front. False when there is nothing to record:
+ * the student of this page has signed out, or the other tab has finished this question.
+ */
+function goOnFrom(newer: Newer): boolean {
+  const own = state.session,
+    code = sync?.account?.code;
+  takeOver(newer);
+  return (
+    !!own &&
+    !!newer.state &&
+    (!code || newer.account?.code === code) &&
+    bringQuestion(state, own)
+  );
+}
+/**
+ * Shows what another tab has saved since this page last looked (S1). Only an answer that was typed and not checked is
+ * given up. True when there was something newer.
+ */
+async function catchUp(): Promise<boolean> {
+  if (busy || replacing) lookAgain = true;
+  if (busy || replacing || temporary || !sync) return false;
+  let taken = false;
   try {
-    await saveState(state);
-    sync?.localSaved();
+    await updateState((newer) => {
+      if (!newer) return {};
+      if (busy || replacing) {
+        lookAgain = true;
+        return {};
+      }
+      takeOver(newer);
+      taken = true;
+      return { taken };
+    });
   } catch (error) {
-    temporary = true;
-    showError(
-      error instanceof SignedOutElsewhereError
-        ? error
-        : Error(
-            "Storage is unavailable. You can keep practicing, but export your progress before leaving.",
-          ),
-    );
+    // Any other failure shows at the next save.
+    if (error instanceof SignedOutElsewhereError) storageFailed(error);
   }
+  if (!taken) return false;
+  showNewest();
+  return true;
+}
+/** Draws the page again after it took over another tab's progress, and syncs as a reload does. */
+function showNewest() {
+  clearTimeout(saveTimer);
+  // A dialog speaks of the state that was here before.
+  document.getElementById("close-modal")?.click();
+  const typing = !!activeMathfield?.hasFocus(),
+    keepKeyboard = typing && window.mathVirtualKeyboard.visible;
+  leaveAnswer();
+  render();
+  if (typing) focusAnswer(keepKeyboard);
+  else window.mathVirtualKeyboard.hide();
+  void sync?.syncNow();
+}
+/** For a change that replaces all progress: false when this page was not up to date. It shows the newest state then. */
+async function upToDate() {
+  return !replacing && !(await catchUp()) && !replacing;
 }
 function scheduleSave() {
+  unsaved = true;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => void persist(), 150);
 }
@@ -414,6 +544,23 @@ function headerTools() {
   if (account)
     return `<span id="account-status-label" class="private-label account-status" role="status"><span class="status-dot" data-status="${syncStatus}" aria-hidden="true"></span><span class="status-text" id="account-status">${esc(statusLabel(syncStatus, syncMessage))}</span></span>${accountButton(account)}${transferButton()}`;
   return `<span class="private-label"><span class="status-dot" aria-hidden="true"></span> On your device</span>${button("signin", "Sign in", "button subtle")}${transferButton()}`;
+}
+const footerNote = () =>
+  sync?.account ? `Signed in as ${sync.account.name}` : "No account. No uploaded answers.";
+function wireHeader() {
+  on("signin", () => openSignIn());
+  on("account", openAccountSheet);
+  on("transfer", openTransfer);
+}
+/** Changes the account on the page and nothing else. */
+function showAccount() {
+  const tools = document.querySelector(".header-tools"),
+    note = document.getElementById("footer-note");
+  document.querySelector(".site-header")?.classList.toggle("signed-in", !!sync?.account);
+  if (tools) tools.innerHTML = headerTools();
+  if (note) note.textContent = footerNote();
+  wireHeader();
+  updateControls();
 }
 function shownStrand(): Strand {
   // Imported, restored or downloaded progress is a new state object: an old choice does not hold for it.
@@ -449,16 +596,13 @@ function render() {
   stopCelebration();
   const ses = state.session,
     cur = ses?.current;
-  const account = sync?.account;
-  const signedIn = !!account;
+  const signedIn = !!sync?.account;
   app.innerHTML = `<header class="site-header${signedIn ? " signed-in" : ""}"><h1 class="brand-heading"><a class="brand" href="/" aria-label="AP Calculus Practice: all topics" title="All topics">${icon}<span>AP Calculus<span class="brand-light"> Practice</span></span></a></h1><div class="header-tools">${headerTools()}</div></header>
  <main>${location.hostname === "ap-derivative-practice.pages.dev" ? '<p class="notice">We’ve moved to <a href="https://ap-calculus-practice.pages.dev/">AP Calculus Practice</a>. Use Move progress to export here, then import at the new address.</p>' : ""}<div id="notice" class="notice" role="status" ${temporary ? "" : "hidden"}>${temporary ? "Temporary session: export progress before leaving." : ""}</div>
  <div class="workspace"><section class="practice-card" aria-label="Practice">${!ses || showTopics ? welcome(state, config, signedIn) : ses.finished ? summary() : questionView()}</section>
  ${panelView(journeyOpen, expandedLevels)}</div>
- <footer><span id="footer-note">${account ? `Signed in as ${esc(account.name)}` : "No account. No uploaded answers."}</span><div><a class="text-button" href="/help.html">How to use</a>${button("input-help", "Input guide", "text-button")}${button("whats-new", `What’s new · v${__APP_VERSION__}`, "text-button")}${button("restore", "Restore backup", "text-button")}${button("reset", "Reset progress", "text-button")}</div></footer></main><div id="modal-root"></div>`;
-  on("signin", () => openSignIn());
-  on("account", openAccountSheet);
-  on("transfer", openTransfer);
+ <footer><span id="footer-note">${esc(footerNote())}</span><div><a class="text-button" href="/help.html">How to use</a>${button("input-help", "Input guide", "text-button")}${button("whats-new", `What’s new · v${__APP_VERSION__}`, "text-button")}${button("restore", "Restore backup", "text-button")}${button("reset", "Reset progress", "text-button")}</div></footer></main><div id="modal-root"></div>`;
+  wireHeader();
   for (const strand of STRANDS) on(START_IDS[strand], () => openStrand(strand));
   on("again", () => startSession(lastStrand(state)));
   wirePanel();
@@ -669,6 +813,10 @@ function mountInputs() {
   updateControls();
 }
 function updateControls() {
+  if (lookAgain && !busy && !replacing) {
+    lookAgain = false;
+    void catchUp();
+  }
   syncKeyboardControls();
   const c = state.session?.current;
   const correct = c?.verdict?.status === "correct";
@@ -736,6 +884,7 @@ function openStrand(strand: Strand) {
   panelStrand = undefined;
   render();
   focusAnswer();
+  unsaved = true;
   return persist();
 }
 async function startSession(strand: Strand) {
@@ -764,6 +913,7 @@ async function startSession(strand: Strand) {
     showSession(state, session);
     showTopics = false;
     panelStrand = undefined;
+    unsaved = true;
     await persist();
     render();
   } finally {
@@ -800,16 +950,18 @@ async function submit() {
     (field) => field.value,
   );
   const keepKeyboard = window.mathVirtualKeyboard.visible;
-  const checkedState = state;
   busy = true;
   updateControls();
   try {
     const v = await grader.check(c.question, [...c.draft]);
-    if (state !== checkedState || state.session?.current !== c) return;
-    c.verdict = v;
-    const recorded = recordOutcome(state.progress, c, s.config, v);
+    if (state.session?.current !== c) return;
+    let recorded = false;
+    const kept = await persist(() => {
+      c.verdict = v;
+      recorded = recordOutcome(state.progress, c, s.config, v);
+    });
+    if (!kept) return showNewest();
     updateActivity(recorded && v.status === "correct" && c.hintsUsed === 0);
-    await persist();
     const f = document.getElementById("feedback")!;
     f.hidden = false;
     f.className = `feedback ${v.status}`;
@@ -818,11 +970,12 @@ async function submit() {
   } finally {
     busy = false;
     updateControls();
-    if (state === checkedState && state.session?.current === c) {
-      if (c.verdict?.status === "correct") {
+    const shown = state.session?.current;
+    if (shown === c) {
+      if (shown.verdict?.status === "correct") {
         document.getElementById("next")?.focus({ preventScroll: true });
         if (keepKeyboard) window.mathVirtualKeyboard.show();
-        if (c.verdict.note) requestAnimationFrame(keepAnswerVisible);
+        if (shown.verdict.note) requestAnimationFrame(keepAnswerVisible);
         startAutoNext();
       } else focusAnswer(keepKeyboard, true);
     }
@@ -837,9 +990,9 @@ async function hint() {
   busy = true;
   updateControls();
   try {
-    recordHint(state.progress, c, s.config);
+    if (!(await persist(() => recordHint(state.progress, c, s.config))))
+      return showNewest();
     updateActivity();
-    await persist();
     document.getElementById("hints")!.innerHTML = hintContent();
     observeFormulas();
     const h = document.getElementById("hint")!;
@@ -853,8 +1006,8 @@ async function hint() {
     busy = false;
     updateControls();
     // Keep typing where the student was, with the keyboard up, as Check does.
-    if (keepKeyboard) {
-      activeMathfield?.focus();
+    if (keepKeyboard && activeMathfield?.isConnected) {
+      activeMathfield.focus();
       window.mathVirtualKeyboard.show();
     }
     requestAnimationFrame(revealNewHint);
@@ -868,10 +1021,12 @@ async function next() {
   busy = true;
   updateControls();
   try {
-    finishQuestion(state, true);
-    if (!state.session!.finished) setNext(state.session!);
+    const kept = await persist(() => {
+      finishQuestion(state, true);
+      if (!state.session!.finished) setNext(state.session!);
+    });
     panelStrand = undefined;
-    await persist();
+    if (!kept) return showNewest();
     leaveAnswer();
     render();
     document
@@ -1464,11 +1619,16 @@ function openSignIn(initialCode = "") {
     confirmation.disabled = true;
     confirmation.textContent = "Signing in…";
     try {
+      if (!(await upToDate())) return;
       const answer = await sync!.signIn(input.value);
       document.getElementById("close-modal")?.click();
       render();
-      void sync!.afterSignIn(answer);
+      void sync!.afterSignIn(answer).then(catchUp);
     } catch (error) {
+      if (error instanceof OtherTabError) {
+        void catchUp();
+        return;
+      }
       showError(signInFailureMessage(error));
       confirmation.disabled = false;
       confirmation.textContent = "Sign in";
@@ -1501,6 +1661,7 @@ function openAccountSheet() {
     if (busy || replacing) return;
     const signOutButton = document.getElementById("signout") as HTMLButtonElement;
     signOutButton.disabled = true;
+    if (!(await upToDate())) return;
     clearTimeout(saveTimer);
     // No answer may change progress between the last online save and the
     // clear, so practice waits until sign-out ends.
@@ -1525,13 +1686,16 @@ function openAccountSheet() {
       signOutButton.disabled = false;
       return;
     }
-    state = { version: 1, progress: freshProgress(config) };
+    goOnWith({ version: 1, progress: freshProgress(config) });
     document.getElementById("close-modal")?.click();
     render();
   });
 }
 function openConflict(online: ConflictCopy) {
   const local = state.progress;
+  // The choice is for this sign-in only; another tab can change the student.
+  const student = sync?.account,
+    sameStudent = () => sync?.account === student;
   const onlineWhen = online.updatedAt === null ? "Unknown" : when(online.updatedAt);
   modal(
     "Two copies of your progress",
@@ -1547,6 +1711,7 @@ function openConflict(online: ConflictCopy) {
   on("use-online", async () => {
     disableChoices();
     close();
+    if (!(await upToDate()) || !sameStudent()) return;
     try {
       await sync!.useOnlineCopy(online);
     } catch (error) {
@@ -1556,8 +1721,10 @@ function openConflict(online: ConflictCopy) {
   on("keep-local", async () => {
     disableChoices();
     close();
+    if (!(await upToDate()) || !sameStudent()) return;
     try {
-      if (!temporary) await saveBackup(online.progress);
+      if (!temporary) await saveBackup(online.progress, sameStudent);
+      if (!sameStudent()) return;
       await sync!.keepLocalCopy(online);
     } catch (error) {
       showError(Error(syncErrorText(error)));
@@ -1577,6 +1744,7 @@ function openLoginLink(code: string) {
 }
 async function exportView() {
   try {
+    await catchUp();
     await persist();
     const code = encodeProgress(makePortableProgress(state.progress)),
       frames = splitIntoQrFrames(code);
@@ -1804,7 +1972,7 @@ function showImportPreview(p: PortableProgress, id: string, resume = false) {
   document.getElementById("import-preview")!.innerHTML =
     `<section class="hint-panel"><h3>Review this snapshot</h3><p>Exported: ${esc(new Date(p.exportedAt).toLocaleString())}</p><p>${levelsText(p)}${Object.keys(p.skills).length} skills started</p><p>Basic passed ${basicPassedCount} · Ready ${ready}</p><p>${p.streak ?? 0} in a row · ${todayCount(p)} practiced today</p>${p.updatedAt < existing ? '<p class="notice">This snapshot has older learning activity than this device. Importing will replace your current progress.</p>' : ""}<p>Your current progress will be saved as a local backup. The two histories will not be merged.</p>${signedInNote()}${button("confirm-import", "Replace with this progress", "button primary")}</section>`;
   on("confirm-import", async () => {
-    if (replacing) return;
+    if (!(await upToDate())) return;
     replacing = true;
     updateControls();
     try {
@@ -1814,7 +1982,7 @@ function showImportPreview(p: PortableProgress, id: string, resume = false) {
           "Local storage is unavailable. Import cannot safely replace progress.",
         );
       await saveState(state);
-      state = await replaceState(p, id);
+      goOnWith(await replaceState(p, id));
       sync?.localSaved();
       modalCleanup();
       render();
@@ -1834,13 +2002,13 @@ function confirmRestore() {
     `<p>This replaces the current learning state with the last local backup. You can restore again to switch back.</p>${signedInNote()}${button("confirm-restore", "Restore backup", "button primary")}`,
   );
   on("confirm-restore", async () => {
-    if (replacing) return;
+    if (!(await upToDate())) return;
     replacing = true;
     updateControls();
     try {
       clearTimeout(saveTimer);
       await saveState(state);
-      state = await restoreBackup();
+      goOnWith(await restoreBackup());
       sync?.localSaved();
       render();
     } catch (e) {
@@ -1858,7 +2026,7 @@ function confirmReset() {
     `<p>This resets learning progress on this device. A local backup will be kept. You can export a progress code first.</p>${signedInNote()}${button("confirm-reset", "Reset this device", "button danger")}`,
   );
   on("confirm-reset", async () => {
-    if (replacing) return;
+    if (!(await upToDate())) return;
     replacing = true;
     updateControls();
     try {
@@ -1866,7 +2034,7 @@ function confirmReset() {
       const fresh: AppState = { version: 1, progress: freshProgress(config) };
       await saveState(state);
       await resetState(fresh);
-      state = fresh;
+      goOnWith(fresh);
       sync?.localSaved();
       render();
     } catch (e) {
@@ -1923,6 +2091,7 @@ async function boot() {
     if (!response.ok) throw Error("Practice configuration is unavailable.");
     config = validateConfig(await response.json());
     let saved: AppState | undefined;
+    const fresh = (): AppState => ({ version: 1, progress: freshProgress(config) });
     try {
       saved = await loadStateWithin(STORAGE_TIMEOUT_MS);
       // Fire and forget: asking for persistence must not delay the first render.
@@ -1942,8 +2111,13 @@ async function boot() {
       const result = validateLocalState(saved);
       state = result.state;
       if (result.migrated && !temporary)
-        await commitMigration(saved, state, result.from < LATEST_FORMAT);
-    } else state = { version: 1, progress: freshProgress(config) };
+        state =
+          (await commitMigration(
+            saved,
+            state,
+            result.from < LATEST_FORMAT,
+          )) ?? fresh();
+    } else state = fresh();
     let savedAccount: AccountRecord | undefined;
     if (!temporary) {
       try {
@@ -1955,6 +2129,7 @@ async function boot() {
     sync = createSyncController({
       host: {
         getState: () => state,
+        refresh: refreshMark,
         replaceState: replaceLocalState,
         saveAccount: persistAccount,
         clearLocal: clearLocalDevice,
@@ -1995,7 +2170,8 @@ async function boot() {
         modalError(error);
       }
     }
-    if (savedAccount) void sync?.syncNow();
+    // Another tab can have saved while this one was starting; then the sync has decided nothing.
+    if (savedAccount) void sync.syncNow().then(catchUp);
     if (loginCode !== undefined) openLoginLink(loginCode);
   } catch (e) {
     app.innerHTML = `<main class="boot-error"><h1>We couldn’t open practice.</h1><p>${esc((e as Error).message)}</p><p>Your saved progress has not been changed.</p><button onclick="location.reload()">Try again</button></main>`;
