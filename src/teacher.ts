@@ -1,6 +1,6 @@
 import "./style.css";
 import "./teacher.css";
-import { STRAND_NAMES, STRANDS, validateConfig } from "./catalog";
+import { COURSE_ORDER, STRAND_NAMES, validateConfig } from "./catalog";
 import {
   ALL_CLASSES,
   buildTeacherGridModel,
@@ -89,7 +89,7 @@ const clearStoredCode = () => {
 };
 
 const toStrand = (value: string | null): Strand =>
-  STRANDS.find((strand) => strand === value) ?? "derivatives";
+  COURSE_ORDER.find((strand) => strand === value) ?? "derivatives";
 const readStoredTopic = (): Strand => {
   try {
     return toStrand(sessionStorage.getItem(TOPIC_KEY));
@@ -319,7 +319,7 @@ sortSelect.addEventListener("change", () => {
 });
 
 topicSelect.replaceChildren(
-  ...STRANDS.map((strand) => new Option(STRAND_NAMES[strand], strand)),
+  ...COURSE_ORDER.map((strand) => new Option(STRAND_NAMES[strand], strand)),
 );
 topicSelect.value = readStoredTopic();
 

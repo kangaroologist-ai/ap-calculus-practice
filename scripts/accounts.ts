@@ -21,7 +21,7 @@ import {
   newTeacherCode,
   sha256Hex,
 } from "../src/account-code";
-import { STRAND_NAMES, STRANDS, validateConfig } from "../src/catalog";
+import { COURSE_ORDER, STRAND_NAMES, validateConfig } from "../src/catalog";
 import {
   ALL_CLASSES,
   buildTeacherGridModel,
@@ -898,7 +898,7 @@ async function writeReport(
   const classes = query<ClassRow>(allClassesQuerySql(), context.target);
   const students = query<TeacherStudent>(allStudentsQuerySql(), context.target);
   const config = loadPracticeConfig();
-  const models = STRANDS.map((strand) =>
+  const models = COURSE_ORDER.map((strand) =>
     buildTeacherGridModel({ classes, students }, config, strand),
   );
   const now = Date.now();

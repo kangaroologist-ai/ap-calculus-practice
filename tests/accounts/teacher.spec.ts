@@ -62,7 +62,7 @@ test("the topic changes the grid with no new request and lasts until Close", asy
   const topic = page.getByLabel("Topic");
   const headings = page.locator("#teacher-grid .teacher-skill-heading");
   await expect(topic).toHaveValue("derivatives");
-  await expect(topic.locator("option")).toHaveText(["Derivatives", "Integrals"]);
+  await expect(topic.locator("option")).toHaveText(["Limits", "Derivatives", "Integrals"]);
   await expect(headings.first()).toHaveText("Constants");
   const topicBox = await topic.boundingBox();
   const classBox = await page.locator("#teacher-class-filter").boundingBox();
@@ -73,6 +73,9 @@ test("the topic changes the grid with no new request and lasts until Close", asy
   await topic.selectOption("integrals");
   await expect(headings.first()).toHaveText("Powers of x");
   await expect(page.locator("#teacher-count")).toHaveText("2 students");
+  await topic.selectOption("limits");
+  await expect(headings.first()).toHaveText("A number comes out");
+  await expect(headings).toHaveCount(16);
   await topic.selectOption("derivatives");
   await expect(headings.first()).toHaveText("Constants");
   await topic.selectOption("integrals");

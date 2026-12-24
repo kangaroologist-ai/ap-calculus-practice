@@ -22,7 +22,7 @@ import {
   slipUrl,
   sqlText,
 } from "../scripts/accounts";
-import { STRANDS } from "../src/catalog";
+import { COURSE_ORDER } from "../src/catalog";
 import { freshProgress, stateFor } from "../src/progress";
 import { buildTeacherGridModel } from "../src/teacher-grid";
 import { encodeProgress, makePortableProgress } from "../src/transfer";
@@ -288,7 +288,7 @@ describe("report page", () => {
       })),
     };
     return renderReportHtml(
-      STRANDS.map((strand) => buildTeacherGridModel(answer, config, strand)),
+      COURSE_ORDER.map((strand) => buildTeacherGridModel(answer, config, strand)),
       "",
       { now: NOW, classFilter },
     );
@@ -321,6 +321,12 @@ describe("report page", () => {
     ]);
     expect(topics(report([["Ada", "CALC", ["power"]]], "CALC"))).toEqual([
       ["Derivatives", "Ada"],
+    ]);
+    // In the order of the course, not of the saved progress.
+    expect(topics(report([["Ada", "CALC", ["power", "int.power", "lim.sub"]]], "CALC"))).toEqual([
+      ["Limits", "Ada"],
+      ["Derivatives", "Ada"],
+      ["Integrals", "Ada"],
     ]);
   });
 
