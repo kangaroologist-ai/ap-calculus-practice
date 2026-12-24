@@ -1,6 +1,6 @@
 ---
 task: 2026-12-23-integrals-strand
-phase: implement     # grill | research | spec | todo | implement | acceptance | done
+phase: acceptance     # grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice, phase 2 of the practice strands (Integrals)
 branch: `feat/integrals`, cut from `main` at 84869a1 after the release of 1.5.0 (T0); `docs/integrals-strand` is merged into it
 version: 1.5.0 → 1.6.0
@@ -22,6 +22,7 @@ commits:
   - 7d01d6b: T5b, the remarks of the readings - SymPy: 2,220 questions, 0 failures
   - a85796b: T6b, the remarks of the readings of levels 5 to 7
   - 8a71503, 9c86689: R6 round 3 and T11, the preview database - 1,573 unit, 352 browser and 44 account tests
+  - 097d91e: released as 1.6.0 on 2026-12-24, production deployment a76c4b05
   - 16b8c3a, 874fd66, 3d1ab02: R6, the findings of three Opus reviews - 15,000 random histories with an open 1.5.0 tab, 0 faults; SymPy 13,420 questions, 0 failures; 50 seeds 535 tests pass
 ---
 
@@ -185,25 +186,47 @@ Before the release
 - [x] **T13** (all) push `feat/integrals` after the owner's yes; the full browser run is CI. *Verify:* the `check.yml` run is green on the last commit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T10, T12 *Result:* pushed on 2026-12-24 after the owner's yes (G16). The run on 9c86689 is green (https://github.com/kangaroologist-ai/ap-calculus-practice/actions/runs/51462216264): 1,573 unit tests, SymPy 11,200 + 2,220 questions with 0 failures, 352 browser tests (65 skipped). Later commits change this document only.
 - [x] **T14** (S14 to S18, S25; C3) `reviews/context.md`, `npm run design:capture`, then the full design review (new components). *Verify:* no P0 or P1 finding is open; `reviews/release-review.md`. *Owner:* `design-reviewer` (Sonnet, medium) - required by `AGENTS.md`; the lead grades the findings. *Prompt:* prompts/T14.md. *Par:* lane lead; after V8, V9 *Result:* no P0 or P1 finding; 11 suggestions done in 747a659, the small limits in 7d01d6b, the operator spaces and the caption "Exact value, not a decimal." in d491bc1. No line of 666 generated solutions (3,680 lines) is wider than the screen at 390 px and at 320 px; the same measurement at 230 px finds 225, so it can fail.
 - [x] **T15** (S5, S17; C4) owner: read the Integrals part of `docs/skill-examples.md`; on a real iPhone, on the preview, enter ln|x| + C and "diverges", and change the topic in the middle of a question. *Verify:* the owner's answer in the Grill table. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T11, T13, T14 *Result:* 2026-12-24, G17: "可以发布", the answer agreed for "both checks are fine". No remark on a single example or key was given.
-- [ ] **T16** (all) release after the owner's yes: export the class database to the private accounts folder (`~/Documents/20_Study/AP Calculus/accounts-private/`, outside the repository), `git fetch`, `git merge --ff-only`, deploy. *Verify:* live `/help` and version 1.6.0; a test student with 1.5.0 progress keeps every Derivatives value; an old open tab shows the reload message. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T15
+- [x] **T16** (all) release after the owner's yes: export the class database to the private accounts folder (`~/Documents/20_Study/AP Calculus/accounts-private/`, outside the repository), `git fetch`, `git merge --ff-only`, deploy. *Verify:* live `/help` and version 1.6.0; a test student with 1.5.0 progress keeps every Derivatives value; an old open tab shows the reload message. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T15 *Result:* 2026-12-24. The class database exported before the release (`class-db-2026-12-24-before-1.6.0.sql`, private folder; 0 classes, 0 students). `main` fast-forwarded from 84869a1 to 097d91e and pushed; the code is that of 9c86689, whose CI run is green. The build is byte for byte the preview that the owner checked. Production deployment a76c4b05, bundle `main-cTPzj1Ii.js`; `/`, `/help`, `/roadmap` and `/teacher` answer 200 and equal the build. Upgrade on the live site, in Chromium and WebKit (iPhone 14 profile): progress made on the live 1.5.0 just before the deployment goes from format 3 to 4 with every other value equal, the same open question and the same draft, and the notes of 1.6.0 show once. An open 1.5.0 tab that went on (sequence 7 to 13) is taken over by the new page. S22 as approved has no reload message for the old tab except after a sign-out, so that part of *Verify* is replaced by S22. Grading: right answers and the message for a missing C in both browsers, 27 to 76 ms; the first answer after opening waits for the grading file (1.6 to 2.0 s when typed at once, 1.5 to 2.1 s on 1.5.0; 27 ms when the student needs 5 s). Production names the class database and previews the preview database.
 
 Project obligations:
-- [ ] **P1** Merge the Spec change into the standing Spec at acceptance: applies; after the 1.5.0 merge
-- [ ] **P2** "Current conclusions" of `docs/research/integral-answers.md` and `docs/research/practice-strands-site.md`: applies
+- [x] **P1** Merge the Spec change into the standing Spec at acceptance: applies; after the 1.5.0 merge *Result:* merged on 2026-12-24; see Acceptance.
+- [x] **P2** "Current conclusions" of `docs/research/integral-answers.md` and `docs/research/practice-strands-site.md`: applies *Result:* both brought up to date on 2026-12-24.
 - [x] **P3** README, `help.html`, version, What's new (`AGENTS.md`): applies - T12
 - [x] **P4** `docs/design/DESIGN.md` and the full design review: applies - T12, T14
 - [x] **P5** iPhone check for keyboard changes: applies - T15
-- [ ] **P6** Deploy and check the live `/help`: applies - T16
+- [x] **P6** Deploy and check the live `/help`: applies - T16 *Result:* with T16.
 - [x] **P7** The entry of this project in `~/Developer/projects.toml` (the preview database): applies - with T11 *Result:* `~/Developer/projects.toml` names both databases.
 
 ## Acceptance
 
 | Spec | To Do | Evidence | Result |
 |---|---|---|---|
+| S1 | T3 | `tests/curriculum.test.ts` | pass |
+| S2 | T4 to T6b | `tests/integral-templates.test.ts` (111 templates, 50 seeds); `tests/generator-golden.test.ts`: Derivatives unchanged; 2,800 Derivatives questions equal to 1.5.0 | pass |
+| S3 | T4 to T6b | `tests/number-policy.test.ts` | pass |
+| S4 | T4 | the list in F3 of the standing Spec | pass |
+| S5 | T4 to T6b, V6, T15 | `tests/integral-templates.test.ts`; readings of 444 questions without wrong mathematics; no line of 3,680 too wide at 390 and 320 px; the owner's reading (G17) | pass |
+| S6 | T10 | SymPy in CI: 11,200 + 2,220 questions, 0 failures | pass |
+| S7 to S11 | T1, R6 | `tests/integral-grading.test.ts`; live: int.power, int.exp and int.log correct, a missing C gives its message | pass |
+| S12 | T1, R6 | `tests/grading-regression.test.ts`, `tests/latex-display.test.ts`; 29,162 random domain proofs, none wrong | pass |
+| S13 | T1 | `tests/feedback.test.ts` | pass |
+| S14 to S16 | T8, V8 | `tests/integrals.spec.ts` in three browsers | pass |
+| S17 | T7, T15 | `tests/math-keyboard-layout.test.ts`, `tests/math-keyboard.spec.ts`; the owner's iPhone check (G17) | pass |
+| S18 | T8 | `tests/integrals.spec.ts` | pass |
+| S19, S20 | T3 | `tests/strand-progress.test.ts`, `tests/integrals-simulation.test.ts` | pass |
+| S21 | T3 | `tests/strand-config.test.ts` | pass |
+| S22 | T3, R3, R6, T16 | `tests/migrate.test.ts`, `tests/legacy-fixtures.test.ts`, `tests/storage.test.ts`; 22,500 random histories with an open 1.5.0 tab, 0 faults; the live upgrade in two browsers | pass |
+| S23 | T3 | `tests/compact-progress.test.ts` | pass |
+| S24 | T8 | `tests/app.spec.ts` "the import review shows a level for each strand that has progress" | pass |
+| S25, S26 | T9, V9 | `tests/teacher-grid.test.ts`, `tests/accounts/teacher.spec.ts`, `tests/accounts-script.test.ts` | pass |
+| S27 | T12, T16 | `tests/version-sync.test.ts`; the live `/help` equals the build | pass |
+| S28 | T11, T16 | the Cloudflare project names one database for production and one for previews; an unknown code left its row in the preview database only; the class database has 0 classes, 0 students and 1 failure row, as before | pass, one check open: nobody has saved with a test code on a preview (both test students are at revision 0) |
 
-Standing Spec merged: not yet
+Standing Spec merged: 2026-12-24, S1 to S28 (`Last merged` was unchanged since the check of 2026-12-23). New: C9, F1.3, F2.7, F3.10, F3.11, F5.4, F6.7 to F6.11, F8.2, F10.2, F12.16, F15.11, F18.7, F21.5, F30.7, F30.8, F31.9, F40.11. Changed: F1.1, F3.1, F6.6, F12.1, F12.6, F12.14, F18.1, F18.2, F26.1, F26.2, F27.1, F29.1, F30.1 (test name), F30.6, F31.1, F31.2, F31.7, F32.1, F32.3, F33.1, F33.2, F37.1, F38.2, F40.4, F41.7. A script copied the approved texts; all 300 test names that the Spec quotes exist.
 GRSTA findings: none
 Open / deferred / owner checks:
+- S28: sign in once with a test code on a preview and answer one question; then the test student has revision 1. The account tests cover the same steps on a local database (44 pass).
+- Two tabs of the same version can overwrite each other's progress (also in 1.5.0; found by R3). It is proposed to the owner as a task of its own.
 - G14: the owner plans a paid Cloudflare plan, sign-in and online progress. Sign-in with a login code and online saving exist since 1.4.0 (F35, F36), so what is to be added is not known. It is a task of its own; C6 ("free plan", "no paid API") changes only there.
 - Out of scope (note from the planning session, 2026-12-23): how the roadmap charts look and behave. The owner asked that session for a more interactive roadmap (algebra on the boxes, worked examples that play step by step), and it does that work on its own worktree. This task only chooses which chart the Roadmap button opens (S16), and the content of the integrals loop stays as in `src/roadmap/charts.json`. Both tasks can change `openRoadmap()` in `src/main.ts`: before T8 starts, check which of the two is merged first.
 - Later releases: Limits; Graphs and tables, with the unknown-f, table and graph items left out here (D4).

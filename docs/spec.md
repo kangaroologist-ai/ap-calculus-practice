@@ -6,8 +6,8 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-23 2026-12-18-practice-strands (site phase 1: S1 to S8)
-Describes: branch `main` at commit `62c3e99` (2026-12-23); site version 1.5.0, generator 3.0.0, curriculum `ap-derivatives-3`
+Last merged: 2026-12-24 2026-12-23-integrals-strand (S1 to S28)
+Describes: branch `main` at commit `097d91e` (2026-12-24); site version 1.6.0, generator 3.0.0, curriculum `ap-calculus-1`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
 `docs/reviews/`, by four reading workers (one per code area) and a join script
@@ -51,7 +51,7 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F28 | Streak and practice-day counts | implemented | draft |
 | F29 | Local storage, saving and the storage-failure screen | implemented | draft |
 | F30 | Migration of old progress | implemented | draft |
-| F31 | Progress code (DSP2, profile 4) and QR export | implemented | draft |
+| F31 | Progress code (DSP2, profile 5) and QR export | implemented | draft |
 | F32 | Import, camera link and QR scan | implemented | draft |
 | F33 | Restore backup and reset | implemented | draft |
 | F34 | Notice on the old site address | implemented | draft |
@@ -76,6 +76,7 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 - **C6 Hosting and cost.** The site is static, on Cloudflare Pages; fonts, the formula component and the grading worker are served with the site; it uses no paid API. Student accounts use Pages Functions and one D1 database of the free plan. A change to `help.html` is a change to the live page: it is built, tested, deployed, and the live `/help` is checked. *From:* `README.md` "本地启动"; `AGENTS.md` "练习网站文档同步"
 - **C7 Devices and access.** The site works on a computer and on a phone, follows the system light or dark setting, and gives formulas as text that a screen reader can read. *From:* `README.md` "学生操作"
 - **C8 Where learning data lives.** Without sign-in, the learning state stays in the browser of that device; with a login code it is also saved online. *From:* `README.md` first paragraph; `2026-10-22-accounts`
+- **C9 Previews have their own database.** Preview deployments use their own D1 database, which holds test accounts only; no preview reads or writes the class database. *Accept:* the Cloudflare project names two databases, one for production and one for previews; an unknown code on a preview leaves its row in the preview database only. *From:* `2026-12-23-integrals-strand` S28.
 
 ## Features
 
@@ -84,8 +85,19 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 Status: implemented
 
 Requirements:
-- **F1.1** The catalogue has 28 skills in 6 levels. Level 1: constant, power, sum, root. Level 2: exp, log, sin, cos. Level 3: product, quotient, tan, cot, sec, csc, combine. Level 4: chain, mixed. Level 5: implicit, inverse, asin, acos, atan, higher, nested, abstract. Level 6: parametric, vector, polar. *Accept:* `tests/curriculum.test.ts` "provides basic and mix templates for every skill"; `tests/learning-path.test.ts` (path order, not read in detail). *From:* `2026-10-21-practice-quality` S8.
+- **F1.1** The strand Derivatives has 28 skills in 6 levels. Level 1: constant, power, sum, root. Level 2: exp, log, sin, cos. Level 3: product, quotient, tan, cot, sec, csc, combine. Level 4: chain, mixed. Level 5: implicit, inverse, asin, acos, atan, higher, nested, abstract. Level 6: parametric, vector, polar. *Accept:* `tests/curriculum.test.ts` "provides basic and mix templates for every skill"; `tests/learning-path.test.ts` (path order, not read in detail). *From:* `2026-12-23-integrals-strand` S1; before: `2026-10-21-practice-quality` S8.
 - **F1.2** Prerequisites stay within the same or a lower level and form no cycle. Product no longer needs tan; tan, cot, sec, csc need quotient; asin and acos need inverse and root; atan needs inverse. *Accept:* `tests/curriculum.test.ts` "keeps prerequisites within level and acyclic". *From:* `2026-10-21-practice-quality` S8 (R8, R9).
+- **F1.3** Every skill belongs to one strand; levels are counted inside the strand. Prerequisites stay inside the strand, in the same or a lower level, with no cycle. *Accept:* `tests/curriculum.test.ts` "holds the Integrals skills of the Spec, level by level, after the Derivatives skills"; "keeps prerequisites within level and acyclic". *From:* `2026-12-23-integrals-strand` S1. The strand Integrals has 20 skills in 7 levels:
+
+  | Level | Name | Skills (id: label) |
+  |---|---|---|
+  | 1 | The table | `int.power`: Powers of x; `int.exp`: Exponentials; `int.log`: 1/x; `int.trig`: Trig pairs; `int.arc`: arctan and arcsin forms |
+  | 2 | Rewrite first | `int.sum`: Split, expand, divide; `int.linear`: Linear inside |
+  | 3 | Substitution | `int.sub`: Polynomial inside; `int.sub-fn`: eˣ, ln x, trig or √x inside; `int.sub-log`: Results with ln; `int.sub-back`: An extra x |
+  | 4 | Definite integrals | `int.def`: From the table; `int.def-sub`: With substitution |
+  | 5 | By parts | `int.parts`: x times eˣ or trig; `int.parts-ln`: With ln x |
+  | 6 | Polynomial fractions | `int.divide`: Divide first; `int.square`: Complete the square; `int.partial`: Partial fractions |
+  | 7 | Improper integrals | `int.imp-inf`: To infinity; `int.imp-point`: Unbounded integrand |
 
 Flow (status: draft):
 
@@ -113,6 +125,7 @@ Requirements:
 - **F2.4** A config is valid only when `schemaVersion` is 1, `revision` is a string, `initialUnlockedLevel` is an integer 1 to 6, `sessionLength` is an integer 1 to 100, and every `disabledFamilies` entry is a catalogue id. Otherwise the app throws "Invalid practice configuration. Please contact your teacher." *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F2.5** `initialUnlockedLevel` is where a new student starts; it is not a learning cap. A later raise lifts an existing student to that level. *Accept:* no test found for the raise; check by hand. *From:* the code (bootstrap).
 - **F2.6** A disabled skill is skipped by the scheduler and the path, and counts as passed for unlocking. A level with no enabled skill shows "Not included". *Accept:* `tests/learning-path.test.ts` (level 6 off, not read in detail). *From:* `2026-10-21-practice-quality` L12, R9.
+- **F2.7** `practice-config.json` can hold, for each new strand, a starting level and a list of disabled skills: `"strands": {"integrals": {"initialUnlockedLevel": 1, "disabledSkills": []}}`. Without it, Integrals starts at level 1 with every skill on. The fields of F2.3 keep their meaning for Derivatives, and a page of version 1.5.0 still accepts the file. *Accept:* `tests/strand-config.test.ts` "starts Integrals at level 1 with every skill on when the file has no entry", "reads the start level and the disabled skills of Integrals", "accepts a strand that only a newer page knows" *From:* `2026-12-23-integrals-strand` S21.
 
 Flow (status: draft):
 
@@ -137,7 +150,7 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F3.1** Every skill has Basic and Mixed templates. The registry has stable string keys `<skill>.<basic|mix>.<name>`; keys never repeat across or within skills. The example document counts 112 templates. *Accept:* `tests/templates.test.ts` "covers every catalog skill with at least one template", "never reuses a template key"; `tests/curriculum.test.ts` "provides basic and mix templates for every skill". *From:* `2026-10-21-practice-quality` S6/S8 (the registry itself predates it; its task is not found).
+- **F3.1** Every skill has Basic and Mixed templates. The registry has stable string keys `<skill>.<basic|mix>.<name>`; keys never repeat across or within skills. The example document counts 223 templates: 112 of Derivatives and 111 of Integrals. *Accept:* `tests/templates.test.ts` "covers every catalog skill with at least one template", "never reuses a template key"; `tests/curriculum.test.ts` "provides basic and mix templates for every skill". *From:* `2026-12-23-integrals-strand` S2; before: `2026-10-21-practice-quality` S6/S8 (the registry itself predates it; its task is not found).
 - **F3.2** A question is generated from `(skill id, seed, options)`; the same seed gives the same question. The id is `<skill>:<template index>:<seed>`. *Accept:* `tests/generator-golden.test.ts` "compares only byte-identical template content". *From:* the code (bootstrap).
 - **F3.3** Options choose the role (basic or mix), an exact template key, and a skill filter `ok`. A template opens only when all its `requires` pass `ok` and every pool has one usable member. With no open template the generator throws. *Accept:* `tests/template-options.test.ts` "opens only when every requirement and one member of each pool is allowed", "filters by role and key and records them on the question". *From:* `2026-10-21-practice-quality` S4.
 - **F3.4** Numbers stay natural: prompt coefficients 1 to 5 (Basic) and 1 to 9 (Mixed); exponents 2 to 6, negative -1 to -4, fractional denominators 2 or 3; log and exp bases from {2, 3, 5, 10}; inverse points from {-1, 0, 1, 2}; no repeated exponent in a sum; no function times itself. *Accept:* `tests/number-policy.test.ts` "keeps source numbers, exponents, bases, combinations, and inverse points natural". *From:* `2026-10-21-practice-quality` S1, S2.
@@ -146,6 +159,8 @@ Requirements:
 - **F3.7** A question records role, template key, derivative order, odd-root flag and `requiredSkills` (inferred from the source tree plus the template's `requires`, minus its own skill). *Accept:* `tests/skill-inference.test.ts` "finds only power in 3x^4", "adds nested when an abstract application sits inside a composite". *From:* `2026-10-21-practice-quality` S4, R4.
 - **F3.8** Each question carries a sampling domain (variable, two intervals, optional curve, guards); the default domain text is "Use radians. Give an expression valid wherever the derivative exists." *Accept:* `tests/math.test.ts` "retains logarithm, inverse-trig, curve, and denominator-guard metadata". *From:* the code (bootstrap).
 - **F3.9** The signature is `[skill id, template key, source]`; the fingerprint is `q2:` plus 8 hex digits of its SHA-256; older `q1:` forms map to it. *Accept:* `tests/legacy-fixtures.test.ts` "migrates the full v1 snapshot and frozen DSP1 / DSP2 profiles 1, 2 and 3". *From:* the code (bootstrap).
+- **F3.10** Every Integrals skill has at least 2 Basic and 2 Mixed templates, with stable keys `<skill>.<basic|mix>.<name>`. The forms follow sections B to F of the teacher's Unit 6 list; table formulas (level 1) follow the integrals roadmap. A question records its answer kind (antiderivative or exact value) and the Integrals skills it uses, which the template declares; it never names a Derivatives skill, so an Integrals answer never moves a Derivatives estimate. *Accept:* `tests/integral-templates.test.ts` "%s has two Basic and two Mixed templates", "%s: names only Integrals skills that it declares"; `tests/generator-golden.test.ts` *From:* `2026-12-23-integrals-strand` S2.
+- **F3.11** Numbers in Integrals questions stay natural: coefficients 1 to 9, exponents 2 to 6 (negative −1 to −4, fractions with denominator 2 or 3), and every whole number in the key is below 100. A definite integral has limits that give a key without a power above 100. *Accept:* `tests/number-policy.test.ts` "refuses an unnatural integrand" *From:* `2026-12-23-integrals-strand` S3.
 
 Flow (status: draft):
 
@@ -177,7 +192,8 @@ Shared with other features: progress and scheduling (F24 to F28) (the scheduler 
 
 Not doing, or rejected:
 - Three-digit answer numbers (except third derivatives) - "答案至少不要出现三位数". *From:* `2026-10-21-practice-quality` G2.
-- Hidden tables, graphs, word problems, proofs, integrals. *From:* `2026-10-21-practice-quality` G7; `README.md` heading 题目生成.
+- Questions about an unknown f, a table or a graph inside Integrals, and "write it as an integral in u" questions. *From:* `2026-12-23-integrals-strand` S4.
+- Hidden tables, graphs, word problems, proofs. (Integrals left this list with 1.6.0.) *From:* `2026-12-23-integrals-strand` S4; `2026-10-21-practice-quality` G7; `README.md` heading 题目生成.
 
 ### F4 Abstract-function questions (f and g, symbolic only)
 
@@ -226,6 +242,7 @@ Requirements:
 - **F5.1** Hint levels: 1 shows the skill rule, 2 adds the structure formula, 3 adds all steps as "WORKED SOLUTION"; a fourth request is blocked. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F5.2** The structure line (hint 2) names u and v for product, quotient and combination skills, the base and exponent for a power, and u for a function. A second stored hint text is never shown. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F5.3** Default steps: the rule and formula, one step per differentiated sub-expression (at most 10), then "Apply the rule to this function. Equivalent unsimplified answers are accepted."; templates can give their own steps. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F5.4** Integrals hints use the same three steps. Step 1 gives the rule in words. Step 2 names the parts of this question: u and du for a substitution; u, dv, du and v for parts; the rewritten integrand for a rewrite, a division, a completed square or partial fractions; the limit for an improper integral. Step 3 is the worked solution in the teacher's d(□) form, for example ∫2x(x²+1)⁴ dx = ∫(x²+1)⁴ d(x²+1); a definite integral keeps the limits in x. The solution always ends with the key, with + C where it belongs. A definite integral ends with the top limit, the bottom limit and the subtraction, each with its value; where an x is left after the substitution, the solution uses u and changes the limits; a formula wider than the screen goes on below, first before =, then before + − ·. *Accept:* `tests/integral-templates.test.ts` "%s: has three hint steps that render and end with the key", "%s: hint step 1 fits the question", "changes the limits when u has a name"; the owner read the examples (2026-12-24) *From:* `2026-12-23-integrals-strand` S5.
 
 Flow (status: draft):
 
@@ -252,7 +269,12 @@ Requirements:
 - **F6.3** A correct answer matches at 24 valid sample points within tolerance 1e-12 plus 1e-10 times the larger value (50-digit decimals; a mismatch is rechecked at 80 digits). *Accept:* `tests/grading-regression.test.ts` "accepts Pythagorean and reciprocal trigonometric equivalents". *From:* the code (bootstrap); `README.md` heading 判分边界.
 - **F6.4** Sample points come from the question's intervals; up to 200 tries; each interval needs at least 4 valid points, else `inconclusive` "Not enough valid comparison points. Try another equivalent form or skip this question." *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F6.5** An answer undefined where the expected derivative exists gives `incorrect` ("domain"); a mismatch gives `incorrect` ("different"); a precision problem gives `inconclusive` "We could not verify this form reliably. Try an equivalent expression." *Accept:* `tests/numerical-boundary.test.ts` "does not penalize rounding near an algebraic domain boundary". *From:* the code (bootstrap).
-- **F6.6** An extra denominator, root or logarithm that the question does not restrict is checked: provable gives a pass; a linear denominator whose root lies in the question domain is `incorrect` ("domain"); an unprovable one is `inconclusive` "This form may add a domain restriction. Try a form without extra denominators, roots, or logarithms." *Accept:* `tests/grading-regression.test.ts` "rejects a polynomial answer with a removable denominator hole", "proves a trig-sum denominator but keeps an unproven trig zero inconclusive". *From:* the code (bootstrap).
+- **F6.6** An extra denominator, root or logarithm that the question does not restrict is checked: provable gives a pass; a linear denominator whose root lies in the question domain is `incorrect` ("domain"); an unprovable one is `inconclusive` "This form may add a domain restriction. Try a form without extra denominators, roots, or logarithms." A logarithm of |u| or of an even power of u restricts u only to be non-zero; a logarithm of √u asks for the same as a logarithm of u; a sum such as 2 + sin x and a quotient of positive parts are proven positive; an odd power of u and a positive number times u ask for the same as u, so √(x³), ln(|x|³) and ln x + ln 2 for ln(2x) are accepted; in an antiderivative a linear factor whose root lies outside the domain of the integrand adds no restriction. The letter e after a number is Euler's number: 7e−7 is 7e − 7, not scientific notation, in the grader and in the answer box. Formulas with |u| and π display correctly and read back as the same expression. *Accept:* `tests/grading-regression.test.ts` "rejects a polynomial answer with a removable denominator hole", "proves a trig-sum denominator but keeps an unproven trig zero inconclusive", "accepts π/4 for the key π/4"; `tests/latex-display.test.ts` "reads absolute values, π and differences back as the same value". *From:* `2026-12-23-integrals-strand` S12; before: the code (bootstrap).
+- **F6.7** An antiderivative question accepts every antiderivative of the integrand in any equivalent form. The answer may use the capital letter C. The site differentiates the answer numerically and compares it with the integrand at 24 points, with the tolerance and the interval rules of F6.3 and F6.4. *Accept:* `tests/integral-grading.test.ts` "∫ %s dx, key %s: %s"; `tests/integral-templates.test.ts` "compares answers on every interval of each question" *From:* `2026-12-23-integrals-strand` S7.
+- **F6.8** An answer whose derivative is right but that has no added constant C is wrong. A number in the place of C is also wrong. The message says "Your antiderivative is right, but + C is missing." It counts like any other wrong answer. *Accept:* `tests/integral-grading.test.ts` "gives the constant message when bars and C are both missing", "accepts a constant inside a logarithm" *From:* `2026-12-23-integrals-strand` S8.
+- **F6.9** An antiderivative that is right except for missing absolute value bars in a logarithm is correct. The message adds "Write ln|x|: x can be negative here." with the student's own argument in the place of x. Where the argument is always positive, as in ln(x² + 1), no reminder shows. An answer that lacks both the bars and C is wrong by F6.8. This is an exception to F6.5. *Accept:* `tests/integral-grading.test.ts` "adds no reminder for an argument that is always positive", "names the argument that can be negative, not the first logarithm" *From:* `2026-12-23-integrals-strand` S9.
+- **F6.10** An exact-value question is correct only when the answer equals the key exactly (difference below 1e-30 at 50 digits): π/4, arctan 1 and 2.5 for 5/2 pass. A rounded decimal is wrong, whatever its length; when it is within 0.001 of the key the message is "Not quite. Give the exact value, not a decimal." An answer with C or x is not graded and says "The answer is a number: leave out x and C." *Accept:* `tests/integral-grading.test.ts` "key %s: %s", "does not take 7e-7 for a very small number", "keeps the Spec message when the variable is θ, and only for x and C" *From:* `2026-12-23-integrals-strand` S10.
+- **F6.11** An improper question accepts a number (F6.10) or the word "diverges". "diverges" for a convergent integral and a number for a divergent one are wrong. ∞, or "diverges" together with anything else, is not graded and says "Write diverges when the integral has no finite value." *Accept:* `tests/integral-grading.test.ts` "grades a number", "limits the length before it reads the word" *From:* `2026-12-23-integrals-strand` S11.
 
 Flow (status: draft):
 
@@ -333,6 +355,7 @@ Status: implemented
 
 Requirements:
 - **F8.1** A wrong answer shows "Not quite." plus "Check the rule and the inner derivative." when the question needs chain or nested, else "Check the rule for each part." *Accept:* `tests/feedback.test.ts` "mentions an inner derivative only for chain or nested skills". *From:* the code (bootstrap).
+- **F8.2** Feedback for Integrals questions speaks about the integral: a plain wrong answer says "Not quite. Differentiate your answer to check it." for an antiderivative and "Not quite. Check the antiderivative and the limits." for an exact value; a domain error does not mention the derivative. *Accept:* `tests/feedback.test.ts` "speaks about the integral in Integrals questions" *From:* `2026-12-23-integrals-strand` S13.
 
 Flow (status: draft):
 
@@ -363,7 +386,7 @@ Trigger: the developer runs the script by hand.
    - Failure: a throw naming the skill and template.
 
 States: none
-Result: the examples document (the checked-in copy says 28 skills, 112 templates and 112 questions).
+Result: the examples document (the checked-in copy says 48 skills, 223 templates and 223 questions).
 Earlier live checks: none
 
 Shared with other features: `public/skill-examples.html` is served with the site.
@@ -376,6 +399,7 @@ Status: implemented
 
 Requirements:
 - **F10.1** `npm run test:math` writes `artifacts/math-corpus.json` (100 seeds per template) and checks it with SymPy, not with the TypeScript derivative; exit 1 on failures, 2 on a corpus error. *Accept:* the command itself; no unit test. *From:* `2026-10-21-practice-quality` S3, S6.
+- **F10.2** Every Integrals template passes an independent SymPy check on several seeds: the derivative of an antiderivative key equals the integrand, and a definite or improper key equals SymPy's value or its divergence. The examples document also lists one example of each Integrals template. *Accept:* `npm run test:math` in CI (2026-12-24: 11,200 Derivatives and 2,220 Integrals questions, 0 failures); `docs/skill-examples.md` *From:* `2026-12-23-integrals-strand` S6.
 
 Flow (status: draft):
 
@@ -418,12 +442,12 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F12.1** The welcome card has the title "Choose a topic" and lists four strands in this order: Limits, Derivatives, Integrals, Graphs and tables. The Derivatives row carries the start control: "Start practicing", or "Continue practicing" when any skill has progress or a question is open, with a line "Level N · <skill>" (the skill of the open question, otherwise the next skill). The other rows show "Coming soon" and have no start control. The Limits, Derivatives and Integrals rows each have a "Roadmap" link to that chart (F44); the Graphs and tables row says in one line that its items are the table and graph questions of the three roadmaps. *Accept:* `tests/strands.spec.ts` "the welcome card lists four strands with one start control and three roadmap links"; `tests/app.spec.ts` "welcome resumes practice and names the next skill when progress exists". *From:* `2026-12-18-practice-strands` S1.
+- **F12.1** The welcome card has the title "Choose a topic" and lists four strands in this order: Limits, Derivatives, Integrals, Graphs and tables. The Derivatives row and the Integrals row (F12.16) each carry a start control: "Start practicing", or "Continue practicing" when any skill has progress or a question is open, with a line "Level N · <skill>" (the skill of the open question, otherwise the next skill). The Limits row and the Graphs and tables row show "Coming soon" and have no start control. The Limits, Derivatives and Integrals rows each have a "Roadmap" link to that chart (F44); the Graphs and tables row says in one line that its items are the table and graph questions of the three roadmaps. *Accept:* `tests/strands.spec.ts` "the welcome card lists four strands with two start controls and three roadmap links"; `tests/app.spec.ts` "welcome resumes practice and names the next skill when progress exists". *From:* `2026-12-23-integrals-strand` S14; before: `2026-12-18-practice-strands` S1.
 - **F12.2** Start fetches `/practice-config.json` (no-store), builds a fresh session and renders the first question with focus in the answer field; global buttons are disabled while it runs. *Accept:* `tests/app.spec.ts` "delayed start config keeps global actions disabled until session starts". *From:* the code (bootstrap).
 - **F12.3** Check answer (button, Enter in the field, or the keyboard's Check key) grades the visible field values, not the last draft. Enter with key repeat is ignored. *Accept:* `tests/flow.spec.ts` "immediate Enter grades the visible value before a delayed input event". *From:* the code (bootstrap).
 - **F12.4** Losing focus never grades. A wrong or unreadable answer returns focus to the field and keeps the phone keyboard open. *Accept:* `tests/flow.spec.ts` "an incorrect answer restores focus to its original math field". *From:* the code (bootstrap).
 - **F12.5** After a correct answer, Check answer and the hint button are hidden and "Next question →" is the only primary button and takes focus. Enter then continues. *Accept:* `tests/app.spec.ts` "correct answers make Next the sole primary action and Enter continues". *From:* 2026-09-26-design-system D1.
-- **F12.6** After a correct answer a countdown runs 1.5 s, then moves to the next question once. The countdown stops when a dialog opens, the page is hidden, the answer is edited, or the question changes. *Accept:* `tests/flow.spec.ts` "the 1.5-second countdown advances only once"; "opening a modal cancels an armed automatic advance"; "${interruption} cancels the countdown without restarting it". *From:* 2026-09-27-keyboard-polish G25 (was 3 s in 2026-09-26-design-system D1).
+- **F12.6** After a correct answer a countdown runs 1.5 s, then moves to the next question once. The countdown stops when a dialog opens, the page is hidden, the answer is edited, or the question changes. After a correct answer with a reminder (F6.9) no countdown starts; the student goes on with "Next question →" or Enter. *Accept:* `tests/flow.spec.ts` "the 1.5-second countdown advances only once"; "opening a modal cancels an armed automatic advance"; "${interruption} cancels the countdown without restarting it"; `tests/integrals.spec.ts` "a correct answer without bars shows the reminder and starts no countdown". *From:* `2026-12-23-integrals-strand` S15; before: 2026-09-27-keyboard-polish G25 (was 3 s in 2026-09-26-design-system D1).
 - **F12.7** Skip (shown as "Next question →" once the worked solution is shown) finishes the question as skipped and loads the next. Next keeps the phone keyboard open. After Skip on the bar of the math keyboard, and after the site logo and Continue practicing (F12.13), the answer field of the question has the focus and takes the next key, in Chromium, Firefox and Safari. *Accept:* `tests/app.spec.ts` "phone keyboard tab-row controls preserve focus and skip to another question"; "after Skip on the phone keyboard the keys go into the new question"; `tests/flow.spec.ts` "on a 390px viewport, the open math keyboard and input survive Next". *From:* 2026-09-26-keyboard-followups K9; `2026-12-18-practice-strands` S8.
 - **F12.8** The next question scrolls the practice card to the top of the page. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F12.9** When the scheduler pauses ("PRACTICE_PAUSE") the card shows "All caught up" with Independent / With practice / Skipped counts and "Start another session". *Accept:* no test found; check by hand. *From:* the code (bootstrap).
@@ -431,8 +455,9 @@ Requirements:
 - **F12.11** Answer labels render as math (dy/dx, d²y/dx², r′ components); the "Use radians." domain line is hidden. *Accept:* `tests/notation.test.ts`; `tests/app.spec.ts` "mobile vector layout has no horizontal clipping". *From:* the code (bootstrap).
 - **F12.12** A long formula shows the cue "Scroll to see the full formula →" only when it overflows. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F12.13** During a session the site logo opens the welcome card and keeps the session: "Continue practicing" returns to the same question. The logo on the roadmap and help pages opens the welcome card too. A reload shows the open question. *Accept:* `tests/strands.spec.ts` "the site logo opens the topics during a session, and Continue practicing returns to the same question". *From:* `2026-12-18-practice-strands` S1 (G27).
-- **F12.14** While a question is shown, a quiet "Roadmap" button at the right of the question title opens the Derivatives chart (F44) in a dialog: the same examples, chart and stage as on the page, without the side list, with one sentence that says how to use it and a link "All roadmaps" to the page. The examples do not depend on the current question. The button is in the same place at every width and stays reachable when the phone's math keyboard is open; at 700 px and narrower it shows its icon only (the word is its accessible name). The dialog follows F23.3. Opening it is not a hint: it writes nothing to progress, the next correct answer still counts as independent, and the hint steps are unchanged. *Accept:* `tests/strands.spec.ts` "the Roadmap dialog opens and closes, and is not a hint"; "on a small phone the dialog opens with the first question and its box in view"; "the Roadmap button sits at the right of the question title and works with the phone keyboard open". *From:* `2026-12-18-practice-strands` S3.
+- **F12.14** While a question is shown, a quiet "Roadmap" button at the right of the question title opens the chart (F44) of that question's strand in a dialog: the same examples, chart and stage as on the page, without the side list, with one sentence that says how to use it and a link "All roadmaps" to the page. The examples do not depend on the current question. The button is in the same place at every width and stays reachable when the phone's math keyboard is open; at 700 px and narrower it shows its icon only (the word is its accessible name). The dialog follows F23.3. Opening it is not a hint: it writes nothing to progress, the next correct answer still counts as independent, and the hint steps are unchanged. *Accept:* `tests/strands.spec.ts` "the Roadmap dialog opens and closes, and is not a hint"; "on a small phone the dialog opens with the first question and its box in view"; "the Roadmap button sits at the right of the question title and works with the phone keyboard open"; `tests/integrals.spec.ts` "the Roadmap button of an Integrals question opens the Integrals roadmap". *From:* `2026-12-23-integrals-strand` S16; before: `2026-12-18-practice-strands` S3.
 - **F12.15** At 320 px Check, hint and Skip are on one row, also in a wide font. *Accept:* `tests/strands.spec.ts` "at 320 px Check, hint and Skip stay on one row". *From:* `2026-12-18-practice-strands` S3.
+- **F12.16** The Integrals row of the topic card has its own start control ("Start practicing" or "Continue practicing", with the line "Level N · <skill>") and no "Coming soon" mark. A session belongs to one strand and gives questions and reviews of that strand only. Each strand keeps its open question on this device: the student can change the strand and come back to the same question, and nothing is recorded as skipped. The streak and "practiced today" count all strands. "All caught up" names the strand. *Accept:* `tests/integrals.spec.ts` "changing the topic keeps the open question of each strand and records nothing"; "names the strand, and another session stays in it" *From:* `2026-12-23-integrals-strand` S14.
 
 Flow (status: draft):
 
@@ -550,6 +575,7 @@ Requirements:
 - **F15.8** The "Math keyboard" button under the answer shows or hides the keyboard. Focus on a field opens it on touch devices (`pointer: coarse`). The undo / redo / clipboard toolbar is removed (`editToolbar: "none"`). *Accept:* `tests/app.spec.ts` "practice has one site heading and an accessible SVG keyboard button". *From:* 2026-09-26-design-system K6.
 - **F15.9** Keys give a pressed state without scaling; hover styles apply only with `(hover: hover) and (pointer: fine)`. *Accept:* `tests/motion.spec.ts` "normal motion and mobile heading and footer alignment". *From:* 2026-09-26-design-system K7, D2.
 - **F15.10** Keys are 44 px high; the keyboard layer follows the visible viewport height so the last row is not cut off. *Accept:* `tests/math-keyboard.spec.ts` "the keyboard layer follows the visible height, so the last row stays on screen". *From:* 2026-09-27-iphone-viewport-storage S1.
+- **F15.11** The keyboard follows the answer kind; all other keys keep their place. Antiderivative: the "." key becomes C, and its second symbol stays π. Improper: the sec and csc keys become one wide "diverges" key. Definite: the plain keyboard (F15.2). The improper keyboard is the same for convergent and divergent questions. A physical keyboard can type C and the word diverges. *Accept:* `tests/math-keyboard-layout.test.ts` "puts C in the decimal position of antiderivative questions and keeps π as its alternate", "puts one wide diverges key in the sec and csc positions of improper questions"; `tests/math-keyboard.spec.ts` "an antiderivative question is answered with the C key", "diverges typed on a physical keyboard is graded as the word"; the owner's iPhone check (2026-12-24) *From:* `2026-12-23-integrals-strand` S17.
 
 Flow (status: draft):
 
@@ -559,7 +585,7 @@ Trigger: the student taps "Math keyboard", or focuses the field on a touch devic
 3. A key types, inserts LaTeX, or runs an action; the Check key calls submit or next.
    - Failure: if MathLive internals needed by F16 are missing, the long press does nothing (`writeShiftCountWithoutRender` returns false).
 
-States: hidden → shown → hidden; shown key sets: plain, abstract-function
+States: hidden → shown → hidden; shown key sets: plain, abstract-function, antiderivative (C), improper (diverges)
 Result: the typed expression in the field.
 Earlier live checks: 2026-09-27-keyboard-polish P5 (owner's iPhone, rounds 12 to 16); 2026-09-27-iphone-viewport-storage P5 (round 8).
 
@@ -660,12 +686,13 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F18.1** A collapsible "Progress" panel with the title "Level N · K skills ready" lists six levels; each level opens to its skills and per-skill status. Open state survives re-render. *Accept:* `tests/app.spec.ts` "path uses singular skill counts and shows a level with no enabled skill as a plain row"; "path says one skill ready when a level has a single enabled skill". *From:* the code (bootstrap).
-- **F18.2** Level names: The foundations, Essential functions, Products & quotients, The chain rule, Beyond the basics, Curves & coordinates. *Accept:* `tests/ux-refresh.spec.ts` "help and integrated path at ${width}px". *From:* the code (bootstrap).
+- **F18.1** A collapsible "Progress" panel with the title "Level N · K skills ready" lists the levels of one strand (F18.7): six for Derivatives, seven for Integrals; each level opens to its skills and per-skill status. Open state survives re-render. *Accept:* `tests/app.spec.ts` "path uses singular skill counts and shows a level with no enabled skill as a plain row"; "path says one skill ready when a level has a single enabled skill". *From:* `2026-12-23-integrals-strand` S18; before: the code (bootstrap).
+- **F18.2** Level names of Derivatives: The foundations, Essential functions, Products & quotients, The chain rule, Beyond the basics, Curves & coordinates. Those of Integrals are in F1.3. *Accept:* `tests/ux-refresh.spec.ts` "help and integrated path at ${width}px". *From:* `2026-12-23-integrals-strand` S18; before: the code (bootstrap).
 - **F18.3** Skill status reads Locked, Ready, Rebuilding, "Basic ✓ · N%", "Learning · N%", or "Not started"; a started skill with a due date shows "Review <date>". *Accept:* `tests/learning-path.test.ts`; `tests/compact-progress.test.ts`. *From:* 2026-10-21-practice-quality S4.
 - **F18.4** A level whose skills are all turned off shows "Not included" as a plain row. *Accept:* `tests/app.spec.ts` "path uses singular skill counts and shows a level with no enabled skill as a plain row". *From:* the code (bootstrap).
 - **F18.5** The current question's skill is marked `aria-current="step"`. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F18.6** Level 6 shows when the teacher configuration includes any of its skills; otherwise it is "Not included". *Accept:* `tests/app.spec.ts` "level ${item.level} ${item.label} accepts its answer fields". *From:* the code (bootstrap).
+- **F18.7** The Progress panel shows one strand: that of the current session, or the last one practised. When more than one strand has practice, a two-part switch, Derivatives and Integrals, changes the panel. Titles, levels, statuses and review dates work as in F18.1 to F18.5, with the level names of F1.3. *Accept:* `tests/integrals.spec.ts` "each strand shows its own level, and the last one practised is in front" *From:* `2026-12-23-integrals-strand` S18.
 
 Flow (status: draft):
 
@@ -775,6 +802,7 @@ Requirements:
 - **F21.2** The page describes the single-page keyboard, alts, ⇧, long press, the f / g keys, hints, streaks, and What's new. Page text is English only. *Accept:* no test found; check by hand. *From:* 2026-09-26-docs-sync U1, U3; 2026-09-27-keyboard-polish S7.
 - **F21.3** A user-visible change must update README and `help.html` in the same release. *Accept:* no test found; check by hand. *From:* 2026-09-26-docs-sync U3.
 - **F21.4** Footer "How to use" links to `/help.html`. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F21.5** The help page explains Integrals: + C, absolute values, exact values, "diverges", the C and diverges keys, and that each topic has its own levels. `README.md` says the same in Chinese. The version is 1.6.0 with a What's new entry. *Accept:* `tests/integrals.spec.ts` "the input guide explains C, absolute values and diverges"; `tests/version-sync.test.ts` "newest What's new entry matches package.json"; the live `/help` equals the build (2026-12-24) *From:* `2026-12-23-integrals-strand` S27.
 
 Flow (status: draft):
 
@@ -941,8 +969,8 @@ Shared with other features: card fields are in the progress code (F31) and the o
 Status: implemented
 
 Requirements:
-- **F26.1** The unlocked level starts at the teacher's `initialUnlockedLevel`; a higher teacher level gives no mastery to any skill. *Accept:* tests/progress.test.ts, "does not synthesize mastery merely because initialUnlockedLevel is higher". *From:* the code (bootstrap).
-- **F26.2** The next level opens when every enabled skill of the level has passed; a level with all skills disabled is skipped; an open level never closes. *Accept:* tests/progress.test.ts, "unlocks the next level when every enabled basic line has passed", "skips a fully disabled level without treating its skills as mastered", "keeps an already unlocked level open after a later error". *From:* 2026-10-21-practice-quality S4, S8.
+- **F26.1** Each strand has its own unlocked level. It starts at the teacher's level for that strand (`initialUnlockedLevel` for Derivatives, F2.7 for Integrals); a higher teacher level gives no mastery to any skill. *Accept:* tests/progress.test.ts, "does not synthesize mastery merely because initialUnlockedLevel is higher"; `tests/strand-progress.test.ts` "starts at the teacher level and passes over disabled skills". *From:* `2026-12-23-integrals-strand` S19; before: the code (bootstrap).
+- **F26.2** The next level of a strand opens when every enabled skill of the level has passed; a level with all skills disabled is skipped; an open level never closes. The last level is that of the strand. The rules of F26.3, F26.4 and F24 apply inside the strand. An answer changes only skills of its own strand. *Accept:* tests/progress.test.ts, "unlocks the next level when every enabled basic line has passed", "skips a fully disabled level without treating its skills as mastered", "keeps an already unlocked level open after a later error"; `tests/strand-progress.test.ts` "opens the next Integrals level and leaves Derivatives as it was", "answers in Integrals change no Derivatives skill, and only the shared counts". *From:* `2026-12-23-integrals-strand` S19; before: 2026-10-21-practice-quality S4, S8.
 - **F26.3** A skill opens for new work when its level is unlocked and each prerequisite passed; a disabled prerequisite never blocks. *Accept:* no test found for the disabled case; check by hand. *From:* 2026-10-21-practice-quality S8.
 - **F26.4** Mixed work for a skill opens after its Basic line passed and one Mixed template has its prerequisites met. *Accept:* tests/progress.test.ts, "chooses basic, mixed, repair, and due-review roles with their branch reasons". *From:* 2026-10-21-practice-quality S4.
 - **F26.5** The path lists each level with a title and "N of M skills ready", "Locked · preview skills" or "Not included" (all skills disabled). Skill status reads "Locked", "Ready", "Rebuilding", "Basic ✓ · NN%", "Learning · NN%" or "Not started". *Accept:* tests/app.spec.ts, "path uses singular skill counts and shows a level with no enabled skill as a plain row". *From:* 2026-10-21-practice-quality S4 (status text), L12.
@@ -950,7 +978,7 @@ Requirements:
 Flow (status: draft):
 
 Trigger: a question is recorded or chosen.
-1. The app raises `unlockedLevel` while all enabled skills of the level have passed, up to level 6.
+1. The app raises `unlockedLevel` while all enabled skills of the level have passed, up to the last level of the strand.
 States: level locked → unlocked (never back)
 Result: more skills open to selection.
 Earlier live checks: none
@@ -963,7 +991,7 @@ See also: F18 gives the interface side of the same behaviour.
 Status: implemented
 
 Requirements:
-- **F27.1** The app takes the first rule that has an open template: (1) targeted Basic work for a skill in repair after two other questions, highest estimate first; (2) due review of a passed skill not in repair, earliest due first (Mixed when open, else Basic); (3) one turn in three, Mixed for a passed, not Ready skill; (4) new Basic work in catalog order; (5) Mixed for another passed, not Ready skill; (6) any other due card, at least 60 seconds after its last review. *Accept:* tests/progress.test.ts, "chooses basic, mixed, repair, and due-review roles with their branch reasons". *From:* 2026-10-21-practice-quality S4 (Mixed phase set during T3).
+- **F27.1** For the skills of the session's strand only, the app takes the first rule that has an open template: (1) targeted Basic work for a skill in repair after two other questions, highest estimate first; (2) due review of a passed skill not in repair, earliest due first (Mixed when open, else Basic); (3) one turn in three, Mixed for a passed, not Ready skill; (4) new Basic work in catalog order; (5) Mixed for another passed, not Ready skill; (6) any other due card, at least 60 seconds after its last review. *Accept:* tests/progress.test.ts, "chooses basic, mixed, repair, and due-review roles with their branch reasons"; `tests/strand-progress.test.ts` "never gives an Integrals review in a Derivatives session", "never gives a Derivatives review in an Integrals session". *From:* `2026-12-23-integrals-strand` S20; before: 2026-10-21-practice-quality S4 (Mixed phase set during T3).
 - **F27.2** When no rule gives a question, practice pauses and the page shows "All caught up" until a card is due. *Accept:* tests/progress.test.ts, "pauses rather than recycling Ready skills before due, but reviews them when due". *From:* README 连对与今日题数 (no task document found).
 - **F27.3** Finishing a question raises the sequence number, and adds one to the other-questions count of each skill in repair. A skip that was not recorded counts as skipped and sets the streak to 0. *Accept:* tests/activity.test.ts, "skipping breaks streak without counting an answer and no session limit terminates practice". *From:* the code (bootstrap).
 
@@ -1033,7 +1061,7 @@ See also: F19 gives the interface side of the same behaviour.
 Status: implemented
 
 Requirements:
-- **F29.1** Progress and the current session live in IndexedDB database `derivative-studio`, store `state`, keys `current`, `backup`, `pre-migration`, `account`. The old name is kept so that old records survive the rename. *Accept:* tests/storage.test.ts, "saves and loads the current state through the storage adapter". *From:* README 项目改名与旧进度.
+- **F29.1** Progress and the current session live in IndexedDB database `derivative-studio`, store `state`, keys `latest`, `latest-backup`, `latest-account`, `older-page` and `signed-out` of this version, and `current` and `pre-migration`, which it shares with a page of an older version (F30.8); `backup` and `account` belong to the older version only. The old name is kept so that old records survive the rename. *Accept:* tests/storage.test.ts, "saves and loads the current state through the storage adapter", "keeps the parked session of another strand, and drops it when progress is replaced". *From:* `2026-12-23-integrals-strand` S22; before: README 项目改名与旧进度.
 - **F29.2** The app saves 150 ms after a change, when the page is hidden, and at page close. *Accept:* no test found for the 150 ms debounce; check by hand. *From:* the code (bootstrap).
 - **F29.3** After saved progress opens, the app asks the browser once for persistent storage without delaying the first screen; an error counts as "not granted". *Accept:* tests/storage.test.ts, "returns false instead of throwing when persist rejects" (and four neighbouring cases). *From:* 2026-10-21-practice-quality S5, L6.
 - **F29.4** If saved progress does not open within 5 seconds, or fails, the page shows "We couldn’t open your saved progress." with a Reload button and a secondary "Continue without saving"; it never enters a temporary session by itself. *Accept:* tests/app.spec.ts, "when opening saved progress ${failure}, practice asks for a reload". *From:* 2026-09-27-iphone-viewport-storage S3, G1.
@@ -1090,23 +1118,25 @@ See also: F22 gives the interface side of the same behaviour.
 Status: implemented
 
 Requirements:
-- **F30.1** Every entry (start-up, backup restore, DSP1 and DSP2 import) goes through `migrateProgress`: it checks the identity (curriculum, scheduler, algorithm, FSRS parameters) for the stated format, migrates by steps, stamps the current identity and validates. *Accept:* tests/migrate.test.ts, "migrates all frozen v1 progress inputs to format 3". *From:* 2026-10-21-practice-quality S7.
+- **F30.1** Every entry (start-up, backup restore, DSP1 and DSP2 import) goes through `migrateProgress`: it checks the identity (curriculum, scheduler, algorithm, FSRS parameters) for the stated format, migrates by steps, stamps the current identity and validates. *Accept:* tests/migrate.test.ts, "migrates all frozen v1 progress inputs to the latest format". *From:* 2026-10-21-practice-quality S7.
 - **F30.2** An unknown identity or different FSRS parameters is refused ("Unsupported review settings. No progress was changed.") and nothing changes. *Accept:* tests/migrate.test.ts, "rejects current-format data with a stale identity". *From:* 2026-10-21-practice-quality S7.
 - **F30.3** A newer format is refused with "Reload the page to update, then try again." *Accept:* tests/migrate.test.ts, "reports data from a newer format with an update instruction". *From:* 2026-10-21-practice-quality S7.
 - **F30.4** v1 to v2: a Ready skill becomes Basic passed (`legacy`) with a fresh Mixed line; a skill that was Ready in its evidence window, or sits below the unlocked level, keeps Basic passed; cards, streak, days, queues and unlocked level carry over; a saved v1 session is dropped. *Accept:* tests/migrate.test.ts, "maps a v1 Ready skill to a legacy-passed basic line and a fresh mixed line". *From:* the v1-to-v2 task (not read); README 在设备之间迁移.
 - **F30.5** v2 to v3: mastery is seeded from the lines, the diagnostic queue is cleared, and the unlocked level rises to the level of every Basic-passed skill. *Accept:* tests/migrate.test.ts, "seeds mastery and line flags from the frozen format-2 local state". *From:* 2026-10-21-practice-quality S7.
-- **F30.6** A migration that changes the stored state commits in one transaction: the original goes to `pre-migration` when the format upgraded or none exists, and the new state goes to `current`. `pre-migration` is separate from the manual `backup`. *Accept:* tests/storage.test.ts, "replaces pre-migration only for a format upgrade and leaves backup alone". *From:* 2026-10-21-practice-quality S7.
+- **F30.6** A migration that changes the stored state commits in one transaction: the original goes to `pre-migration` when the format upgraded or none exists, and the new state goes to `current` and `latest`. `pre-migration` is separate from the backup. *Accept:* tests/storage.test.ts, "replaces pre-migration only for a format upgrade and leaves backup alone". *From:* `2026-12-23-integrals-strand` S22; before: 2026-10-21-practice-quality S7.
+- **F30.7** Progress format 4 holds an unlocked level for each strand. Format 3 migrates without loss: the old level becomes the Derivatives level, every Derivatives skill, card, estimate, streak and day count stays the same, and Integrals starts empty. Formats 1 and 2 still migrate through 3. A saved open question survives. The skill list can only grow at its end; a copy with more skills than the page knows is refused with the "Reload the page to update" message, so a later strand needs no new format. *Accept:* `tests/migrate.test.ts` "gives a copy from a page with fewer strands the new strand at level 1"; `tests/legacy-fixtures.test.ts` "keeps every value that version 1.5.0 read from each frozen fixture" *From:* `2026-12-23-integrals-strand` S22.
+- **F30.8** A page of an older version that is still open in another tab cannot replace the newer progress on the device. When only the older page was used after the update, its practice goes on in the new page; when both were used, the new page's progress stays, the practice of the older page becomes the backup, and a signed-in student whose older page has saved online is asked which copy to keep, so that neither replaces the other without a question. After a sign-out on the older page the new page saves nothing more, says so, and does not show that progress again. Practice of another student who is signed in on the older page is never offered as the backup, a sign-out on the new page is not undone by an older page that still holds that student, and an empty state does not replace a backup. This version keeps its own state, backup and account records, and a later version with a new format or more skills takes new names for them. *Accept:* `tests/storage.test.ts` "cannot replace the newer progress when it saves its old state", "leaves its later practice as the backup", "goes on with its practice when this version was not used after the update", "does not bring a student back who signed out here", "does not offer another student's practice as the backup" *From:* `2026-12-23-integrals-strand` S22.
 
 Flow (status: draft):
 
 Trigger: the app opens saved state, restores a backup or decodes a code.
 1. The app reads the format version and checks the identity for it.
    - Failure: invalid data, unsupported identity, unsupported settings, or a newer format each show their own message and change nothing.
-2. The app runs v1 to v2, then v2 to v3.
+2. The app runs v1 to v2, v2 to v3, then v3 to v4.
 3. The app stamps the current identity and validates.
-States: format 1 → 2 → 3
-Result: format 3 progress.
-Earlier live checks: none
+States: format 1 → 2 → 3 → 4
+Result: format 4 progress.
+Earlier live checks: `2026-12-23-integrals-strand` T16 (2026-12-24, live site: format 3 to 4 with an open 1.5.0 tab, Chromium and WebKit).
 
 ```mermaid
 flowchart TD
@@ -1117,8 +1147,9 @@ Z[Message shown, nothing changes]
 D{Starting format 1?}
 E[Migrate v1 to v2]
 F[Migrate v2 to v3]
+I[Migrate v3 to v4]
 G[Stamp current identity, validate]
-H[Format 3 progress]
+H[Format 4 progress]
 A-->B
 B-->|no|Z
 B-->|yes|C
@@ -1127,25 +1158,27 @@ C-->|yes|D
 D-->|yes|E
 D-->|no|F
 E-->F
-F-->G
+F-->I
+I-->G
 G-->H
 ```
 
 Shared with other features: sync and the online copy use the same format (accounts area); compact profiles (F31).
 
-### F31 Progress code (DSP2, profile 4) and QR export
+### F31 Progress code (DSP2, profile 5) and QR export
 
 Status: implemented
 
 Requirements:
-- **F31.1** "Export progress" (in "Move your progress") shows a copyable code `DSP2.<checksum>.<body>`; the body is the profile 4 array, zlib level 9, Base64URL. *Accept:* tests/transfer.test.ts, "round-trips a small self-contained progress code". *From:* 2026-10-21-practice-quality S7.
-- **F31.2** The snapshot carries FSRS cards, mastery per mille, observation counts, Basic and Mixed lines, unlocked level, streak, practice days, recent fingerprints and update time. It carries no name, account, current question, draft, attempt history or last template. *Accept:* tests/progress.test.ts, "exports progress without current question, draft, or attempt history". *From:* docs/progress-payload-review.md ("不包含的内容"); 2026-10-21-practice-quality S7.
+- **F31.1** "Export progress" (in "Move your progress") shows a copyable code `DSP2.<checksum>.<body>`; the body is the profile 5 array, zlib level 9, Base64URL. *Accept:* tests/transfer.test.ts, "round-trips a small self-contained progress code". *From:* `2026-12-23-integrals-strand` S23; before: 2026-10-21-practice-quality S7.
+- **F31.2** The snapshot carries FSRS cards, mastery per mille, observation counts, Basic and Mixed lines, the unlocked level of each strand, streak, practice days, recent fingerprints and update time. It carries no name, account, current question, draft, attempt history or last template. *Accept:* tests/progress.test.ts, "exports progress without current question, draft, or attempt history". *From:* `2026-12-23-integrals-strand` S23; before: docs/progress-payload-review.md ("不包含的内容"); 2026-10-21-practice-quality S7.
 - **F31.3** The QR holds a link `https://ap-calculus-practice.pages.dev/#progress=<payload>`; the payload is in the URL fragment, so the server does not receive it. The app builds the direct link and a denser `DSA2` form, and uses the one with the smaller QR version. *Accept:* tests/compact-progress.test.ts, "keeps the migrated full fixture below 2000 chars in one QR version 30 or lower". *From:* README 在设备之间迁移.
 - **F31.4** Error correction is M when M stays at version 30 or lower, else L. *Accept:* tests/compact-progress.test.ts, "keeps the migrated full fixture below 2000 chars in one QR version 30 or lower". *From:* docs/progress-payload-review.md.
 - **F31.5** Only a snapshot that does not fit one QR splits into `DSQ1` frames (at most 700 characters each, at most 188 frames); the screen shows "QR n of N" with Previous and Next. *Accept:* tests/transfer.test.ts, "creates multiple frames for a large but valid progress snapshot". *From:* README 在设备之间迁移.
 - **F31.6** The screen offers Copy code ("Copied." or "Select and copy the code above."), Save QR image (PNG), and the note that the code is a snapshot and anyone with it can read the progress. *Accept:* tests/app.spec.ts, "constant first question: zero, blur, export/import, restore, and damaged code". *From:* README 在设备之间迁移.
-- **F31.7** Profiles 1 to 3 and DSP1 stay readable; only profile 4 encodes. Each profile's identity and skill order are frozen. *Accept:* tests/legacy-fixtures.test.ts, "migrates the full v1 snapshot and frozen DSP1 / DSP2 profiles 1, 2 and 3". *From:* 2026-10-21-practice-quality S7.
+- **F31.7** Profiles 1 to 4 and DSP1 stay readable; only profile 5 encodes. Each profile's identity and skill order are frozen. *Accept:* tests/legacy-fixtures.test.ts, "migrates the full v1 snapshot and frozen DSP1 / DSP2 profiles 1, 2 and 3"; `tests/compact-progress.test.ts` "round-trips profile 5 and rejects newer or malformed profile data". *From:* `2026-12-23-integrals-strand` S23; before: 2026-10-21-practice-quality S7.
 - **F31.8** `scripts/qr-size-audit.ts` measures size, QR version and decode for fixture snapshots and fails if decode changes a snapshot; `scripts/capture-fixtures.ts` froze the committed legacy fixtures once and must not be rerun. *Accept:* run by hand (`node --import tsx scripts/qr-size-audit.ts`); no test runs it. *From:* docs/progress-payload-review.md.
+- **F31.9** Profile 5 carries the level of each strand and the length of its skill list; the list only grows at its end. The code of 95 fully started skills stays below 10,000 characters (online limit 16,384). F31.3 and F31.4 stay true for progress that fits one QR code; a student with full progress in both strands gets several QR pictures by F31.5 (about 7 in the worst case). *Accept:* `tests/compact-progress.test.ts` "round-trips all 48 skills and both levels, in several QR pictures", "holds 95 fully started skills in less than 10,000 characters", "refuses the code of a page with a longer skill list as newer" *From:* `2026-12-23-integrals-strand` S23.
 
 Flow (status: draft):
 
@@ -1186,9 +1219,9 @@ Shared with other features: `makePortableProgress`, `encodeProgress`, `decodePro
 Status: implemented
 
 Requirements:
-- **F32.1** "Import progress" takes a pasted code, a camera scan, or chosen QR images (each at most 10 MB, scaled to at most 1600 px). A review step shows export time, unlocked level, skills started, Basic passed and Ready counts, streak and today's count. *Accept:* tests/app.spec.ts, "cross-context transfer preserves FSRS fields and imports a generated QR image". *From:* README 在设备之间迁移 (no task document found).
+- **F32.1** "Import progress" takes a pasted code, a camera scan, or chosen QR images (each at most 10 MB, scaled to at most 1600 px). A review step shows export time, the unlocked level of each strand that has progress, skills started, Basic passed and Ready counts, streak and today's count. *Accept:* tests/app.spec.ts, "cross-context transfer preserves FSRS fields and imports a generated QR image", "the import review shows a level for each strand that has progress". *From:* `2026-12-23-integrals-strand` S24; before: README 在设备之间迁移 (no task document found).
 - **F32.2** If the snapshot has older activity than the device, the review step warns that importing replaces current progress; histories are never merged. *Accept:* no test found; check by hand. *From:* README 在设备之间迁移.
-- **F32.3** "Replace with this progress" saves current state, replaces it, and keeps the old state as `backup`. Importing the same code onto an unchanged imported state does nothing. *Accept:* tests/storage.test.ts, "treats an identical explicit snapshot as idempotent after a prior import". *From:* README 在设备之间迁移.
+- **F32.3** "Replace with this progress" saves current state, replaces it, and keeps the old state as the backup. Importing the same code onto an unchanged imported state does nothing. *Accept:* tests/storage.test.ts, "treats an identical explicit snapshot as idempotent after a prior import". *From:* `2026-12-23-integrals-strand` S22; before: README 在设备之间迁移.
 - **F32.4** A damaged, incomplete or mismatched code or frame is refused with a plain message and changes nothing; frames of different snapshots, conflicting frames, missing frames and a wrong whole-code checksum are refused; a valid preview is cleared when the code changes. *Accept:* tests/transfer.test.ts, "rejects frames from a different transfer session"; tests/app.spec.ts, "valid import preview is cleared before a damaged code is reviewed". *From:* the code (bootstrap).
 - **F32.5** A QR link on a device with no saved state installs the progress and starts practice. With saved state or a temporary session, it opens the import review, and confirming also starts practice. The fragment is cleared from the address bar. A damaged link opens the import screen with an error and changes nothing. *Accept:* tests/progress-link.spec.ts, "camera link restores progress on a fresh device and starts practice", "camera link asks before replacing existing practice and resumes after confirmation", "damaged camera link does not overwrite existing progress". *From:* README 在设备之间迁移.
 
@@ -1236,8 +1269,8 @@ Shared with other features: `signedInNote()` and the sync controller (accounts a
 Status: implemented
 
 Requirements:
-- **F33.1** "Restore backup" asks first, then swaps `current` and `backup` in one transaction, so a second restore switches back. With no backup: "There is no saved backup to restore." An invalid backup leaves both untouched. *Accept:* tests/storage.test.ts, "swaps current and backup atomically on restore". *From:* README 在设备之间迁移.
-- **F33.2** "Reset progress" asks first ("Start fresh?"), keeps the old state as `backup` and starts fresh progress. *Accept:* tests/app.spec.ts, "immediate MathLive draft survives reset and restore". *From:* the code (bootstrap).
+- **F33.1** "Restore backup" asks first, then swaps the current state and the backup in one transaction, so a second restore switches back. With no backup: "There is no saved backup to restore." An invalid backup leaves both untouched. *Accept:* tests/storage.test.ts, "swaps current and backup atomically on restore". *From:* `2026-12-23-integrals-strand` S22; before: README 在设备之间迁移.
+- **F33.2** "Reset progress" asks first ("Start fresh?"), keeps the old state as the backup and starts fresh progress. *Accept:* tests/app.spec.ts, "immediate MathLive draft survives reset and restore". *From:* `2026-12-23-integrals-strand` S22; before: the code (bootstrap).
 
 Flow (status: draft):
 
@@ -1374,7 +1407,7 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F37.1** When both sides changed and the copies differ, "Two copies of your progress" shows "This device" and "Online copy": last practice ("Unknown" when no time), unlocked level, skills started. *Accept:* `tests/accounts/account.spec.ts` "offline changes on two devices open the conflict prompt and restore the backup". *From:* `2026-10-22-accounts` S5.
+- **F37.1** When both sides changed and the copies differ, "Two copies of your progress" shows "This device" and "Online copy": last practice ("Unknown" when no time), the unlocked level of each strand that has progress, skills started. *Accept:* `tests/accounts/account.spec.ts` "offline changes on two devices open the conflict prompt and restore the backup". *From:* `2026-12-23-integrals-strand` S24; before: `2026-10-22-accounts` S5.
 - **F37.2** "Use the online copy" and "Keep this device's copy"; the losing copy goes to the local backup and "Restore backup" brings it back. *Accept:* same test. *From:* `2026-10-22-accounts` S5, T3r.
 - **F37.3** The prompt does not say which copy is newer. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` R6 item 15.
 - **F37.4** A prompt closed with the close button stays unresolved until the next sync event; no data is lost. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` T3r.
@@ -1414,7 +1447,7 @@ Status: implemented
 
 Requirements:
 - **F38.1** The account sheet has a subtle "Sign out" under "Signing out saves your progress online, then removes it from this device." *Accept:* `tests/accounts/account.spec.ts` "sign out clears the code and this device's progress". *From:* `2026-10-22-accounts` S4, A7, R6 P2-8.
-- **F38.2** Sign out always sends one online save, then removes `current`, `backup`, `pre-migration` and `account` from IndexedDB and shows a fresh state; clearing is limited to 5 s and skipped in a temporary session. *Accept:* `tests/account-client.test.ts` "saves once more before signing out even when nothing changed". *From:* `2026-10-22-accounts` A7.
+- **F38.2** Sign out always sends one online save, then removes every state, backup and account record from IndexedDB, keeps only the time of the sign-out (F30.8), and shows a fresh state; clearing is limited to 5 s and skipped in a temporary session. *Accept:* `tests/account-client.test.ts` "saves once more before signing out even when nothing changed". *From:* `2026-12-23-integrals-strand` S22; before: `2026-10-22-accounts` A7.
 - **F38.3** Offline: it stops with "You're offline. Your latest progress isn't saved online yet. Connect to the internet, then sign out." *Accept:* `tests/accounts/account.spec.ts` "offline sign out keeps the account and progress on this device". *From:* `2026-10-22-accounts` A7.
 - **F38.4** Practice waits while sign out runs. *Accept:* `tests/accounts/account.spec.ts` "practice waits while sign out saves, then sign out finishes". *From:* `2026-10-22-accounts` T3.
 - **F38.5** A change during the sign-out save keeps the device state and shows "Your progress changed while signing out, so it's still on this device. Sign out again to finish." *Accept:* `tests/account-client.test.ts` "does not clear progress that changed while the sign-out save was pending". *From:* `2026-10-22-accounts` T3.
@@ -1499,13 +1532,14 @@ Requirements:
 - **F40.1** `teacher.html` asks for a teacher code; it is `noindex` (meta and `X-Robots-Tag` on `/teacher` and `/teacher.html`). *Accept:* `tests/accounts/teacher.spec.ts` "a wrong teacher code shows the message". *From:* `2026-10-22-accounts` S6.
 - **F40.2** Messages: 400, 401, 413 "This teacher code doesn't work."; 429 "Too many attempts. Wait 10 minutes, then try again."; other "Class progress is unavailable. Try again later." *Accept:* same test. *From:* `2026-10-22-accounts` S6.
 - **F40.3** The code stays in `sessionStorage` key `teacher-code`; a stored code opens the grid at load; "Close" clears it; a rejected code is forgotten. *Accept:* `tests/accounts/teacher.spec.ts` "Close returns to the form and clears sessionStorage". *From:* `2026-10-22-accounts` S6.
-- **F40.4** The grid has one row per student grouped by class (class headings only for all classes); fixed columns Name, Last practice, Level; then one column per skill in catalog order under "Level n" groups; skills of families off in `public/practice-config.json` do not show. *Accept:* `tests/teacher-grid.test.ts` "uses catalog order and leaves disabled families out". *From:* `2026-10-22-accounts` S6, G6.
+- **F40.4** The grid has one row per student grouped by class (class headings only for all classes); fixed columns Name, Last practice, Level; then one column per skill of the chosen strand (F40.11) in catalog order under "Level n" groups; skills of families off in `public/practice-config.json` do not show. *Accept:* `tests/teacher-grid.test.ts` "uses catalog order and leaves disabled families out", "shows the columns, level groups, levels and cells of the strand". *From:* `2026-12-23-integrals-strand` S25; before: `2026-10-22-accounts` S6, G6.
 - **F40.5** A cell shows mastery percent in a band (below 0.6, below 0.8, below 0.85, else); a skill not started (no `lastSeen`, not basic-passed) is blank. *Accept:* `tests/teacher-grid.test.ts` "reads mastery, percent, and band for each started skill". *From:* `2026-10-22-accounts` S6.
 - **F40.6** Row states: no online copy shows blank cells; a copy from a newer site version shows "Reload the page to update"; a damaged copy shows "Can't read", per row. *Accept:* `tests/teacher-grid.test.ts` "marks empty, unreadable, and newer rows without stopping the grid". *From:* `2026-10-22-accounts` S6.
 - **F40.7** Class filter; sort by name (default) or last practice (newest first, no time last); student count, loaded time, "Refresh", "Close". *Accept:* `tests/teacher-grid.test.ts` "sorts by name by default and by newest practice on request". *From:* `2026-10-22-accounts` S6, G5.
 - **F40.8** Names are HTML-escaped; a numeric D1 `id` is accepted. *Accept:* `tests/teacher-grid.test.ts` "escapes student and class names". *From:* `2026-10-22-accounts` T4.
 - **F40.9** The name column stays in view on horizontal scroll, the Name header stays above other headers, the selects are 44 px tall in WebKit; the page changes no data. *Accept:* `tests/accounts/teacher.spec.ts` "the name column stays visible after horizontal scroll at 390 px". *From:* `2026-10-22-accounts` S6, A8, R6 P2-4, P2-5.
 - **F40.10** `POST /api/teacher` returns every class (by prefix) and every student (by class prefix, then name) with id, prefix, name, revision, progress, `updatedAt`, `savedAt`; one teacher code opens all classes. The teacher code has 16 characters, shown in groups of four. *Accept:* `tests/functions/teacher.test.ts` "orders classes by prefix and students by class prefix, then name". *From:* `2026-10-22-accounts` G5, G7, S2.
+- **F40.11** A "Topic" selector (Derivatives, Integrals) beside the class filter chooses the strand of the grid; the choice lasts for the tab. The Level column and the skill columns are those of the chosen strand. *Accept:* `tests/accounts/teacher.spec.ts` "the topic changes the grid with no new request and lasts until Close" *From:* `2026-12-23-integrals-strand` S25.
 
 Flow (status: draft):
 
@@ -1553,7 +1587,7 @@ Requirements:
 - **F41.4** `reissue` gives a new code, keeps student id and progress, writes the new slip before the update, and refuses zero or several matches. *Accept:* `tests/accounts-script.test.ts` "builds class, reissue, delete, and teacher-code statements". *From:* `2026-10-22-accounts` A5.
 - **F41.5** `delete-student` and `delete-class` delete only after the teacher types `DELETE`. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` A5.
 - **F41.6** `teacher-code` replaces the stored hash and prints the new code once; the old code stops. *Accept:* same SQL test as above. *From:* `2026-10-22-accounts` S7, G7.
-- **F41.7** `report [PREFIX]` writes one self-contained HTML file with the teacher grid (inline styles, no external requests, A4 landscape print) as `report-<date>.html`. *Accept:* `tests/accounts-script.test.ts` "inlines the styles and makes no external requests". *From:* `2026-10-22-accounts` G5, S7.
+- **F41.7** `report [PREFIX]` writes one self-contained HTML file with one teacher grid for each strand that has progress in the class (inline styles, no external requests, A4 landscape print) as `report-<date>.html`. In print every skill column fits the width of the page, and each later strand starts on a new page. *Accept:* `tests/accounts-script.test.ts` "inlines the styles and makes no external requests", "prints one grid for each strand with progress in the class". *From:* `2026-12-23-integrals-strand` S26; before: `2026-10-22-accounts` G5, S7.
 - **F41.8** Default output is `~/Documents/20_Study/AP Calculus/accounts-private/`; the script refuses a folder inside any worktree of this repository (symlinks resolved), uses mode 700 for the folder and 600 for files, and never overwrites a file. *Accept:* `tests/accounts-script.test.ts` "lists every checkout of the repository, not only this one". *From:* `2026-10-22-accounts` S7, T5.
 - **F41.9** Names reach wrangler only in a private temporary SQL file; read queries carry no names; `WRANGLER_WRITE_LOGS` is `false`; SQL values escape single quotes; a prefix outside 2-8 letters is refused before any SQL. *Accept:* `tests/accounts-script.test.ts` "adds students with escaped names". *From:* `2026-10-22-accounts` T5.
 

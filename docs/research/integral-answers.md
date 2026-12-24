@@ -3,14 +3,21 @@
 Topic: how the site can grade an antiderivative or an exact number, and what more skills do to the
 progress code. Entries are marked [F] fact, [I] inference, [U] unknown, [P] pre-existing issue.
 
-## Current conclusions (2026-12-23)
+## Current conclusions (2026-12-24)
 
-- An antiderivative is graded by a numeric derivative of the student's own expression, compared with
-  the integrand; the constant is checked by evaluating with two values of C. No symbolic derivative
-  is needed.
+- Released in 1.6.0 (standing Spec F6.7 to F6.11). An antiderivative is graded by a numeric derivative of
+  the student's own expression, compared with the integrand; the constant is checked by evaluating with
+  two values of C. No symbolic derivative is needed.
 - A missing absolute value is found by putting bars into each logarithm of the answer and grading again.
-- "Exact values only" needs a stricter tolerance than today's: 1e-30 absolute instead of 1e-10 relative.
+- "Exact values only" needs a stricter tolerance than the one of Derivatives: 1e-30 absolute instead of
+  1e-10 relative.
+- The parser read `7e-7` as a very small number, also in 1.5.0. It is now 7e - 7 (F6.6).
 - About 48 started skills no longer fit one QR code. The code stays far below the online limit.
+- A page of an older version in another tab cannot be changed any more, so a version with a new progress
+  format needs records of its own in the browser (F29.1, F30.8). Random histories against the real code of
+  the older version found faults that three reviews had missed:
+  `docs/reviews/2026-12-23-integrals-strand/evidence/two-versions-fuzz.mjs`.
+- The first answer after opening waits for the grading file (about 2 s when typed at once), as in 1.5.0.
 
 ## 2026-12-23 integrals-strand
 

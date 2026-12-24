@@ -4,17 +4,18 @@ Topic: how the site grows from one derivative path into several strands organise
 charts (`first-move-charts.md`). Entries are marked [F] fact, [I] inference, [U] unknown, [P]
 pre-existing issue.
 
-## Current conclusions (2026-12-23)
+## Current conclusions (2026-12-24)
 
-- Released in 1.5.0: four strands on the first screen (practice in Derivatives only), the roadmap page and
+- Released in 1.6.0: practice in Integrals, 20 skills in 7 levels, with its own level and progress panel
+  (standing Spec F1.3, F12.16; task `docs/reviews/2026-12-23-integrals-strand/`).
+- Released in 1.5.0: four strands on the first screen, the roadmap page and
   the roadmap dialog. The charts are loops of yes-or-no questions; a worked example goes round the loop
   (standing Spec F12, F44).
 - Decided by the owner: items in every strand are typed-answer items, no choice items (G11); the hint ladder
-  stays as it is (G12); integrals is the next strand (G8). Its Grill, Spec and To Do are in
-  `docs/reviews/2026-12-23-integrals-strand/` on the branch `docs/integrals-strand`.
-- Still a proposal: numeric, DNE and ±∞ answers, the limits strand, and graphs and tables (P5, P7 below).
-- [F] A preview deployment uses the production D1 database (one top-level binding). Before the first preview
-  that changes the progress format, the preview needs a database of its own.
+  stays as it is (G12).
+- Exact numbers and "diverges" are answers since 1.6.0. Still a proposal: DNE and ±∞ answers, the limits strand, and graphs and tables (P5, P7 below).
+- [F] Since 2026-12-24 a preview deployment uses its own D1 database with test accounts only (standing Spec
+  C9). Before, it used the production database.
 - [F] The browser tests run on the dev server; two defects of 1.5.0 showed rarely there and every time, or on
   slow connections, in the production build. Run the tests of a new page on the build too.
 
