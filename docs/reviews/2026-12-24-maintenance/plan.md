@@ -1,6 +1,6 @@
 ---
 task: maintenance
-phase: acceptance           # grill | research | spec | todo | implement | acceptance | done
+phase: done                 # grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice (release script, Python environment, documents); ~/Developer/projects.toml
 branch: chore/maintenance
 version: 1.6.0, not raised - no user sees any of these changes
@@ -96,7 +96,7 @@ Lanes: script - the release script; lead - documents, environment, registry. The
   tests, `tsc`. Check mode: refuses here with 3 reasons, passes for the main folder; the history of 1.6.0 as in S3; live pages equal to a build in the temporary folder.
 - [x] **T5** (S6) `README.md` (Cloudflare Pages), `AGENTS.md`. *Verify:* read against the script. *Owner:* lead (session model) - documents. *Prompt:* n/a. *Par:* lane lead; after V4, G3 *Result:* 7154a53.
 - [x] **T6** (-) the main folder on `main`, only after the owner's yes. *Verify:* `git status`, `npm run accounts -- --help` there. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after G4 *Result:* 2026-12-24. The folder was clean; `main` equals `origin/main` (e4966de); `npm run accounts -- --help` answers, `new-class.command` parses.
-- [ ] **T7** (all) push and `main`, only after the owner's yes. *Verify:* the run on GitHub. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5
+- [x] **T7** (all) push and `main`, only after the owner's yes. *Verify:* the run on GitHub. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5 *Result:* the owner's yes 2026-12-24 (G5). The run on e9d4707 is green (https://github.com/kangaroologist-ai/ap-calculus-practice/actions/runs/51503157015): 1,635 unit tests, 11,200 + 2,220 questions with 0 failures, 352 browser tests (65 skipped). `main` moved by fast-forward.
 
 Project obligations:
 - [x] **P1** Merge the Spec change into the standing Spec at acceptance: applies *Result:* S1 to S6 merged on 2026-12-24.
@@ -125,4 +125,3 @@ Open / deferred / owner checks:
 - For a release that raises the version (from the drift list): the second hint text of Integrals questions (the owner:
   shown in 1.7.0, G6; handed to the session of the Limits strand); the description in `index.html`.
 - `pendingDiagnostics` stays as an unused field of the progress format.
-- T7: the owner decides on the push and on `main`.
