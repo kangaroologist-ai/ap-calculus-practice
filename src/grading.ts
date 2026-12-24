@@ -716,7 +716,12 @@ const CONSTANT_NUMBER: NumberRule = {
 function limitWord(
   raw: string,
 ): { value: Expr } | "mixed" | "undefined" | undefined {
-  const text = compact(raw.replace(/\\(?:left|right)(?![A-Za-z])/g, ""));
+  // The answer field also turns "not" into \neg.
+  const text = compact(
+    raw
+      .replace(/\\(?:left|right)(?![A-Za-z])/g, "")
+      .replace(/\\neg(?![A-Za-z])/g, "not"),
+  );
   if (/\\pm|±/.test(text)) return "mixed";
   // The answer field turns "in" into \in, and "lim" into \lim with empty places,
   // also inside "infinity", "undefined" and "no limit".

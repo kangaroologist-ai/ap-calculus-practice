@@ -76,6 +76,8 @@ const DNE_FORMS = [
   'does not exist', 'Does Not Exist', 'DOES NOT EXIST', 'doesnotexist', '\\text{does not exist}',
   '\\text{Does not exist}', 'does\\ not~exist', 'd.n.e.', 'D.N.E.', '\\text{D.N.E.}',
   'DNE.', '\\text{Does not exist.}',
+  // As the answer field stores the typed words.
+  'does\\neg exist', 'does\\neg exist.',
 ];
 
 describe('the words of a limit answer', () => {
