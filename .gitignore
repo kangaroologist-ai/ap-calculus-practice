@@ -1,6 +1,6 @@
-node_modules/
+node_modules
 dist/
-.venv/
+.venv
 .wrangler/
 .env*
 test-results/

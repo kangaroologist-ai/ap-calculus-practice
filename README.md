@@ -206,13 +206,20 @@ npm run accounts -- list
 ```sh
 npm test
 npm run test:progress
-python3 -m venv .venv
+python3.12 -m venv .venv
 .venv/bin/pip install -r requirements-test.txt
 npm run test:math
 npm run build
 npx playwright install chromium webkit firefox
 npm run test:e2e
 npm run test:e2e:accounts
+```
+
+`.venv` 用 Python 3.12，与 CI 相同，只装 `requirements-test.txt` 里的包，可以随时删掉重建。主文件夹 `ap-calculus-practice` 里有一份；其他工作区（worktree）不另装，和 `node_modules` 一样链接过去，在工作区根目录运行：
+
+```sh
+ln -s ../ap-calculus-practice/node_modules node_modules
+ln -s ../ap-calculus-practice/.venv .venv
 ```
 
 `test:math` 生成固定随机种子 corpus 并使用 SymPy 独立核对：导数题每个模板 100 个种子，独立求导；积分题每个模板 20 个种子，不定积分对答案求导，定积分和收敛的反常积分做数值积分，发散的用 SymPy 自己的原函数取极限，判断不了的算失败。`INTEGRAL_SEEDS=50 npx vitest run tests/integral-templates.test.ts` 用 50 个种子检查积分题的判分（平时 4 个）。`node --import tsx scripts/key-usage.ts` 统计题库答案里各运算和函数出现的比例，数学键盘的布局依据它来取舍。`test:e2e:accounts` 先构建并用 `npm run db:local` 建好本机 D1（测试班级 TEST、学生 Ada Test 和 Ben Test、测试教师码，均为编造的测试值），再在 `wrangler pages dev`（端口 8788）上跑账号、同步和教师页面测试；服务器单元测试在 Node 里直接调用处理函数，D1 用 `node:sqlite` 代替。浏览器测试使用临时测试数据；真机证据与模拟视口证据分别记录在 `docs/acceptance.md`。
