@@ -311,7 +311,7 @@ GitHub 仓库（公开）只用于源码和测试；推送代码不会触发部�
 
 旧站 <https://ap-derivative-practice.pages.dev/> 保留进度导出入口。不同域名的 IndexedDB 相互隔离，请在旧站用 Move progress 导出，再到新站导入。旧便携快照及完整 FSRS 状态仍兼容；不重置学习记录。内部数据库名保留 `derivative-studio`，避免同域升级造成记录丢失。
 
-题型对照表：<https://ap-calculus-practice.pages.dev/skill-examples.html>，每技能两道真实生成示例与答案。
+题型对照表：<https://ap-calculus-practice.pages.dev/skill-examples.html>，导数每个技能两道真实生成的示例与答案，积分和极限每个模板一道。
 
 ## 连对与今日题数
 
