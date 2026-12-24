@@ -1,12 +1,13 @@
 ---
 task: two-tabs
-phase: implement          # grill | research | spec | todo | implement | acceptance | done
+phase: done          # grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice / saved progress on the device
 branch: fix/two-tabs
 version: 1.6.0 → 1.6.1
 commits:
   - d6ce664: the fix, version 1.6.1; 1,665 unit tests, 373 browser tests (65 skipped), 46 account tests
   - d295687: task document, research, reviews
+  - 078a204: released as 1.6.1; the live pages equal the build
 ---
 
 # Two tabs of one version keep each other's progress (1.6.1)
@@ -53,10 +54,10 @@ Unknowns that block an item: none
 Standing Spec: `docs/spec.md` - exists. S1 is S20 of `docs/reviews/2026-12-24-limits-strand/plan.md` (commit fe56b18), copied with a command; "G7" and "evidence/two-tabs.mjs" in it are those of the Limits task.
 
 - **S1 → F29 (new)** Two tabs of this version never replace each other's progress. An answer, a hint or a skip is added to the newest saved progress, also when another tab saved it. A tab that comes back to the front after another tab has saved shows the newest progress and the question that is open there; nothing is recorded as skipped, and only an answer that was typed and not checked is given up. A tab with nothing new writes nothing when it is hidden or closed. After a sign-in, a sign-out, an import, a reset or a restored backup in one tab, the other tab goes on with the new state and the new account. *Accept:* `evidence/two-tabs.mjs` as an end-to-end test in three browsers: the sequence number stays 5, and an answer in tab B makes it 6; random histories with two tabs of the new build and one of 1.6.0 without a fault. *From:* G7; research/saved-progress.md
-- **S2 → F30.8 (change)** Added to F30.8: "A page of 1.6.0 uses the same records as this version, so from the first start of this version it saves nothing more on the device: at its next save it asks for a reload and goes on as a temporary session." *Accept:* `tests/storage.test.ts` "stops an open page of 1.6.0"; random histories with the real code of 1.6.0. *From:* A5; research/saved-progress.md
+- **S2 → F30.8 (change)** Added to F30.8: "A page of 1.6.0 uses the same records as this version, so from the first start of this version it saves nothing more on the device: at its next save it goes on as a temporary session, with the notice of a sign-out in another tab and a reload, or the notice of a temporary session (F29.5)." *Accept:* `tests/storage.test.ts` "stops an open page of 1.6.0"; random histories with the real code of 1.6.0. *From:* A5; research/saved-progress.md
 - **S3 → F29.1, F30.6, F38.2 (change)** The records: the state from before the update is in `before-update`; `pre-migration` only says that it is there, in a form that a page of 1.6.0 reads as missing. A sign-out also leaves `latest` as an empty mark. Nothing of the student stays in either. *Accept:* `tests/storage.test.ts` "clears current, backup, pre-migration, and account on sign out", "stops an open page of 1.6.0". *From:* S2
 - **S4 → F36 (new)** Two tabs of one signed-in student share the mark of the last online save. A tab that is not up to date decides nothing about the online copy: it opens no conflict prompt and downloads nothing. When it takes the newer progress over, it syncs as after a reload. An answer from the server counts only for the sign-in that asked for it, and a new sign-in with the same code is another one: its first sync compares the two copies. *Accept:* `tests/account-client.test.ts` "a tab that is not up to date"; `tests/accounts/account.spec.ts` "two tabs of a signed-in student". *From:* S1 ("the new state and the new account")
-- **S5 → F21 (new)** The description of the site for search engines and link previews reads: "Practice derivatives and integrals at your own level. Your progress is saved on your device, and online if you sign in. Reviews come when they are due." *Accept:* `index.html`; the live page. *From:* G3
+- **S5 → C8 (change)** The description of the site for search engines and link previews reads: "Practice derivatives and integrals at your own level. Your progress is saved on your device, and online if you sign in. Reviews come when they are due." *Accept:* `index.html`; the live page. *From:* G3
 
 Touched, not changed: F12.2, F12.13, F12.16, F29.2 to F29.5, F33, F36.1 to F36.13, F37, F38.1, F38.3 to F38.7
 
@@ -74,27 +75,27 @@ Lanes: lead - the session model, every file; review - the reviewer. The code is 
 - [x] **T7** (S1, S2, S5) `README.md`, `help.html`, `index.html`, `src/whats-new.ts`, `npm version 1.6.1 --no-git-tag-version`. *Verify:* `tests/version-sync.test.ts`; each statement read against the code. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T5 *Result:* done; What's new 1.6.1 also tells the student what the message of an old tab means.
 - [x] **T8** (all) the unit, browser and account suites, one at a time. *Verify:* all pass. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T6, T7 *Result:* on d6ce664. Unit: 1,665 pass (1,639, and 26 in the two slow grading files, which first ran into their limit of 120 s while other sessions loaded the machine). Browser: 368 pass and 65 are skipped in one run; 5 failed there and pass alone: `progress-link` in three browsers needs port 5173, and two keyboard tests in WebKit failed under the load. Accounts: 46 of 46 on a build of d6ce664.
 - [x] **T9** (all) push and preview after the owner's yes; CI. *Verify:* `check.yml` is green. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T8 *Result:* d6ce664 pushed on 2026-12-24 (first alone, so that the tests run), preview https://fix-two-tabs.ap-calculus-practice.pages.dev (deployment 3c8a2fd2, bundle `main-Dhg1UBwe.js`). The run on GitHub is green (https://github.com/kangaroologist-ai/ap-calculus-practice/actions/runs/51558777898): 1,665 unit tests, SymPy 11,200 + 2,220 questions with 0 failures, 373 browser tests (65 skipped). `evidence/two-tabs.mjs` on the real servers: the live 1.6.0 goes from 5 back to 0, the preview stays at 5.
-- [ ] **T10** (all) release after the owner's yes: `git merge --ff-only` in the main folder, then `npm run release -- --deploy` there (`AGENTS.md`; its export and its deployment have not run against Cloudflare before, `docs/research/release.md`). *Verify:* live `/help` and version 1.6.1; two tabs on the live site. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T9
+- [x] **T10** (all) release after the owner's yes: `git merge --ff-only` in the main folder, then `npm run release -- --deploy` there (`AGENTS.md`; its export and its deployment have not run against Cloudflare before, `docs/research/release.md`). *Verify:* live `/help` and version 1.6.1; two tabs on the live site. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T9 *Result:* 2026-12-24, 21:27. `main` fast-forwarded from 743f01e to 078a204 and pushed; all five checks of the script passed; export of the class database `class-db-2026-12-24-2127-before-1.6.1.sql` (private folder; 0 classes, 0 students); deployment 1e2b1932, bundle `main-Dhg1UBwe.js`, the live pages equal the build. On the live site: `evidence/two-tabs.mjs` stays at 5; `evidence/live-upgrade.mjs` in Chromium and WebKit (iPhone 14 profile): a tab of 1.6.0 with progress was open during the release, the new tab has the same progress and the same question, shows the notes of 1.6.1 once, a skip in the old tab changes nothing (7 stays 7), and two new tabs add up (9 of 9). Nobody signed in on the live site.
 
 Project obligations:
-- [ ] **P1** Merge the Spec change into `docs/spec.md` at acceptance: applies
+- [x] **P1** Merge the Spec change into `docs/spec.md` at acceptance: applies
 - [x] **P2** "Current conclusions" of `saved-progress.md` and `docs-and-code-drift.md`: applies
 - [x] **P3** `README.md`, `help.html`, version, What's new (`AGENTS.md`): applies - T7
-- [ ] **P4** `docs/design/DESIGN.md`: not applicable - no screen, component or token changes
+- [x] **P4** `docs/design/DESIGN.md`: not applicable - no screen, component or token changes
 - [x] **P5** Routine design review before the release (`AGENTS.md`): applies - only the What's new window and the help page change *Result:* no P0 or P1. `npm run design:capture` on 1.6.0 and on this build, 57 screenshots each (390 and 1280 px, light and dark). The new entry in What's new is complete and breaks no line badly at 390 px. All other differences are the random question; two captures of 1.6.0 are from another moment (before the focus, after the countdown), and the same state in the other colour scheme is equal. The new sentence of the help page is in a closed section, so no first view changes. `DESIGN.md` needs no change: no new component, token or rule.
-- [ ] **P6** iPhone check: not applicable - no change to the keyboard, touch or the safe area
-- [ ] **P7** Tell the Limits session when `fix/two-tabs` is reviewed and after the release: applies
+- [x] **P6** iPhone check: not applicable - no change to the keyboard, touch or the safe area
+- [x] **P7** Tell the Limits session when `fix/two-tabs` is reviewed and after the release: applies *Result:* told on 2026-12-24 with the record names, and again after the release
 
 ## Acceptance
 
 | Spec | To Do | Evidence | Result |
 |---|---|---|---|
-| S1 | T1, T3, T4, T5 | | |
-| S2 | T1, T5 | | |
-| S3 | T1 | | |
-| S4 | T2, T4, T5 | | |
-| S5 | T7 | | |
+| S1 | T1, T3, T4, T5, T10 | `tests/two-tabs.spec.ts` in three browsers (on 1.6.0 six of seven fail in Chromium); 1,600 random histories after the second review round, 0 faults; the live site: 5 stays 5, two tabs give 9 of 9 | pass |
+| S2 | T1, T5, T10 | `tests/storage.test.ts` "stops an open page of 1.6.0"; the histories with the code of 1.6.0; the live upgrade beside an open tab | pass. The text changed at acceptance: after a Skip the old page shows the notice of the temporary session, not the one with the reload |
+| S3 | T1 | `tests/storage.test.ts` "clears current, backup, pre-migration, and account on sign out", "does not bring a student back who signed out while this tab was upgrading" | pass |
+| S4 | T2, T4, T5 | `tests/account-client.test.ts` "a tab that is not up to date"; `tests/accounts/account.spec.ts` in Chromium and WebKit (it fails on 1.6.0); the histories with `ACCOUNTS=busy` | pass, checked with test accounts on this computer only |
+| S5 | T7, T10 | the live page | pass |
 
-Standing Spec merged: not yet
+Standing Spec merged: 2026-12-24: F29.6 and F36.14 added; F29.1, F30.6, F30.8, F38.2 and C8 changed; the flows of F29 and F36 brought up to date; none retired
 GRSTA findings: none
-Open / deferred / owner checks: the push, the preview and the release. Follow-ups, all three also in 1.6.0: after a sign-out on a page of 1.5.0 an open newer page still uploads to the old account until the reload; a check that ends while a dialog is open opens the keyboard; practice on a 1.5.0 page after a sign-out on both pages is out of reach (`docs/research/saved-progress.md`). `tests/progress-link.spec.ts` holds the fixed address of port 5173, so it fails on another port.
+Open / deferred / owner checks: none. Follow-ups, all three also in 1.6.0: after a sign-out on a page of 1.5.0 an open newer page still uploads to the old account until the reload; a check that ends while a dialog is open opens the keyboard; practice on a 1.5.0 page after a sign-out on both pages is out of reach (`docs/research/saved-progress.md`). `tests/progress-link.spec.ts` holds the fixed address of port 5173, so it fails on another port.

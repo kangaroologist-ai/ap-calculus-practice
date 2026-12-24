@@ -71,4 +71,4 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 - A test on GitHub that sometimes fails blocks a release - "Re-run failed jobs" gives the same run a new result.
 - The first real deployment is the first real test of the last steps - the comparison with the live site is read-only and was
   tried on its own.
-- [U] `wrangler pages deploy` and `wrangler d1 export` from the temporary folder have not run yet. To confirm: the next release.
+- [F] `wrangler pages deploy` and `wrangler d1 export` work from the temporary folder: the release of 1.6.1 (`npm run release -- --deploy`, 2026-12-24, `2026-12-24-two-tabs` T10) made the export (1,038 bytes, permission 600), deployed `078a204` and found the live pages equal to the build at once. This was an unknown until then.
