@@ -148,10 +148,15 @@ export const hasPractice = (p: Pick<Progress, "skills">, strand: Strand) =>
     const s = p.skills[id];
     return !!s && (s.lastSeen > 0 || s.basic.passed);
   });
-/** The strand of the session, or the one of the last recorded answer (after an import). */
+/**
+ * The strand of the session, or the one of the last recorded answer (after an import);
+ * before any practice Limits, the first strand of the course.
+ */
 export function lastStrand({ session, progress }: AppState): Strand {
   if (session) return session.strand;
-  let strand: Strand = "derivatives",
+  // A skill can be passed without the time of an answer.
+  let strand =
+      STRANDS.find((s) => hasPractice(progress, s)) ?? ("limits" as Strand),
     seen = 0;
   for (const [id, s] of Object.entries(progress.skills))
     if (s.lastSeen > seen) {

@@ -1,4 +1,4 @@
-import { LEVEL_NAMES, STRANDS, STRAND_NAMES, disabledSkills, skillsOf } from "./catalog";
+import { COURSE_ORDER, LEVEL_NAMES, STRAND_NAMES, disabledSkills, skillsOf } from "./catalog";
 import { esc } from "./formula";
 import {
   hasPractice,
@@ -16,7 +16,7 @@ function enabledSkills(config: Config, strand: Strand): Skill[] {
 /** The switch between the strands, when more than one has practice (S18). The strand of the open session
  * counts before its first answer, so that the way back to it stays. */
 function strandSwitch(state: AppState, shown: Strand) {
-  const strands = STRANDS.filter((s) => s === shown || s === state.session?.strand || hasPractice(state.progress, s));
+  const strands = COURSE_ORDER.filter((s) => s === shown || s === state.session?.strand || hasPractice(state.progress, s));
   if (strands.length < 2) return "";
   return `<div class="strand-switch" role="group" aria-label="Topic">${strands.map((s) => `<button type="button" data-panel-strand="${s}" aria-pressed="${s === shown}">${STRAND_NAMES[s]}</button>`).join("")}</div>`;
 }

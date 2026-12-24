@@ -29,14 +29,27 @@ const nameLimits = (latex: string): string =>
     "\\right]\\text{ from }$1\\text{ to }$2",
   );
 
-const CASES = /\\begin\{cases\}([\s\S]*?)\\end\{cases\}/;
+// What stands below \lim, with up to two pairs of braces inside: x\to \left(\frac{\pi}{2}\right)^{-}
+const LIM = /\\lim_\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g;
+/**
+ * MathLive speaks \lim_{x\to 2^{-}} as an index with a power. This gives "the limit as x goes to 2 from the
+ * left, of". An arrow outside \lim reads the same way, and the colon after it is no "such that".
+ */
+const nameApproach = (latex: string): string =>
+  latex
+    .replace(LIM, "\\text{ the limit as }$1\\text{, of }")
+    .replace(/\\to(?![a-z])/gi, "\\text{ goes to }")
+    .replace(/\^\{([+-])\}/g, (_, sign: string) => `\\text{ from the ${sign === "-" ? "left" : "right"}}`)
+    .replace(/:\\quad/g, "\\text{: }");
+
+const CASES =/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/;
 
 /**
- * Spoken text of a formula. Bars and the limits of a bracket are named. MathLive drops a `cases` block from its spoken text, so each piece of
+ * Spoken text of a formula. Bars, the limits of a bracket and a limit are named. MathLive drops a `cases` block from its spoken text, so each piece of
  * a piecewise function is spoken on its own: "piecewise: x squared when x < 2; ...; end piecewise".
  */
 export function speakable(latex: string, speak: (tex: string) => string = convertLatexToSpeakableText): string {
-  latex = nameLimits(nameBars(latex));
+  latex = nameApproach(nameLimits(nameBars(latex)));
   const match = CASES.exec(latex);
   if (!match) return speak(latex);
   const pieces = match[1]

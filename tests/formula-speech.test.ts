@@ -28,6 +28,26 @@ describe("speakable", () => {
     expect(speakable("\\int_{0}^{3} x\\,\\mathrm{d}x", say)).toBe("[\\int_{0}^{3} x\\,\\mathrm{d}x]");
   });
 
+  it("reads a limit with its point and its side", () => {
+    expect(speakable("\\lim_{x\\to 2^{-}} \\frac{1}{x-2}", say)).toBe(
+      "[\\text{ the limit as }x\\text{ goes to } 2\\text{ from the left}\\text{, of } \\frac{1}{x-2}]",
+    );
+    expect(speakable("\\lim_{h\\to 0}f(h)=\\infty", say)).toBe(
+      "[\\text{ the limit as }h\\text{ goes to } 0\\text{, of }f(h)=\\infty]",
+    );
+    // The point can hold brackets and a fraction.
+    expect(speakable("\\lim_{x\\to \\left(\\frac{\\pi}{2}\\right)^{+}} f(x)", say)).toBe(
+      "[\\text{ the limit as }x\\text{ goes to } \\left(\\frac{\\pi}{2}\\right)\\text{ from the right}\\text{, of } f(x)]",
+    );
+  });
+
+  it("reads an arrow outside a limit too, and leaves other powers alone", () => {
+    expect(speakable("x\\to 2^{-}:\\quad x-2\\to 0^{-}", say)).toBe(
+      "[x\\text{ goes to } 2\\text{ from the left}\\text{: } x-2\\text{ goes to } 0\\text{ from the left}]",
+    );
+    expect(speakable("x^{-2}+\\top", say)).toBe("[x^{-2}+\\top]");
+  });
+
   it("speaks each piece of a piecewise function with its condition", () => {
     const tex = "f(x)=\\begin{cases}x^2+b^2 & x<2\\\\ bx+2b & x\\ge2\\end{cases}\\ \\text{continuous}";
     expect(speakable(tex, say)).toBe(

@@ -1114,7 +1114,7 @@ math-field:focus-within {
   font-weight: 400;
   color: var(--label-2);
 }
-/* The two-part switch between the strands (S18). */
+/* The switch between the strands, with up to three parts on one line (S15). */
 .strand-switch {
   display: flex;
   gap: var(--space-1);
@@ -1127,7 +1127,7 @@ math-field:focus-within {
   flex: 1;
   min-width: 0;
   min-height: 44px;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-1);
   border: 1.5px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -1945,6 +1945,10 @@ body > .ML__keyboard {
   #today-count {
     font-size: var(--t-caption);
   }
+  /* The pieces of a function cannot go on the next line, so they and their question are smaller. */
+  .with-given .formula {
+    font-size: var(--t-brand);
+  }
   .path-skills {
     padding-left: var(--space-6);
   }
@@ -1977,6 +1981,13 @@ body > .ML__keyboard {
   }
   .input-caption {
     flex-wrap: wrap;
+  }
+  .with-given .formula {
+    font-size: var(--t-body);
+  }
+  /* In a wide font the longest name takes the room that the short ones leave. */
+  .strand-switch button {
+    flex: 1 1 auto;
   }
   /* A narrower fade, so that the end of an answer such as "+ C" stays readable. */
   .answer-verdict {
