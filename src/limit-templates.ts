@@ -21,12 +21,13 @@ import {
   numberInWords,
   piece,
   plusMinus,
-  putInTex,
+  putInTex as putInWithGuards,
   ratio,
   reduced,
   signed,
   whole,
 } from "./template-tools";
+import { skillById } from "./catalog";
 
 type Place = NonNullable<Question["limit"]>;
 type Side = "left" | "right";
@@ -44,10 +45,17 @@ function goalTex(point: Expr, side?: Side): string {
 }
 const limTex = (point: Expr, side?: Side, variable = "x"): string =>
   `\\lim_{${variable}\\to ${goalTex(point, side)}}`;
-const grouped = (e: Expr): string =>
-  Array.isArray(e) && ["Add", "Subtract", "Negate"].includes(e[0])
-    ? `\\left(${latex(e)}\\right)`
-    : latex(e);
+// After the limit sign a sum, and anything that starts with a minus sign, needs parentheses.
+const grouped = (e: Expr): string => {
+  const tex = latex(e);
+  return tex.startsWith("-") ||
+    (Array.isArray(e) && ["Add", "Subtract"].includes(e[0]))
+    ? `\\left(${tex}\\right)`
+    : tex;
+};
+// A positive number in the place of x stands without parentheses: -3^{2}, 7-0^{2}.
+const putInTex = (e: Expr, value: Expr): string =>
+  putInWithGuards(e, value, "x", false);
 const isNamed = ({ form, value }: Place): boolean =>
   form !== "one" || value !== undefined;
 // What stands behind the limit sign: the formula itself, or f(x) when it is given above.
@@ -73,8 +81,9 @@ export function givenTex(
   if (!isNamed(limit)) return undefined;
   const [first, second] = source.map((e) => besideK(latex(e)));
   const f = `f(${variable})`;
-  if (limit.form === "bounds") return `${first}\\le ${f}\\le ${second}`;
   const at = latex(limit.point);
+  if (limit.form === "bounds")
+    return `${first}\\le ${f}\\le ${second},\\quad ${variable}\\text{ near }${at}`;
   const rows: [string, string][] =
     limit.value !== undefined
       ? [
@@ -342,6 +351,8 @@ const infinite = (sign: number): Expr =>
   sign > 0 ? "Infinity" : MINUS_INFINITY;
 const signName = (sign: number): string => (sign > 0 ? "positive" : "negative");
 const infinityName = (sign: number): string => (sign > 0 ? "∞" : "−∞");
+const timesInfinity = (number: number, sign: number): string =>
+  `A ${signName(number)} number times ${infinityName(sign)} gives ${infinityName(number * sign)}.`;
 const direction = (side: Side): 1 | -1 => (side === "right" ? 1 : -1);
 const anySide = (c: Ctx): Side => (c.r() < 0.5 ? "left" : "right");
 const isBeside = (side: Side, point: Expr): string =>
@@ -447,7 +458,7 @@ function quotientBuilt(c: Ctx): Built {
     key,
     hint: {
       text: `The bottom goes to ${numberInWords(q)}, ${NOT_ZERO}`,
-      math: `${goes(top.e, latex(p))},\\quad ${goes(bottom.e, latex(q))}`,
+      math: goes(bottom.e, latex(q)),
     },
     steps: [
       {
@@ -505,7 +516,7 @@ function functionBuilt(c: Ctx): Built {
       key,
       hint: {
         text: `The bottom goes to ${pointInWords(point)}, ${NOT_ZERO}`,
-        math: `${goes(M(k, f), latex(top))},\\quad ${goes("x", latex(point))}`,
+        math: goes("x", latex(point)),
       },
       steps: [
         {
@@ -577,7 +588,7 @@ function zeroTopBuilt(c: Ctx): Built {
     key: 0,
     hint: {
       text: `Only the top goes to 0. The bottom goes to ${numberInWords(q)}.`,
-      math: `${goes(top.e, "0")},\\quad ${goes(bottom.e, latex(q))}`,
+      math: goes(bottom.e, latex(q)),
     },
     steps: [
       {
@@ -739,6 +750,7 @@ function pieceBuilt(
       source,
       limit,
       key: used.value,
+      rule: "For a one-sided limit, use only the formula of that side.",
       hint: {
         text: `On the ${side} of ${at}, the ${name} formula holds. Substitute into that one.`,
         math: holds(side),
@@ -919,14 +931,24 @@ const raisedInWords = (base: Expr, n: number): string =>
   n === 1
     ? inWords(base)
     : `${base === "x" ? "x" : `(${inWords(base)})`}${RAISED[n]}`;
-const quotientSign = (top: number, bottom: number): string => {
+const quotientSign = (
+  top: number,
+  bottom: number,
+  values = "the values",
+): string => {
   const sign = top * bottom;
   const name = signName(top);
-  return `${name[0].toUpperCase()}${name.slice(1)} over ${signName(bottom)} is ${signName(sign)}, so the values go to ${infinityName(sign)}.`;
+  return `${name[0].toUpperCase()}${name.slice(1)} over ${signName(bottom)} is ${signName(sign)}, so ${values} go to ${infinityName(sign)}.`;
 };
-const noBound = (point: Expr, top: number, goal: string): Step => ({
-  text: `The top goes to ${numberInWords(top)}, and the bottom goes to 0. So the values have no bound.`,
-  math: `${arrow(point)}:\\quad ${goal}`,
+// The same for a pole inside e or ln, which has no line of its own about the bottom.
+const insidePole = (top: number, bottom: number): string =>
+  `The bottom goes to 0, so the values have no bound. ${quotientSign(top, bottom, "they")}`;
+// A top that is a number goes nowhere; the sentence names it.
+const topGoes = (top: Expr, value: number): string =>
+  typeof top === "number" ? "" : `${goes(top, latex(value))},\\quad `;
+const noBound = (point: Expr, top: Expr, value: number, bottom: Expr): Step => ({
+  text: `The top ${typeof top === "number" ? "is" : "goes to"} ${numberInWords(value)}, and the bottom goes to 0. So the values have no bound.`,
+  math: `${arrow(point)}:\\quad ${topGoes(top, value)}${goes(bottom, "0")}`,
 });
 interface Pole {
   top: Expr;
@@ -947,15 +969,15 @@ function bottomSignOf({ base, n, point, side, sign }: Omit<Pole, "top" | "value"
   return { even, bottomSign, signIs };
 }
 // The solution of a one-sided pole; `ask` is the question.
-function poleSteps(pole: Omit<Pole, "top">, ask: string): Step[] {
-  const { value, base, n, point, side } = pole,
+function poleSteps(pole: Pole, ask: string): Step[] {
+  const { top, value, base, n, point, side } = pole,
     bottom = P(base, n);
   const { even, bottomSign, signIs } = bottomSignOf(pole);
   return [
-    noBound(point, value, goes(bottom, "0")),
+    noBound(point, top, value, bottom),
     {
       text: even
-        ? "An even power is never negative."
+        ? `${inWords(base)} is not 0 here, so its even power is positive.`
         : `${n === 1 ? "Find the sign of the bottom" : "An odd power keeps the sign"}: ${signIs}.`,
       math: `${isBeside(side, point)}:\\quad ${latex(bottom)}${bottomSign > 0 ? ">" : "<"}0`,
     },
@@ -967,6 +989,7 @@ function poleSteps(pole: Omit<Pole, "top">, ask: string): Step[] {
 }
 // The same for an even power, from both sides.
 function evenSteps(
+  top: Expr,
   value: number,
   base: Expr,
   n: number,
@@ -975,7 +998,7 @@ function evenSteps(
 ): Step[] {
   const bottom = P(base, n);
   return [
-    noBound(point, value, goes(bottom, "0")),
+    noBound(point, top, value, bottom),
     {
       text: `An even power is positive on both sides of ${numberInWords(point)}.`,
       math: `x\\ne ${point}:\\quad ${latex(bottom)}>0`,
@@ -998,8 +1021,7 @@ function poleBuilt(pole: Pole): Built {
     key: infinite(value * bottomSign),
     hint: {
       text: `Substituting gives ${numberInWords(value)} over 0, and ${signIs}.`,
-      // A top that is a number goes nowhere; the sentence names it.
-      math: `${arrow(point, side)}:\\quad ${typeof top === "number" ? "" : `${goes(top, latex(value))},\\quad `}${goes(bottom, zeroFrom(bottomSign))}`,
+      math: `${arrow(point, side)}:\\quad ${topGoes(top, value)}${goes(bottom, zeroFrom(bottomSign))}`,
     },
     steps: poleSteps(pole, limitPrompt(source, limit)),
   });
@@ -1057,7 +1079,7 @@ function evenBuilt(c: Ctx): Built {
       text: `Substituting gives ${numberInWords(value)} over 0, and ${raisedInWords(base, n)} is positive on both sides of ${at}.`,
       math: `${arrow(point)}:\\quad ${goes(bottom, zeroFrom(1))}`,
     },
-    steps: evenSteps(value, base, n, point, limitPrompt(source, limit)),
+    steps: evenSteps(value, value, base, n, point, limitPrompt(source, limit)),
   });
 }
 function oddBuilt(c: Ctx): Built {
@@ -1084,7 +1106,7 @@ function oddBuilt(c: Ctx): Built {
       math: `${goal("left")},\\quad ${goal("right")}`,
     },
     steps: [
-      noBound(point, value, goes(bottom, "0")),
+      noBound(point, value, value, bottom),
       {
         text: `The bottom is ${signName(signAt("left"))} on the left of ${at} and ${signName(signAt("right"))} on the right.`,
         math: `${compared("left")},\\quad ${compared("right")}`,
@@ -1132,27 +1154,23 @@ function trigPoleBuilt(c: Ctx): Built {
   const name = `${op.toLowerCase()} x`,
     bottomName = `${down.toLowerCase()} x`,
     topName = up ? `${up.toLowerCase()} x` : "1";
-  const signIs = `${bottomName} is ${signName(sign)} on the ${side} of ${pointInWords(point)}`;
+  // Further away the sign changes again.
+  const signIs = `${bottomName} is ${signName(sign)} just to the ${side} of ${pointInWords(point)}`;
   return limitBuilt({
     source,
     limit,
     key: infinite(value * sign),
-    rule: "Write the function as a fraction with sine and cosine. A nonzero number over something that goes to 0 has no bound. The sign of the top and the sign of the bottom decide between ∞ and −∞.",
+    rule: `Write the function as a fraction with sine and cosine. ${skillById("lim.pole").rule}`,
     hint: {
       text: `${name} is ${topName} over ${bottomName}. Substituting gives ${numberInWords(value)} over 0, and ${signIs}.`,
-      // The top of sec and csc is a number; the sentence names it.
-      math: `${arrow(point, side)}:\\quad ${up ? `${goes(top, latex(value))},\\quad ` : ""}${goes(bottom, zeroFrom(sign))}`,
+      math: `${arrow(point, side)}:\\quad ${topGoes(top, value)}${goes(bottom, zeroFrom(sign))}`,
     },
     steps: [
       {
         text: `Write ${name} as a fraction.`,
         math: `${latex(source[0])}=${latex(Q(top, bottom))}`,
       },
-      noBound(
-        point,
-        value,
-        `${goes(top, latex(value))},\\quad ${goes(bottom, "0")}`,
-      ),
+      noBound(point, top, value, bottom),
       {
         text: `Find the sign of the bottom: ${signIs}.`,
         math: `${arrow(point, side)}:\\quad ${goes(bottom, zeroFrom(sign))}`,
@@ -1189,7 +1207,7 @@ function expBottomBuilt(c: Ctx): Built {
       math: `${arrow(point, side)}:\\quad ${goes(bottom, zeroFrom(sign))}`,
     },
     steps: [
-      noBound(point, value, goes(bottom, "0")),
+      noBound(point, value, value, bottom),
       {
         text: `${where}, the exponent is ${signName(up)}. So the power of e is ${size} than 1.`,
         // At 0 the exponent x says the same as the side.
@@ -1208,6 +1226,7 @@ function expBottomBuilt(c: Ctx): Built {
 }
 
 const LN_AT_ZERO = "ln u goes to −∞ when u goes to 0 from the right.";
+const LN_AT_INFINITY = "ln u goes to ∞ when u goes to ∞.";
 // An inside that is positive on one side of its zero only.
 function drawInside(c: Ctx, side: Side, slope: number) {
   const point =
@@ -1249,7 +1268,7 @@ function lnBuilt(c: Ctx): Built {
               math: `${limTex(point, side)} ${latex(ln)}=-\\infty`,
             },
             {
-              text: `Multiply by ${numberInWords(k)}. The sign ${k < 0 ? "changes" : "stays the same"}.`,
+              text: `Multiply by ${numberInWords(k)}. ${timesInfinity(k, -1)}`,
               math: last,
             },
           ]),
@@ -1280,7 +1299,7 @@ function expPoleBuilt(c: Ctx): Built {
     },
     steps: [
       {
-        text: `Look at the exponent first. ${quotientSign(k, sign)}`,
+        text: `Look at the exponent first. ${insidePole(k, sign)}`,
         math: `${limTex(point, side)} ${grouped(exponent)}=${keyTex(infinite(goal))}`,
       },
       {
@@ -1308,6 +1327,7 @@ function lnSquareBuilt(c: Ctx): Built {
     source,
     limit,
     key,
+    rule: `${skillById("lim.pole-fn").rule} ${LN_AT_INFINITY}`,
     hint: {
       text: over
         ? `The inside is ${m} over 0, and ${name} is positive on both sides of ${at}. First see where the inside goes.`
@@ -1321,14 +1341,14 @@ function lnSquareBuilt(c: Ctx): Built {
       },
       {
         text: over
-          ? `Look at the inside first. ${quotientSign(1, 1)}`
+          ? `Look at the inside first. ${insidePole(1, 1)}`
           : "So the inside goes to 0 from the right.",
         math: over
           ? `${limTex(point)} ${latex(inside)}=\\infty`
           : `u=${latex(inside)},\\quad u\\to ${zeroFrom(1)}`,
       },
       {
-        text: over ? "ln u goes to ∞ when u goes to ∞." : LN_AT_ZERO,
+        text: over ? LN_AT_INFINITY : LN_AT_ZERO,
         math: `${limitPrompt(source, limit)}=${keyTex(key)}`,
       },
     ],
@@ -1402,7 +1422,7 @@ function lnFactorBuilt(c: Ctx): Built {
         math: `${limTex(point, side)} ${grouped(factor)}=${value}`,
       },
       {
-        text: `So the sign ${value < 0 ? "changes" : "stays the same"}.`,
+        text: timesInfinity(value, -1),
         math: `${limitPrompt(source, limit)}=${keyTex(key)}`,
       },
     ],
@@ -1506,7 +1526,7 @@ function factorBuilt(
     limit,
     key,
     hint: {
-      text: `${ZERO_OVER_ZERO} So the top and the bottom both have the factor ${inWords(shared.factor)}.`,
+      text: `${ZERO_OVER_ZERO} Both are polynomials, so both have the factor ${inWords(shared.factor)}.`,
       math: bothToZero(limit, top, bottom),
     },
     steps: [...firstSteps, ...steps],
@@ -1590,8 +1610,8 @@ function stillZeroBuilt(c: Ctx): Built {
       },
       cancelled(source, limit, name, Q(other, P(base, n - 1)), " once"),
       ...(side
-        ? poleSteps({ value, base, n: 1, point: a, side, sign }, ask)
-        : evenSteps(value, base, 2, a, ask)),
+        ? poleSteps({ top: other, value, base, n: 1, point: a, side, sign }, ask)
+        : evenSteps(other, value, base, 2, a, ask)),
     ],
   });
 }
@@ -1703,7 +1723,7 @@ function oneFraction(
       math: `${latex(smallFractions(small))}=${latex(A(Q(k * size, common), signed(sign, Q(second, common))))}`,
     },
     {
-      text: `Now ${sign < 0 ? "subtract" : "add"} them.`,
+      text: `${sign < 0 ? "Subtract" : "Add"} them, then simplify the ${place}.`,
       math: chain(
         latex(Q(A(k * size, signed(sign, second)), common)),
         latex(Q(factored, common)),
@@ -1758,7 +1778,7 @@ function fractionBuilt(c: Ctx, atZero: boolean, upsideDown = false): Built {
       ...oneFraction(small, factored, place),
       upsideDown
         ? {
-            text: "To divide by a fraction, multiply by it upside down.",
+            text: "To divide by a fraction, multiply by its reciprocal.",
             math: rewritten(source, limit, Q(withFactor, factored)),
           }
         : dividedBy(source, limit, factor, Q(factored, withFactor)),
@@ -1854,7 +1874,7 @@ function conjugateBuilt(parts: Conjugate): Built {
     limit,
     key,
     hint: {
-      text: `${ZERO_OVER_ZERO} The square root is in the ${onTop ? "top" : "bottom"}, and the conjugate of ${pair("−")} is ${pair("+")}.`,
+      text: `${ZERO_OVER_ZERO} The square ${typeof root === "number" ? "root is" : "roots are"} in the ${onTop ? "top" : "bottom"}, and the conjugate of ${pair("−")} is ${pair("+")}.`,
       math: onTop
         ? bothToZero(limit, difference, other)
         : bothToZero(limit, other, difference),
@@ -2094,7 +2114,7 @@ function barsVanishBuilt(c: Ctx): Built {
       text: `${barsSentences(base, a, side)} Cancel ${inWords(base)} once, then substitute again.`,
       math: chain(
         `${limTex(a, side)} ${latex(source[0])}`,
-        `${limTex(a, side)} ${latex(left)}`,
+        `${limTex(a, side)} ${grouped(left)}`,
         "0",
       ),
     };
@@ -2164,7 +2184,7 @@ const sineGoes = (u: Expr, point: Expr = 0): Step => ({
   text: `${inWords(u)} goes to 0, so ${sineInWords(u)} over ${inWords(u)} goes to 1.`,
   math: `${limTex(point)} ${latex(sineOver(u))}=1`,
 });
-const UPSIDE_DOWN_TOO = " The same fraction upside down goes to 1 too.";
+const RECIPROCAL_TOO = " The reciprocal goes to 1 too.";
 const ownU = (u: Expr): string => `Give the sine its own u. Here u is ${inWords(u)}.`;
 // Two different numbers, so that a number stays in front of sin u over u.
 function drawMultiples(c: Ctx): [number, number] {
@@ -2187,7 +2207,7 @@ function sineSteps(
   return {
     key,
     hint: {
-      text: `${ZERO_OVER_ZERO} The sine holds u = ${multipleInWords(a)}, so it needs ${multipleInWords(a)} ${upsideDown ? "over" : "under"} it.`,
+      text: `${ZERO_OVER_ZERO} The sine holds u = ${multipleInWords(a)}, so it needs ${multipleInWords(a)} in the ${upsideDown ? "top" : "bottom"}.`,
       math: upsideDown
         ? bothToZero(limit, multiple(b), sine)
         : bothToZero(limit, sine, multiple(b)),
@@ -2197,7 +2217,7 @@ function sineSteps(
         text: ownU(u),
         math: `${latex(source[0])}=${times(latex(front), latex(sineOver(u, upsideDown)))}`,
       },
-      upsideDown ? { ...goal, text: goal.text + UPSIDE_DOWN_TOO } : goal,
+      upsideDown ? { ...goal, text: goal.text + RECIPROCAL_TOO } : goal,
       {
         text: "Put 1 in the place of that part.",
         math: chain(
@@ -2238,7 +2258,7 @@ function twoSinesBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `${ZERO_OVER_ZERO} The top needs ${multipleInWords(a)} under it, and the bottom needs ${multipleInWords(b)} over it.`,
+      text: `${ZERO_OVER_ZERO} ${sineInWords(u)} needs ${multipleInWords(a)} in the bottom, and ${sineInWords(v)} needs ${multipleInWords(b)} in the top.`,
       math: bothToZero(limit, F("Sin", u), F("Sin", v)),
     },
     steps: [
@@ -2247,7 +2267,7 @@ function twoSinesBuilt(c: Ctx): Built {
         math: `${latex(source[0])}=${times(front, latex(sineOver(u)), latex(sineOver(v, true)))}`,
       },
       sineGoes(u),
-      { ...second, text: second.text + UPSIDE_DOWN_TOO },
+      { ...second, text: second.text + RECIPROCAL_TOO },
       {
         text: "Put 1 in the place of each of these parts.",
         math: chain(
@@ -2279,7 +2299,7 @@ function tangentBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `${ZERO_OVER_ZERO} Write the tangent as sine over cosine. The sine needs ${multipleInWords(a)} under it.`,
+      text: `${ZERO_OVER_ZERO} Write the tangent as sine over cosine. The sine needs ${multipleInWords(a)} in the bottom.`,
       math: bothToZero(limit, F("Tan", u), bottom),
     },
     steps: [
@@ -2343,7 +2363,7 @@ function shiftedSineBuilt(c: Ctx): Built {
         text: ownU(u),
         math: `${latex(source[0])}=${times(latex(sineOver(u, upsideDown)), inGroup(latex(rest)))}`,
       },
-      upsideDown ? { ...goal, text: goal.text + UPSIDE_DOWN_TOO } : goal,
+      upsideDown ? { ...goal, text: goal.text + RECIPROCAL_TOO } : goal,
       {
         text: "Put 1 in the place of that part, and substitute in the other part.",
         math: chain(
@@ -2381,7 +2401,7 @@ function oneMinusCosBuilt(c: Ctx): Built {
     },
     steps: [
       {
-        text: `Multiply the top and the bottom by 1 + cos ${name}.`,
+        text: `Multiply the top and the bottom by 1 + cos ${name}. Near 0, 1 + cos ${name} is not 0.`,
         math: `${latex(source[0])}=${latex(Q(M(less, more), M(b, "x", more)))}`,
       },
       {
@@ -2477,6 +2497,8 @@ function boundsBuilt(
     source,
     limit,
     key,
+    // Its second sentence is about a product.
+    rule: `${skillById("lim.squeeze").rule.split(". ")[0]}.`,
     hint: {
       text: `f is between two bounds for x near ${at}. Substituting x = ${at} gives ${numberInWords(key)} in each bound.`,
       math: `${arrow(point)}:\\quad ${goes(lower.e, String(key))},\\quad ${goes(upper.e, String(key))}`,
@@ -2567,8 +2589,10 @@ function freeWaveBuilt(c: Ctx): Built {
     op === "Sin"
       ? ["\\pi/2+2\\pi n", "3\\pi/2+2\\pi n"]
       : ["2\\pi n", "\\pi+2\\pi n"];
+  // 6 sin(8/x)
+  const waveInWords = `${k} ${op.toLowerCase()}(${m}/${base === "x" ? "x" : `(${inWords(base)})`})`;
   const points = (under: string, value: number): Step => ({
-    text: `For n = 1, 2, 3 and so on, these points go to ${at}. At each of them the ${name} is ${numberInWords(value)}.`,
+    text: `${value > 0 ? "Take n = 1, 2, 3 and so on. " : ""}When n grows, these points go to ${at}. At each of them the ${name} is ${numberInWords(value)}${k === 1 ? "" : `, so the value is ${numberInWords(k * value)}`}.`,
     math: `x=${point ? `${point}+` : ""}\\frac{${m}}{${under}}:\\quad ${latex(source[0])}=${k * value}`,
   });
   const range = `${-k}\\le ${latex(source[0])}\\le ${k}`;
@@ -2583,7 +2607,7 @@ function freeWaveBuilt(c: Ctx): Built {
     },
     steps: [
       {
-        text: `The ${name} goes up and down between −1 and 1 again and again. Nothing holds it down.`,
+        text: `${k === 1 ? `The ${name}` : waveInWords} goes up and down between ${numberInWords(-k)} and ${k} again and again. Nothing holds it down.`,
         math: range,
       },
       points(high, 1),
@@ -2790,7 +2814,7 @@ function constantHoleBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `Substituting x = ${numberInWords(a)} in the first formula gives 0 over 0. Its top and its bottom both have the factor ${inWords(factor)}.`,
+      text: `Substituting x = ${numberInWords(a)} in the first formula gives 0 over 0. Its top and its bottom are polynomials, so both have the factor ${inWords(factor)}.`,
       math: bothToZero(limit, top, bottom),
     },
     steps: [...steps, ...holeSteps(a, key)],
@@ -2821,14 +2845,17 @@ function constantSineBuilt(c: Ctx): Built {
 type End = 1 | -1;
 const atEnd = (end: End): Place => ({ point: infinite(end), form: "one" });
 const powerInWords = (n: number): string => `x${RAISED[n]}`;
-// Where the parts go: x → −∞: 3x+2 → −∞. The part x alone says nothing new.
+// Where the parts go: x → −∞: 3x+2 → −∞, x → −∞. The sentence names both parts, so a part
+// that is x alone stands there too.
 const goalsOf = (limit: Place, ...parts: [Expr, Expr][]): string =>
   `${arrow(limit.point)}:\\quad ${parts
-    .filter(([e]) => e !== "x")
     .map(([e, to]) => goes(e, keyTex(to)))
     .join(",\\quad ")}`;
-const gives = (top: number, bottom: number): string =>
-  `Substituting gives ${infinityName(top)} over ${infinityName(bottom)}.`;
+// ∞ is no number, so nothing is substituted here.
+const partsGo = (top: number, bottom: number): string =>
+  top === bottom
+    ? `The top and the bottom both go to ${infinityName(top)}.`
+    : `The top goes to ${infinityName(top)}, and the bottom goes to ${infinityName(bottom)}.`;
 const EACH_TO_ZERO = "Each number over a power of x goes to 0.";
 const fractionTex = (top: string, bottom: string): string =>
   bottom === "1" ? top : `\\frac{${top}}{${bottom}}`;
@@ -2891,7 +2918,7 @@ function polynomialsHint(
   const [p, q] = [endOf(top, end), endOf(bottom, end)],
     m = bottom.length - 1;
   return {
-    text: `${gives(p, q)}${oddPowerNote(end, top.length - 1, m)} The highest power of x in the bottom is ${powerInWords(m)}.`,
+    text: `${partsGo(p, q)}${oddPowerNote(end, top.length - 1, m)} The highest power of x in the bottom is ${powerInWords(m)}.`,
     math: goalsOf(
       limit,
       [formulaOf(top), infinite(p)],
@@ -3009,7 +3036,7 @@ function productAtEndBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `${gives(1, 1)} Each factor of the product has x once, so the highest power of x in the product is x².`,
+      text: `${partsGo(1, 1)} Each factor of the product has x once, so the highest power of x in the product is x².`,
       math: goalsOf(limit, [top, "Infinity"], [bottom, "Infinity"]),
     },
     steps: [
@@ -3066,7 +3093,7 @@ function insideAtEndBuilt(c: Ctx): Built {
     key,
     rule: "First see where the inside goes. When it goes to a number and the outer function is continuous there, put that number in.",
     hint: {
-      text: `Look at the inside first. ${gives(end, end).replace("Substituting", "Substituting there")} The highest power of x in its bottom is x.`,
+      text: `Look at the inside first. Its top and its bottom both go to ${infinityName(end)}. The highest power of x in its bottom is x.`,
       math: goalsOf(
         limit,
         [formulaOf(top), limit.point],
@@ -3122,7 +3149,7 @@ function boundedBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `${gives(sign, sign)}${oddPowerNote(end, n)} The ${name} stays between −1 and 1, and the highest power of x is ${powerInWords(n)}.`,
+      text: `${partsGo(sign, sign)}${oddPowerNote(end, n)} The ${name} stays between −1 and 1, and the highest power of x is ${powerInWords(n)}.`,
       math: goalsOf(limit, [top, infinite(sign)], [bottom, infinite(sign)]),
     },
     steps: [
@@ -3189,7 +3216,7 @@ function rootAtEndBuilt(c: Ctx, end: End, onTop: boolean): Built {
     limit,
     key,
     hint: {
-      text: `${gives(topEnd, bottomEnd)} Under the root the highest power is x², and x is ${signName(end)} here.`,
+      text: `${partsGo(topEnd, bottomEnd)} Under the root the highest power is x², and x is ${signName(end)} here.`,
       math: goalsOf(
         limit,
         [top, infinite(topEnd)],
@@ -3202,6 +3229,15 @@ function rootAtEndBuilt(c: Ctx, end: End, onTop: boolean): Built {
         math: takenOut(root, 2, rest),
       },
       rootOfSquare(end),
+      // For x → ∞ with the root in the top there is no sign to follow.
+      ...(onTop && end > 0
+        ? []
+        : [
+            {
+              text: `So put ${end > 0 ? "x" : "−x"} in the place of √(x²).`,
+              math: `${latex(root)}=${latex(signed(end, "x"))}\\cdot ${latex(rest)}`,
+            },
+          ]),
       {
         text: "Now divide the top and the bottom by x.",
         math: rewritten(
@@ -3243,8 +3279,9 @@ function twoRootsBuilt(c: Ctx): Built {
     source,
     limit,
     key,
+    rule: "Take the highest power of x out of each square root.",
     hint: {
-      text: `${gives(1, 1)} Under each root the highest power is ${name}.`,
+      text: `${partsGo(1, 1)} Under each root the highest power is ${name}.`,
       math: goalsOf(limit, [top, "Infinity"], [down.root, "Infinity"]),
     },
     steps: [
@@ -3304,14 +3341,14 @@ function exponentialBuilt(c: Ctx): Built {
         math: `${limTex(limit.point)} ${grouped(exponent)}=${keyTex(infinite(goal))}`,
       },
       {
-        text: `eᵘ goes to ${goal > 0 ? "∞" : "0"} when u goes to ${infinityName(goal)}.`,
+        text: `eᵘ goes to ${goal > 0 ? "∞" : "0"} when u goes to ${infinityName(goal)}.${k === 1 ? "" : goal > 0 ? ` ${timesInfinity(k, 1)}` : ` ${k} times 0 is 0.`}`,
         math: `${limitPrompt(source, limit)}=${keyTex(key)}`,
       },
     ],
   });
 }
 const GROWTH_ORDER =
-  "For positive powers, and for bases greater than 1, the order of growth is ln x, then powers of x, then exponentials.";
+  "From slowest to fastest: ln x, then powers of x, then exponentials.";
 const EXPONENTIAL_WINS = "An exponential grows faster than any power of x.";
 // Two parts that go to ∞ when x does; `fast` grows faster.
 function growthBuilt(c: Ctx, slow: Expr, fast: Expr, reason: string): Built {
@@ -3326,12 +3363,12 @@ function growthBuilt(c: Ctx, slow: Expr, fast: Expr, reason: string): Built {
     limit,
     key,
     hint: {
-      text: `${gives(1, 1)} The ${fastOnTop ? "top" : "bottom"} grows faster.`,
+      text: `${partsGo(1, 1)} Which part grows faster?`,
       math: goals,
     },
     steps: [
       {
-        text: `${gives(1, 1)} So compare how fast the two parts grow. ${GROWTH_ORDER}`,
+        text: `${partsGo(1, 1)} So compare how fast the two parts grow. ${GROWTH_ORDER}`,
         math: goals,
       },
       {
@@ -3361,11 +3398,17 @@ const powerOverExponentialBuilt = (c: Ctx): Built =>
     EXPONENTIAL_WINS,
   );
 function logOverPowerBuilt(c: Ctx): Built {
-  const root = c.r() < 0.4;
+  // √x, x, x², x³ or x⁴, and a number in front of each part, without a common factor
+  const n = whole(c, 0, 4),
+    root = n === 0;
+  const [k, m] = until(() => {
+    const [k, m] = [0, 1].map(() => (c.r() < 0.4 ? 1 : coefficient(c)));
+    return gcd(k, m) === 1 ? [k, m] : undefined;
+  });
   return growthBuilt(
     c,
-    M(c.r() < 0.4 ? 1 : coefficient(c), F("Ln", "x")),
-    root ? F("Sqrt", "x") : P("x", whole(c, 1, 5)),
+    M(k, F("Ln", "x")),
+    M(m, root ? F("Sqrt", "x") : P("x", n)),
     root
       ? "√x is a positive power of x too, and any positive power of x grows faster than ln x."
       : "Any positive power of x grows faster than ln x.",
@@ -3405,7 +3448,7 @@ function exponentialQuotientBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `${gives(1, 1)} In the top and in the bottom, ${name} grows fastest.`,
+      text: `${partsGo(1, 1)} In the top and in the bottom, ${name} grows fastest.`,
       math: goalsOf(limit, [top, "Infinity"], [bottom, "Infinity"]),
     },
     steps: [
@@ -3456,7 +3499,7 @@ function exponentialsVanishBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `${vanish} So the top goes to ${numberInWords(up.number)}, and the bottom goes to ${numberInWords(down.number)}.`,
+      text: vanish,
       math: goals,
     },
     steps: [
@@ -3503,12 +3546,12 @@ function twoBasesBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `${gives(1, 1)} The exponential with the greatest base grows fastest. Here it is ${name}.`,
+      text: `${partsGo(1, 1)} The exponential with the greatest base grows fastest. Here it is ${name}.`,
       math: goalsOf(limit, [top, "Infinity"], [bottom, "Infinity"]),
     },
     steps: [
       {
-        text: `${upsideDown ? "Turn the fraction upside down first. Then put" : "Put"} each part of the sum over ${name}.`,
+        text: `${upsideDown ? "The sum is in the bottom, so look at the reciprocal first. " : ""}Put each part of the sum over ${name}.`,
         math: `${latex(Q(sum, fast))}=${latex(A(Q(slow, fast), Q(power, fast)))}`,
       },
       {
@@ -3521,7 +3564,7 @@ function twoBasesBuilt(c: Ctx): Built {
       },
       upsideDown
         ? {
-            text: "The fraction upside down is positive and goes to 0. So the fraction itself goes to ∞.",
+            text: "The reciprocal is positive and goes to 0. So the fraction itself goes to ∞.",
             math: `${ask}=\\infty`,
           }
         : { text: "So the sum goes to 0.", math: `${ask}=0+0=0` },
@@ -3579,14 +3622,18 @@ function derivativeBuilt(parts: DerivativeLimit): Built {
   const number = ratio(k, m),
     inFront = front ? `${latex(number)}\\cdot ` : "";
   const isSlope = `is f′(${at}) for f(x) = ${name}.`;
-  const takeOut = `Take the number ${pointInWords(number)} out first.`;
+  const takeOut = `Take the constant factor ${pointInWords(number)} out first.`;
+  const isNegative =
+    typeof value === "number"
+      ? value < 0
+      : Array.isArray(value) && value[0] === "Negate";
   return limitBuilt({
     source,
     limit,
     key,
     variable,
     rule: front
-      ? "Take the number in front out first. The rest is a derivative: (f(a + h) − f(a))/h. Find f and a, then multiply f′(a) by that number."
+      ? "Take the constant factor out first. The rest is a difference quotient, and its limit is f′(a)."
       : undefined,
     hint: {
       text: `${ZERO_OVER_ZERO} ${front ? `${takeOut} The rest` : "This"} ${isSlope}`,
@@ -3601,7 +3648,7 @@ function derivativeBuilt(parts: DerivativeLimit): Built {
         math: `${slopeAtA}=${lim} \\frac{${moved}-${atA}}{${latex(under)}}`,
       },
       {
-        text: `Check the top: f(${at}) is the number that is subtracted.`,
+        text: `Check the top: f(${at}) is the number that is subtracted.${isNegative ? ` f(${at}) is negative, so subtracting it gives a plus sign.` : ""}`,
         math:
           shifted === undefined
             ? valueLine
@@ -3781,10 +3828,11 @@ function derivativeTanBuilt(c: Ctx): Built {
 
 const DIFFERENTIATE = "Differentiate the top and the bottom separately.";
 const DIFFERENTIATE_AGAIN = "Differentiate the top and the bottom again.";
-const checkedFirst = (what: string): string =>
-  `Check first: substituting gives ${what}. So L'Hôpital's rule applies.`;
-const checkedAgain = (what: string): string =>
-  `Substituting gives ${what} again. So use the rule a second time.`;
+// The check before each use of the rule; `far` is for x → ∞.
+const checkedFirst = (far = false): string =>
+  `Check first: ${far ? "the top and the bottom both go to ∞" : "substituting gives 0 over 0"}. So L'Hôpital's rule applies.`;
+const checkedAgain = (far = false): string =>
+  `${far ? "The top and the bottom both go to ∞" : "Substituting gives 0 over 0"} again. So use the rule a second time.`;
 // The top and the bottom of the question, then of each new quotient; `values` are the
 // numbers of the last one.
 function lhopitalBuilt(
@@ -3813,7 +3861,7 @@ function lhopitalBuilt(
     steps: [
       ...quotients.slice(1).flatMap((quotient, i): Step[] => [
         {
-          text: i ? checkedAgain("0 over 0") : checkedFirst("0 over 0"),
+          text: i ? checkedAgain() : checkedFirst(),
           math: bothToZero(limit, ...turned[i]),
         },
         {
@@ -3923,17 +3971,17 @@ function lnSquaredBuilt(c: Ctx): Built {
     limit,
     key,
     hint: {
-      text: `${gives(1, 1)} Differentiate the top and the bottom separately. Then check again what substituting gives.`,
+      text: `${partsGo(1, 1)} Differentiate the top and the bottom separately. Then check again where they go.`,
       math: goals(question),
     },
     steps: [
-      { text: checkedFirst("∞ over ∞"), math: goals(question) },
+      { text: checkedFirst(true), math: goals(question) },
       ...differentiated(
         DIFFERENTIATE,
         turned(M(2 * k, ln, Q(1, "x")), M(m, below)),
         second,
       ),
-      { text: checkedAgain("∞ over ∞"), math: goals(second) },
+      { text: checkedAgain(true), math: goals(second) },
       ...differentiated(
         DIFFERENTIATE_AGAIN,
         turned(Q(2 * k, "x"), M(m * m, below)),
@@ -3941,8 +3989,8 @@ function lnSquaredBuilt(c: Ctx): Built {
       ),
       {
         text: upsideDown
-          ? "Substitute again. The top goes to ∞ and the bottom is a positive number, so the quotient goes to ∞."
-          : "Substitute again. The top is a number and the bottom goes to ∞, so the quotient goes to 0.",
+          ? "Now the top goes to ∞ and the bottom is a positive number, so the quotient goes to ∞."
+          : "Now the top is a number and the bottom goes to ∞, so the quotient goes to 0.",
         math: `${limitPrompt(source, limit)}=${keyTex(key)}`,
       },
     ],
