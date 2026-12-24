@@ -55,6 +55,8 @@ Settled before this task, not asked again:
 | G13 | (design review) The formula d/dx [sin(x²)] on the topic card, now that Limits comes first | no formula on a phone, keep it on a computer (rec.) / leave it / a limit instead | "保持现在的样子" | 2026-12-24 |
 | G14 | (design review) The line "Practice the rules. Review what needs work." under Derivatives | delete it (rec.) / keep it | "删掉" | 2026-12-24 |
 | G15 | (design review) The message for a wrong one-sided limit says "on each side" | one-sided: "Substitute again, and check the sign." (rec.) / keep it | "单侧题改为 check the sign" | 2026-12-24 |
+| G16 | Push `feat/limits` to the public repository and deploy a preview (T12, T13) | push and deploy a preview (rec.) / only push / not yet | "推送并部署预览" | 2026-12-24 |
+| G17 (loop-back) | The Spec changes that came after 1.6.1: S25 to S27 (records, open older pages) and S28 (the description of the site) | agree to the four (rec.) / explain them one by one first | "同意 4 条" | 2026-12-24 |
 
 The question G3 said that the teacher's sets hold 7 such items. Counted again on 2026-12-24: 6 (continuity-inclass1 9, 10, 11 and continuity-hw1 8, 9, 16). The seventh, continuity-inclass1 2, asks how many b give a limit of 2.
 
