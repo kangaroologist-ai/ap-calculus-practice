@@ -258,8 +258,10 @@ test("without the cookie the account leaves before anything shows, also without 
   await expect(headerSignIn(page)).toBeVisible();
   await expect(start(page)).toBeVisible();
   expect(await sequence(page)).toBe(0);
+  // The address does not show it in every browser: WebKit keeps the page when nothing answers.
+  const leaves = page.waitForRequest((request) => request.url().endsWith("/api/start?to=practice"));
   await dialog(page).getByRole("button", { name: "Sign in again" }).click();
-  await expect(page).toHaveURL(new RegExp("/api/start\\?to=practice$|/go\\?|chrome-error"));
+  await leaves;
 });
 
 test("goes on without a connection to the service", async ({ context, site }) => {
