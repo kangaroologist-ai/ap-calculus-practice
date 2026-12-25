@@ -6,7 +6,7 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5)
+Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, not released, not yet accepted)
 Describes: branch `main` at commit `078a204` (2026-12-24); site version 1.6.1, generator 3.0.0, curriculum `ap-calculus-1`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
@@ -55,17 +55,18 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F32 | Import, camera link and QR scan | implemented | draft |
 | F33 | Restore backup and reset | implemented | draft |
 | F34 | Notice on the old site address | implemented | draft |
-| F35 | Student sign-in with a login code | implemented | draft |
+| F35 | Sign-in with the account | implemented | draft |
 | F36 | Online save and sync | implemented | draft |
 | F37 | Two-copies conflict prompt | implemented | draft |
 | F38 | Sign out | implemented | draft |
 | F39 | Online store and server API | implemented | draft |
 | F40 | Teacher page (`/teacher`) | implemented | draft |
-| F41 | Teacher script (`npm run accounts`) | implemented | draft |
-| F42 | Class set-up double-click script | implemented | draft |
-| F43 | Local D1 and account end-to-end setup | implemented | draft |
+| F41 | Teacher script (`npm run accounts`) | retired (2026-12-25-accounts) | draft |
+| F42 | Class set-up double-click script | retired (2026-12-25-accounts) | draft |
+| F43 | Local D1 and account end-to-end setup | retired (2026-12-25-accounts) | draft |
 | F44 | Roadmap page and the interactive charts | implemented | verified |
 | F45 | Release script (`npm run release`) | implemented | draft |
+| F46 | The account on a device (start, first sign-in, copies set aside) | implemented | draft |
 
 ## Project-wide requirements
 
@@ -74,10 +75,10 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 - **C3 Design rules and review.** `docs/design/DESIGN.md` is the rule for the interface; a change of the interface updates it or says why not. A change that raises the version passes the design review of `docs/design/review-workflow.md` (routine or full) with no P0 or P1 finding open before release. *From:* `AGENTS.md` "练习网站设计规范与发布前设计审核"
 - **C4 iPhone check.** A change to the keyboard, to touch handling or to the safe area is confirmed once by the owner on a real iPhone before release. *From:* `AGENTS.md` "练习网站设计规范与发布前设计审核"
 - **C5 Languages.** The student interface and the help page are in English; the README and the teacher's documents are in Chinese. *From:* `AGENTS.md` "练习网站文档同步"
-- **C6 Hosting and cost.** The site is static, on Cloudflare Pages; fonts, the formula component and the grading worker are served with the site; it uses no paid API. Student accounts use Pages Functions and one D1 database of the free plan. A change to `help.html` is a change to the live page: it is built, tested, deployed, and the live `/help` is checked. Production is deployed with `npm run release -- --deploy` (F45), after the owner's yes. *From:* `README.md` "本地启动"; `AGENTS.md` "练习网站文档同步"; `2026-12-24-maintenance` S6
+- **C6 Hosting and cost.** The site is static, on Cloudflare Pages; fonts, the formula component and the grading worker are served with the site; it uses no paid API. Accounts are those of the home site: one Pages Function hands `/api/*` to its service (F39.13). A change to `help.html` is a change to the live page: it is built, tested, deployed, and the live `/help` is checked. Production is deployed with `npm run release -- --deploy` (F45), after the owner's yes. *From:* `README.md` "本地启动"; `AGENTS.md` "练习网站文档同步"; `2026-12-24-maintenance` S6
 - **C7 Devices and access.** The site works on a computer and on a phone, follows the system light or dark setting, and gives formulas as text that a screen reader can read. *From:* `README.md` "学生操作"
-- **C8 Where learning data lives.** Without sign-in, the learning state stays in the browser of that device; with a login code it is also saved online. The description of the site for search engines and link previews reads: "Practice derivatives and integrals at your own level. Your progress is saved on your device, and online if you sign in. Reviews come when they are due." *From:* `README.md` first paragraph; `2026-10-22-accounts`; `2026-12-24-two-tabs` S5.
-- **C9 Previews have their own database.** Preview deployments use their own D1 database, which holds test accounts only; no preview reads or writes the class database. *Accept:* the Cloudflare project names two databases, one for production and one for previews; an unknown code on a preview leaves its row in the preview database only. *From:* `2026-12-23-integrals-strand` S28.
+- **C8 Where learning data lives.** Without sign-in, the learning state stays in the browser of that device; signed in to an account it is also saved online. The description of the site for search engines and link previews reads: "Practice derivatives and integrals at your own level. Your progress is saved on your device, and online if you sign in. Reviews come when they are due." *From:* `README.md` first paragraph; `2026-10-22-accounts`; `2026-12-24-two-tabs` S5.
+- **C9 Previews have their own database.** *Retired (2026-12-25-accounts): a preview has no accounts service and no database (F39.13).* Preview deployments use their own D1 database, which holds test accounts only; no preview reads or writes the class database. *Accept:* the Cloudflare project names two databases, one for production and one for previews; an unknown code on a preview leaves its row in the preview database only. *From:* `2026-12-23-integrals-strand` S28.
 
 ## Features
 
@@ -1062,12 +1063,12 @@ See also: F19 gives the interface side of the same behaviour.
 Status: implemented
 
 Requirements:
-- **F29.1** Progress and the current session live in IndexedDB database `derivative-studio`, store `state`, keys `latest`, `latest-backup`, `latest-account`, `older-page`, `signed-out` and `before-update` of this version, and `current` and `pre-migration`, which it shares with a page of an older version (F30.8); `backup` and `account` belong to the older version only. The state from before the update is in `before-update`; `pre-migration` only says that it is there, in a form that a page of 1.6.0 reads as missing. `latest` is an empty mark when there is no progress. `latest-account` holds the time of the sign-in, which tells two sign-ins with one code apart (F36.14). The old name is kept so that old records survive the rename. *Accept:* tests/storage.test.ts, "saves and loads the current state through the storage adapter", "keeps the parked session of another strand, and drops it when progress is replaced". *From:* `2026-12-24-two-tabs` S3; before: `2026-12-23-integrals-strand` S22; README 项目改名与旧进度.
+- **F29.1** Progress and the current session live in IndexedDB database `derivative-studio`, store `state`, keys `latest`, `latest-backup`, `user`, `aside:<account id>` (F46.7), `older-page`, `signed-out` and `before-update` of this version, and `current` and `pre-migration`, which it shares with a page of an older version (F30.8); `backup` and `account` belong to the older version only. The state from before the update is in `before-update`; `pre-migration` only says that it is there, in a form that a page of 1.6.0 reads as missing. `latest` is an empty mark when there is no progress. `user` is the account record (F46.1), with the time of the sign-in, which tells two sign-ins apart (F36.14); `latest-account` of 1.6.1 is deleted at load. The old name is kept so that old records survive the rename. *Accept:* tests/storage.test.ts, "saves and loads the current state through the storage adapter", "keeps the parked session of another strand, and drops it when progress is replaced". *From:* `2026-12-24-two-tabs` S3; before: `2026-12-23-integrals-strand` S22; README 项目改名与旧进度.
 - **F29.2** The app saves 150 ms after a change, when the page is hidden, and at page close. *Accept:* no test found for the 150 ms debounce; check by hand. *From:* the code (bootstrap).
 - **F29.3** After saved progress opens, the app asks the browser once for persistent storage without delaying the first screen; an error counts as "not granted". *Accept:* tests/storage.test.ts, "returns false instead of throwing when persist rejects" (and four neighbouring cases). *From:* 2026-10-21-practice-quality S5, L6.
 - **F29.4** If saved progress does not open within 5 seconds, or fails, the page shows "We couldn’t open your saved progress." with a Reload button and a secondary "Continue without saving"; it never enters a temporary session by itself. *Accept:* tests/app.spec.ts, "when opening saved progress ${failure}, practice asks for a reload". *From:* 2026-09-27-iphone-viewport-storage S3, G1.
 - **F29.5** In a temporary session nothing is written, the notice reads "Temporary session: export progress before leaving.", and import is refused. A save that fails in use also turns on the temporary session with "Storage is unavailable. You can keep practicing, but export your progress before leaving." *Accept:* tests/app.spec.ts, "when opening saved progress ${failure}, practice asks for a reload" (checks the notice). *From:* 2026-09-27-iphone-viewport-storage S3.
-- **F29.6** Two tabs of this version never replace each other's progress. An answer, a hint or a skip is added to the newest saved progress, also when another tab saved it. A tab that comes back to the front after another tab has saved shows the newest progress and the question that is open there; nothing is recorded as skipped, and only an answer that was typed and not checked is given up. A tab with nothing new writes nothing when it is hidden or closed. After a sign-in, a sign-out, an import, a reset or a restored backup in one tab, the other tab goes on with the new state and the new account. *Accept:* `tests/two-tabs.spec.ts` (all); `tests/storage.test.ts` "two tabs of this version"; random histories, `docs/reviews/2026-12-24-two-tabs/evidence/two-tabs-fuzz.mjs`, also with `ACCOUNTS=busy`. *From:* `2026-12-24-two-tabs` S1.
+- **F29.6** Two tabs of this version never replace each other's progress. An answer, a hint or a skip is added to the newest saved progress, also when another tab saved it. A tab that comes back to the front after another tab has saved shows the newest progress and the question that is open there; nothing is recorded as skipped, and only an answer that was typed and not checked is given up. A tab with nothing new writes nothing when it is hidden or closed. After a sign-in, a sign-out, an import, a reset or a restored backup in one tab, the other tab goes on with the new state and the new account. *Accept:* `tests/two-tabs.spec.ts` (all); `tests/storage.test.ts` "two tabs of this version"; random histories, `docs/reviews/2026-12-24-two-tabs/evidence/two-tabs-fuzz.mjs`, also with `ACCOUNTS=busy` (made for 1.6.1: its account part uses the code login and it does not run against 1.7.0). *From:* `2026-12-24-two-tabs` S1.
 
 Flow (status: draft):
 
@@ -1132,7 +1133,7 @@ Requirements:
 - **F30.5** v2 to v3: mastery is seeded from the lines, the diagnostic queue is cleared, and the unlocked level rises to the level of every Basic-passed skill. *Accept:* tests/migrate.test.ts, "seeds mastery and line flags from the frozen format-2 local state". *From:* 2026-10-21-practice-quality S7.
 - **F30.6** A migration that changes the stored state commits in one transaction: the original goes to `before-update` when the format upgraded or none exists, and the new state goes to `current` and `latest`. `before-update` is separate from the backup. When another tab has upgraded first, or its student has signed out since, this tab writes nothing and goes on with what is stored. *Accept:* tests/storage.test.ts, "replaces pre-migration only for a format upgrade and leaves backup alone", "goes on with the state of the tab that upgraded first", "does not bring a student back who signed out while this tab was upgrading". *From:* `2026-12-24-two-tabs` S3; before: `2026-12-23-integrals-strand` S22; 2026-10-21-practice-quality S7.
 - **F30.7** Progress format 4 holds an unlocked level for each strand. Format 3 migrates without loss: the old level becomes the Derivatives level, every Derivatives skill, card, estimate, streak and day count stays the same, and Integrals starts empty. Formats 1 and 2 still migrate through 3. A saved open question survives. The skill list can only grow at its end; a copy with more skills than the page knows is refused with the "Reload the page to update" message, so a later strand needs no new format. *Accept:* `tests/migrate.test.ts` "gives a copy from a page with fewer strands the new strand at level 1"; `tests/legacy-fixtures.test.ts` "keeps every value that version 1.5.0 read from each frozen fixture" *From:* `2026-12-23-integrals-strand` S22.
-- **F30.8** A page of an older version that is still open in another tab cannot replace the newer progress on the device. When only the older page was used after the update, its practice goes on in the new page; when both were used, the new page's progress stays, the practice of the older page becomes the backup, and a signed-in student whose older page has saved online is asked which copy to keep, so that neither replaces the other without a question. After a sign-out on the older page the new page saves nothing more, says so, and does not show that progress again. Practice of another student who is signed in on the older page is never offered as the backup, a sign-out on the new page is not undone by an older page that still holds that student, and an empty state does not replace a backup. This version keeps its own state, backup and account records, and a later version with a new format or more skills takes new names for them. A page of 1.6.0 uses the same records as this version, so from the first start of this version it saves nothing more on the device: at its next save it goes on as a temporary session, with the notice of a sign-out in another tab and a reload, or the notice of a temporary session (F29.5). *Accept:* `tests/storage.test.ts` "cannot replace the newer progress when it saves its old state", "leaves its later practice as the backup", "goes on with its practice when this version was not used after the update", "does not bring a student back who signed out here", "does not offer another student's practice as the backup", "stops an open page of 1.6.0" *From:* `2026-12-23-integrals-strand` S22; `2026-12-24-two-tabs` S2.
+- **F30.8** A page of an older version that is still open in another tab cannot replace the newer progress on the device. When only the older page was used after the update, its practice goes on in the new page; when both were used, the new page's progress stays and the practice of the older page becomes the backup. After a sign-out on the older page the new page saves nothing more, says so, and does not show that progress again. Practice of another student who is signed in on the older page is never offered as the backup, a sign-out on the new page is not undone by an older page that still holds that student, and an empty state does not replace a backup. This version keeps its own state, backup and account records, and a later version with a new format or more skills takes new names for them. A page of 1.6.0 uses the same records as this version, so from the first start of this version it saves nothing more on the device: at its next save it goes on as a temporary session, with the notice of a sign-out in another tab and a reload, or the notice of a temporary session (F29.5). *Accept:* `tests/storage.test.ts` "cannot replace the newer progress when it saves its old state", "leaves its later practice as the backup", "goes on with its practice when this version was not used after the update", "does not bring a student back who signed out here", "does not offer another student's practice as the backup", "stops an open page of 1.6.0" *From:* `2026-12-23-integrals-strand` S22; `2026-12-24-two-tabs` S2.
 
 Flow (status: draft):
 
@@ -1308,60 +1309,61 @@ Earlier live checks: none
 
 Shared with other features: export (F31) and import (F32).
 
-### F35 Student sign-in with a login code
+### F35 Sign-in with the account
 
 Status: implemented
 
 Requirements:
-- **F35.1** A signed-out student sees a "Sign in" button next to Move progress; practice without an account stays the default. *Accept:* `tests/accounts/account.spec.ts` "signs in and shows the student name". *From:* `2026-10-22-accounts` S4, A3.
-- **F35.2** The sheet has one field "Login code", the approved privacy sentence and a "Sign in" button. *Accept:* same test. *From:* `2026-10-22-accounts` S4, S8.
-- **F35.3** A login code is a prefix of 2-8 capital letters plus 10 random characters of Crockford Base32, shown `PREFIX-XXXX-XXXX-XX`; input ignores case, spaces and hyphens and reads O as 0 and I or L as 1 in the random part only. *Accept:* `tests/account-code.test.ts` "ignores case, whitespace, and hyphens". *From:* `2026-10-22-accounts` S2, G2.
-- **F35.4** A code that fails local normalization shows "This code doesn't match a student. Check the code on your slip." under the field (`aria-invalid`) with no server call; the button reads "Signing in…" during the request. *Accept:* `tests/accounts/account.spec.ts` "shows the message for a code that does not exist". *From:* `2026-10-22-accounts` S4, R6 P1-2.
-- **F35.5** Failures map to messages: 429 "Too many attempts. Wait 10 minutes, then try again."; offline "You're offline. Connect to the internet, then try again."; other "Online saving is unavailable right now. Try again later."; newer-version copy "Reload the page to update." *Accept:* `tests/account-client.test.ts` "maps HTTP failures to typed errors". *From:* `2026-10-22-accounts` S3, S4.
-- **F35.6** A slip QR opens `/#login=<code>`; the page reads it at boot and on `hashchange`, clears the address bar at once, and opens the sheet with the code filled; if signed in it shows "Already signed in". The fragment never goes to the server. *Accept:* `tests/accounts/account.spec.ts` "a sign-in link fills the code field and leaves the address bar". *From:* `2026-10-22-accounts` S4.
-- **F35.7** Signed in, the header shows a status (dot and text "Saved online", "Saving…", "Offline: saved on this device", or a stop message; never truncated at 375 and 320 px) and a button "Signed in as <name>"; the footer shows "Signed in as <name>" only; the welcome card says "Your work is saved on this device and online." *Accept:* `tests/accounts/account.spec.ts` "at 390 px the signed-in header is one line without page scroll". *From:* `2026-10-22-accounts` S4, R6 P1-1, P2-3, P2-7.
-- **F35.8** At 430 px and below the brand name hides for signed-in students only, and the Move progress label reads "Move". *Accept:* `tests/accounts/account.spec.ts` "at 390 px the brand name shows while signed out". *From:* `2026-10-22-accounts` R6 P2-6, T10b.
-- **F35.9** The account sheet lists name, class, status and last online save, or "Nothing to save yet". *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S4, R6 P3-10.
-- **F35.10** The device keeps code, name, class, prefix and the sync mark (revision, `updatedAt`) in IndexedDB database `derivative-studio`, store `state`, key `account`; a temporary session (storage failed) does not write it; a stored account starts a sync at boot. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S4.
+- **F35.1** *Retired (2026-12-25-accounts).* A signed-out student sees a "Sign in" button next to Move progress; practice without an account stays the default. *Accept:* `tests/accounts/account.spec.ts` "signs in and shows the student name". *From:* `2026-10-22-accounts` S4, A3.
+- **F35.2** *Retired (2026-12-25-accounts).* The sheet has one field "Login code", the approved privacy sentence and a "Sign in" button. *Accept:* same test. *From:* `2026-10-22-accounts` S4, S8.
+- **F35.3** *Retired (2026-12-25-accounts).* A login code is a prefix of 2-8 capital letters plus 10 random characters of Crockford Base32, shown `PREFIX-XXXX-XXXX-XX`; input ignores case, spaces and hyphens and reads O as 0 and I or L as 1 in the random part only. *Accept:* `tests/account-code.test.ts` "ignores case, whitespace, and hyphens". *From:* `2026-10-22-accounts` S2, G2.
+- **F35.4** *Retired (2026-12-25-accounts).* A code that fails local normalization shows "This code doesn't match a student. Check the code on your slip." under the field (`aria-invalid`) with no server call; the button reads "Signing in…" during the request. *Accept:* `tests/accounts/account.spec.ts` "shows the message for a code that does not exist". *From:* `2026-10-22-accounts` S4, R6 P1-2.
+- **F35.5** *Retired (2026-12-25-accounts).* Failures map to messages: 429 "Too many attempts. Wait 10 minutes, then try again."; offline "You're offline. Connect to the internet, then try again."; other "Online saving is unavailable right now. Try again later."; newer-version copy "Reload the page to update." *Accept:* `tests/account-client.test.ts` "maps HTTP failures to typed errors". *From:* `2026-10-22-accounts` S3, S4.
+- **F35.6** *Retired (2026-12-25-accounts).* A slip QR opens `/#login=<code>`; the page reads it at boot and on `hashchange`, clears the address bar at once, and opens the sheet with the code filled; if signed in it shows "Already signed in". The fragment never goes to the server. *Accept:* `tests/accounts/account.spec.ts` "a sign-in link fills the code field and leaves the address bar". *From:* `2026-10-22-accounts` S4.
+- **F35.7** *Retired (2026-12-25-accounts).* Signed in, the header shows a status (dot and text "Saved online", "Saving…", "Offline: saved on this device", or a stop message; never truncated at 375 and 320 px) and a button "Signed in as <name>"; the footer shows "Signed in as <name>" only; the welcome card says "Your work is saved on this device and online." *Accept:* `tests/accounts/account.spec.ts` "at 390 px the signed-in header is one line without page scroll". *From:* `2026-10-22-accounts` S4, R6 P1-1, P2-3, P2-7.
+- **F35.8** *Retired (2026-12-25-accounts).* At 430 px and below the brand name hides for signed-in students only, and the Move progress label reads "Move". *Accept:* `tests/accounts/account.spec.ts` "at 390 px the brand name shows while signed out". *From:* `2026-10-22-accounts` R6 P2-6, T10b.
+- **F35.9** *Retired (2026-12-25-accounts).* The account sheet lists name, class, status and last online save, or "Nothing to save yet". *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S4, R6 P3-10.
+- **F35.10** *Retired (2026-12-25-accounts).* The device keeps code, name, class, prefix and the sync mark (revision, `updatedAt`) in IndexedDB database `derivative-studio`, store `state`, key `account`; a temporary session (storage failed) does not write it; a stored account starts a sync at boot. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S4.
+- **F35.11** A signed-out student sees a "Sign in" button next to Move progress; practice without an account stays the default. The button goes to `/api/start?to=practice` and the home site brings the student back. *Accept:* `tests/accounts/account.spec.ts` "signs in through the home, shows the name and saves practice". *From:* `2026-12-25-accounts`.
+- **F35.12** Only in a page from an iPhone Home Screen icon (`navigator.standalone`) a form with username and password opens in the page. The page computes the key from them and sends the key; the password is not sent. The button rests while the request runs; the messages are "The username or password is not right.", "Too many tries. Wait 10 minutes, then try again.", "No connection. Try again." *Accept:* `tests/accounts/account.spec.ts` "the Home Screen icon signs in with the form in the page"; `tests/key.test.ts`. *From:* `2026-12-25-accounts`.
+- **F35.13** A sign-in that did not finish (`/?signin=again`) opens "Sign-in did not finish." with "Sign in" and "Practice without an account"; the address is cleaned. *Accept:* `tests/accounts/account.spec.ts` "says when a sign-in did not finish". *From:* `2026-12-25-accounts`.
+- **F35.14** Signed in, the header shows a status (dot and text "Saved online", "Saving…", "Offline: saved on this device", "Not saved online yet", or a stop message; never truncated) and a button named "Signed in as <name>"; the footer shows "Signed in as <name>"; the welcome card says "Your work is saved on this device and online." At 430 px and below the brand name hides for signed-in students only. No width scrolls sideways, also with a 40-letter name. *Accept:* `tests/accounts/account.spec.ts` "at … px a long name leaves the page without a horizontal scroll". *From:* `2026-12-25-accounts`.
+- **F35.15** The account sheet lists name, classes, status and last online save (or "Nothing to save yet"). *Accept:* `tests/accounts/account.spec.ts` "signs in through the home, shows the name and saves practice". *From:* `2026-12-25-accounts`.
 
 Flow (status: draft):
 
-Trigger: the student selects "Sign in" or opens a slip QR link.
-1. The sheet opens; a QR link fills the field.
-2. The student submits; the code is normalized locally.
-   - Failure: the "doesn't match" message appears; no request.
-3. `POST /api/session` sends the code in the JSON body only.
-   - Failure: the matching message appears under the field.
-4. The account is saved, the sheet closes, `afterSignIn` applies the first-sign-in table (F36).
+Trigger: the student selects "Sign in".
+1. In a browser the page goes to `/api/start?to=practice`; the home site signs the student in and returns to the practice page with the cookie `signed-in`.
+   - Failure: the address `/?signin=again` shows "Sign-in did not finish."
+2. From a Home Screen icon the form opens in the page and posts the key to `/api/session`.
+   - Failure: the matching message appears under the fields.
+3. The page asks `/api/me` and goes on with the first sign-in (F46).
 
 States: signed out → signing in → signed in
 Result: the header shows the name and the sync status.
-Earlier live checks: `2026-10-22-accounts` P6 (2026-10-22, live sign-in on two browsers). P5 (iPhone check) is open.
+Earlier live checks: none for this flow.
 
 ```mermaid
 flowchart TD
-  A["Student opens sheet or QR link"] --> B["QR link fills the field"]
-  B --> C["Student submits code"]
-  C --> D{"Code valid locally?"}
-  D -->|no| E["Show doesn't-match message"]
-  D -->|yes| F["POST session, code in body"]
-  F --> G{"Server answers ok?"}
-  G -->|no| H["Show matching message"]
-  G -->|yes| I["Save account, close sheet"]
-  I --> J["Apply first-sign-in table"]
+  A["Student selects Sign in"] --> B{"Home Screen icon?"}
+  B -->|no| C["Go to the home site, come back"]
+  B -->|yes| D["Form in the page, send the key"]
+  C --> E["Ask who is signed in"]
+  D --> E
+  E --> F["First sign-in (F46)"]
 ```
 
-Shared with other features: IndexedDB `state` keys (`current`, `backup`, `pre-migration`, `account`) in local storage (F29); login codes (F35) (also server and script); the `#progress=` import link in the same `boot()` (the practice screen (F12)).
+Shared with other features: the account on a device (F46); sync (F36); the API door (F39.13).
 
 Not doing, or rejected:
-- Email accounts; two fields; locking a code to a device - one code, a key not a lock. *From:* `2026-10-22-accounts` G2, Recon.
+- Signing in inside the practice page in a normal browser - the home site does it once for all sites. *From:* `2026-12-25-accounts`.
 
 ### F36 Online save and sync
 
 Status: implemented
 
 Requirements:
-- **F36.1** Local IndexedDB stays the primary store; the online copy is a DSP2 progress code stored as text with a server revision, never decoded by the server. *Accept:* `tests/functions/progress.test.ts` "saves the first copy into an empty account". *From:* `2026-10-22-accounts` S1, R3.
+- **F36.1** Local IndexedDB stays the primary store; the online copy is a DSP2 progress code stored as text with a server revision, never decoded by the server. *Accept:* `tests/account-client.test.ts` "saves with the account ID and the base revision, never in the URL", "decodes the online progress". *From:* `2026-10-22-accounts` S1, R3; `2026-12-25-accounts`.
 - **F36.2** "Changed" means `progress.updatedAt` differs from the mark; a draft or current-question save does not count; copy order uses the server revision, never device clocks. *Accept:* `tests/sync.test.ts` "does not trust device clocks: an older updatedAt online still counts as newer". *From:* `2026-10-22-accounts` S5, R3.
 - **F36.3** After an earlier sync: same revision unchanged = nothing; same revision changed = upload; newer revision unchanged = download with no prompt; newer revision changed = prompt (adopt when copies are equal). *Accept:* `tests/sync.test.ts` "newer revision, changed: prompt". *From:* `2026-10-22-accounts` S5, A1.
 - **F36.4** First sign-in on a device: empty account and no local progress = nothing; empty account with local progress = upload; account with progress and none local = download; both = prompt (adopt when equal). An account the teacher emptied takes this device's progress. *Accept:* `tests/sync.test.ts` "account with progress, progress here: prompt". *From:* `2026-10-22-accounts` S5, A2, T2.
@@ -1370,11 +1372,14 @@ Requirements:
 - **F36.7** One server call runs at a time; a change during a save waits for one later save. *Accept:* `tests/sync.test.ts` "never runs two saves at once". *From:* `2026-10-22-accounts` T3.
 - **F36.8** On `visibilitychange` to hidden and on `pagehide`, a waiting change is saved at once with `keepalive`. *Accept:* `tests/sync.test.ts` "flush saves a waiting change now with keepalive". *From:* `2026-10-22-accounts` S5, R5.
 - **F36.9** Status is "Saving…" while a save waits or runs, "Offline: saved on this device" when the browser is offline or a request fails; the `online` event retries; practice continues offline. *Accept:* `tests/account-client.test.ts` "goes offline and retries with the waiting change when the network returns". *From:* `2026-10-22-accounts` S5, A4.
-- **F36.10** After a 401 on a save the sync stops with "This code no longer works. Ask your teacher for a new one." and local progress stays; a copy from a newer site version stops it with "Reload the page to update." *Accept:* `tests/account-client.test.ts` "stops after a 401 and keeps this device progress". *From:* `2026-10-22-accounts` S5, A5.
+- **F36.10** *Retired (2026-12-25-accounts).* After a 401 on a save the sync stops with "This code no longer works. Ask your teacher for a new one." and local progress stays; a copy from a newer site version stops it with "Reload the page to update." *Accept:* `tests/account-client.test.ts` "stops after a 401 and keeps this device progress". *From:* `2026-10-22-accounts` S5, A5.
 - **F36.11** A silent download keeps the old local backup; only a copy replaced by the student's choice becomes the backup. *Accept:* `tests/account-client.test.ts` "keeps the backup on a silent download and replaces it only on a chosen one". *From:* `2026-10-22-accounts` T3r.
 - **F36.12** A sync response that arrives after a save moved the mark is discarded and asked again. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F36.13** Signed in, the Reset, Import and Restore backup confirmations add "You're signed in, so your online progress changes too." *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S5.
-- **F36.14** Two tabs of one signed-in student share the mark of the last online save. A tab that is not up to date decides nothing about the online copy: it opens no conflict prompt and downloads nothing. When it takes the newer progress over, it syncs as after a reload. An answer from the server counts only for the sign-in that asked for it, and a new sign-in with the same code is another one: its first sync compares the two copies. *Accept:* `tests/account-client.test.ts` "a tab that is not up to date"; `tests/accounts/account.spec.ts` "two tabs of a signed-in student share the progress, the online copy and the sign-out". *From:* `2026-12-24-two-tabs` S4.
+- **F36.14** Two tabs of one signed-in student share the mark of the last online save. A tab that is not up to date decides nothing about the online copy: it opens no conflict prompt and downloads nothing. When it takes the newer progress over, it syncs as after a reload. An answer from the server counts only for the sign-in that asked for it, and a new sign-in to the same account is another one: its first sync compares the two copies. *Accept:* `tests/account-client.test.ts` "a tab that is not up to date"; `tests/accounts/account.spec.ts` "two tabs of a signed-in student share the progress, the online copy and the sign-out". *From:* `2026-12-24-two-tabs` S4.
+- **F36.15** A 401 to a look or a save ends the account on the device (F46.3). A copy from a newer site version stops the sync with "Reload the page to update." *Accept:* `tests/account-client.test.ts` "hands an ended session to the page, from a look and from a save". *From:* `2026-12-25-accounts`.
+- **F36.16** Every save names the account of the record. An answer for another account, or 409 `other_account`, takes the account of this page off it (F46.4). *Accept:* `tests/account-client.test.ts` "hands another account to the page, from a look and from a save"; `tests/account-state.test.ts` "does not save over the new account from a tab that still shows the old one". *From:* `2026-12-25-accounts`.
+- **F36.17** Two copies that both hold no learning progress are no choice: nothing is asked. *Accept:* `tests/sync.test.ts` "newer revision, changed, nothing learned on either side: no choice to make". *From:* `2026-12-25-accounts`.
 
 Flow (status: draft):
 
@@ -1383,7 +1388,7 @@ Trigger: progress changes, the page opens with a stored account, the page hides,
 2. After 5 s of quiet one `PUT /api/progress` runs with the last revision.
    - Failure: the status becomes "Offline: saved on this device"; the next change or the `online` event retries.
 3. A saved answer stores the new revision and `updatedAt`; status "Saved online".
-4. A 409 answer goes through the decision table, but only on a tab that has the newest progress of the device (F36.14).
+4. A 409 answer with another revision goes through the decision table, but only on a tab that has the newest progress of the device (F36.14).
 
 States: saved → saving → saved | offline | stopped
 Result: both copies agree, or the conflict prompt opens (F37).
@@ -1415,7 +1420,7 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F37.1** When both sides changed and the copies differ, "Two copies of your progress" shows "This device" and "Online copy": last practice ("Unknown" when no time), the unlocked level of each strand that has progress, skills started. *Accept:* `tests/accounts/account.spec.ts` "offline changes on two devices open the conflict prompt and restore the backup". *From:* `2026-12-23-integrals-strand` S24; before: `2026-10-22-accounts` S5.
+- **F37.1** When both sides changed and the copies differ, "Two copies of your progress" shows "This device" and "Online copy": last practice ("Unknown" when no time), the unlocked level of each strand that has progress, skills started. *Accept:* `tests/accounts/account.spec.ts` "two devices that both practised ask which copy to keep". *From:* `2026-12-23-integrals-strand` S24; before: `2026-10-22-accounts` S5.
 - **F37.2** "Use the online copy" and "Keep this device's copy"; the losing copy goes to the local backup and "Restore backup" brings it back. *Accept:* same test. *From:* `2026-10-22-accounts` S5, T3r.
 - **F37.3** The prompt does not say which copy is newer. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` R6 item 15.
 - **F37.4** A prompt closed with the close button stays unresolved until the next sync event; no data is lost. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` T3r.
@@ -1454,42 +1459,43 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F38.1** The account sheet has a subtle "Sign out" under "Signing out saves your progress online, then removes it from this device." *Accept:* `tests/accounts/account.spec.ts` "sign out clears the code and this device's progress". *From:* `2026-10-22-accounts` S4, A7, R6 P2-8.
-- **F38.2** Sign out always sends one online save, then removes every state, backup and account record from IndexedDB, keeps only the time of the sign-out (F30.8) and an empty mark in `latest` (F29.1), and shows a fresh state; a tab that is not up to date does not clear, but asks to sign out again (F38.5); clearing is limited to 5 s and skipped in a temporary session. *Accept:* `tests/account-client.test.ts` "saves once more before signing out even when nothing changed"; `tests/storage.test.ts` "clears current, backup, pre-migration, and account on sign out". *From:* `2026-12-24-two-tabs` S3; before: `2026-12-23-integrals-strand` S22; `2026-10-22-accounts` A7.
-- **F38.3** Offline: it stops with "You're offline. Your latest progress isn't saved online yet. Connect to the internet, then sign out." *Accept:* `tests/accounts/account.spec.ts` "offline sign out keeps the account and progress on this device". *From:* `2026-10-22-accounts` A7.
-- **F38.4** Practice waits while sign out runs. *Accept:* `tests/accounts/account.spec.ts` "practice waits while sign out saves, then sign out finishes". *From:* `2026-10-22-accounts` T3.
-- **F38.5** A change during the sign-out save keeps the device state and shows "Your progress changed while signing out, so it's still on this device. Sign out again to finish." *Accept:* `tests/account-client.test.ts` "does not clear progress that changed while the sign-out save was pending". *From:* `2026-10-22-accounts` T3.
-- **F38.6** When the teacher replaced the code and the device has unsaved changes, sign out refuses with an export-first message; the button becomes "Remove progress and sign out" and the next press removes the progress. *Accept:* `tests/account-client.test.ts` "keeps a stopped account when its dead code cannot save local changes". *From:* `2026-10-22-accounts` T3r.
+- **F38.1** The account sheet has a subtle "Sign out" under "Signing out saves your progress online, then removes it from this device." *Accept:* `tests/accounts/account.spec.ts` "sign-out saves first, then clears this device and ends its session". *From:* `2026-10-22-accounts` S4, A7, R6 P2-8; `2026-12-25-accounts`.
+- **F38.2** Sign out saves online, then ends the session of this device, then removes every state, backup and account record from IndexedDB, keeping only the time of the sign-out (F30.8) and an empty mark in `latest`. When the session cannot be ended, nothing is cleared. Practice that another tab saved after the online save is set aside (F46.7). Clearing is limited to 5 s and skipped in a temporary session. *Accept:* `tests/account-state.test.ts` "saves, ends the session, then clears the device", "sets aside what another tab saved after the online save"; `tests/storage.test.ts`. *From:* `2026-12-25-accounts`.
+- **F38.3** Without a connection: "You are still signed in. Connect to the internet, then sign out." *Accept:* `tests/accounts/account.spec.ts` "sign-out without a network clears nothing". *From:* `2026-12-25-accounts`.
+- **F38.4** Practice waits while sign out runs. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` T3.
+- **F38.5** A change during the sign-out save keeps the device state and shows "Your progress changed while signing out, so it's still on this device. Sign out again to finish." *Accept:* `tests/account-client.test.ts` "says that progress changed while the sign-out save was pending". *From:* `2026-10-22-accounts` T3.
+- **F38.6** *Retired (2026-12-25-accounts).* When the teacher replaced the code and the device has unsaved changes, sign out refuses with an export-first message; the button becomes "Remove progress and sign out" and the next press removes the progress. *Accept:* no test (retired). *From:* `2026-10-22-accounts` T3r.
 - **F38.7** A conflict during the sign-out save opens the prompt and does not clear. *Accept:* `tests/account-client.test.ts` "opens the conflict prompt when the sign-out save sees a newer copy". *From:* `2026-10-22-accounts` T3r.
+- **F38.8** `/?signout=<v>` runs sign out at once and then goes to `/api/out`; when the value is not accepted, or empty, the page shows "Sign out?" with "Sign out" and "Stay signed in". With `quiet=1` it asks nothing and sets aside what it cannot save. The address is cleaned. *Accept:* `tests/accounts/account.spec.ts` "a sign-out that the home started runs at once and goes back there", "a sign-out without the value of the home waits for the button". *From:* `2026-12-25-accounts`.
+- **F38.9** Sign out ends the session of this device only. With an open question (F46.6) nothing is saved, and the practice stays on the device as nobody's. *Accept:* `tests/account-state.test.ts` "ends the session of a device with an open question and leaves its practice". *From:* `2026-12-25-accounts`.
 
 Flow (status: draft):
 
-Trigger: the student selects "Sign out".
+Trigger: the student selects "Sign out", or the page opens with `?signout`.
 1. Practice is blocked and the waiting save is cancelled.
 2. One online save runs.
-   - Failure: offline or a dead code shows its message and keeps everything.
-3. The account is detached, storage is cleared, a fresh state renders.
-   - Failure: the account is restored and "Could not clear this device. Try again." shows.
+   - Failure: the page says that the student is still signed in and keeps everything; with `quiet=1` the copy is set aside later.
+3. `POST /api/signout`.
+   - Failure: the same; nothing is cleared.
+4. Storage is cleared and a fresh state renders; from a link the page goes to `/api/out`.
 
 States: signed in → signing out → signed out | blocked
-Result: the device holds no code and no progress of the student.
-Earlier live checks: none found.
+Result: the device holds no record and no progress of the student.
+Earlier live checks: none for this flow.
 
 ```mermaid
 flowchart TD
-  A["Student selects Sign out"] --> B["Block practice, cancel waiting save"]
+  A["Sign out"] --> B["Block practice, cancel waiting save"]
   B --> C["One online save"]
-  C --> D{"Save outcome?"}
-  D -->|offline or dead code| E["Show message, keep everything"]
-  D -->|changed| F["Show sign out again message"]
-  D -->|conflict| G["Open conflict prompt"]
-  D -->|saved| H["Detach account, clear storage"]
-  H --> I{"Clear succeeded?"}
-  I -->|no| J["Restore account, show clear error"]
-  I -->|yes| K["Render fresh state"]
+  C --> D{"Saved?"}
+  D -->|no| E["Say so, keep everything"]
+  D -->|conflict| F["Open conflict prompt"]
+  D -->|yes| G["End the session"]
+  G -->|failed| E
+  G -->|ended| H["Clear the device"]
 ```
 
-Shared with other features: `clearDevice` in local storage (F29).
+Shared with other features: `leaveAccount` in local storage (F29, F46).
 
 Not doing, or rejected:
 - A red danger sign-out button with no explanation. *From:* `2026-10-22-accounts` R6 P2-8.
@@ -1499,94 +1505,87 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F39.1** Three Pages Functions: `POST /api/session`, `PUT /api/progress`, `POST /api/teacher`; other methods give 405 with `Allow`. Every answer is JSON with `Cache-Control: no-store`. *Accept:* `tests/accounts/api-smoke.spec.ts` "answers unsupported methods with no-store". *From:* `2026-10-22-accounts` S1.
-- **F39.2** Session returns name, class name, class prefix, revision, online copy (or `null`) and `updatedAt` (`null` when empty). *Accept:* `tests/functions/session.test.ts` "returns the online copy and its revision". *From:* `2026-10-22-accounts` S1.
-- **F39.3** Progress takes `{ code, baseRevision, progress, updatedAt }`; it writes only when the stored revision equals `baseRevision`, then adds 1 and stores progress, `updated_at` and server `saved_at`; a stale base gives 409 with the current copy. *Accept:* `tests/functions/progress.test.ts` "returns 409 with the online copy when the base revision is stale". *From:* `2026-10-22-accounts` S1, R3.
-- **F39.4** The progress text must match `DSP2.<8 hex>.<URL-safe Base64>`; `baseRevision` (at least 0) and `updatedAt` must be safe integers; otherwise 400. A wrong-clock `updatedAt` is stored as sent. *Accept:* `tests/functions/progress.test.ts` "rejects missing or invalid fields with 400". *From:* `2026-10-22-accounts` S1.
-- **F39.5** A body over 16,384 bytes gives 413 (declared length checked before reading, bytes after); bad JSON gives 400; a database error gives 503 `unavailable`. *Accept:* `tests/functions/session.test.ts` "rejects a body over 16 KB in UTF-8 bytes with 413". *From:* `2026-10-22-accounts` S1, T1r.
-- **F39.6** The server stores only the SHA-256 hash of the normalized code. *Accept:* `tests/account-code.test.ts` "hashes known vectors with SHA-256". *From:* `2026-10-22-accounts` S2.
-- **F39.7** Failed attempts are counted per IP hash (`CF-Connecting-IP`, IPv6 by /64) per 10-minute window; at 60 failures the next request from that key, even with a correct code, gets 429 with `Retry-After`. Correct sign-ins do not count. One counter covers session, progress and teacher. *Accept:* `tests/functions/guessing.test.ts` "blocks the 61st failed sign-in from one IP until the window ends". *From:* `2026-10-22-accounts` S3, T1r.
-- **F39.8** 30 students signing in from one IP with 20 typing errors get no 429. *Accept:* `tests/functions/guessing.test.ts` "lets 30 students sign in and make 20 typing errors without a 429". *From:* `2026-10-22-accounts` S3.
-- **F39.9** Each recorded failure deletes counter rows older than the previous window. *Accept:* `tests/functions/guessing.test.ts` "starts a new count after the window ends". *From:* `2026-10-22-accounts` S3.
-- **F39.10** Schema: `classes`, `students` (`code_hash` UNIQUE, class cascade delete, revision default 0), `teacher` (one row, `id = 1`), `login_failures`; all `IF NOT EXISTS`. *Accept:* `tests/helpers/d1-sqlite.ts` loads it for every Function test. *From:* `2026-10-22-accounts` S1.
+- **F39.1** *Retired (2026-12-25-accounts).* Three Pages Functions: `POST /api/session`, `PUT /api/progress`, `POST /api/teacher`; other methods give 405 with `Allow`. Every answer is JSON with `Cache-Control: no-store`. *Accept:* `tests/accounts/api-smoke.spec.ts` "answers unsupported methods with no-store". *From:* `2026-10-22-accounts` S1.
+- **F39.2** *Retired (2026-12-25-accounts).* Session returns name, class name, class prefix, revision, online copy (or `null`) and `updatedAt` (`null` when empty). *Accept:* `tests/functions/session.test.ts` "returns the online copy and its revision". *From:* `2026-10-22-accounts` S1.
+- **F39.3** *Retired (2026-12-25-accounts).* Progress takes `{ code, baseRevision, progress, updatedAt }`; it writes only when the stored revision equals `baseRevision`, then adds 1 and stores progress, `updated_at` and server `saved_at`; a stale base gives 409 with the current copy. *Accept:* `tests/functions/progress.test.ts` "returns 409 with the online copy when the base revision is stale". *From:* `2026-10-22-accounts` S1, R3.
+- **F39.4** *Retired (2026-12-25-accounts).* The progress text must match `DSP2.<8 hex>.<URL-safe Base64>`; `baseRevision` (at least 0) and `updatedAt` must be safe integers; otherwise 400. A wrong-clock `updatedAt` is stored as sent. *Accept:* `tests/functions/progress.test.ts` "rejects missing or invalid fields with 400". *From:* `2026-10-22-accounts` S1.
+- **F39.5** *Retired (2026-12-25-accounts).* A body over 16,384 bytes gives 413 (declared length checked before reading, bytes after); bad JSON gives 400; a database error gives 503 `unavailable`. *Accept:* `tests/functions/session.test.ts` "rejects a body over 16 KB in UTF-8 bytes with 413". *From:* `2026-10-22-accounts` S1, T1r.
+- **F39.6** *Retired (2026-12-25-accounts).* The server stores only the SHA-256 hash of the normalized code. *Accept:* `tests/account-code.test.ts` "hashes known vectors with SHA-256". *From:* `2026-10-22-accounts` S2.
+- **F39.7** *Retired (2026-12-25-accounts).* Failed attempts are counted per IP hash (`CF-Connecting-IP`, IPv6 by /64) per 10-minute window; at 60 failures the next request from that key, even with a correct code, gets 429 with `Retry-After`. Correct sign-ins do not count. One counter covers session, progress and teacher. *Accept:* `tests/functions/guessing.test.ts` "blocks the 61st failed sign-in from one IP until the window ends". *From:* `2026-10-22-accounts` S3, T1r.
+- **F39.8** *Retired (2026-12-25-accounts).* 30 students signing in from one IP with 20 typing errors get no 429. *Accept:* `tests/functions/guessing.test.ts` "lets 30 students sign in and make 20 typing errors without a 429". *From:* `2026-10-22-accounts` S3.
+- **F39.9** *Retired (2026-12-25-accounts).* Each recorded failure deletes counter rows older than the previous window. *Accept:* `tests/functions/guessing.test.ts` "starts a new count after the window ends". *From:* `2026-10-22-accounts` S3.
+- **F39.10** *Retired (2026-12-25-accounts).* Schema: `classes`, `students` (`code_hash` UNIQUE, class cascade delete, revision default 0), `teacher` (one row, `id = 1`), `login_failures`; all `IF NOT EXISTS`. *Accept:* `tests/helpers/d1-sqlite.ts` loads it for every Function test. *From:* `2026-10-22-accounts` S1.
 - **F39.11** Functions run only for `/api/*`. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` L1, T10b.
-- **F39.12** D1 is bound as `DB`, database `ap-calculus-practice`, output `./dist`. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S1, T9.
+- **F39.12** *Retired (2026-12-25-accounts).* D1 is bound as `DB`, database `ap-calculus-practice`, output `./dist`. *Accept:* no test found; check by hand. *From:* `2026-10-22-accounts` S1, T9.
+- **F39.13** One Pages Function hands every `/api/*` request unchanged, with `CF-Connecting-IP`, to the entrypoint `PracticeDoor` of the service bound as `HOME`. Only production has the binding; without it the answer is 503 with a JSON error and `Cache-Control: no-store`. *Accept:* `tests/functions/api.test.ts`. *From:* `2026-12-25-accounts`.
 
 Flow (status: draft):
 
-Trigger: a browser calls an `/api/` endpoint.
-1. Read the body; refuse an oversized or bad body.
-2. Check the attempt counter.
-   - Failure: 429 `too-many-attempts`.
-3. Normalize and hash the code; read or update the row.
-   - Failure: no match records a failure and gives 401 `unknown-code`.
-4. Answer JSON.
+Trigger: a browser calls an `/api/` address.
+1. The function hands the request to the accounts service and returns its answer.
+   - Failure: no binding gives 503 `unavailable`.
 
-States: none (handlers are stateless; revision per student)
-Result: the answer or an error status.
-Earlier live checks: `2026-10-22-accounts` P6 (2026-10-22: live 401 with `no-store`; `_routes.json` deployed; live sync on a temporary class).
+States: none
+Result: the answer of the service.
+Earlier live checks: none for this flow.
 
-Shared with other features: login codes (F35) (client, server, script); the database helper of the server API (F39); the free quota is shared with other Cloudflare projects of the owner's account (README, Cloudflare Pages).
+Shared with other features: sign-in (F35), sync (F36), sign out (F38), the teacher page (F40).
 
 Not doing, or rejected:
-- A separate Worker or a third-party database. *From:* `2026-10-22-accounts` R4.
-- Slow password hashing - a long random code needs only SHA-256. *From:* `2026-10-22-accounts` R4.
+- Accounts, sessions or a database in this repository - they belong to the home site. *From:* `2026-12-25-accounts`.
 
 ### F40 Teacher page (`/teacher`)
 
 Status: implemented
 
 Requirements:
-- **F40.1** `teacher.html` asks for a teacher code; it is `noindex` (meta and `X-Robots-Tag` on `/teacher` and `/teacher.html`). *Accept:* `tests/accounts/teacher.spec.ts` "a wrong teacher code shows the message". *From:* `2026-10-22-accounts` S6.
-- **F40.2** Messages: 400, 401, 413 "This teacher code doesn't work."; 429 "Too many attempts. Wait 10 minutes, then try again."; other "Class progress is unavailable. Try again later." *Accept:* same test. *From:* `2026-10-22-accounts` S6.
-- **F40.3** The code stays in `sessionStorage` key `teacher-code`; a stored code opens the grid at load; "Close" clears it; a rejected code is forgotten. *Accept:* `tests/accounts/teacher.spec.ts` "Close returns to the form and clears sessionStorage". *From:* `2026-10-22-accounts` S6.
+- **F40.1** *Retired (2026-12-25-accounts).* `teacher.html` asks for a teacher code; it is `noindex` (meta and `X-Robots-Tag` on `/teacher` and `/teacher.html`). *Accept:* no test (retired). *From:* `2026-10-22-accounts` S6.
+- **F40.2** *Retired (2026-12-25-accounts).* Messages: 400, 401, 413 "This teacher code doesn't work."; 429 "Too many attempts. Wait 10 minutes, then try again."; other "Class progress is unavailable. Try again later." *Accept:* same test. *From:* `2026-10-22-accounts` S6.
+- **F40.3** *Retired (2026-12-25-accounts).* The code stays in `sessionStorage` key `teacher-code`; a stored code opens the grid at load; "Close" clears it; a rejected code is forgotten. *Accept:* no test (retired). *From:* `2026-10-22-accounts` S6.
 - **F40.4** The grid has one row per student grouped by class (class headings only for all classes); fixed columns Name, Last practice, Level; then one column per skill of the chosen strand (F40.11) in catalog order under "Level n" groups; skills of families off in `public/practice-config.json` do not show. *Accept:* `tests/teacher-grid.test.ts` "uses catalog order and leaves disabled families out", "shows the columns, level groups, levels and cells of the strand". *From:* `2026-12-23-integrals-strand` S25; before: `2026-10-22-accounts` S6, G6.
 - **F40.5** A cell shows mastery percent in a band (below 0.6, below 0.8, below 0.85, else); a skill not started (no `lastSeen`, not basic-passed) is blank. *Accept:* `tests/teacher-grid.test.ts` "reads mastery, percent, and band for each started skill". *From:* `2026-10-22-accounts` S6.
 - **F40.6** Row states: no online copy shows blank cells; a copy from a newer site version shows "Reload the page to update"; a damaged copy shows "Can't read", per row. *Accept:* `tests/teacher-grid.test.ts` "marks empty, unreadable, and newer rows without stopping the grid". *From:* `2026-10-22-accounts` S6.
-- **F40.7** Class filter; sort by name (default) or last practice (newest first, no time last); student count, loaded time, "Refresh", "Close". *Accept:* `tests/teacher-grid.test.ts` "sorts by name by default and by newest practice on request". *From:* `2026-10-22-accounts` S6, G5.
+- **F40.7** Class filter; sort by name (default) or last practice (newest first, no time last); student count (each student once), loaded time, "Refresh", "Sign out". *Accept:* `tests/teacher-grid.test.ts` "sorts by name by default and by newest practice on request". *From:* `2026-10-22-accounts` S6, G5.
 - **F40.8** Names are HTML-escaped; a numeric D1 `id` is accepted. *Accept:* `tests/teacher-grid.test.ts` "escapes student and class names". *From:* `2026-10-22-accounts` T4.
-- **F40.9** The name column stays in view on horizontal scroll, the Name header stays above other headers, the selects are 44 px tall in WebKit; the page changes no data. *Accept:* `tests/accounts/teacher.spec.ts` "the name column stays visible after horizontal scroll at 390 px". *From:* `2026-10-22-accounts` S6, A8, R6 P2-4, P2-5.
-- **F40.10** `POST /api/teacher` returns every class (by prefix) and every student (by class prefix, then name) with id, prefix, name, revision, progress, `updatedAt`, `savedAt`; one teacher code opens all classes. The teacher code has 16 characters, shown in groups of four. *Accept:* `tests/functions/teacher.test.ts` "orders classes by prefix and students by class prefix, then name". *From:* `2026-10-22-accounts` G5, G7, S2.
-- **F40.11** A "Topic" selector (Derivatives, Integrals) beside the class filter chooses the strand of the grid; the choice lasts for the tab. The Level column and the skill columns are those of the chosen strand. *Accept:* `tests/accounts/teacher.spec.ts` "the topic changes the grid with no new request and lasts until Close" *From:* `2026-12-23-integrals-strand` S25.
+- **F40.9** The name column stays in view on horizontal scroll, the Name header stays above other headers, the selects are 44 px tall in WebKit; the page changes no data. *Accept:* `tests/accounts/teacher.spec.ts` "shows the classes and the grid, with a student of two classes in both" (heights and width; the fixed column is checked by hand). *From:* `2026-10-22-accounts` S6, A8, R6 P2-4, P2-5.
+- **F40.10** *Retired (2026-12-25-accounts).* `POST /api/teacher` returns every class (by prefix) and every student (by class prefix, then name) with id, prefix, name, revision, progress, `updatedAt`, `savedAt`; one teacher code opens all classes. The teacher code has 16 characters, shown in groups of four. *Accept:* `tests/functions/teacher.test.ts` "orders classes by prefix and students by class prefix, then name". *From:* `2026-10-22-accounts` G5, G7, S2.
+- **F40.11** A "Topic" selector (Derivatives, Integrals) beside the class filter chooses the strand of the grid; the choice lasts for the tab. The Level column and the skill columns are those of the chosen strand. *Accept:* no test found; check by hand *From:* `2026-12-23-integrals-strand` S25.
+- **F40.12** The page is `noindex` and reads `GET /api/teacher`. Somebody who is not signed in goes to `/api/start?to=teacher`; a student reads "This page is for teachers." *Accept:* `tests/accounts/teacher.spec.ts` "somebody who is not signed in goes to the home", "a student reads that the page is for teachers", "goes to the home when the session has ended meanwhile". *From:* `2026-12-25-accounts`.
+- **F40.13** A student of two classes is in both class groups and counts once; a student with no class is under "No class". *Accept:* `tests/teacher-grid.test.ts` "shows a student of two classes in both, and once when one class is chosen", "lists a class that only a student names, and a student without a class". *From:* `2026-12-25-accounts`.
+- **F40.14** Beside a student whom this account may give a new slip, "New code" links to the home site's page for that person. *Accept:* `tests/teacher-grid.test.ts` "links to a new slip only for a student that the teacher may give one". *From:* `2026-12-25-accounts`.
+- **F40.15** Without a connection: "No connection. Try again." with "Try again"; what was loaded stays. "Sign out" goes to `/?signout=` (F38.8). *Accept:* `tests/accounts/teacher.spec.ts` "offers to try again without a connection, and signs out through the practice page". *From:* `2026-12-25-accounts`.
 
 Flow (status: draft):
 
 Trigger: the teacher opens `/teacher`.
-1. A stored session code loads the grid; otherwise the form shows.
-2. The teacher presses "Open"; the page calls `/api/teacher`, then loads `practice-config.json`.
-   - Failure: the message shows above the form.
-3. The grid renders; filter and sort re-render with no request.
-4. "Refresh" repeats the request; "Close" clears the tab.
+1. The page calls `/api/teacher`, then loads `practice-config.json`.
+   - Failure: 401 goes to the home site; 403 shows "This page is for teachers."; anything else shows its message and "Try again".
+2. The grid renders; filter and sort re-render with no request.
+3. "Refresh" repeats the request; "Sign out" goes to the practice page to sign out.
 
-States: gate → loading → grid → gate (Close)
+States: loading → grid | forbidden | error
 Result: the teacher sees the class grid.
-Earlier live checks: `2026-10-22-accounts` P6 (live `/teacher` 200 with noindex; the teacher API showed a row at revision 1). P5 (phone check) is open.
+Earlier live checks: none for this flow.
 
 ```mermaid
 flowchart TD
-  A["Teacher opens page"] --> B{"Stored session code?"}
-  B -->|yes| D["Call teacher API"]
-  B -->|no| C["Show form, teacher presses Open"]
-  C --> D
-  D --> E{"Request ok?"}
-  E -->|no| F["Show message above form"]
-  E -->|yes| G["Render grid"]
-  G --> H["Filter or sort re-renders"]
-  G --> I["Refresh repeats request"]
-  G --> J["Close clears tab"]
-  I --> D
+  A["Open /teacher"] --> B["Call teacher API"]
+  B -->|401| C["Go to the home site"]
+  B -->|403| D["For teachers only"]
+  B -->|no answer| E["Message and Try again"]
+  B -->|ok| F["Render grid"]
 ```
 
-Shared with other features: the teacher page (F40) is used by `scripts/accounts.ts` (report); `validateConfig` in the skill catalogue (F1); the design rules (F23) tokens.
+Shared with other features: `validateConfig` in the skill catalogue (F1); the design rules (F23) tokens.
 
 Not doing, or rejected:
 - A one-row summary per student. *From:* `2026-10-22-accounts` G6.
-- Several teachers. *From:* `2026-10-22-accounts` G7.
+- Several teachers. *Retired (2026-12-25-accounts): every teacher account sees its classes.* *From:* `2026-10-22-accounts` G7.
 - Editing students on the page. *From:* `2026-10-22-accounts` A8.
 
 ### F41 Teacher script (`npm run accounts`)
 
-Status: implemented
+Status: retired (2026-12-25-accounts)
 
 Requirements:
 - **F41.1** Commands `create-class`, `add-students`, `reissue`, `delete-student`, `delete-class`, `teacher-code`, `report`, `list`; options `--local` (local D1; default remote) and `--out <dir>`. *Accept:* `tests/accounts-script.test.ts` "builds class, reissue, delete, and teacher-code statements". *From:* `2026-10-22-accounts` S7, G1.
@@ -1620,7 +1619,7 @@ Not doing, or rejected:
 
 ### F42 Class set-up double-click script
 
-Status: implemented
+Status: retired (2026-12-25-accounts)
 
 Requirements:
 - **F42.1** `scripts/new-class.command` lists classes, asks for a prefix (2-8 letters, upper-cased, re-asks) and a class name (skipped for an existing class; empty name uses the prefix). *Accept:* no test found; check by hand (T11 records a local run). *From:* `2026-10-22-accounts` T11.
@@ -1665,7 +1664,7 @@ Not doing, or rejected: none found.
 
 ### F43 Local D1 and account end-to-end setup
 
-Status: implemented
+Status: retired (2026-12-25-accounts)
 
 Requirements:
 - **F43.1** `npm run db:local` runs the migration with `wrangler d1 execute --file` (not `migrations apply`, which waits for a confirmation), then loads a seed: class `TEST`, two test students, a test teacher code (invented values). *Accept:* `tests/accounts/api-smoke.spec.ts` "signs in with a seed code". *From:* `2026-10-22-accounts` T1b.
@@ -1735,8 +1734,8 @@ Requirements:
 - **F45.1** `npm run release` only checks. It prints each check with its result and exits 0 only when all pass; otherwise it names every reason and exits 1. It changes nothing except that it runs `git fetch`. An unknown option is refused. *Accept:* `tests/release.test.ts` "names every reason at once, and at most 10 files", "does not write the index", "deploys with no option except --deploy". *From:* `2026-12-24-maintenance` S1.
 - **F45.2** It refuses when the branch is not `main`, when the tree has a changed or an untracked file, when `main` and `origin/main` differ after the fetch (it says how many commits each has alone), and when an installed package does not have the version of `package-lock.json`. *Accept:* `tests/release.test.ts` "repository checks", "package check". *From:* `2026-12-24-maintenance` S2.
 - **F45.3** The tests on GitHub decide. The script takes the newest ancestor of HEAD, HEAD included, that has a `push` run of `check.yml`. Every such run of this commit must be finished with success, and every file that differs between this commit and HEAD must be a file that cannot enter the build or the server functions: a file in `docs/`, or a Markdown file in the root. Everything else refuses: no run, a run that is still going, a failed or cancelled run, any other file. *Accept:* `tests/release.test.ts` "tests on GitHub", "facts of a temporary repository", "sources of the build". *From:* `2026-12-24-maintenance` S3.
-- **F45.4** `npm run release -- --deploy` runs the same checks, then builds in a temporary folder that holds only the files of the checked commit, without the documents, checks that HEAD, the tree and the installed packages are still the same, exports the class database into the private accounts folder (only the owner can read the file, and it is not empty), checks the same again, and deploys `dist` to the branch `main` with the commit of HEAD. A step that fails stops the steps after it. *Accept:* `tests/release.test.ts` "deployment". *From:* `2026-12-24-maintenance` S4.
-- **F45.5** After the deployment it waits, at most 5 minutes, until `/`, `/help`, `/roadmap` and `/teacher` have the bytes of the build. Then it prints the version, the commit, the name of the main bundle and the backup file. When they do not match in time it names the pages, says that the live site can have changed and how to go back, and exits 1. *Accept:* `tests/release.test.ts` "passes when a live page becomes equal at the third try", "times out with the names of the pages and the way back". *From:* `2026-12-24-maintenance` S5.
+- **F45.4** `npm run release -- --deploy` runs the same checks, then builds in a temporary folder that holds only the files of the checked commit, without the documents, checks that HEAD, the tree and the installed packages are still the same, and deploys `dist` to the branch `main` with the commit of HEAD. A step that fails stops the steps after it. *Accept:* `tests/release.test.ts` "deployment". *From:* `2026-12-24-maintenance` S4.
+- **F45.5** After the deployment it waits, at most 5 minutes, until `/`, `/help`, `/roadmap` and `/teacher` have the bytes of the build. Then it prints the version, the commit and the name of the main bundle. When they do not match in time it names the pages, says that the live site can have changed and how to go back, and exits 1. *Accept:* `tests/release.test.ts` "passes when a live page becomes equal at the third try", "times out with the names of the pages and the way back". *From:* `2026-12-24-maintenance` S5.
 
 Flow (status: draft):
 
@@ -1744,18 +1743,58 @@ Trigger: the lead runs `npm run release` in the folder that has `main`; with `--
 1. Read the branch, the tree, `origin/main`, the installed packages and the runs on GitHub; print one line for each check.
    - Failure: a line with ✗ and its reason; "Refused. Nothing was deployed."; exit code 1.
 2. Without `--deploy`: "All checks passed. Nothing was deployed." and the command that deploys.
-3. With `--deploy`: build, check again, export the class database, check again, deploy.
+3. With `--deploy`: build, check again, deploy.
    - Failure before the deployment: "Stopped. Nothing was deployed."; exit code 1.
 4. Compare the live pages with the build every 5 seconds.
    - Failure: the pages that differ and the way back in the Cloudflare dashboard; exit code 1. The script does not roll back by itself.
 
 States: refused; checked; deployed and equal; deployed and not equal
-Result: production has the build of a commit whose sources passed the tests, and the class database has a backup from just before.
+Result: production has the build of a commit whose sources passed the tests.
 Earlier live checks: `2026-12-24-maintenance` V4 (2026-12-24): steps 1 and 2 on `main` and on the history of 1.6.0, and the comparison of step 4 with the live site. `2026-12-24-two-tabs` T10 (2026-12-24): the whole flow, the release of 1.6.1.
 
-Shared with other features: the private accounts folder (F41); the tests of `check.yml` (F10).
+Shared with other features: the tests of `check.yml` (F10).
 
 Not doing, or rejected:
 - A green run on the deployed commit itself - a release ends with documents-only commits that skip the tests. *From:* `2026-12-24-maintenance`, `docs/research/release.md`.
 - Files under `tests/` and `scripts/` after the tested commit - the owner permits documents only. *From:* `2026-12-24-maintenance` G2.
 - An automatic rollback, and a deployment from GitHub on a tag. *From:* `2026-12-24-maintenance`, `docs/research/release.md`.
+
+### F46 The account on a device (start, first sign-in, copies set aside)
+
+Status: implemented
+
+Requirements:
+- **F46.1** The device keeps of an account its ID, name, username, classes, the sync mark, and whether the question of F46.6 is open, under the key `user`; no password, key or code. *Accept:* `tests/account-state.test.ts` "keeps what an account needs, and no password or key". *From:* `2026-12-25-accounts`.
+- **F46.2** At the start and when the page comes to the front: no record and no cookie `signed-in` gives no request; otherwise the page asks `/api/me`. Without an answer it goes on with the device copy and asks again on `online`. *Accept:* `tests/account-state.test.ts` "the start of the page". *From:* `2026-12-25-accounts`.
+- **F46.3** A record without the cookie (also without a network), or a 401, is an ended session: the copy of the account leaves the page before anything of it shows, and "You were signed out." offers "Sign in again" and "Practice without an account". *Accept:* `tests/account-state.test.ts` "a session that has ended"; `tests/accounts/account.spec.ts` "says when the session has ended, and keeps unsaved practice for the return". *From:* `2026-12-25-accounts`.
+- **F46.4** Another account: the copy of the old one leaves the page first, then the first sign-in of the new one runs. *Accept:* `tests/account-state.test.ts` "another account"; `tests/accounts/account.spec.ts` "another account takes the place of the first". *From:* `2026-12-25-accounts`.
+- **F46.5** First sign-in: a copy set aside for this account comes first; then practice that belongs to nobody opens the question; with no practice the online copy is loaded. *Accept:* `tests/account-state.test.ts` "a copy that was set aside". *From:* `2026-12-25-accounts`.
+- **F46.6** "Is this practice yours?": while it is open nothing is saved online or loaded, in no tab, also after a reload; it cannot be closed. "Yes, save it to my account" merges by F36.4 or F37; "No" makes it the backup of the device and takes the online copy, or an empty one. *Accept:* `tests/accounts/account.spec.ts` "asks once whether the practice is yours, in every tab and after a reload", "No keeps the practice as the backup of this device". *From:* `2026-12-25-accounts`.
+- **F46.7** A copy that is not online when it leaves the page is set aside as `aside:<account id>` with its mark and time, without a name, one for each account, for 180 days; somebody else's sign-out does not touch it. It is compared with the online copy by its own mark at the next sign-in to the account. *Accept:* `tests/account-state.test.ts` "a copy that was set aside"; `tests/storage.test.ts`. *From:* `2026-12-25-accounts`.
+
+Flow (status: draft):
+
+Trigger: the page opens or comes to the front.
+1. The page looks at the record and the cookie (F46.2 to F46.4).
+2. On a first sign-in it takes a copy set aside, then asks about practice on the device, then loads the online copy (F46.5 to F46.7).
+
+States: no account → first sign-in → (question) → signed in → ended | signed out
+Result: the page shows the progress of one person only.
+Earlier live checks: none for this flow.
+
+```mermaid
+flowchart TD
+  A["Page opens"] --> B{"Record or cookie?"}
+  B -->|neither| C["Practice without account"]
+  B -->|record, no cookie| D["Ended: copy leaves the page"]
+  B -->|cookie| E["Ask who is signed in"]
+  E -->|401| D
+  E -->|other ID| F["Old copy leaves, first sign-in"]
+  E -->|same ID| G["Sync (F36)"]
+  E -->|no answer| H["Go on with the device copy"]
+```
+
+Shared with other features: local storage (F29); sync (F36, F37); sign out (F38).
+
+Not doing, or rejected:
+- A second progress on one device for a second account - one device shows one person at a time. *From:* `2026-12-25-accounts`.
