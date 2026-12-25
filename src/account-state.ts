@@ -40,6 +40,8 @@ export interface AccountPage {
   forgetKept(id: number): Promise<void>;
   // Removes copies that are too old, after the server has given its time.
   sweep(): Promise<unknown>;
+  // The store refused a change of the account: from now on the page writes nothing.
+  stopStoring(): void;
   // The answer to the question; see answerQuestion() in storage.ts.
   answer(
     record: AccountRecord,
@@ -123,6 +125,10 @@ export function createAccountState({
   // A sign-in that the page has not finished: the cookie is there, the record is not.
   let arriving = false;
   let signingOut = false;
+  // The request of the form is under way. A look now would ask with the cookies from before it,
+  // and its 401 would end the new session; `due` remembers that somebody wanted one.
+  let signingIn = false,
+    due = false;
 
   /** The step "401": the session has ended, so the copy of the account leaves the page. */
   // `id` is from before the request: the 401 itself deletes the cookie.
@@ -188,6 +194,7 @@ export function createAccountState({
   }
 
   async function run() {
+    if (signingIn) return void (due = true);
     if (signingOut || (await dropIfGone()) || (await endedElsewhere())) return;
     if (sync.account) {
       await sync.syncNow();
@@ -244,8 +251,7 @@ export function createAccountState({
     try {
       await page.save(next, true);
     } catch (error) {
-      // Another tab was first, or has saved practice since this page looked. Any other failure
-      // leaves the record to this tab only.
+      // Another tab was first, or has saved practice since this page looked.
       if (error instanceof OtherTabError) {
         await page.refresh();
         // With what is there now, it looks again. Only twice: a busy page takes nothing over,
@@ -254,6 +260,9 @@ export function createAccountState({
           await arrive({ ...me, ...online }, again - 1);
         return;
       }
+      // The record stays in this tab only. Practice stored without it would be nobody's after
+      // a reload.
+      page.stopStoring();
     }
     sync.takeAccount(next);
     page.showAccount();
@@ -316,20 +325,31 @@ export function createAccountState({
     place: { touch: boolean; icon: boolean },
     accepted: () => void,
   ) {
-    const name = usernameOf(username);
-    const me = await api.signIn(name, await keyOf(name, password), place);
-    accepted();
-    await checking;
-    let failure: unknown;
-    await (checking = arrive(me)
-      .then(async () => void (await page.sweep()))
-      .catch(async (error) => {
-        if (isKind(error, "signed-out")) await ended(me.account.id);
-        else if (!isKind(error, "stale")) failure = error;
-      })
-      .finally(() => (checking = undefined)));
-    page.showAccount();
-    if (failure && !sync.account) page.failed(failure);
+    const name = usernameOf(username),
+      key = await keyOf(name, password);
+    signingIn = true;
+    try {
+      const me = await api.signIn(name, key, place);
+      signingIn = false;
+      accepted();
+      await checking;
+      let failure: unknown;
+      await (checking = arrive(me)
+        .then(async () => void (await page.sweep()))
+        .catch(async (error) => {
+          if (isKind(error, "signed-out")) await ended(me.account.id);
+          else if (!isKind(error, "stale")) failure = error;
+        })
+        .finally(() => (checking = undefined)));
+      page.showAccount();
+      if (failure && !sync.account) page.failed(failure);
+    } finally {
+      signingIn = false;
+      if (due) {
+        due = false;
+        void check().catch(() => {});
+      }
+    }
   }
 
   /** "Is this practice yours?" */

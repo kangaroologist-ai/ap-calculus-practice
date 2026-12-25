@@ -94,9 +94,20 @@ export function accountStorage(page: PageState, timeoutMs: number) {
     // No answer may go from the old state into the new one.
     const release = page.hold();
     try {
+      const couldNotClear = (memory: Left): Left => {
+        page.stopStoring();
+        return { ...memory, stuck: true };
+      };
       let left: Left;
-      if (page.temporary()) left = leaveInMemory(record);
-      else
+      if (page.temporary()) {
+        // The page keeps its own practice; what the store still holds of the account goes too.
+        left = leaveInMemory(record);
+        try {
+          await withinTime(leaveAccount(record, ended), timeoutMs);
+        } catch (error) {
+          if (!(error instanceof OtherTabError)) left = couldNotClear(left);
+        }
+      } else
         try {
           left = await withinTime(leaveAccount(record, ended), timeoutMs);
         } catch (error) {
@@ -113,8 +124,7 @@ export function accountStorage(page: PageState, timeoutMs: number) {
             left = { state: undefined, aside };
           } else {
             // The store is full or refused. It stays as it is, and the page goes on without it.
-            page.stopStoring();
-            left = { ...leaveInMemory(record), stuck: true };
+            left = couldNotClear(leaveInMemory(record));
           }
         }
       page.sync().takeAccount(undefined);
@@ -135,6 +145,7 @@ export function accountStorage(page: PageState, timeoutMs: number) {
       if (!page.temporary()) await saveAccount(record, signIn);
     },
     leave,
+    stopStoring: () => page.stopStoring(),
     answer: async (record, instead) => {
       let next: AppState | undefined;
       if (!page.temporary()) next = await answerQuestion(record, instead);

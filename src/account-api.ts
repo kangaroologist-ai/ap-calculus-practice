@@ -103,6 +103,10 @@ async function send(
   const mine = signIns,
     request = new AbortController();
   underWay.add(request);
+  // A request that hangs would leave "Signing out…" for ever. A save of a large progress on a
+  // slow line gets longer. Safari 15 has no AbortSignal.timeout. It is not cleared: it also
+  // ends a body that hangs, and does nothing to a finished request.
+  setTimeout(() => request.abort(), method === "PUT" ? 30_000 : 15_000);
   let response: Response;
   try {
     response = await fetch(path, {

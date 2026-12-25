@@ -3,6 +3,7 @@ import type { AccountRecord } from "./account";
 import type { AppState, Progress, Session } from "./progress";
 import { migrateProgress, LATEST_FORMAT } from "./migrate";
 import { hasLearningProgress, OtherTabError, signInOf, type SyncMark } from "./sync";
+import { serverTime } from "./account-api";
 import { SKILLS } from "./catalog";
 import type { PortableProgress } from "./transfer";
 let dbPromise: ReturnType<typeof openDB> | undefined;
@@ -49,15 +50,16 @@ interface SignOut {
   at: number;
   olderPageToo: boolean;
 }
-// Kept without a name: the key says whose it is.
+// Kept without a name: the key says whose it is. `at` is the time of the server, never of the
+// device, whose clock can be years off.
 export interface AsideCopy {
   progress: Progress;
   mark?: SyncMark;
-  at: number;
+  at?: number;
 }
 interface KeptCopy {
   progress: Progress;
-  at: number;
+  at?: number;
 }
 // A later version with a new format or more skills has to take new names for its
 // state, backup and account; then a page of this version is the older page.
@@ -311,15 +313,18 @@ async function newestState(store: Store): Promise<AppState | undefined> {
 }
 // Copies go after 180 days, and only when the time of the server says so too: the clock of the
 // device can be far ahead.
-const expired = (at: number, serverNow: number | undefined) =>
-  serverNow !== undefined && Date.now() - at > ASIDE_MS && serverNow - at > ASIDE_MS;
+const expired = (at: number, serverNow: number) =>
+  Date.now() - at > ASIDE_MS && serverNow - at > ASIDE_MS;
 async function copyIn<T extends KeptCopy>(
   store: Store,
   key: string,
   serverNow: number | undefined,
 ): Promise<T | undefined> {
   const copy = (await store.get(key)) as T | undefined;
-  if (copy && expired(copy.at, serverNow)) return void (await store.delete(key));
+  if (!copy || serverNow === undefined) return copy;
+  // Made before the server had given its time: the 180 days start now.
+  if (copy.at === undefined) await store.put({ ...copy, at: serverNow }, key);
+  else if (expired(copy.at, serverNow)) return void (await store.delete(key));
   return copy;
 }
 export function loadState(): Promise<AppState | undefined> {
@@ -431,7 +436,7 @@ export function leaveAccount(record: AccountRecord, ended = false): Promise<Left
         {
           progress: state.progress,
           ...(stored.mark ? { mark: stored.mark } : {}),
-          at: Date.now(),
+          at: serverTime(),
         },
         ASIDE + stored.id,
       );
@@ -474,7 +479,7 @@ export function endedElsewhere(
 export function keepCopy(id: number, p: PortableProgress): Promise<void> {
   const { exportedAt, ...progress } = p;
   return write(async (store) => {
-    await store.put({ progress, at: Date.now() }, KEPT + id);
+    await store.put({ progress, at: serverTime() }, KEPT + id);
   });
 }
 export function hasKeptCopy(id: number): Promise<boolean> {
@@ -502,7 +507,7 @@ export function restoreKept(id: number): Promise<AppState> {
     const own = await ownState(store, restored);
     await replaceWith(store, restored, false);
     if (own)
-      await store.put({ progress: own.progress, at: Date.now() }, KEPT + id);
+      await store.put({ progress: own.progress, at: serverTime() }, KEPT + id);
     else await store.delete(KEPT + id);
     await learn(store, tab);
     return restored;

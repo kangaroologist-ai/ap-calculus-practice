@@ -1640,7 +1640,9 @@ function syncQuestion() {
       { id: "practice-mine", label: "Yes, save it to my account", style: "primary", run: () => answer(true) },
       { id: "practice-not-mine", label: "No", style: "subtle", run: () => answer(false) },
     ],
-    note: "With No, it is kept as a backup on this device until you sign out.",
+    note: temporary
+      ? "This browser cannot store anything, so with No it is not kept as a backup."
+      : "With No, it is kept as a backup on this device until you sign out.",
   });
 }
 /** The session has ended, or a sign-in did not finish. */
@@ -1656,10 +1658,15 @@ function signInPanel(
     closable: false,
     text,
     choices: [
+      // "Sign in again" leaves the page, and a copy that is only in memory goes with it: the
+      // export comes first. It opens above the panel, which stays.
+      ...(kept
+        ? [{ id: "export-kept", label: "Export that practice", style: "primary" as const, run: () => exportView(kept) }]
+        : []),
       {
         id: "sign-in-again",
         label,
-        style: "primary",
+        style: kept ? "subtle" : "primary",
         run: () => {
           closeAccountDialog("signed-out");
           return startSignIn();
@@ -1671,10 +1678,6 @@ function signInPanel(
         style: "subtle",
         run: () => closeAccountDialog("signed-out"),
       },
-      // The export opens above the panel, which stays.
-      ...(kept
-        ? [{ id: "export-kept", label: "Export that practice", style: "subtle" as const, run: () => exportView(kept) }]
-        : []),
     ],
     note,
   });
@@ -1903,7 +1906,7 @@ const storedAccount = accountStorage(
     stopStoring: () => {
       temporary = true;
       temporaryNote =
-        "This browser could not clear the saved practice (its storage is full or refused). This page saves nothing. Free some space, then reload.";
+        "This browser could not update its saved data (its storage is full or refused). This page saves nothing on this device. Free some space, then reload.";
       // Before the first screen there is no notice yet; drawing the page shows it.
       const el = document.getElementById("notice");
       if (el) {
@@ -2205,6 +2208,10 @@ async function confirmRestore() {
     updateControls();
     try {
       clearTimeout(saveTimer);
+      if (temporary)
+        throw Error(
+          "Local storage is unavailable. Restore cannot safely replace progress.",
+        );
       await saveState(state);
       goOnWith(await from());
       sync?.localSaved();
@@ -2231,6 +2238,10 @@ function confirmReset() {
     updateControls();
     try {
       clearTimeout(saveTimer);
+      if (temporary)
+        throw Error(
+          "Local storage is unavailable. Reset cannot safely replace progress.",
+        );
       const fresh: AppState = { version: 1, progress: freshProgress(config) };
       await saveState(state);
       await resetState(fresh);

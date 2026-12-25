@@ -161,6 +161,29 @@ describe('account API client', () => {
     await expect(failure(getMe())).resolves.toBe('offline');
   });
 
+  it('gives up a request without an answer, a save later than the others', async () => {
+    vi.useFakeTimers();
+    try {
+      // As a hanging service: the request ends only when the page gives it up.
+      vi.stubGlobal('fetch', (_url: string, { signal }: RequestInit) =>
+        new Promise((_, reject) => signal!.addEventListener('abort', () => reject(signal!.reason))),
+      );
+      const kinds: Record<string, unknown> = {};
+      void failure(endSession()).then((kind) => (kinds.out = kind));
+      void failure(saveProgress(account(), practised())).then((kind) => (kinds.save = kind));
+      await vi.advanceTimersByTimeAsync(14_999);
+      expect(kinds).toEqual({});
+      await vi.advanceTimersByTimeAsync(1);
+      expect(kinds).toEqual({ out: 'offline' });
+      await vi.advanceTimersByTimeAsync(14_999);
+      expect(kinds).toEqual({ out: 'offline' });
+      await vi.advanceTimersByTimeAsync(1);
+      expect(kinds).toEqual({ out: 'offline', save: 'offline' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('saves with the account ID and the base revision, never in the URL', async () => {
     const fetchMock = answering({ revision: 4 });
     const local = practised();

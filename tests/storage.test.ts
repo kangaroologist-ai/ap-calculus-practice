@@ -753,6 +753,22 @@ describe('account record and sign-out clearing', () => {
     expect(fakeIdb.records.has('aside:12')).toBe(false);
   });
 
+  it('starts the 180 days at the first time of the server for a copy that was made without it', async () => {
+    const day = 24 * 60 * 60 * 1000;
+    await storage.saveState(practice(3));
+    await storage.saveAccount(record(ADA), true);
+    await signOut();
+    const copy = () => fakeIdb.records.get('aside:11') as { at?: number } | undefined;
+    expect(copy()!.at).toBeUndefined();
+    await storage.sweepCopies(undefined);
+    expect(copy()!.at).toBeUndefined();
+    const heard = Date.now() - 200 * day;
+    await storage.sweepCopies(heard);
+    expect(copy()!.at).toBe(heard);
+    await storage.sweepCopies(Date.now());
+    expect(copy()).toBeUndefined();
+  });
+
   it('keeps the practice while the question is open, because it belongs to nobody', async () => {
     await storage.saveState(practice(3));
     await storage.saveAccount(record(ADA, { question: true }), true);

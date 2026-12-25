@@ -417,7 +417,10 @@ test("opens practice when the store is too full to set unsaved practice aside", 
   await page.reload();
   await expect(dialog(page)).toContainText("You were signed out.");
   await expect(dialog(page)).toContainText("only in this open page");
-  await expect(page.locator("#notice")).toContainText("could not clear the saved practice");
+  await expect(page.locator("#notice")).toContainText("This page saves nothing on this device");
+  // "Sign in again" leaves the page, and the only copy with it.
+  await expect(page.locator("#export-kept")).toHaveClass(/primary/);
+  await expect(page.locator("#sign-in-again")).toHaveClass(/subtle/);
   // The store is as it was, and the newest practice can be taken along.
   expect(await sequence(page)).toBe(practised);
   await dialog(page).getByRole("button", { name: "Export that practice" }).click();
@@ -426,6 +429,43 @@ test("opens practice when the store is too full to set unsaved practice aside", 
   await page.locator("#close-modal").click();
   await dialog(page).getByRole("button", { name: "Practice without an account" }).click();
   await expect(start(page)).toBeVisible();
+  // The store holds the practice of somebody else: nothing here may write into it.
+  for (const [open, confirm, name] of [
+    ["#restore", "#confirm-restore", "Restore"],
+    ["#reset", "#confirm-reset", "Reset"],
+  ] as const) {
+    await page.locator(open).click();
+    await page.locator(confirm).click();
+    await expect(page.locator("#modal-error")).toContainText(`${name} cannot safely replace progress.`);
+    expect(await sequence(page)).toBe(practised);
+    await page.locator("#close-modal").click();
+  }
+});
+
+test("says that nothing is stored when the account could not be written at the sign-in", async ({ context, site }) => {
+  const page = await open(context);
+  await refuse(page, "user");
+  await page.reload();
+  await startRefusing(page);
+  await signIn(page, site);
+  await expect(page.locator("#notice")).toContainText("This page saves nothing on this device");
+});
+
+test("does not promise a backup after No where nothing can be stored", async ({ context, site }) => {
+  await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  const page = await open(context);
+  await refuse(page, "latest");
+  await page.reload();
+  await answerOne(page);
+  await startRefusing(page);
+  await page.locator("#next").click();
+  await expect(page.locator("#notice")).toContainText("Temporary session");
+  await headerSignIn(page).click();
+  await dialog(page).getByLabel("Username").fill("ada1");
+  await dialog(page).locator("#signin-password").fill(PASSWORD);
+  await dialog(page).locator("#signin-password").press("Enter");
+  await expect(dialog(page)).toContainText("Is this practice yours?");
+  await expect(dialog(page)).toContainText("This browser cannot store anything, so with No it is not kept as a backup.");
 });
 
 test("says that the session has ended when only the clearing failed", async ({ context, site }) => {

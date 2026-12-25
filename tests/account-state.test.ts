@@ -1128,3 +1128,89 @@ describe('late answers', () => {
     expect(tab.seen.panels).toEqual([]);
   });
 });
+
+describe('sign-out in a session that stores nothing', () => {
+  it('still removes what the store holds of the account', async () => {
+    const tab = await signedIn(3);
+    tab.temporary = true;
+    await expect(tab.accounts.signOut()).resolves.toBe('out');
+    expect(record()).toBeUndefined();
+    expect(local()).toBeUndefined();
+  });
+
+  it('says so when the store cannot be cleared', async () => {
+    const tab = await signedIn(3);
+    tab.temporary = true;
+    fakeIdb.options.failPuts.add('signed-out');
+    await expect(tab.accounts.signOut()).resolves.toBe('uncleared');
+    expect(service.sessions.size).toBe(0);
+    expect(tab.state.progress.sequence).toBe(0);
+  });
+});
+
+describe('a look while the request of the form is under way', () => {
+  it('waits for it, so that no 401 for the old cookies ends the new session', async () => {
+    // The cookies of a session that is gone, and no record.
+    signInBrowser(ADA);
+    service.end(ADA);
+    const tab = await openTab();
+    const answer = globalThis.fetch;
+    let release!: () => void, sent!: () => void;
+    const slow = new Promise<void>((resolve) => (release = resolve)),
+      underWay = new Promise<void>((resolve) => (sent = resolve));
+    vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+      if (path === '/api/session') {
+        sent();
+        await slow;
+      }
+      return answer(path, init);
+    });
+    const form = tab.accounts.signIn('ada1', PASSWORD, { touch: true, icon: true }, () => {});
+    await underWay;
+    await tab.accounts.check();
+    expect(asked('GET /api/me')).toBe(0);
+    release();
+    await form;
+    // What was due is asked now, with the new cookies.
+    await vi.waitFor(() => expect(asked('GET /api/me')).toBe(1));
+    expect(record()?.id).toBe(ADA);
+    expect(jar.get('signed-in')).toBe(String(ADA));
+    expect(tab.seen.panels).toEqual([]);
+  });
+});
+
+describe('a sign-in whose account record cannot be written', () => {
+  it('stores no practice, which would be nobody’s after a reload', async () => {
+    signInBrowser(ADA);
+    fakeIdb.options.failPuts.add('user');
+    const tab = await openTab();
+    await tab.start();
+    expect(tab.temporary).toBe(true);
+    expect(tab.sync.account?.id).toBe(ADA);
+    await tab.practise(4);
+    expect(local()?.sequence ?? 0).toBe(0);
+  });
+});
+
+describe('a copy set aside on a device whose clock is years behind', () => {
+  it('counts its 180 days by the time of the server', async () => {
+    const tab = await signedIn(3);
+    service.offline = true;
+    await tab.practise(5);
+    service.offline = false;
+    service.end(ADA);
+    const real = Date.now();
+    service.now = () => real;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2020-01-01'));
+      await tab.accounts.check();
+      expect(aside(ADA)).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
+    // The clock is right again.
+    await tab.storage.sweepCopies(Date.now());
+    expect(aside(ADA)?.progress.sequence).toBe(5);
+  });
+});
