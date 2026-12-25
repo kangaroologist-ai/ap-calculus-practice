@@ -1,21 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  AccountError,
-  CODE_STOPPED_MESSAGE,
   createSyncController,
-  fetchSession,
-  putProgress,
   RELOAD_MESSAGE,
-  SIGN_OUT_OFFLINE_MESSAGE,
-  SIGN_OUT_DEAD_MESSAGE,
-  SIGN_OUT_UNSAVED_MESSAGE,
+  saveProgress,
   type AccountApi,
   type AccountRecord,
   type AccountStatus,
   type ConflictCopy,
-  type SessionAnswer,
+  type SyncController,
   type SyncHost,
 } from '../src/account';
+import {
+  AccountError,
+  endSession,
+  getMe,
+  signInWithKey,
+  type Me,
+  type PutResult,
+} from '../src/account-api';
 import { NewerProgressError } from '../src/migrate';
 import {
   freshProgress,
@@ -33,7 +35,6 @@ import {
 import type { Config } from '../src/types';
 
 const NOW = Date.now();
-const TEST_CODE = 'TESTK7QM4ZX9B2';
 const config: Config = {
   schemaVersion: 1,
   revision: 'account-client-test',
@@ -53,18 +54,25 @@ function practised(at = NOW, answers = 3): Progress {
 const portable = (p: Progress, exportedAt = NOW + 5_000): PortableProgress =>
   decodeProgress(encodeProgress(makePortableProgress(p, exportedAt)));
 
-const account = (mark?: SyncMark): AccountRecord => ({
-  code: TEST_CODE,
-  name: 'Ada Test',
-  className: 'Test class',
-  classPrefix: 'TEST',
+// Invented students.
+const ADA = 11, BEN = 12;
+const account = (mark?: SyncMark, id = ADA): AccountRecord => ({
+  id,
+  name: id === ADA ? 'Ada Test' : 'Ben Test',
+  username: id === ADA ? 'ada1' : 'ben1',
+  classes: [{ prefix: 'TEST', name: 'Test class', own: true }],
+  signedInAt: 1,
   ...(mark ? { mark } : {}),
 });
 
-const emptyAnswer = (): SessionAnswer => ({
-  name: 'Ada Test',
-  className: 'Test class',
-  classPrefix: 'TEST',
+const emptyAnswer = (id = ADA): Me => ({
+  account: {
+    id,
+    group: 'student',
+    name: 'Ada Test',
+    username: 'ada1',
+    classes: [{ prefix: 'TEST', name: 'Test class', own: true }],
+  },
   revision: 0,
   progress: undefined,
   updatedAt: null,
@@ -81,40 +89,35 @@ afterEach(() => {
 });
 
 describe('account API client', () => {
-  it('normalizes the code and sends it only in the JSON body', async () => {
+  const answering = (body: unknown, status = 200) => {
     const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
-      jsonResponse({ ...emptyAnswer(), progress: null }),
+      status === 204 ? new Response(null, { status }) : jsonResponse(body, status),
     );
     vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+  const sent = (fetchMock: ReturnType<typeof answering>) => {
+    const [url, init] = fetchMock.mock.calls.at(-1)!;
+    return { url, init, body: init.body === undefined ? undefined : JSON.parse(String(init.body)) };
+  };
+  const me = { ...emptyAnswer(), progress: null, home: 'https://home.test', form: false };
+  const failure = (work: Promise<unknown>) => work.then(
+    () => 'no error',
+    (error: unknown) => (error instanceof AccountError ? error.kind : error),
+  );
 
-    await expect(fetchSession(' test-k7qm 4zx9 b2 ')).resolves.toEqual(
-      emptyAnswer(),
-    );
-
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('/api/session');
-    expect(String(url)).not.toContain('TEST');
-    expect(init.method).toBe('POST');
-    expect(init.cache).toBe('no-store');
-    expect(init.keepalive).toBeUndefined();
-    expect(JSON.parse(String(init.body))).toEqual({ code: TEST_CODE });
+  it('asks who is signed in without a body', async () => {
+    const fetchMock = answering(me);
+    await expect(getMe()).resolves.toEqual(emptyAnswer());
+    const { url, init, body } = sent(fetchMock);
+    expect([url, init.method, init.cache, body]).toEqual(['/api/me', 'GET', 'no-store', undefined]);
   });
 
   it('decodes the online progress', async () => {
     const p = practised();
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () =>
-        jsonResponse({
-          ...emptyAnswer(),
-          revision: 3,
-          progress: encodeProgress(makePortableProgress(p)),
-          updatedAt: p.updatedAt,
-        }),
-      ),
-    );
+    answering({ ...me, revision: 3, progress: encodeProgress(makePortableProgress(p)), updatedAt: p.updatedAt });
 
-    const answer = await fetchSession(TEST_CODE);
+    const answer = await getMe();
     const { exportedAt, ...decoded } = answer.progress!;
     // Export seeds the mastery fields, so compare with the portable form.
     const { exportedAt: _, ...expected } = makePortableProgress(p);
@@ -123,123 +126,72 @@ describe('account API client', () => {
     expect(answer.updatedAt).toBe(p.updatedAt);
   });
 
-  it('does not call the server for a malformed code', async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+  it('refuses an answer without an account ID', async () => {
+    answering({ ...me, account: { ...me.account, id: '11' } });
+    await expect(failure(getMe())).resolves.toBe('unavailable');
+  });
 
-    const error = await fetchSession('CALC').catch((e) => e);
-    expect(error).toBeInstanceOf(AccountError);
-    expect(error.kind).toBe('unknown-code');
-    expect(fetchMock).not.toHaveBeenCalled();
+  it('sends the key of the form, never a password', async () => {
+    const fetchMock = answering(me);
+    await signInWithKey('ada1', 'a-key', { touch: true, icon: true });
+    expect(sent(fetchMock).url).toBe('/api/session');
+    expect(sent(fetchMock).body).toEqual({ username: 'ada1', key: 'a-key', place: { touch: true, icon: true } });
   });
 
   it('maps HTTP failures to typed errors', async () => {
-    for (const [status, kind] of [
-      [401, 'unknown-code'],
-      [429, 'too-many-attempts'],
-      [400, 'bad-request'],
-      [413, 'bad-request'],
-      [503, 'unavailable'],
+    for (const [status, error, kind] of [
+      [401, 'no_session', 'signed-out'],
+      [401, 'bad_password', 'wrong-password'],
+      [403, 'not_allowed', 'not-allowed'],
+      [409, 'confirm', 'confirm'],
+      [409, 'other_account', 'other-account'],
+      [429, 'too_many', 'too-many-attempts'],
+      [422, 'bad_message', 'bad-request'],
+      [413, 'too_large', 'bad-request'],
+      [503, 'unavailable', 'unavailable'],
     ] as const) {
-      vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status })));
-      const error = await fetchSession(TEST_CODE).catch((e) => e);
-      expect(error).toBeInstanceOf(AccountError);
-      expect(error.kind).toBe(kind);
+      answering({ error, message: error }, status);
+      await expect(failure(getMe())).resolves.toBe(kind);
     }
   });
 
   it('reports a network failure as offline', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => {
-        throw new TypeError('Failed to fetch');
-      }),
-    );
-
-    const error = await fetchSession(TEST_CODE).catch((e) => e);
-    expect(error).toBeInstanceOf(AccountError);
-    expect(error.kind).toBe('offline');
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('no network'); }));
+    await expect(failure(getMe())).resolves.toBe('offline');
   });
 
-  it('sends the base revision and progress in the body, never in the URL', async () => {
-    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
-      jsonResponse({ revision: 5 }),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-    const p = practised(NOW + 1_000);
-
-    await expect(putProgress(account({ revision: 4, updatedAt: NOW }), p)).resolves.toEqual({
+  it('saves with the account ID and the base revision, never in the URL', async () => {
+    const fetchMock = answering({ revision: 4 });
+    const local = practised();
+    await expect(saveProgress(account({ revision: 3, updatedAt: NOW }), local)).resolves.toEqual({
       status: 'saved',
-      revision: 5,
+      revision: 4,
     });
+    const { url, init, body } = sent(fetchMock);
+    expect([url, init.method, init.keepalive]).toEqual(['/api/progress', 'PUT', undefined]);
+    expect(body).toMatchObject({ account: ADA, baseRevision: 3, updatedAt: local.updatedAt });
+    expect(Object.keys(body).sort()).toEqual(['account', 'baseRevision', 'progress', 'updatedAt']);
+    expect(body.progress).toMatch(/^DSP2\.[a-f0-9]{8}\./);
 
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('/api/progress');
-    expect(String(url)).not.toContain(TEST_CODE);
-    expect(init.method).toBe('PUT');
-    expect(init.cache).toBe('no-store');
-    const body = JSON.parse(String(init.body)) as {
-      code: string;
-      baseRevision: number;
-      progress: string;
-      updatedAt: number;
-    };
-    expect(body.code).toBe(TEST_CODE);
-    expect(body.baseRevision).toBe(4);
-    expect(body.updatedAt).toBe(p.updatedAt);
-    const { exportedAt, ...decoded } = decodeProgress(body.progress);
-    const { exportedAt: _, ...expected } = makePortableProgress(p);
-    expect(decoded).toEqual(expected);
-    expect(exportedAt).toEqual(expect.any(Number));
+    await saveProgress(account(), local, true);
+    expect(sent(fetchMock).init.keepalive).toBe(true);
+    expect(sent(fetchMock).body.baseRevision).toBe(0);
   });
 
-  it('sets keepalive only for a page-hide save', async () => {
-    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
-      jsonResponse({ revision: 1 }),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-
-    await putProgress(account(), practised(), true);
-
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(init.keepalive).toBe(true);
+  it('returns the online copy on a conflict, and no data for another account', async () => {
+    const p = practised();
+    answering({ error: 'conflict', message: 'changed', revision: 7, progress: encodeProgress(makePortableProgress(p)), updatedAt: p.updatedAt }, 409);
+    await expect(saveProgress(account(), p)).resolves.toMatchObject({ status: 'conflict', revision: 7 });
+    answering({ error: 'other_account', message: 'another account is signed in here' }, 409);
+    await expect(failure(saveProgress(account(), p))).resolves.toBe('other-account');
   });
 
-  it('returns the online copy on a 409 conflict', async () => {
-    const online = practised(NOW + 9_000, 7);
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () =>
-        jsonResponse(
-          {
-            revision: 7,
-            progress: encodeProgress(makePortableProgress(online)),
-            updatedAt: online.updatedAt,
-          },
-          409,
-        ),
-      ),
-    );
-
-    const result = await putProgress(
-      account({ revision: 4, updatedAt: NOW }),
-      practised(NOW + 1_000),
-    );
-    expect(result.status).toBe('conflict');
-    if (result.status !== 'conflict') return;
-    expect(result.revision).toBe(7);
-    expect(result.updatedAt).toBe(online.updatedAt);
-    const { exportedAt, ...decoded } = result.progress!;
-    const { exportedAt: _, ...expected } = makePortableProgress(online);
-    expect(decoded).toEqual(expected);
-    expect(exportedAt).toEqual(expect.any(Number));
-  });
-
-  it('reports a save with a replaced code as unknown-code', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401 })));
-    const error = await putProgress(account(), practised()).catch((e) => e);
-    expect(error).toBeInstanceOf(AccountError);
-    expect(error.kind).toBe('unknown-code');
+  it('ends a session with an object, with the value of the home when there is one', async () => {
+    const fetchMock = answering(undefined, 204);
+    await endSession();
+    expect(sent(fetchMock).body).toEqual({});
+    await endSession('v-from-home');
+    expect(sent(fetchMock).body).toEqual({ v: 'v-from-home' });
   });
 });
 
@@ -279,7 +231,8 @@ function makeHost(initial: Progress) {
   const conflicts: ConflictCopy[] = [];
   const accounts: AccountRecord[] = [];
   const backups: boolean[] = [];
-  let clears = 0;
+  // What the controller handed to the page: an ended session, another account.
+  const handed: ('ended' | 'other')[] = [];
   let renders = 0;
   // What another tab of this version left on the device; `newest` false: it saved other progress.
   const device: { newest: boolean; mark?: SyncMark } = { newest: true };
@@ -300,16 +253,18 @@ function makeHost(initial: Progress) {
     async saveAccount(record) {
       accounts.push(structuredClone(record));
     },
-    async clearLocal() {
-      clears++;
-    },
     setStatus(status, message) {
       statuses.push({ status, message });
     },
     openConflict(online) {
       conflicts.push(online);
     },
-    reportError() {},
+    async ended() {
+      handed.push('ended');
+    },
+    async otherAccount() {
+      handed.push('other');
+    },
     render() {
       renders++;
     },
@@ -324,11 +279,9 @@ function makeHost(initial: Progress) {
     conflicts,
     accounts,
     backups,
+    handed,
     get current() {
       return current;
-    },
-    get clears() {
-      return clears;
     },
     get renders() {
       return renders;
@@ -347,10 +300,10 @@ function controllerFor(
   const h = makeHost(initial);
   const t = fakeTimer();
   const calls = {
-    session: 0,
+    me: 0,
     save: [] as { base: number; keepalive: boolean; progress: Progress }[],
   };
-  const defaultSession = async (): Promise<SessionAnswer> => ({
+  const defaultMe = async (): Promise<Me> => ({
     ...emptyAnswer(),
     revision: initialAccount?.mark?.revision ?? 0,
     progress: nativeCopy(initial),
@@ -363,9 +316,9 @@ function controllerFor(
     revision: (record.mark?.revision ?? 0) + 1,
   });
   const api: AccountApi = {
-    async session(code) {
-      calls.session++;
-      return (overrides.session ?? defaultSession)(code);
+    async me() {
+      calls.me++;
+      return (overrides.me ?? defaultMe)();
     },
     async save(record, progress, keepalive) {
       calls.save.push({
@@ -393,6 +346,14 @@ function controllerFor(
   };
 }
 
+/** The save before a sign-out, as the page's account state calls it. */
+async function beforeSignOut(controller: SyncController, quiet = false) {
+  await controller.hold();
+  const result = await controller.saveNow(quiet);
+  controller.release(result === 'changed');
+  return result;
+}
+
 function nativeCopy(p: Progress): PortableProgress | undefined {
   return makePortableProgress(p);
 }
@@ -407,14 +368,14 @@ describe('sync controller', () => {
     expect(c.calls.save).toHaveLength(0);
     expect(c.h.renders).toBe(0);
     expect(c.h.statuses.at(-1)?.status).toBe('saved');
-    expect(c.calls.session).toBe(1);
+    expect(c.calls.me).toBe(1);
   });
 
   it('adopts a newer revision when both sides hold the same progress', async () => {
     const local = practised(NOW + 20_000, 5);
     const mark = { revision: 3, updatedAt: NOW };
     const c = controllerFor(local, account(mark), {
-      session: async () => ({
+      me: async () => ({
         ...emptyAnswer(),
         revision: 4,
         progress: portable(local),
@@ -435,7 +396,7 @@ describe('sync controller', () => {
   it('uploads this device copy when the online account is empty', async () => {
     const local = practised();
     const c = controllerFor(local, account(), {
-      session: async () => emptyAnswer(),
+      me: async () => emptyAnswer(),
     });
 
     await c.controller.syncNow();
@@ -453,7 +414,7 @@ describe('sync controller', () => {
     const local = practised();
     const other = practised(NOW + 60_000, 8);
     const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
-      session: async () => ({
+      me: async () => ({
         ...emptyAnswer(),
         revision: 4,
         progress: portable(other),
@@ -478,7 +439,7 @@ describe('sync controller', () => {
     const other = practised(NOW + 60_000, 8);
     const mark = { revision: 3, updatedAt: NOW };
     const c = controllerFor(local, account(mark), {
-      session: async () => ({
+      me: async () => ({
         ...emptyAnswer(),
         revision: 4,
         progress: portable(other),
@@ -499,17 +460,17 @@ describe('sync controller', () => {
     const local = practised();
     const newer = practised(NOW + 20_000, 6);
     const mark = { revision: 3, updatedAt: local.updatedAt };
-    let release: ((answer: SessionAnswer) => void) | undefined;
+    let release: ((answer: Me) => void) | undefined;
     const c = controllerFor(local, account(mark), {
-      session: () =>
-        new Promise<SessionAnswer>((resolve) => {
+      me: () =>
+        new Promise<Me>((resolve) => {
           release = resolve;
         }),
     });
 
     const running = c.controller.syncNow();
     await settle();
-    expect(c.calls.session).toBe(1);
+    expect(c.calls.me).toBe(1);
 
     // An answer while the session request is open: its save must wait, or it
     // would race the sync from the same base revision.
@@ -606,29 +567,76 @@ describe('sync controller', () => {
     });
   });
 
-  it('stops after a 401 and keeps this device progress', async () => {
+  it('hands an ended session to the page, from a look and from a save', async () => {
     const local = practised(NOW + 30_000, 6);
-    const c = controllerFor(local, account({ revision: 3, updatedAt: NOW }), {
-      session: async () => {
-        throw new AccountError('unknown-code');
+    const gone = async (): Promise<never> => {
+      throw new AccountError('signed-out');
+    };
+    const looked = controllerFor(local, account({ revision: 3, updatedAt: NOW }), { me: gone });
+    await looked.controller.syncNow();
+    expect(looked.h.handed).toEqual(['ended']);
+
+    const saved = controllerFor(local, account({ revision: 3, updatedAt: NOW }), { save: gone });
+    saved.controller.localSaved();
+    await saved.t.advance(5_000);
+    expect(saved.h.handed).toEqual(['ended']);
+    expect(saved.h.current.progress).toEqual(local);
+  });
+
+  it('hands another account to the page, from a look and from a save', async () => {
+    const local = practised(NOW + 30_000, 6);
+    const looked = controllerFor(local, account({ revision: 3, updatedAt: NOW }), {
+      me: async () => ({ ...emptyAnswer(BEN), revision: 9, progress: portable(practised(NOW, 40)) }),
+    });
+    await looked.controller.syncNow();
+    expect(looked.h.handed).toEqual(['other']);
+    // Nothing of the other account's answer is applied here.
+    expect(looked.calls.save).toHaveLength(0);
+    expect(looked.h.backups).toEqual([]);
+
+    const saved = controllerFor(local, account({ revision: 3, updatedAt: NOW }), {
+      save: async () => {
+        throw new AccountError('other-account');
       },
     });
+    saved.controller.localSaved();
+    await saved.t.advance(5_000);
+    expect(saved.h.handed).toEqual(['other']);
+  });
 
-    await c.controller.syncNow();
-
-    expect(c.h.statuses.at(-1)).toEqual({
-      status: 'stopped',
-      message: CODE_STOPPED_MESSAGE,
+  it('saves and loads nothing while the question is open', async () => {
+    const local = practised(NOW + 30_000, 6);
+    const c = controllerFor(local, { ...account(), question: true }, {
+      me: async () => ({ ...emptyAnswer(), revision: 4, progress: portable(practised(NOW, 8)) }),
     });
+    expect(c.controller.status).toBe('waiting');
+    await c.controller.syncNow();
     c.controller.localSaved();
-    await settle();
+    c.controller.retry();
+    c.controller.flush();
+    await c.t.advance(20_000);
+    await c.controller.applyOnline({ revision: 4, progress: portable(practised(NOW, 8)), updatedAt: NOW });
+    await expect(beforeSignOut(c.controller)).resolves.toBe('saved');
     expect(c.calls.save).toHaveLength(0);
-    expect(c.h.current.progress).toEqual(local);
+    expect(c.h.backups).toEqual([]);
+    expect(c.h.conflicts).toEqual([]);
+    expect(c.controller.status).toBe('waiting');
+  });
+
+  it('saves again once another tab has answered the question', async () => {
+    const local = practised(NOW + 30_000, 6);
+    const c = controllerFor(local, { ...account(), question: true }, {
+      me: async () => emptyAnswer(),
+    });
+    c.controller.takeAccount(account());
+    expect(c.controller.status).toBe('saved');
+    await c.controller.syncNow();
+    expect(c.calls.save).toHaveLength(1);
   });
 
   it('stops with a reload message for progress from a newer site version', async () => {
     const c = controllerFor(practised(), account({ revision: 3, updatedAt: NOW }), {
-      session: async () => {
+      me: async () => {
         throw new NewerProgressError(
           'This progress was saved by a newer version of the site.',
         );
@@ -643,20 +651,12 @@ describe('sync controller', () => {
     });
   });
 
-  it('signs in with a normalized code and uploads local progress', async () => {
+  it('uploads local progress at the first sync of a sign-in', async () => {
     const local = practised();
-    const c = controllerFor(local, undefined, {
-      session: async () => emptyAnswer(),
-    });
+    const c = controllerFor(local);
 
-    const answer = await c.controller.signIn(' test-k7qm 4zx9 b2 ');
-    expect(c.controller.account).toMatchObject({
-      code: TEST_CODE,
-      name: 'Ada Test',
-      className: 'Test class',
-      classPrefix: 'TEST',
-    });
-    await c.controller.afterSignIn(answer);
+    c.controller.takeAccount(account());
+    await c.controller.applyOnline(emptyAnswer());
 
     expect(c.calls.save).toHaveLength(1);
     expect(c.calls.save[0].base).toBe(0);
@@ -664,17 +664,15 @@ describe('sync controller', () => {
       revision: 1,
       updatedAt: local.updatedAt,
     });
-    expect(c.h.accounts.at(-1)?.code).toBe(TEST_CODE);
+    expect(c.h.accounts.at(-1)?.id).toBe(ADA);
   });
 
   it('records an empty online copy as the baseline instead of uploading', async () => {
     const local = freshProgress(config, NOW);
-    const c = controllerFor(local, undefined, {
-      session: async () => emptyAnswer(),
-    });
+    const c = controllerFor(local);
 
-    const answer = await c.controller.signIn(TEST_CODE);
-    await c.controller.afterSignIn(answer);
+    c.controller.takeAccount(account());
+    await c.controller.applyOnline(emptyAnswer());
 
     expect(c.calls.save).toHaveLength(0);
     expect(c.controller.account?.mark).toEqual({
@@ -716,7 +714,7 @@ describe('sync controller', () => {
     expect(c.calls.save[1].keepalive).toBe(true);
   });
 
-  it('does not sign out while the latest change is not online', async () => {
+  it('blocks a sign-out while the latest change is not online', async () => {
     const local = practised(NOW + 30_000, 6);
     const c = controllerFor(local, account({ revision: 3, updatedAt: NOW }), {
       save: async () => {
@@ -724,38 +722,31 @@ describe('sync controller', () => {
       },
     });
 
-    await expect(c.controller.signOut()).resolves.toEqual({
-      ok: false,
-      message: SIGN_OUT_OFFLINE_MESSAGE,
-    });
-    expect(c.h.clears).toBe(0);
+    await expect(beforeSignOut(c.controller)).resolves.toBe('blocked');
     expect(c.controller.account).toBeDefined();
   });
 
-  it('saves a waiting change, then clears the device on sign out', async () => {
+  it('saves a waiting change before a sign-out', async () => {
     const local = practised(NOW + 30_000, 6);
     const c = controllerFor(local, account({ revision: 3, updatedAt: NOW }));
 
-    await expect(c.controller.signOut()).resolves.toEqual({ ok: true });
+    await expect(beforeSignOut(c.controller)).resolves.toBe('saved');
 
     expect(c.calls.save).toHaveLength(1);
     expect(c.calls.save[0].base).toBe(3);
-    expect(c.h.clears).toBe(1);
-    expect(c.controller.account).toBeUndefined();
   });
 
   it('saves once more before signing out even when nothing changed', async () => {
     const local = practised();
     const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }));
 
-    await expect(c.controller.signOut()).resolves.toEqual({ ok: true });
+    await expect(beforeSignOut(c.controller)).resolves.toBe('saved');
 
     expect(c.calls.save).toHaveLength(1);
     expect(c.calls.save[0].base).toBe(3);
-    expect(c.h.clears).toBe(1);
   });
 
-  it('blocks sign out when offline even if nothing changed', async () => {
+  it('blocks a sign-out when offline even if nothing changed', async () => {
     const local = practised();
     const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
       save: async () => {
@@ -763,15 +754,10 @@ describe('sync controller', () => {
       },
     });
 
-    await expect(c.controller.signOut()).resolves.toEqual({
-      ok: false,
-      message: SIGN_OUT_OFFLINE_MESSAGE,
-    });
-    expect(c.h.clears).toBe(0);
-    expect(c.controller.account).toBeDefined();
+    await expect(beforeSignOut(c.controller)).resolves.toBe('blocked');
   });
 
-  it('does not clear progress that changed while the sign-out save was pending', async () => {
+  it('says that progress changed while the sign-out save was pending', async () => {
     const local = practised();
     const newer = practised(NOW + 30_000, 6);
     let release!: (answer: { status: 'saved'; revision: number }) => void;
@@ -787,7 +773,7 @@ describe('sync controller', () => {
       },
     });
 
-    const running = c.controller.signOut();
+    const running = beforeSignOut(c.controller);
     await settle();
     expect(c.calls.save).toHaveLength(1);
 
@@ -796,11 +782,7 @@ describe('sync controller', () => {
     expect(c.calls.save).toHaveLength(1);
 
     release({ status: 'saved', revision: 4 });
-    await expect(running).resolves.toEqual({
-      ok: false,
-      message: SIGN_OUT_UNSAVED_MESSAGE,
-    });
-    expect(c.h.clears).toBe(0);
+    await expect(running).resolves.toBe('changed');
     expect(c.controller.account).toBeDefined();
 
     // The new answer waits the usual 5 s after the sign-out save.
@@ -815,11 +797,11 @@ describe('sync controller', () => {
     });
   });
 
-  it('blocks sign out while a stopped account is offline, even with no local change', async () => {
+  it('blocks a sign-out while a stopped account is offline, even with no local change', async () => {
     const local = practised();
     const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
-      session: async () => {
-        throw new AccountError('unknown-code');
+      me: async () => {
+        throw new NewerProgressError('newer');
       },
       save: async () => {
         throw new AccountError('offline');
@@ -828,66 +810,37 @@ describe('sync controller', () => {
     await c.controller.syncNow();
     expect(c.h.statuses.at(-1)?.status).toBe('stopped');
 
-    await expect(c.controller.signOut()).resolves.toEqual({
-      ok: false,
-      message: SIGN_OUT_OFFLINE_MESSAGE,
-    });
-    expect(c.h.clears).toBe(0);
-    expect(c.controller.account).toBeDefined();
+    await expect(beforeSignOut(c.controller)).resolves.toBe('blocked');
     expect(c.calls.save).toHaveLength(1);
   });
 
-  it('signs out a stopped account when the server is reachable and nothing changed', async () => {
-    const local = practised();
-    const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
-      session: async () => {
-        throw new AccountError('unknown-code');
-      },
-      save: async () => {
-        throw new AccountError('unknown-code');
-      },
-    });
-    await c.controller.syncNow();
-    expect(c.h.statuses.at(-1)?.status).toBe('stopped');
-
-    await expect(c.controller.signOut()).resolves.toEqual({ ok: true });
-    expect(c.h.clears).toBe(1);
-    expect(c.controller.account).toBeUndefined();
+  it('tells a sign-out that the session is gone or another account is signed in', async () => {
+    for (const [kind, result] of [['signed-out', 'ended'], ['other-account', 'other']] as const) {
+      const c = controllerFor(practised(), account({ revision: 3, updatedAt: NOW }), {
+        save: async () => {
+          throw new AccountError(kind);
+        },
+      });
+      await expect(beforeSignOut(c.controller)).resolves.toBe(result);
+      expect(c.h.handed).toEqual([]);
+    }
   });
 
-  it('keeps a stopped account when its dead code cannot save local changes', async () => {
-    const local = practised();
-    const newer = practised(NOW + 30_000, 6);
-    const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
-      session: async () => {
-        throw new AccountError('unknown-code');
-      },
-      save: async () => {
-        throw new AccountError('unknown-code');
-      },
+  it('asks nobody about two copies when the sign-out is quiet', async () => {
+    const local = practised(NOW + 30_000, 6);
+    const c = controllerFor(local, account({ revision: 3, updatedAt: NOW }), {
+      save: async () => ({ status: 'conflict', revision: 4, progress: portable(practised(NOW + 60_000, 8)), updatedAt: NOW }),
     });
-    await c.controller.syncNow();
-    c.h.setProgress(newer);
 
-    await expect(c.controller.signOut()).resolves.toEqual({
-      ok: false,
-      message: SIGN_OUT_DEAD_MESSAGE,
-      discard: true,
-    });
-    expect(c.h.clears).toBe(0);
-    expect(c.controller.account).toBeDefined();
-
-    // The student confirmed: the replaced code can never save these answers.
-    await expect(c.controller.signOut(true)).resolves.toEqual({ ok: true });
-    expect(c.h.clears).toBe(1);
-    expect(c.controller.account).toBeUndefined();
+    await expect(beforeSignOut(c.controller, true)).resolves.toBe('blocked');
+    expect(c.h.conflicts).toEqual([]);
   });
 
   it('keeps the backup on a silent download and replaces it only on a chosen one', async () => {
     const local = practised();
     const other = practised(NOW + 60_000, 8);
     const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
-      session: async () => ({
+      me: async () => ({
         ...emptyAnswer(),
         revision: 4,
         progress: portable(other),
@@ -917,26 +870,22 @@ describe('sync controller', () => {
       }),
     });
 
-    await expect(c.controller.signOut()).resolves.toEqual({
-      ok: false,
-      conflict: true,
-    });
+    await expect(beforeSignOut(c.controller)).resolves.toBe('prompt');
     expect(c.h.conflicts).toHaveLength(1);
     expect(c.h.conflicts[0].revision).toBe(4);
-    expect(c.h.clears).toBe(0);
     expect(c.controller.account).toBeDefined();
   });
 });
 
 describe('a tab that is not up to date', () => {
-  const online = (p: Progress, revision: number): SessionAnswer => ({
+  const online = (p: Progress, revision: number): Me => ({
     ...emptyAnswer(), revision, progress: portable(p), updatedAt: p.updatedAt,
   });
 
   it('downloads nothing and asks nothing after a sync', async () => {
     for (const local of [practised(), practised(NOW + 1, 4)]) {
       const { controller, h } = controllerFor(local, account({ revision: 2, updatedAt: NOW }), {
-        session: async () => online(practised(NOW + 9, 9), 3),
+        me: async () => online(practised(NOW + 9, 9), 3),
       });
       h.device.newest = false;
       await controller.syncNow();
@@ -991,7 +940,7 @@ describe('a tab that is not up to date', () => {
   it('does not ask when the student went on while the sync was pending', async () => {
     const before = practised();
     const { controller, h, calls } = controllerFor(before, account({ revision: 2, updatedAt: NOW - 5 }), {
-      session: async () => {
+      me: async () => {
         h.setProgress(practised(NOW + 9, 9));
         return online(before, 3);
       },
@@ -1001,23 +950,14 @@ describe('a tab that is not up to date', () => {
     expect(calls.save.map((c) => c.base)).toEqual([3]);
   });
 
-  it('does not clear the device when the other tab saved during the sign-out', async () => {
-    const { controller, h } = controllerFor(practised(), account({ revision: 2, updatedAt: NOW }));
-    h.host.clearLocal = async () => {
-      throw new OtherTabError();
-    };
-    await expect(controller.signOut()).resolves.toEqual({ ok: false, message: SIGN_OUT_UNSAVED_MESSAGE });
-    expect(controller.account?.code).toBe(TEST_CODE);
-  });
-
   it('drops the answer to an account that is not here any more', async () => {
-    const other = { ...account({ revision: 1, updatedAt: NOW - 1 }), code: 'TESTB7QM4ZX9B2' };
-    for (const status of ['saved', 'conflict', 'dead'] as const) {
+    const other = account({ revision: 1, updatedAt: NOW - 1 }, BEN);
+    for (const status of ['saved', 'conflict', 'ended'] as const) {
       const c = controllerFor(practised(NOW + 1, 4), account({ revision: 2, updatedAt: NOW }), {
         save: async () => {
           c.controller.takeAccount(undefined);
           c.controller.takeAccount(other);
-          if (status === 'dead') throw new AccountError('unknown-code');
+          if (status === 'ended') throw new AccountError('signed-out');
           return status === 'saved'
             ? { status, revision: 3 }
             : { status, ...online(practised(NOW + 9, 9), 3) };
@@ -1029,16 +969,18 @@ describe('a tab that is not up to date', () => {
       expect(c.controller.status).toBe('saved');
       expect(c.h.conflicts).toEqual([]);
       expect(c.h.current.progress.sequence).toBe(4);
+      // The answer of a session that is not this tab's any more ends nothing.
+      expect(c.h.handed).toEqual([]);
     }
   });
 
   it('drops a choice of a copy when the student changed before its turn', async () => {
-    const other = { ...account({ revision: 1, updatedAt: NOW }), code: 'TESTB7QM4ZX9B2' };
+    const other = account({ revision: 1, updatedAt: NOW }, BEN);
     const theirs = { ...online(practised(NOW + 9, 9), 3), progress: portable(practised(NOW + 9, 9)) };
     for (const choose of ['useOnlineCopy', 'keepLocalCopy'] as const) {
       let answer = () => {};
       const c = controllerFor(practised(NOW + 1, 4), account({ revision: 2, updatedAt: NOW }), {
-        session: () => new Promise((resolve) => { answer = () => resolve(online(practised(NOW + 9, 9), 3)); }),
+        me: () => new Promise((resolve) => { answer = () => resolve(online(practised(NOW + 9, 9), 3)); }),
       });
       const open = c.controller.syncNow();
       await settle();
@@ -1055,7 +997,7 @@ describe('a tab that is not up to date', () => {
 
   it('does not replace an answer that came after the decision to download', async () => {
     const c = controllerFor(practised(), account({ revision: 2, updatedAt: NOW }), {
-      session: async () => online(practised(NOW + 9, 9), 3),
+      me: async () => online(practised(NOW + 9, 9), 3),
     });
     const replace = c.h.host.replaceState;
     c.h.host.replaceState = (snapshot, id, keep, stillRight) => {
@@ -1067,24 +1009,11 @@ describe('a tab that is not up to date', () => {
     expect(c.controller.account?.mark?.revision).toBe(2);
   });
 
-  it('takes a new sign-in with the same code without the old mark', async () => {
+  it('takes a new sign-in of the same account without the old mark', async () => {
     const { controller } = controllerFor(practised(), account({ revision: 5, updatedAt: NOW }));
     const again = { ...account(), signedInAt: NOW + 1 };
     controller.takeAccount(again);
     expect(controller.account).toEqual(again);
-  });
-
-  it('does not sign in over the sign-in of the other tab', async () => {
-    const other = { ...account({ revision: 1, updatedAt: NOW }), code: 'TESTB7QM4ZX9B2' };
-    const c = controllerFor(practised(), undefined, {
-      session: async () => {
-        c.controller.takeAccount(other);
-        return emptyAnswer();
-      },
-    });
-    await expect(c.controller.signIn(TEST_CODE)).rejects.toThrow(OtherTabError);
-    expect(c.controller.account).toEqual(other);
-    expect(c.h.accounts).toEqual([]);
   });
 
   it('goes on with the account of the other tab', async () => {
@@ -1094,7 +1023,7 @@ describe('a tab that is not up to date', () => {
     await t.advance(5_000);
     expect(controller.account).toBeUndefined();
     expect(calls.save).toEqual([]);
-    const other = { ...account({ revision: 7, updatedAt: NOW }), code: 'TESTB7QM4ZX9B2' };
+    const other = account({ revision: 7, updatedAt: NOW }, BEN);
     controller.takeAccount(other);
     expect(controller.account).toEqual(other);
     // An older mark of the same account does not come back.

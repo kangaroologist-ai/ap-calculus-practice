@@ -1,18 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import {
-  existsSync,
-  linkSync,
-  lstatSync,
   mkdirSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
-  statSync,
   symlinkSync,
-  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -40,7 +33,7 @@ const MAX_NAMES = 10;
 const USAGE = `Usage: npm run release [-- --deploy]
 
   (no option)   Check that HEAD can be released. Deploys nothing.
-  --deploy      Run the same checks, then build, back up, deploy and check the live site.`;
+  --deploy      Run the same checks, then build, deploy and check the live site.`;
 
 // A deployment can also fail before Cloudflare has it; then a rollback would
 // put an older version live.
@@ -483,8 +476,6 @@ export interface LiveTools {
 }
 
 export interface ReleaseTools extends LiveTools {
-  /** Null for the private folder of scripts/accounts.ts. */
-  backupFolder: string | null;
   readFacts: () => ReleaseFacts;
   readState: () => RepoState;
   /** What the installed packages have different from the lock file now. */
@@ -493,8 +484,6 @@ export interface ReleaseTools extends LiveTools {
   stageSource: (commit: string, destination: string) => void;
   /** Throws when the command fails. */
   run: (command: string, args: string[], options?: RunOptions) => void;
-  /** The time of day, for the name of the backup. */
-  now: () => number;
   log: (line: string) => void;
 }
 
@@ -577,82 +566,6 @@ function assertNotMoved(head: string, tools: ReleaseTools, step: string): void {
     throw Error(`The repository changed during ${step}: ${problems.join("; ")}`);
 }
 
-/** One hash for the names and bytes in dist, which git status does not show. */
-function buildFingerprint(root: string): string {
-  const dist = path.join(root, "dist");
-  const hash = createHash("sha256");
-  const visit = (folder: string): void => {
-    for (const name of readdirSync(folder).sort()) {
-      const file = path.join(folder, name);
-      const relative = path.relative(dist, file);
-      const stat = lstatSync(file);
-      if (stat.isDirectory()) visit(file);
-      else if (stat.isFile())
-        hash
-          .update(`${relative}\0`)
-          .update(createHash("sha256").update(readFileSync(file)).digest());
-      else throw Error(`dist/${relative} is not a normal file.`);
-    }
-  };
-  visit(dist);
-  return hash.digest("hex");
-}
-
-async function exportDatabase(
-  version: string,
-  source: string,
-  tools: ReleaseTools,
-): Promise<string> {
-  const { DEFAULT_OUT, dateStamp, prepareOut } = await import("./accounts");
-  const backupFolder = tools.backupFolder ?? DEFAULT_OUT;
-  prepareOut(backupFolder);
-  const now = tools.now();
-  const date = new Date(now);
-  const clock = [date.getHours(), date.getMinutes()]
-    .map((value) => String(value).padStart(2, "0"))
-    .join("");
-  const file = path.join(
-    backupFolder,
-    `class-db-${dateStamp(now)}-${clock}-before-${version}.sql`,
-  );
-  if (existsSync(file)) throw Error(`The backup ${file} already exists.`);
-  // The export gets its final name only when it is complete, so a release that
-  // is killed leaves nothing that looks like a backup.
-  const staging = mkdtempSync(path.join(backupFolder, ".incomplete-export-"));
-  const staged = path.join(staging, path.basename(file));
-  try {
-    // wrangler writes into this file: it is private before it has content.
-    writeFileSync(staged, "", { flag: "wx", mode: 0o600 });
-    tools.run(
-      "npx",
-      [
-        "wrangler",
-        "d1",
-        "export",
-        PROJECT,
-        "--remote",
-        "--skip-confirmation",
-        "--output",
-        staged,
-      ],
-      // Quiet: wrangler prints a link that downloads the export without a login.
-      {
-        cwd: source,
-        env: { WRANGLER_WRITE_LOGS: "false" },
-        umask: 0o077,
-        quiet: true,
-      },
-    );
-    if (statSync(staged).size === 0)
-      throw Error("The export of the class database is empty.");
-    // Unlike a rename, a link fails when the name exists by now.
-    linkSync(staged, file);
-  } finally {
-    rmSync(staging, { recursive: true, force: true });
-  }
-  return file;
-}
-
 async function deploy(head: string, tools: ReleaseTools): Promise<number> {
   let staging: string | null = null;
   let started = false;
@@ -665,7 +578,6 @@ async function deploy(head: string, tools: ReleaseTools): Promise<number> {
     tools.stageSource(head, source);
     tools.run("npm", ["run", "build"], { cwd: source });
     assertNotMoved(head, tools, "the build");
-    const fingerprint = buildFingerprint(source);
     const pages = readPages(source);
     const version = readVersion(source);
     const bundle = /assets\/main-[^"'\s]+\.js/.exec(
@@ -673,11 +585,6 @@ async function deploy(head: string, tools: ReleaseTools): Promise<number> {
     )?.[0];
     if (bundle === undefined)
       throw Error("dist/index.html does not name the main bundle.");
-    const backup = await exportDatabase(version, source, tools);
-    tools.log(`✓ Backup: ${backup}`);
-    if (buildFingerprint(source) !== fingerprint)
-      throw Error("dist changed during the export.");
-    assertNotMoved(head, tools, "the export");
     started = true;
     tools.run(
       "npx",
@@ -706,7 +613,6 @@ async function deploy(head: string, tools: ReleaseTools): Promise<number> {
     tools.log(`Version: ${version}`);
     tools.log(`Commit: ${head}`);
     tools.log(`Main bundle: ${bundle}`);
-    tools.log(`Backup: ${backup}`);
     return 0;
   } catch (error) {
     tools.log(`✗ ${messageOf(error)}`);
@@ -792,7 +698,6 @@ export async function fetchPage(
 async function main(): Promise<void> {
   try {
     process.exitCode = await release(process.argv.slice(2), {
-      backupFolder: null,
       readFacts: () => collectFacts(REPO_ROOT),
       readState: () => readState(REPO_ROOT),
       packageProblems: () => packageProblems(readPackages(REPO_ROOT)),
@@ -803,7 +708,6 @@ async function main(): Promise<void> {
       wait: async (ms) => {
         await sleep(ms);
       },
-      now: Date.now,
       monotonicNow: () => performance.now(),
       log: console.log,
     });

@@ -118,6 +118,13 @@ describe('decideSync after an earlier sync (first table)', () => {
     );
   });
 
+  it('newer revision, changed, nothing learned on either side: no choice to make', () => {
+    const untouched = freshProgress(config, NOW + 20_000);
+    expect(decideSync(mark, untouched, online(freshProgress(config, NOW), 5))).toBe(
+      'adopt',
+    );
+  });
+
   it('a 409 answer (another device saved first) gives the prompt', () => {
     // This device changed and tried to save on revision 4; the server is at 5.
     const local = practised(NOW + 20_000, 5);

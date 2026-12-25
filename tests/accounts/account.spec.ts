@@ -1,584 +1,385 @@
-import { execFileSync } from "node:child_process";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { TEST_STUDENTS } from "../helpers/account-seed";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { latex } from "../../src/math";
 import type { AppState } from "../../src/progress";
 import { decodeProgress } from "../../src/transfer";
+import { test, type Site } from "../helpers/site";
 
-const ADA = TEST_STUDENTS[0];
-const BEN = TEST_STUDENTS[1];
-const WRONG_CODE = "TEST-ZZZZ-ZZZZ-ZZ";
+// Invented students.
+const ADA = 11,
+  BEN = 12;
+const PASSWORD = "correct horse";
+const LONG_NAME = "Anastasiyaaleksandrovnavishnevskayatestt";
 
-function seedDatabase(): void {
-  execFileSync("npm", ["run", "db:local"], {
-    cwd: process.cwd(),
-    stdio: "ignore",
-  });
-}
+test.beforeEach(async ({ site }) => {
+  const classes = [{ prefix: "TEST", name: "Test class", own: true }];
+  await site.service.add({ id: ADA, group: "student", name: "Ada Test", username: "ada1", classes }, PASSWORD);
+  await site.service.add({ id: BEN, group: "student", name: "Ben Test", username: "ben1", classes }, PASSWORD);
+});
 
-// Each test starts from the seed class and empty online copies. Seeding again
-// afterwards leaves the shared local D1 clean for the other account specs.
-test.beforeEach(seedDatabase);
-test.afterAll(seedDatabase);
-
-async function readStored(
-  page: Page,
-  key: "current" | "latest" | "latest-backup" | "latest-account",
-): Promise<unknown> {
+async function readStored(page: Page, key: string): Promise<unknown> {
   return page.evaluate(
     (requested) =>
       new Promise((resolve, reject) => {
         const request = indexedDB.open("derivative-studio", 1);
-        request.onupgradeneeded = () => {
-          if (!request.result.objectStoreNames.contains("state"))
-            request.result.createObjectStore("state");
-        };
-        request.onerror = () =>
-          reject(request.error ?? new Error("Could not read IndexedDB."));
+        request.onupgradeneeded = () => request.result.createObjectStore("state");
+        request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const database = request.result;
-          const get = database
-            .transaction("state", "readonly")
-            .objectStore("state")
-            .get(requested);
+          const get = database.transaction("state", "readonly").objectStore("state").get(requested);
           get.onsuccess = () => {
             database.close();
             resolve(get.result);
           };
-          get.onerror = () => {
-            database.close();
-            reject(get.error ?? new Error("Could not read state."));
-          };
+          get.onerror = () => reject(get.error);
         };
       }),
     key,
   );
 }
+const sequence = async (page: Page, key = "latest") =>
+  ((await readStored(page, key)) as AppState | undefined)?.progress?.sequence ?? 0;
+const onlineSequence = (site: Site, account: number) => {
+  const saved = site.service.progress.get(account)?.progress;
+  return saved ? decodeProgress(saved).sequence : 0;
+};
+const writes = (site: Site) => site.service.log.filter((entry) => entry === "PUT /api/progress").length;
 
-async function storedProgress(page: Page) {
-  const state = (await readStored(page, "current")) as AppState | undefined;
-  return state?.progress;
+const start = (page: Page) => page.getByRole("button", { name: /Start practicing|Continue practicing/ });
+async function open(context: BrowserContext, address = "/"): Promise<Page> {
+  const page = await context.newPage();
+  await page.goto(address);
+  return page;
 }
 
-async function currentAnswer(page: Page): Promise<string> {
+async function answerOne(page: Page): Promise<void> {
+  const forward = start(page).or(page.locator("#next"));
+  await forward.first().waitFor();
+  await forward.first().click();
+  const field = page.locator("math-field").first();
+  await field.waitFor({ state: "visible" });
   let value = "";
   await expect
     .poll(async () => {
       const state = (await readStored(page, "current")) as AppState | undefined;
-      const answer = state?.session?.current?.question.answers[0];
-      value = answer === undefined ? "" : latex(answer);
+      const current = state?.session?.current;
+      value = current && !current.verdict ? latex(current.question.answers[0]!) : "";
       return value;
     })
     .not.toBe("");
-  return value;
-}
-
-async function setMathfield(
-  field: ReturnType<Page["locator"]>,
-  value: string,
-): Promise<void> {
-  await field.evaluate((element, nextValue) => {
+  await field.evaluate((element, next) => {
     const mathfield = element as HTMLElement & { value: string };
     mathfield.focus();
-    mathfield.value = nextValue as string;
-    mathfield.dispatchEvent(
-      new InputEvent("input", {
-        bubbles: true,
-        inputType: "insertText",
-        data: nextValue as string,
-      }),
-    );
+    mathfield.value = next;
+    mathfield.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: next }));
   }, value);
-}
-
-async function startAndAnswer(page: Page): Promise<void> {
-  await page
-    .getByRole("button", { name: /Start practicing|Continue practicing/ })
-    .click();
-  await page.locator("math-field").first().waitFor({ state: "visible" });
-  await setMathfield(page.locator("math-field").first(), await currentAnswer(page));
   await page.getByRole("button", { name: "Check answer" }).click();
   await expect(page.locator("#feedback")).toContainText("Correct");
 }
 
-async function signIn(page: Page, code: string, name: string): Promise<void> {
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  const dialog = page.locator("#dialog");
-  await expect(dialog).toBeVisible();
-  await dialog.getByLabel("Login code").fill(code);
-  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: `Signed in as ${name}`, exact: true }),
-  ).toBeVisible();
-  await expect(page.locator("#account-status")).toHaveText("Saved online");
-}
+const accountButton = (page: Page, name = "Ada Test") =>
+  page.getByRole("button", { name: `Signed in as ${name}`, exact: true });
+const headerSignIn = (page: Page) =>
+  page.locator(".site-header").getByRole("button", { name: "Sign in", exact: true });
+const dialog = (page: Page) => page.locator("#account-dialog");
+const front = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("focus")));
 
-async function openPage(context: BrowserContext): Promise<Page> {
-  const page = await context.newPage();
-  await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: /Start practicing|Continue practicing/ }),
-  ).toBeVisible();
+/** Through the home and back, as the header's button does in a browser. */
+async function signIn(page: Page, site: Site, account = ADA, name = "Ada Test") {
+  site.homeAccount = account;
+  await headerSignIn(page).click();
+  await expect(accountButton(page, name)).toBeVisible();
+}
+async function signedIn(context: BrowserContext, site: Site, account = ADA, name = "Ada Test") {
+  const page = await open(context);
+  await signIn(page, site, account, name);
+  await expect(page.locator("#account-status")).toHaveText("Saved online");
   return page;
 }
-
-test("signs in and shows the student name", async ({ page }) => {
-  await page.goto("/");
-  await signIn(page, ADA.code, ADA.name);
-  await expect(page.locator("#footer-note")).toHaveText(
-    `Signed in as ${ADA.name}`,
-  );
-  await page
-    .getByRole("button", { name: `Signed in as ${ADA.name}`, exact: true })
-    .click();
-  const dialog = page.locator("#dialog");
-  await expect(dialog).toContainText(
-    "Signing out saves your progress online, then removes it from this device.",
-  );
-  await expect(dialog.locator(".account-facts dd").nth(3)).toHaveText(
-    "Nothing to save yet",
-  );
-});
-
-test("shows the message for a code that does not exist", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  const dialog = page.locator("#dialog");
-  const field = dialog.getByLabel("Login code");
-  await field.fill(WRONG_CODE);
-  await expect(field).toHaveAttribute("aria-describedby", "login-error");
-  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
-  const error = dialog.locator("#login-error");
-  await expect(error).toHaveText(
-    "This code doesn't match a student. Check the code on your slip.",
-  );
-  await expect(field).toHaveAttribute("aria-invalid", "true");
-  const fieldBox = await field.boundingBox();
-  const errorBox = await error.boundingBox();
-  expect(errorBox!.y).toBeGreaterThanOrEqual(fieldBox!.y + fieldBox!.height - 1);
-  await field.fill("CALC");
-  await expect(field).not.toHaveAttribute("aria-invalid", "true");
-  await expect(
-    page
-      .locator(".site-header")
-      .getByRole("button", { name: "Sign in", exact: true }),
-  ).toBeVisible();
-});
-
-test("a sign-in link fills the code field and leaves the address bar", async ({
-  page,
-}) => {
-  await page.goto(`/#login=${ADA.code}`);
-  const dialog = page.locator("#dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByLabel("Login code")).toHaveValue(ADA.code);
-  expect(new URL(page.url()).hash).toBe("");
-  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: `Signed in as ${ADA.name}`, exact: true }),
-  ).toBeVisible();
-});
-
-test("one code carries progress between two browsers", async ({
-  browser,
-}) => {
-  const contextA = await browser.newContext();
-  const contextB = await browser.newContext();
-  try {
-    const pageA = await openPage(contextA);
-    await signIn(pageA, ADA.code, ADA.name);
-    const saved = pageA.waitForResponse(
-      (response) =>
-        response.url().endsWith("/api/progress") &&
-        response.request().method() === "PUT",
-    );
-    await startAndAnswer(pageA);
-    expect((await saved).status()).toBe(200);
-    await expect(pageA.locator("#account-status")).toHaveText("Saved online");
-    const progressA = await storedProgress(pageA);
-    expect(progressA?.sequence).toBeGreaterThan(0);
-
-    const pageB = await openPage(contextB);
-    await signIn(pageB, ADA.code, ADA.name);
-    await expect(
-      pageB.getByRole("button", { name: /Continue practicing/ }),
-    ).toBeVisible();
-    await expect
-      .poll(async () => (await storedProgress(pageB))?.updatedAt)
-      .toBe(progressA?.updatedAt);
-    expect((await storedProgress(pageB))?.sequence).toBe(progressA?.sequence);
-  } finally {
-    await Promise.all([contextA.close(), contextB.close()]);
-  }
-});
-
-test("offline changes on two devices open the conflict prompt and restore the backup", async ({
-  browser,
-}) => {
-  const contextA = await browser.newContext();
-  const contextB = await browser.newContext();
-  try {
-    const pageA = await openPage(contextA);
-    const pageB = await openPage(contextB);
-    await signIn(pageA, BEN.code, BEN.name);
-    await signIn(pageB, BEN.code, BEN.name);
-
-    // Start both sessions while online; only the answers happen offline.
-    for (const page of [pageA, pageB]) {
-      await page
-        .getByRole("button", { name: /Start practicing|Continue practicing/ })
-        .click();
-      await page.locator("math-field").first().waitFor({ state: "visible" });
-    }
-    await contextA.setOffline(true);
-    await contextB.setOffline(true);
-
-    for (const page of [pageA, pageB]) {
-      await setMathfield(
-        page.locator("math-field").first(),
-        await currentAnswer(page),
-      );
-      await page.getByRole("button", { name: "Check answer" }).click();
-      await expect(page.locator("#feedback")).toContainText("Correct");
-      await expect(page.locator("#account-status")).toHaveText(
-        "Offline: saved on this device",
-      );
-    }
-    const localB = await storedProgress(pageB);
-
-    // Close the offline pages before the network returns, so no online event
-    // starts a save in the background. Opening each context again runs the
-    // boot sync, as a reload would, but in a predictable order.
-    await pageA.close();
-    await pageB.close();
-    await contextA.setOffline(false);
-    await contextB.setOffline(false);
-
-    const pageA2 = await contextA.newPage();
-    const uploaded = pageA2.waitForResponse(
-      (response) =>
-        response.url().endsWith("/api/progress") &&
-        response.request().method() === "PUT",
-    );
-    await pageA2.goto("/");
-    expect((await uploaded).status()).toBe(200);
-    await expect(pageA2.locator("#account-status")).toHaveText("Saved online");
-    const onlineA = await storedProgress(pageA2);
-
-    const pageB2 = await contextB.newPage();
-    await pageB2.goto("/");
-    const dialog = pageB2.locator("#dialog");
-    await expect(dialog.getByRole("heading", { name: "Two copies of your progress" })).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Use the online copy" })).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Keep this device's copy" })).toBeVisible();
-
-    await dialog.getByRole("button", { name: "Use the online copy" }).click();
-    await expect(pageB2.locator("#dialog")).toHaveCount(0);
-    await expect
-      .poll(async () => (await storedProgress(pageB2))?.updatedAt)
-      .toBe(onlineA?.updatedAt);
-    expect((await storedProgress(pageB2))?.sequence).toBe(onlineA?.sequence);
-
-    await pageB2.getByRole("button", { name: "Restore backup" }).click();
-    const restore = pageB2.locator("#dialog");
-    await expect(restore.getByRole("heading", { name: "Restore your local backup?" })).toBeVisible();
-    const restoredUpload = pageB2.waitForResponse(
-      (response) =>
-        response.url().endsWith("/api/progress") &&
-        response.request().method() === "PUT",
-    );
-    await restore.getByRole("button", { name: "Restore backup" }).click();
-    // Restoring while signed in also saves the restored copy online; wait for
-    // that save so the shared test database is quiet before the next file.
-    expect((await restoredUpload).status()).toBe(200);
-    await expect
-      .poll(async () => (await storedProgress(pageB2))?.updatedAt)
-      .toBe(localB?.updatedAt);
-    expect((await storedProgress(pageB2))?.sequence).toBe(localB?.sequence);
-  } finally {
-    await Promise.all([contextA.close(), contextB.close()]);
-  }
-});
-
-test("sign out clears the code and this device's progress", async ({ page }) => {
-  await page.goto("/");
-  await signIn(page, ADA.code, ADA.name);
-  const saved = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/api/progress") &&
-      response.request().method() === "PUT",
-  );
-  await startAndAnswer(page);
-  expect((await saved).status()).toBe(200);
-  await expect(page.locator("#account-status")).toHaveText("Saved online");
-
-  await page
-    .getByRole("button", { name: `Signed in as ${ADA.name}`, exact: true })
-    .click();
-  const dialog = page.locator("#dialog");
-  await expect(dialog.getByRole("heading", { name: "Your account" })).toBeVisible();
-  const facts = dialog.locator(".account-facts dd");
-  await expect(facts.nth(0)).toHaveText(ADA.name);
-  await expect(facts.nth(1)).toHaveText("Test class");
-  await dialog.getByRole("button", { name: "Sign out" }).click();
-
-  await expect(
-    page.getByRole("button", { name: "Sign in", exact: true }),
-  ).toBeVisible();
-  await expect(page.locator("#footer-note")).toHaveText(
-    "No account. No uploaded answers.",
-  );
-  expect(await readStored(page, "latest-account")).toBeUndefined();
-  expect(await readStored(page, "current")).toBeUndefined();
-  expect(await readStored(page, "latest-backup")).toBeUndefined();
-});
-
-test("two tabs of a signed-in student share the progress, the online copy and the sign-out", async ({
-  context,
-}) => {
-  // Playwright keeps every page visible, so the test says which tab is in front.
-  const setHidden = (page: Page, hidden: boolean) =>
-    page.evaluate((value) => {
-      Object.defineProperty(document, "hidden", { value, configurable: true });
-      document.dispatchEvent(new Event("visibilitychange"));
-    }, hidden);
-  const changeTab = async (from: Page, to: Page) => {
-    await setHidden(from, true);
-    await setHidden(to, false);
-  };
-  const online = async (page: Page, code: string) => {
-    const saved = await page.evaluate(async (value) => {
-      const response = await fetch("/api/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: value }),
-      });
-      return ((await response.json()) as { progress: string | null }).progress;
-    }, code);
-    return saved === null ? 0 : decodeProgress(saved).sequence;
-  };
-  const sequence = async (page: Page) => (await storedProgress(page))?.sequence;
-  const signedIn = (page: Page, name: string) =>
-    page.getByRole("button", { name: `Signed in as ${name}`, exact: true });
-  const skip = async (page: Page, to: number) => {
-    await page.getByRole("button", { name: "Skip", exact: true }).click();
-    await expect.poll(() => sequence(page)).toBe(to);
-    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
-  };
-
-  const a = await openPage(context);
-  await signIn(a, ADA.code, ADA.name);
-  await a.getByRole("button", { name: /Start practicing/ }).click();
-  await skip(a, 1);
-  await expect.poll(() => online(a, ADA.code)).toBe(1);
-  // A page that starts beside an open question shows that question, not the topics.
-  const b = await context.newPage();
-  await b.goto("/");
-  await expect(signedIn(b, ADA.name)).toBeVisible();
-  await setHidden(b, true);
-
-  // The tab behind sends nothing old, also when it is closed or comes back to the network.
-  for (let to = 2; to <= 5; to++) await skip(a, to);
-  await setHidden(b, true);
-  await b.evaluate(() => window.dispatchEvent(new Event("online")));
-  await setHidden(a, true);
-  await expect.poll(() => online(a, ADA.code)).toBe(5);
-  await b.waitForTimeout(500);
-  expect(await sequence(a)).toBe(5);
-
-  // The other tab goes on from there, with no question about two copies.
-  await setHidden(b, false);
-  await skip(b, 6);
-  await setHidden(b, true);
-  await expect.poll(() => online(a, ADA.code)).toBe(6);
-  await setHidden(a, false);
-  await skip(a, 7);
-  await changeTab(a, b);
-  await expect.poll(() => online(a, ADA.code)).toBe(7);
-  for (const page of [a, b]) await expect(page.locator("#dialog")).toHaveCount(0);
-
-  // A sign-out holds in both tabs, and nothing of the student comes back.
-  await expect(signedIn(b, ADA.name)).toBeEnabled();
-  await signedIn(b, ADA.name).click();
-  await b.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(b.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
-  await changeTab(b, a);
-  await expect(a.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
-  await expect(a.getByRole("button", { name: /Start practicing/ })).toBeVisible();
-  await setHidden(a, true);
-  await a.waitForTimeout(300);
-  expect(await readStored(a, "latest")).toEqual({});
-  expect(await readStored(a, "latest-account")).toBeUndefined();
-
-  // The next student signs in, and the tab behind goes on with that account.
-  await setHidden(b, false);
-  await signIn(b, BEN.code, BEN.name);
-  await b.getByRole("button", { name: /Start practicing/ }).click();
-  await skip(b, 1);
-  await changeTab(b, a);
-  await expect(signedIn(a, BEN.name)).toBeVisible();
-  await skip(a, 2);
-  await setHidden(a, true);
-  await expect.poll(() => online(a, BEN.code)).toBe(2);
-  expect(await online(a, ADA.code)).toBe(7);
-});
-
-test("offline sign out keeps the account and progress on this device", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await signIn(page, ADA.code, ADA.name);
-  await page.context().setOffline(true);
-
-  await page
-    .getByRole("button", { name: `Signed in as ${ADA.name}`, exact: true })
-    .click();
-  const dialog = page.locator("#dialog");
-  await dialog.getByRole("button", { name: "Sign out" }).click();
-
-  await expect(dialog.locator("#modal-error")).toHaveText(
-    "You're offline. Your latest progress isn't saved online yet. Connect to the internet, then sign out.",
-  );
-  expect(await readStored(page, "latest-account")).toBeDefined();
-});
-
-test("practice waits while sign out saves, then sign out finishes", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await signIn(page, ADA.code, ADA.name);
-  await page
-    .getByRole("button", { name: /Start practicing|Continue practicing/ })
-    .click();
-  await page.locator("math-field").first().waitFor({ state: "visible" });
-
-  let releaseSave!: () => void;
-  let heldSave = false;
-  await page.route("**/api/progress", async (route) => {
-    if (route.request().method() === "PUT" && !heldSave) {
-      heldSave = true;
-      await new Promise<void>((resolve) => {
-        releaseSave = resolve;
-      });
-    }
-    await route.continue();
-  });
-
-  await page
-    .getByRole("button", { name: `Signed in as ${ADA.name}`, exact: true })
-    .click();
-  const dialog = page.locator("#dialog");
-  await dialog.getByRole("button", { name: "Sign out" }).click();
-  await expect.poll(() => heldSave).toBe(true);
-  await dialog.getByRole("button", { name: "Close" }).click();
-
-  // No answer may change progress between the online save and the clear.
-  await setMathfield(page.locator("math-field").first(), await currentAnswer(page));
-  await expect(page.getByRole("button", { name: "Check answer" })).toBeDisabled();
-
-  releaseSave();
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-  expect(await readStored(page, "latest-account")).toBeUndefined();
-});
-
-test("at 390 px the signed-in header is one line without page scroll", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await signIn(page, ADA.code, ADA.name);
-
-  const header = await page.locator(".site-header").boundingBox();
-  expect(header!.height).toBeLessThanOrEqual(80);
-  const centers = await page.locator(".header-tools > *").evaluateAll((elements) =>
-    elements.map((element) => {
-      const box = element.getBoundingClientRect();
-      return Math.round(box.top + box.height / 2);
-    }),
-  );
-  expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
-  await expect(
-    page.getByRole("button", { name: `Signed in as ${ADA.name}`, exact: true }),
-  ).toBeVisible();
-  await expect(page.locator(".account-prefix")).toBeHidden();
-  const status = page.locator("#account-status");
-  await expect(status).toBeVisible();
-  await expect(status).toHaveText("Saved online");
-  const statusBox = await status.boundingBox();
-  expect(statusBox!.width).toBeGreaterThan(60);
-  expect(statusBox!.height).toBeGreaterThan(8);
-});
-
-for (const width of [320, 375]) {
-  test(`at ${width} px the sync status is never cut off`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto("/");
-    await signIn(page, ADA.code, ADA.name);
-    const status = page.locator("#account-status");
-    await expect(status).toBeVisible();
-    await expect(status).toHaveText("Saved online");
-    expect(
-      await status.evaluate(
-        (element) => element.scrollWidth <= element.clientWidth,
-      ),
-    ).toBe(true);
-
-    await page
-      .getByRole("button", { name: /Start practicing|Continue practicing/ })
-      .click();
-    await page.locator("math-field").first().waitFor({ state: "visible" });
-    await page.context().setOffline(true);
-    await setMathfield(
-      page.locator("math-field").first(),
-      await currentAnswer(page),
-    );
-    await page.getByRole("button", { name: "Check answer" }).click();
-    await expect(page.locator("#feedback")).toContainText("Correct");
-    await expect(status).toHaveText("Offline: saved on this device");
-    expect(
-      await status.evaluate(
-        (element) => element.scrollWidth <= element.clientWidth,
-      ),
-    ).toBe(true);
-  });
+async function noPageScroll(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 }
 
-test("at 390 px the brand name shows while signed out", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const brandName = page.locator(".brand-heading .brand > span:last-child");
-  await expect(brandName).toBeVisible();
-  await expect(brandName).toHaveText("AP Calculus Practice");
+test("signs in through the home, shows the name and saves practice", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await expect(page.locator("#footer-note")).toHaveText("Signed in as Ada Test");
+  expect(new URL(page.url()).pathname).toBe("/");
+  await accountButton(page).click();
+  const sheet = page.locator("#dialog");
+  await expect(sheet).toContainText("Signing out saves your progress online, then removes it from this device.");
+  await expect(sheet.locator(".account-facts dd")).toHaveText(["Ada Test", "Test class", "Saved online", "Nothing to save yet"]);
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await answerOne(page);
+  await expect.poll(() => onlineSequence(site, ADA), { timeout: 12_000 }).toBeGreaterThan(0);
+  const record = (await readStored(page, "user")) as Record<string, unknown>;
+  expect(Object.keys(record).sort()).toEqual(["classes", "id", "mark", "name", "signedInAt", "username"]);
 });
 
-test("at 390 px the offline sync status stays readable", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await signIn(page, ADA.code, ADA.name);
-  // Starting practice loads the teacher settings, so start online.
-  await page
-    .getByRole("button", { name: /Start practicing|Continue practicing/ })
-    .click();
-  await page.locator("math-field").first().waitFor({ state: "visible" });
-  await page.context().setOffline(true);
-  await setMathfield(page.locator("math-field").first(), await currentAnswer(page));
-  await page.getByRole("button", { name: "Check answer" }).click();
-  await expect(page.locator("#feedback")).toContainText("Correct");
-
-  const status = page.locator("#account-status");
-  await expect(status).toHaveText("Offline: saved on this device");
-  await expect(status).toBeVisible();
-  const statusBox = await status.boundingBox();
-  expect(statusBox!.width).toBeGreaterThan(80);
-  expect(statusBox!.height).toBeGreaterThan(8);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
+test("asks once whether the practice is yours, in every tab and after a reload", async ({ context, site }) => {
+  const page = await open(context);
+  await answerOne(page);
+  await signInFromPractice(page, site);
+  await expect(dialog(page)).toContainText("Is this practice yours?");
+  await expect(dialog(page)).toContainText("Signed in as Ada Test.");
+  // Neither Escape nor a second one puts the question away.
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeVisible();
+  await expect(page.locator("#account-status")).toHaveText("Not saved online yet");
+  const other = await open(context);
+  await expect(dialog(other)).toContainText("Is this practice yours?");
+  await other.reload();
+  await expect(dialog(other)).toContainText("Is this practice yours?");
+  expect(writes(site)).toBe(0);
+  await dialog(page).getByRole("button", { name: "Yes, save it to my account" }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect.poll(() => onlineSequence(site, ADA)).toBeGreaterThan(0);
+  await front(other);
+  await expect(dialog(other)).toBeHidden();
+  await expect(accountButton(other)).toBeVisible();
 });
+
+/** A device with practice: the header's button, then the question. */
+async function signInFromPractice(page: Page, site: Site) {
+  site.homeAccount = ADA;
+  await headerSignIn(page).click();
+  await expect(dialog(page)).toBeVisible();
+}
+
+test("No keeps the practice as the backup of this device", async ({ context, site }) => {
+  const page = await open(context);
+  await answerOne(page);
+  const practised = await sequence(page);
+  await signInFromPractice(page, site);
+  await dialog(page).getByRole("button", { name: "No", exact: true }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.locator("#account-status")).toHaveText("Saved online");
+  expect(await sequence(page)).toBe(0);
+  expect(await sequence(page, "latest-backup")).toBe(practised);
+  expect(onlineSequence(site, ADA)).toBe(0);
+});
+
+test("the Home Screen icon signs in with the form in the page", async ({ context, site }) => {
+  await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  const bodies: string[] = [];
+  context.on("request", (request) => {
+    if (request.postData()) bodies.push(request.postData()!);
+  });
+  const page = await open(context);
+  await headerSignIn(page).click();
+  const username = dialog(page).getByLabel("Username"),
+    password = dialog(page).locator("#signin-password"),
+    submit = dialog(page).getByRole("button", { name: "Sign in", exact: true });
+  await expect(username).toBeFocused();
+  await expect(username).toHaveAttribute("autocomplete", "username");
+  await expect(username).toHaveAttribute("autocapitalize", "none");
+  await expect(password).toHaveAttribute("autocomplete", "current-password");
+  await username.fill("Ada1");
+  await password.fill("wrong password");
+  await dialog(page).getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await password.press("Enter");
+  await expect(dialog(page).getByRole("alert")).toHaveText("The username or password is not right.");
+  await expect(password).toHaveAttribute("aria-invalid", "true");
+
+  site.service.tooMany = true;
+  await submit.click();
+  await expect(dialog(page).getByRole("alert")).toHaveText("Too many tries. Wait 10 minutes, then try again.");
+  site.service.tooMany = false;
+  site.service.offline = true;
+  await submit.click();
+  await expect(dialog(page).getByRole("alert")).toHaveText("No connection. Try again.");
+  site.service.offline = false;
+
+  await password.fill(PASSWORD);
+  await submit.click();
+  await expect(accountButton(page)).toBeVisible();
+  await expect(dialog(page)).toBeHidden();
+  expect(site.service.log).not.toContain("GET /api/start");
+  expect(bodies.join()).not.toContain(PASSWORD);
+  expect(bodies.join()).not.toContain("wrong password");
+});
+
+test("sign-out saves first, then clears this device and ends its session", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await answerOne(page);
+  await accountButton(page).click();
+  await page.locator("#signout").click();
+  await expect(headerSignIn(page)).toBeVisible();
+  await expect(start(page)).toBeVisible();
+  expect(onlineSequence(site, ADA)).toBeGreaterThan(0);
+  expect(await sequence(page)).toBe(0);
+  expect(await readStored(page, "user")).toBeUndefined();
+  expect(site.service.sessions.size).toBe(0);
+  expect(await context.cookies(site.practice)).not.toContainEqual(expect.objectContaining({ name: "signed-in" }));
+});
+
+test("sign-out without a network clears nothing", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await answerOne(page);
+  await context.setOffline(true);
+  await accountButton(page).click();
+  await page.locator("#signout").click();
+  await expect(page.locator("#modal-error")).toHaveText("You are still signed in. Connect to the internet, then sign out.");
+  await expect(accountButton(page)).toBeVisible();
+  expect(await sequence(page)).toBeGreaterThan(0);
+  await context.setOffline(false);
+  await page.locator("#signout").click();
+  await expect(headerSignIn(page)).toBeVisible();
+});
+
+test("says when the session has ended, and keeps unsaved practice for the return", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  site.service.offline = true;
+  await answerOne(page);
+  const practised = await sequence(page);
+  site.service.offline = false;
+  site.service.end(ADA);
+  await front(page);
+  await expect(dialog(page)).toContainText("You were signed out.");
+  await expect(dialog(page)).toContainText("Your newest practice is kept on this device.");
+  await expect(dialog(page).getByRole("heading")).toBeFocused();
+  expect(await sequence(page)).toBe(0);
+  await dialog(page).getByRole("button", { name: "Practice without an account" }).click();
+  await expect(dialog(page)).toBeHidden();
+  await signIn(page, site);
+  await expect.poll(() => onlineSequence(site, ADA)).toBe(practised);
+  await expect.poll(() => sequence(page)).toBe(practised);
+});
+
+test("without the cookie the account leaves before anything shows, also without the service", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await answerOne(page);
+  await expect.poll(() => onlineSequence(site, ADA), { timeout: 12_000 }).toBeGreaterThan(0);
+  await expect(page.locator("#account-status")).toHaveText("Saved online");
+  await context.clearCookies({ name: "signed-in" });
+  site.service.offline = true;
+  await page.reload();
+  await expect(dialog(page)).toContainText("You were signed out.");
+  await expect(headerSignIn(page)).toBeVisible();
+  await expect(start(page)).toBeVisible();
+  expect(await sequence(page)).toBe(0);
+  await dialog(page).getByRole("button", { name: "Sign in again" }).click();
+  await expect(page).toHaveURL(new RegExp("/api/start\\?to=practice$|/go\\?|chrome-error"));
+});
+
+test("goes on without a connection to the service", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  site.service.offline = true;
+  await page.reload();
+  await expect(page.locator("#account-status")).toHaveText("Offline: saved on this device");
+  await answerOne(page);
+  site.service.offline = false;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.locator("#account-status")).toHaveText("Saved online");
+  expect(onlineSequence(site, ADA)).toBeGreaterThan(0);
+});
+
+test("another account takes the place of the first", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await answerOne(page);
+  await expect.poll(() => onlineSequence(site, ADA), { timeout: 12_000 }).toBeGreaterThan(0);
+  // Ben signs in at the home, in this browser.
+  await context.addCookies(
+    site.service.open(BEN).cookies.map((line) => {
+      const [name, value] = line.split(";")[0]!.split("=") as [string, string];
+      return { name, value, url: site.practice, secure: true, sameSite: "Lax" as const };
+    }),
+  );
+  await page.reload();
+  await expect(accountButton(page, "Ben Test")).toBeVisible();
+  expect(await sequence(page)).toBe(0);
+  expect(await readStored(page, `aside:${ADA}`)).toBeUndefined();
+  expect(onlineSequence(site, BEN)).toBe(0);
+});
+
+test("a sign-out that the home started runs at once and goes back there", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await answerOne(page);
+  await page.goto(`/?signout=${site.service.signOutValue(ADA)}`);
+  await expect(page).toHaveURL(`${site.home}/out`);
+  expect(onlineSequence(site, ADA)).toBeGreaterThan(0);
+  expect(site.service.sessions.size).toBe(0);
+  await page.goto("/");
+  await expect(headerSignIn(page)).toBeVisible();
+  expect(await sequence(page)).toBe(0);
+  await expect(dialog(page)).toBeHidden();
+});
+
+test("a sign-out without the value of the home waits for the button", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await page.goto("/?signout=");
+  await expect(dialog(page)).toContainText("Sign out?");
+  expect(new URL(page.url()).search).toBe("");
+  expect(site.service.sessions.size).toBe(1);
+  await dialog(page).getByRole("button", { name: "Stay signed in" }).click();
+  await expect(dialog(page)).toBeHidden();
+  await page.goto("/?signout=not-from-home");
+  await expect(dialog(page)).toContainText("Select Sign out to finish.");
+  expect(site.service.sessions.size).toBe(1);
+  await dialog(page).getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL(`${site.home}/out`);
+  expect(site.service.sessions.size).toBe(0);
+});
+
+test("says when a sign-in did not finish", async ({ context, site }) => {
+  const page = await open(context, "/?signin=again");
+  await expect(dialog(page)).toContainText("Sign-in did not finish.");
+  expect(new URL(page.url()).search).toBe("");
+  site.homeAccount = ADA;
+  await dialog(page).getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(accountButton(page)).toBeVisible();
+});
+
+test("two devices that both practised ask which copy to keep", async ({ browser, site }) => {
+  const one = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: site.practice }),
+    two = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: site.practice });
+  try {
+    const first = await signedIn(one, site),
+      second = await signedIn(two, site);
+    // Only the service is out of reach; the page can still load its own parts.
+    await two.route("**/api/**", (route) => route.abort());
+    await answerOne(second);
+    await answerOne(second);
+    await answerOne(first);
+    // The save waits five quiet seconds.
+    await expect.poll(() => onlineSequence(site, ADA), { timeout: 12_000 }).toBeGreaterThan(0);
+    const there = onlineSequence(site, ADA),
+      here = await sequence(second);
+    expect(await sequence(first)).toBe(there);
+    expect(there).toBeLessThan(here);
+    await two.unroute("**/api/**");
+    await second.evaluate(() => window.dispatchEvent(new Event("online")));
+    const sheet = second.locator("#dialog");
+    await expect(sheet).toContainText("Two copies of your progress");
+    await sheet.getByRole("button", { name: "Use the online copy" }).click();
+    await expect.poll(() => sequence(second)).toBe(there);
+    expect(await sequence(second, "latest-backup")).toBe(here);
+  } finally {
+    await one.close();
+    await two.close();
+  }
+});
+
+for (const width of [390, 375, 320]) {
+  test(`at ${width} px a long name leaves the page without a horizontal scroll`, async ({ context, site }) => {
+    site.service.people.get(ADA)!.name = LONG_NAME;
+    await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+    const page = await open(context);
+    await page.setViewportSize({ width, height: 800 });
+    await headerSignIn(page).click();
+    await noPageScroll(page);
+    for (const control of await dialog(page).locator("input, .button, .text-button").all())
+      // The laid-out height: the drawn one shrinks while a control is pressed.
+      expect(await control.evaluate((node) => (node as HTMLElement).offsetHeight), await control.innerText()).toBeGreaterThanOrEqual(44);
+    await dialog(page).getByLabel("Username").fill("ada1");
+    await dialog(page).locator("#signin-password").fill(PASSWORD);
+    await dialog(page).locator("#signin-password").press("Enter");
+    await expect(accountButton(page, LONG_NAME)).toBeVisible();
+    await expect(page.locator("#account-status")).toHaveText("Saved online");
+    await noPageScroll(page);
+    const status = page.locator("#account-status");
+    expect(await status.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+    await accountButton(page, LONG_NAME).click();
+    await noPageScroll(page);
+  });
+}

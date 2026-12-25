@@ -6,7 +6,6 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  statSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -452,14 +451,14 @@ describe("facts of a temporary repository", () => {
 
   it("stages the files of the commit without documents or later edits", () => {
     const root = temporaryRepository();
-    write(root, "functions/api/session.ts", "checked source\n");
+    write(root, "functions/api/[[path]].ts", "checked source\n");
     write(root, "public/a.md", "part of the build\n");
     write(root, "docs/计划/plan.md", "plan\n");
     write(root, "README.md", "readme\n");
     write(root, ".gitignore", "node_modules\n.env\n");
     const head = commit(root, "all");
     write(root, "node_modules/alpha/index.js", "alpha\n");
-    write(root, "functions/api/session.ts", "later edit\n");
+    write(root, "functions/api/[[path]].ts", "later edit\n");
     write(root, ".env", "ignored by git\n");
     const source = path.join(path.dirname(root), "source");
     mkdirSync(source);
@@ -473,7 +472,7 @@ describe("facts of a temporary repository", () => {
     ]);
     const text = (file: string): string =>
       readFileSync(path.join(source, file), "utf8");
-    expect(text("functions/api/session.ts")).toBe("checked source\n");
+    expect(text("functions/api/[[path]].ts")).toBe("checked source\n");
     expect(text("public/a.md")).toBe("part of the build\n");
     expect(text("node_modules/alpha/index.js")).toBe("alpha\n");
   });
@@ -497,9 +496,7 @@ describe("facts of a temporary repository", () => {
   });
 });
 
-const SECRET = "INSERT INTO students VALUES ('Ada Test');";
 const START = new Date(2026, 11, 24, 9, 5).getTime();
-const BACKUP_NAME = "class-db-2026-12-24-0905-before-1.2.3.sql";
 const PAGES: Record<string, string> = {
   "/": "index.html",
   "/help": "help.html",
@@ -510,14 +507,9 @@ const PAGES: Record<string, string> = {
 interface Scenario {
   facts?: ReleaseFacts;
   stateAfterBuild?: Partial<RepoState>;
-  stateAfterExport?: Partial<RepoState>;
   packagesAfterBuild?: string[];
-  packagesAfterExport?: string[];
-  /** What happens in the staged source or the backup folder meanwhile. */
-  duringExport?: (source: string, backup: string) => void;
   /** The step that fails. */
-  fails?: "build" | "export" | "deploy";
-  exported?: string;
+  fails?: "build" | "deploy";
   /** How long the site takes to answer one round. */
   liveRoundMs?: number;
   /** Changes what the site answers in one round, counted from 1. */
@@ -525,18 +517,13 @@ interface Scenario {
 }
 
 function falseTools(scenario: Scenario = {}) {
-  const folder = temporaryFolder();
-  const backupFolder = path.join(folder, "private");
-  const backup = path.join(backupFolder, BACKUP_NAME);
   let source = "";
   const events: string[] = [];
   const commands: { line: string; options?: RunOptions }[] = [];
   const logged: string[] = [];
-  let modeDuringExport: number | null = null;
   let clock = START;
   let round = 0;
   const tools: ReleaseTools = {
-    backupFolder,
     stageSource: (commitHash, destination) => {
       expect(commitHash).toBe(HEAD);
       expect(readdirSync(destination)).toEqual([]);
@@ -551,16 +538,11 @@ function falseTools(scenario: Scenario = {}) {
         changedFiles: [],
         head: HEAD,
         ...scenario.stateAfterBuild,
-        ...(events.includes("export") ? scenario.stateAfterExport : {}),
       };
     },
-    packageProblems: () =>
-      (events.includes("export")
-        ? scenario.packagesAfterExport
-        : scenario.packagesAfterBuild) ?? [],
+    packageProblems: () => scenario.packagesAfterBuild ?? [],
     run: (command, args, options) => {
-      const step =
-        command === "npm" ? "build" : args[1] === "d1" ? "export" : "deploy";
+      const step = command === "npm" ? "build" : "deploy";
       events.push(step);
       commands.push({ line: [command, ...args].join(" "), options });
       // No command reads the checkout, which can change at any time.
@@ -569,15 +551,6 @@ function falseTools(scenario: Scenario = {}) {
       if (step === "build")
         for (const file of Object.values(PAGES))
           write(source, `dist/${file}`, `<script src="/assets/main-Ab_1.js">${file}`);
-      if (step === "export") {
-        const file = args[args.indexOf("--output") + 1];
-        // The export runs in a folder of its own, not under the final name.
-        expect(path.dirname(path.dirname(file))).toBe(backupFolder);
-        expect(existsSync(backup)).toBe(false);
-        modeDuringExport = statSync(file).mode & 0o777;
-        writeFileSync(file, scenario.exported ?? SECRET);
-        scenario.duringExport?.(source, backup);
-      }
       if (scenario.fails === step) throw Error(`${step} failed`);
     },
     fetchPage: async (url, timeoutMs) => {
@@ -601,7 +574,6 @@ function falseTools(scenario: Scenario = {}) {
       clock += ms;
     },
     // The time of day stands still: only the other clock can end the wait.
-    now: () => START,
     monotonicNow: () => clock,
     log: (line) => logged.push(line),
   };
@@ -609,10 +581,8 @@ function falseTools(scenario: Scenario = {}) {
     tools,
     events,
     commands,
-    backup,
     source: () => source,
     output: () => logged.join("\n"),
-    modeDuringExport: () => modeDuringExport,
     elapsed: () => clock - START,
   };
 }
@@ -624,19 +594,14 @@ describe("deployment", () => {
     expect(site.events).toEqual([
       "build",
       "state",
-      "export",
-      "state",
       "deploy",
       "fetch",
     ]);
     expect(site.commands.map(({ line }) => line)).toEqual([
       "npm run build",
-      expect.stringMatching(
-        /^npx wrangler d1 export ap-calculus-practice --remote --skip-confirmation --output \S/,
-      ),
       `npx wrangler pages deploy dist --project-name ap-calculus-practice --branch main --commit-hash ${HEAD}`,
     ]);
-    for (const part of ["1.2.3", HEAD, "assets/main-Ab_1.js", site.backup])
+    for (const part of ["1.2.3", HEAD, "assets/main-Ab_1.js"])
       expect(site.output()).toContain(part);
   });
 
@@ -647,22 +612,6 @@ describe("deployment", () => {
       expect(site.source()).not.toBe("");
       expect(existsSync(path.dirname(site.source()))).toBe(false);
     }
-  });
-
-  it("keeps the export private and out of the output", async () => {
-    const site = falseTools();
-    await release(["--deploy"], site.tools);
-    expect(readFileSync(site.backup, "utf8")).toBe(SECRET);
-    expect(site.modeDuringExport()).toBe(0o600);
-    expect(statSync(site.backup).mode & 0o777).toBe(0o600);
-    expect(readdirSync(path.dirname(site.backup))).toEqual([BACKUP_NAME]);
-    expect(site.commands[1].options).toEqual({
-      cwd: site.source(),
-      env: { WRANGLER_WRITE_LOGS: "false" },
-      umask: 0o077,
-      quiet: true,
-    });
-    expect(site.output()).not.toContain("Ada Test");
   });
 
   it("does nothing after a refused check", async () => {
@@ -683,72 +632,13 @@ describe("deployment", () => {
     ["HEAD", { stateAfterBuild: { head: OLDER } }],
     ["the branch", { stateAfterBuild: { branch: "x" } }],
     ["a file", { stateAfterBuild: { changedFiles: ["src/main.ts"] } }],
+    ["a server function", { stateAfterBuild: { changedFiles: ["functions/api/[[path]].ts"] } }],
     ["a package", { packagesAfterBuild: ["alpha is 9.0.0, not 1.0.0"] }],
   ])("does nothing after the build when %s moved", async (_, scenario) => {
     const site = falseTools(scenario);
     expect(await release(["--deploy"], site.tools)).toBe(1);
     expect(site.events).toEqual(["build", "state"]);
-    expect(existsSync(site.backup)).toBe(false);
-  });
-
-  it.each<[string, Scenario, string]>([
-    ["HEAD", { stateAfterExport: { head: OLDER } }, "HEAD moved"],
-    [
-      "a server function",
-      { stateAfterExport: { changedFiles: ["functions/api/session.ts"] } },
-      "functions/api/session.ts",
-    ],
-    [
-      "a package",
-      { packagesAfterExport: ["alpha is 9.0.0, not 1.0.0"] },
-      "alpha is 9.0.0",
-    ],
-    [
-      "a file of the build",
-      {
-        duringExport: (source) =>
-          write(source, "dist/assets/main-Ab_1.js", "another build"),
-      },
-      "dist changed",
-    ],
-  ])("does not deploy when %s changed during the export", async (_, scenario, reason) => {
-    const site = falseTools(scenario);
-    expect(await release(["--deploy"], site.tools)).toBe(1);
-    expect(site.events).not.toContain("deploy");
-    expect(site.output()).toContain(reason);
     expect(site.output()).toContain("Nothing was deployed");
-  });
-
-  it("does not deploy after a failed export", async () => {
-    const site = falseTools({ fails: "export" });
-    expect(await release(["--deploy"], site.tools)).toBe(1);
-    expect(site.events).toEqual(["build", "state", "export"]);
-    expect(readdirSync(path.dirname(site.backup))).toEqual([]);
-  });
-
-  it("does not deploy after an empty export", async () => {
-    const site = falseTools({ exported: "" });
-    expect(await release(["--deploy"], site.tools)).toBe(1);
-    expect(site.events).toEqual(["build", "state", "export"]);
-    expect(site.output()).toContain("empty");
-  });
-
-  it("never overwrites a backup", async () => {
-    const site = falseTools();
-    mkdirSync(path.dirname(site.backup));
-    writeFileSync(site.backup, "older backup");
-    expect(await release(["--deploy"], site.tools)).toBe(1);
-    expect(site.events).toEqual(["build", "state"]);
-    expect(readFileSync(site.backup, "utf8")).toBe("older backup");
-  });
-
-  it("never overwrites a backup that appears during the export", async () => {
-    const site = falseTools({
-      duringExport: (_, backup) => writeFileSync(backup, "other backup"),
-    });
-    expect(await release(["--deploy"], site.tools)).toBe(1);
-    expect(site.events).toEqual(["build", "state", "export"]);
-    expect(readFileSync(site.backup, "utf8")).toBe("other backup");
   });
 
   it("says how to go back when the deployment itself fails", async () => {
@@ -758,7 +648,6 @@ describe("deployment", () => {
     expect(site.output()).toContain("can have changed");
     expect(site.output()).toContain("Rollback to this deployment");
     expect(site.output()).toContain(`has the commit ${HEAD.slice(0, 7)}`);
-    expect(existsSync(site.backup)).toBe(true);
   });
 
   it("passes when a live page becomes equal at the third try", async () => {
@@ -769,7 +658,7 @@ describe("deployment", () => {
       },
     });
     expect(await release(["--deploy"], site.tools)).toBe(0);
-    expect(site.events.slice(5)).toEqual([
+    expect(site.events.slice(3)).toEqual([
       "fetch",
       "wait 5000",
       "fetch",
@@ -783,10 +672,10 @@ describe("deployment", () => {
       page === "/help" && round === 1 ? "old page" : undefined;
     const fast = falseTools({ liveRoundMs: 2_000, live: stale });
     expect(await release(["--deploy"], fast.tools)).toBe(0);
-    expect(fast.events.slice(5)).toEqual(["fetch", "wait 3000", "fetch"]);
+    expect(fast.events.slice(3)).toEqual(["fetch", "wait 3000", "fetch"]);
     const slow = falseTools({ liveRoundMs: 6_000, live: stale });
     expect(await release(["--deploy"], slow.tools)).toBe(0);
-    expect(slow.events.slice(5)).toEqual(["fetch", "fetch"]);
+    expect(slow.events.slice(3)).toEqual(["fetch", "fetch"]);
   });
 
   it("tries once more just before the end of the 5 minutes", async () => {

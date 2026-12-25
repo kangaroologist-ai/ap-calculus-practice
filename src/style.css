@@ -1305,6 +1305,43 @@ div.path-level > .level {
 }
 .signin-sheet .button.primary {
   margin-top: var(--space-2);
+  min-height: 44px;
+}
+.signin-sheet .login-label {
+  display: block;
+  margin: var(--space-3) 0 0;
+}
+.signin-sheet .login-input {
+  min-height: 44px;
+  letter-spacing: normal;
+}
+.password-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.password-row .login-input {
+  flex: 1;
+  min-width: 0;
+}
+.password-row .text-button {
+  min-width: 3.5rem;
+  min-height: 44px;
+}
+.account-who {
+  overflow-wrap: anywhere;
+}
+#account-dialog .conflict-actions .button {
+  min-height: 44px;
+}
+/* Shown only when the answer takes a while. */
+.arriving {
+  animation: appear 0s 0.3s both;
+}
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
 }
 .account-facts {
   display: grid;

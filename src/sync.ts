@@ -21,12 +21,12 @@ export interface OnlineCopy {
   progress: PortableProgress | undefined;
 }
 
-// One sign-in on this device. The same code after a sign-out is another one: its first
+// One sign-in on this device. The same account after a sign-out is another one: its first
 // sync compares the two copies, and a mark from before it says nothing.
 export const signInOf = (
-  account: { code: string; signedInAt?: number } | undefined,
+  account: { id: number; signedInAt?: number } | undefined,
 ): string | undefined =>
-  account && `${account.code} ${account.signedInAt ?? ""}`;
+  account && `${account.id} ${account.signedInAt ?? ""}`;
 
 // Another tab of this version saved other progress, or changed the account, since
 // this tab last looked. The page takes that over before it tries again.
@@ -78,6 +78,9 @@ export function decideSync(
   const changed = local.updatedAt !== mark.updatedAt;
   if (online.revision === mark.revision) return changed ? "upload" : "none";
   if (!changed) return "download";
+  // Two copies with nothing learned are no choice to put to a student.
+  if (!hasLearningProgress(local) && !hasLearningProgress(online.progress))
+    return "adopt";
   return sameProgress(local, online.progress) ? "adopt" : "prompt";
 }
 
