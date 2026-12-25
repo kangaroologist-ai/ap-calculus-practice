@@ -26,6 +26,7 @@ const config: Config = {
 function practised(at = NOW, answers = 3): Progress {
   const p = freshProgress(config, at - 60_000);
   stateFor(p, 'power', at - 60_000).basic.streak = 1;
+  stateFor(p, 'power', at - 60_000).lastSeen = answers;
   p.sequence = answers;
   p.updatedAt = at;
   return p;

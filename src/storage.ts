@@ -25,6 +25,11 @@ const ACCOUNT = "user";
 const CODE_ACCOUNT = "latest-account";
 // Practice that left the page before it was saved online, one copy for each account.
 const ASIDE = "aside:";
+// The copy that a student chose against before the sign-in was complete, one for each account.
+// It is offered to that account only and goes when the account leaves.
+const KEPT = "kept:";
+// The account whose session ended last, for the other tabs: they say so too.
+const ENDED = "ended";
 const ASIDE_MS = 180 * 24 * 60 * 60 * 1000;
 // The last state that both pages shared: the one from before the update, or the
 // first saved state on a new device. A page of 1.6.0 uses the names above too, and
@@ -50,12 +55,18 @@ export interface AsideCopy {
   mark?: SyncMark;
   at: number;
 }
+interface KeptCopy {
+  progress: Progress;
+  at: number;
+}
 // A later version with a new format or more skills has to take new names for its
 // state, backup and account; then a page of this version is the older page.
 type Stored =
   | AppState
   | AccountRecord
   | AsideCopy
+  | KeptCopy
+  | { id: number }
   | SignOut
   | typeof EMPTY
   | false;
@@ -298,21 +309,36 @@ async function newestState(store: Store): Promise<AppState | undefined> {
     await (value ? store.put(value, key) : store.delete(key));
   return current;
 }
-async function asideIn(store: Store, id: number): Promise<AsideCopy | undefined> {
-  const copy = (await store.get(ASIDE + id)) as AsideCopy | undefined;
-  if (copy && Date.now() - copy.at <= ASIDE_MS) return copy;
-  if (copy) await store.delete(ASIDE + id);
+// Copies go after 180 days, and only when the time of the server says so too: the clock of the
+// device can be far ahead.
+const expired = (at: number, serverNow: number | undefined) =>
+  serverNow !== undefined && Date.now() - at > ASIDE_MS && serverNow - at > ASIDE_MS;
+async function copyIn<T extends KeptCopy>(
+  store: Store,
+  key: string,
+  serverNow: number | undefined,
+): Promise<T | undefined> {
+  const copy = (await store.get(key)) as T | undefined;
+  if (copy && expired(copy.at, serverNow)) return void (await store.delete(key));
+  return copy;
 }
 export function loadState(): Promise<AppState | undefined> {
   return write(async (store, tab) => {
     await store.delete(CODE_ACCOUNT);
-    for (const key of await store.getAllKeys())
-      if (typeof key === "string" && key.startsWith(ASIDE))
-        await asideIn(store, Number(key.slice(ASIDE.length)));
     const state = await newestState(store);
     await stopVersion160(store);
     await learn(store, tab);
     return state;
+  });
+}
+export function sweepCopies(serverNow: number | undefined): Promise<void> {
+  return write(async (store) => {
+    for (const key of await store.getAllKeys())
+      if (
+        typeof key === "string" &&
+        (key.startsWith(ASIDE) || key.startsWith(KEPT))
+      )
+        await copyIn(store, key, serverNow);
   });
 }
 // The account that belongs to the state which this tab read last, from the same
@@ -333,6 +359,9 @@ export function saveAccount(record: AccountRecord, signIn = false) {
         : !stored || signInOf(stored) !== signInOf(snapshot)
     )
       throw new OtherTabError();
+    // Another window has saved practice since this page looked. The page has to see that before
+    // it says whether there is practice to ask about.
+    if (signIn && (await newerIn(store, tab))) throw new OtherTabError();
     // Another tab has synced since; the server only counts up.
     if (
       stored?.mark &&
@@ -349,6 +378,7 @@ export function saveAccount(record: AccountRecord, signIn = false) {
         practisedAt(older) === practisedAt(await stateIn(store, BACKUP))
       )
         await store.delete(BACKUP);
+      await store.delete(ENDED);
     } else if (stored?.question) snapshot.question = true;
     // Only an answer ends the question, not a late save of another tab.
     else delete snapshot.question;
@@ -369,17 +399,24 @@ export interface Left {
   state: AppState | undefined;
   // The practice was not saved online and is set aside for the next sign-in.
   aside: boolean;
+  // That copy is in the memory of this page only, because nothing can be stored.
+  unstored?: Progress;
+  // The stored records of the account could not be cleared.
+  stuck?: true;
 }
 // The account leaves the device: every local trace of it and its progress goes.
 // Practice that is not online is set aside first. While the question is open the
-// practice belongs to nobody, so it stays.
-export function leaveAccount(record: AccountRecord): Promise<Left> {
+// practice belongs to nobody, so it stays. `ended`: the session has ended by itself.
+export function leaveAccount(record: AccountRecord, ended = false): Promise<Left> {
   return write(async (store, tab) => {
     const stored = await accountIn(store);
     // Another tab has done this already.
     if (!stored || signInOf(stored) !== signInOf(record))
       throw new OtherTabError();
     const state = await latestIn(store);
+    await store.delete(KEPT + stored.id);
+    if (ended) await store.put({ id: stored.id }, ENDED);
+    else await store.delete(ENDED);
     if (stored.question) {
       await store.delete(ACCOUNT);
       await learn(store, tab);
@@ -413,8 +450,63 @@ export function leaveAccount(record: AccountRecord): Promise<Left> {
     return { state: undefined, aside };
   });
 }
-export function readAside(id: number): Promise<AsideCopy | undefined> {
-  return write(async (store) => asideIn(store, id));
+export function readAside(
+  id: number,
+  serverNow?: number,
+): Promise<AsideCopy | undefined> {
+  return write(async (store) => copyIn<AsideCopy>(store, ASIDE + id, serverNow));
+}
+/** The sign-in that is stored now; another tab can have replaced the one of this tab. */
+export function storedSignIn(): Promise<string | undefined> {
+  return write(async (store) => signInOf(await accountIn(store)));
+}
+/** Whether another tab saw the session of this account end, and whether it set practice aside. */
+export function endedElsewhere(
+  id: number,
+): Promise<{ aside: boolean } | undefined> {
+  return write(async (store) =>
+    ((await store.get(ENDED)) as { id: number } | undefined)?.id === id
+      ? { aside: !!(await store.get(ASIDE + id)) }
+      : undefined,
+  );
+}
+/** The copy that the student of this account chose against. */
+export function keepCopy(id: number, p: PortableProgress): Promise<void> {
+  const { exportedAt, ...progress } = p;
+  return write(async (store) => {
+    await store.put({ progress, at: Date.now() }, KEPT + id);
+  });
+}
+export function hasKeptCopy(id: number): Promise<boolean> {
+  return write(async (store) => !!(await store.get(KEPT + id)));
+}
+export function forgetKeptCopy(id: number): Promise<void> {
+  return write(async (store) => {
+    await store.delete(KEPT + id);
+  });
+}
+export function hasBackup(): Promise<boolean> {
+  return write(async (store) => !!(await stateIn(store, BACKUP)));
+}
+// The kept copy and the state change places. Only for the account that it belongs to.
+export function restoreKept(id: number): Promise<AppState> {
+  return write(async (store, tab) => {
+    await refuseWhenNotNewest(store, tab);
+    const copy = (await store.get(KEPT + id)) as KeptCopy | undefined;
+    if (!copy || (await accountIn(store))?.id !== id)
+      throw Error("There is no saved backup to restore.");
+    const restored = validateLocalState({
+      version: 1,
+      progress: copy.progress,
+    }).state;
+    const own = await ownState(store, restored);
+    await replaceWith(store, restored, false);
+    if (own)
+      await store.put({ progress: own.progress, at: Date.now() }, KEPT + id);
+    else await store.delete(KEPT + id);
+    await learn(store, tab);
+    return restored;
+  });
 }
 export function dropAside(id: number): Promise<void> {
   return write(async (store) => {

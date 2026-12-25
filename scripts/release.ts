@@ -476,6 +476,8 @@ export interface LiveTools {
 }
 
 export interface ReleaseTools extends LiveTools {
+  /** The status and the body of an address, without a cookie. Throws when there is no answer. */
+  askApi: (url: string, timeoutMs: number) => Promise<{ status: number; body: string }>;
   readFacts: () => ReleaseFacts;
   readState: () => RepoState;
   /** What the installed packages have different from the lock file now. */
@@ -536,6 +538,33 @@ export async function waitForLive(
       return different;
     const next = Math.min(lastStart, started + LIVE_INTERVAL_MS);
     if (next > current) await tools.wait(next - current);
+  }
+}
+
+/**
+ * The accounts service answers behind the site's function: without a cookie, 401 with
+ * `no_session`. Gives what it said instead, at the last of 3 tries.
+ */
+export async function serviceProblem(
+  tools: Pick<ReleaseTools, "askApi" | "wait">,
+): Promise<string | null> {
+  for (let tries = 1; ; tries++) {
+    let problem: string;
+    try {
+      const { status, body } = await tools.askApi(`${SITE_URL}/api/me`, REQUEST_LIMIT_MS);
+      let error: unknown;
+      try {
+        error = (JSON.parse(body) as { error?: unknown }).error;
+      } catch {
+        error = undefined;
+      }
+      if (status === 401 && error === "no_session") return null;
+      problem = `status ${status}${typeof error === "string" ? ` ${error}` : ""}`;
+    } catch (failure) {
+      problem = `no answer (${messageOf(failure)})`;
+    }
+    if (tries === 3) return problem;
+    await tools.wait(LIVE_INTERVAL_MS);
   }
 }
 
@@ -610,6 +639,12 @@ async function deploy(head: string, tools: ReleaseTools): Promise<number> {
         `After 5 minutes these live pages are not the build: ${different.join(", ")}`,
       );
     tools.log("✓ The live pages are the build.");
+    const problem = await serviceProblem(tools);
+    if (problem !== null)
+      throw Error(
+        `/api/me without a cookie must answer 401 no_session, but gave ${problem}: the accounts service does not answer behind the site`,
+      );
+    tools.log("✓ /api/me answers 401 no_session without a cookie.");
     tools.log(`Version: ${version}`);
     tools.log(`Commit: ${head}`);
     tools.log(`Main bundle: ${bundle}`);
@@ -695,6 +730,17 @@ export async function fetchPage(
     : null;
 }
 
+export async function askApi(
+  url: string,
+  timeoutMs: number,
+): Promise<{ status: number; body: string }> {
+  const response = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  return { status: response.status, body: await response.text() };
+}
+
 async function main(): Promise<void> {
   try {
     process.exitCode = await release(process.argv.slice(2), {
@@ -705,6 +751,7 @@ async function main(): Promise<void> {
         stageSource(REPO_ROOT, commit, destination),
       run: runCommand,
       fetchPage,
+      askApi,
       wait: async (ms) => {
         await sleep(ms);
       },

@@ -46,6 +46,7 @@ const config: Config = {
 function practised(at = NOW, answers = 3): Progress {
   const p = freshProgress(config, at - 60_000);
   stateFor(p, 'power', at - 60_000).basic.streak = 1;
+  stateFor(p, 'power', at - 60_000).lastSeen = answers;
   p.sequence = answers;
   p.updatedAt = at;
   return p;
@@ -629,9 +630,11 @@ describe('sync controller', () => {
       me: async () => emptyAnswer(),
     });
     c.controller.takeAccount(account());
-    expect(c.controller.status).toBe('saved');
+    // Nothing has been sent yet.
+    expect(c.controller.status).toBe('waiting');
     await c.controller.syncNow();
     expect(c.calls.save).toHaveLength(1);
+    expect(c.controller.status).toBe('saved');
   });
 
   it('stops with a reload message for progress from a newer site version', async () => {
@@ -736,25 +739,25 @@ describe('sync controller', () => {
     expect(c.calls.save[0].base).toBe(3);
   });
 
-  it('saves once more before signing out even when nothing changed', async () => {
+  it('sends no save before a sign-out when nothing changed', async () => {
     const local = practised();
     const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }));
 
     await expect(beforeSignOut(c.controller)).resolves.toBe('saved');
 
-    expect(c.calls.save).toHaveLength(1);
-    expect(c.calls.save[0].base).toBe(3);
+    expect(c.calls.save).toHaveLength(0);
   });
 
-  it('blocks a sign-out when offline even if nothing changed', async () => {
-    const local = practised();
-    const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
-      save: async () => {
-        throw new AccountError('offline');
-      },
-    });
-
-    await expect(beforeSignOut(c.controller)).resolves.toBe('blocked');
+  it('blocks a sign-out when the save gets no answer, too many tries or a failure', async () => {
+    for (const [kind, result] of [['offline', 'blocked'], ['too-many-attempts', 'too-many'], ['unavailable', 'unavailable']] as const) {
+      const c = controllerFor(practised(), account({ revision: 3, updatedAt: NOW - 1 }), {
+        save: async () => {
+          throw new AccountError(kind);
+        },
+      });
+      await expect(beforeSignOut(c.controller)).resolves.toBe(result);
+      expect(c.controller.status).not.toBe('saved');
+    }
   });
 
   it('says that progress changed while the sign-out save was pending', async () => {
@@ -762,7 +765,7 @@ describe('sync controller', () => {
     const newer = practised(NOW + 30_000, 6);
     let release!: (answer: { status: 'saved'; revision: number }) => void;
     let saves = 0;
-    const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
+    const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt - 1 }), {
       save: () => {
         saves++;
         if (saves === 1)
@@ -797,9 +800,9 @@ describe('sync controller', () => {
     });
   });
 
-  it('blocks a sign-out while a stopped account is offline, even with no local change', async () => {
+  it('blocks a sign-out while a stopped account is offline with a change to save', async () => {
     const local = practised();
-    const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt }), {
+    const c = controllerFor(local, account({ revision: 3, updatedAt: local.updatedAt - 1 }), {
       me: async () => {
         throw new NewerProgressError('newer');
       },
@@ -816,7 +819,7 @@ describe('sync controller', () => {
 
   it('tells a sign-out that the session is gone or another account is signed in', async () => {
     for (const [kind, result] of [['signed-out', 'ended'], ['other-account', 'other']] as const) {
-      const c = controllerFor(practised(), account({ revision: 3, updatedAt: NOW }), {
+      const c = controllerFor(practised(), account({ revision: 3, updatedAt: NOW - 1 }), {
         save: async () => {
           throw new AccountError(kind);
         },
@@ -891,7 +894,7 @@ describe('a tab that is not up to date', () => {
       await controller.syncNow();
       expect(h.backups).toEqual([]);
       expect(h.conflicts).toEqual([]);
-      expect(controller.status).toBe('saved');
+      expect(controller.status).toBe(local.updatedAt === NOW ? 'saved' : 'waiting');
     }
   });
 
@@ -966,7 +969,8 @@ describe('a tab that is not up to date', () => {
       c.controller.localSaved();
       await c.t.advance(5_000);
       expect(c.controller.account).toEqual(other);
-      expect(c.controller.status).toBe('saved');
+      // The other account's practice on this page is not online.
+      expect(c.controller.status).toBe('waiting');
       expect(c.h.conflicts).toEqual([]);
       expect(c.h.current.progress.sequence).toBe(4);
       // The answer of a session that is not this tab's any more ends nothing.

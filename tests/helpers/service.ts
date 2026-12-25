@@ -22,25 +22,35 @@ interface Saved {
 interface Session {
   account: number;
   form: boolean;
+  // The sessions of one sign-in end together.
+  family: string;
+  expires: number;
 }
 
 const token = () => randomBytes(32).toString("base64url");
 const challengeOf = (verifier: string) =>
   createHash("sha256").update(verifier).digest("base64url");
 const PROGRESS = /^DSP2\.[a-f0-9]{8}\.[A-Za-z0-9_-]+$/;
+const MINUTE = 60_000, DAY = 24 * 60 * MINUTE;
+const TICKET_MS = MINUTE, SIGN_OUT_MS = 10 * MINUTE;
+const MAX_BODY = 64 * 1024, SAVES = 60, SAVES_MS = 10 * MINUTE;
 
 export class Service {
   readonly people = new Map<number, Person>();
   private keys = new Map<number, string>();
   readonly progress = new Map<number, Saved>();
   readonly sessions = new Map<string, Session>();
-  private tickets = new Map<string, { account: number; challenge: string }>();
-  private signOuts = new Map<string, number>();
+  private tickets = new Map<string, { account: number; challenge: string; family: string; expires: number }>();
+  private signOuts = new Map<string, { account: number; expires: number }>();
+  private saves = new Map<number, { count: number; until: number }>();
   // What was asked, for tests: "PUT /api/progress".
   readonly log: string[] = [];
   // No request gets an answer.
   offline = false;
   tooMany = false;
+  // 503, for every route or for one, such as "PUT /api/progress".
+  failing: boolean | string = false;
+  now: () => number = () => Date.now();
   constructor(
     public homeOrigin = "http://home.test",
     public practiceOrigin = "http://practice.test",
@@ -54,23 +64,29 @@ export class Service {
   }
 
   /** A session as /api/enter or the form opens it, with the cookies of the practice site. */
-  open(account: number, form = false) {
-    const id = token();
-    this.sessions.set(id, { account, form });
+  open(account: number, form = false, family = token()) {
+    const id = token(),
+      group = this.people.get(account)?.group,
+      days = group === "teacher" || group === "owner" ? 30 : 180;
+    this.sessions.set(id, { account, form, family, expires: this.now() + days * DAY });
     return { token: id, cookies: this.cookies(id, account) };
   }
 
   /** What the home does when somebody is signed in there and continues. */
-  ticket(account: number, challenge: string) {
+  ticket(account: number, challenge: string, family = token()) {
     const id = token();
-    this.tickets.set(id, { account, challenge });
+    this.tickets.set(id, { account, challenge, family, expires: this.now() + TICKET_MS });
     return id;
+  }
+
+  ticketLives(id: string) {
+    return (this.tickets.get(id)?.expires ?? 0) > this.now();
   }
 
   /** The value of a sign-out that starts at the home. */
   signOutValue(account: number) {
     const v = token();
-    this.signOuts.set(v, account);
+    this.signOuts.set(v, { account, expires: this.now() + SIGN_OUT_MS });
     return v;
   }
 
@@ -78,6 +94,23 @@ export class Service {
   end(account: number) {
     for (const [id, session] of this.sessions)
       if (session.account === account) this.sessions.delete(id);
+  }
+
+  private live(id: string) {
+    const session = this.sessions.get(id);
+    return session && session.expires > this.now() ? session : undefined;
+  }
+
+  /** A sign-in on a browser that still carries a session ends that one's family. */
+  private replace(jar: Map<string, string>, family?: string) {
+    const id = jar.get("__Host-s") ?? "",
+      old = this.live(id);
+    if (!old) return;
+    // A ticket of the same family: only the old practice session goes.
+    if (old.family === family) this.sessions.delete(id);
+    else
+      for (const [other, session] of this.sessions)
+        if (session.family === old.family) this.sessions.delete(other);
   }
 
   private cookies(session: string, account: number) {
@@ -88,15 +121,22 @@ export class Service {
   }
 
   async handle(request: Request): Promise<Response> {
+    const response = await this.answer(request);
+    response.headers.set("Date", new Date(this.now()).toUTCString());
+    return response;
+  }
+
+  private async answer(request: Request): Promise<Response> {
     const url = new URL(request.url),
       route = `${request.method} ${url.pathname}`;
     this.log.push(route);
     if (this.offline) throw new TypeError("offline");
+    if (this.failing === true || this.failing === route) return fail(503, "unavailable");
     const origin = request.headers.get("Origin");
     if (request.method !== "GET" && origin && origin !== this.practiceOrigin)
       return fail(403, "not_allowed");
     const jar = cookiesOf(request),
-      session = this.sessions.get(jar.get("__Host-s") ?? "");
+      session = this.live(jar.get("__Host-s") ?? "");
     if (route === "GET /api/start") {
       const to =
           url.searchParams.get("to") === "teacher" ? "teacher" : "practice",
@@ -114,12 +154,13 @@ export class Service {
         ticket = this.tickets.get(id),
         [to, verifier = ""] = (jar.get("__Host-f") ?? "").split(".");
       this.tickets.delete(id);
-      if (!ticket || ticket.challenge !== challengeOf(verifier))
+      if (!ticket || ticket.expires <= this.now() || ticket.challenge !== challengeOf(verifier))
         return seeOther(`${this.practiceOrigin}/?signin=again`);
+      this.replace(jar, ticket.family);
       return seeOther(
         `${this.practiceOrigin}/${to === "teacher" ? "teacher" : ""}`,
         [
-          ...this.open(ticket.account).cookies,
+          ...this.open(ticket.account, false, ticket.family).cookies,
           "__Host-f=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
         ],
       );
@@ -134,6 +175,7 @@ export class Service {
       );
       if (!person || this.keys.get(person.id) !== body.key)
         return fail(401, "bad_password");
+      this.replace(jar);
       const { cookies } = this.open(person.id, true);
       return reply(this.me(person.id, true), 200, cookies);
     }
@@ -151,8 +193,8 @@ export class Service {
       const body = await bodyOf(request);
       if (!body) return fail(422, "bad_message");
       if (body.v !== undefined) {
-        const account = this.signOuts.get(body.v as string);
-        if (account !== session.account) return fail(409, "confirm");
+        const value = this.signOuts.get(body.v as string);
+        if (value?.account !== session.account || value.expires <= this.now()) return fail(409, "confirm");
         this.signOuts.delete(body.v as string);
       }
       this.sessions.delete(jar.get("__Host-s")!);
@@ -176,6 +218,7 @@ export class Service {
   }
 
   private async put(request: Request, session: Session) {
+    if ((await request.clone().arrayBuffer()).byteLength > MAX_BODY) return fail(413, "too_large");
     const body = await bodyOf(request);
     const count = (x: unknown) => Number.isSafeInteger(x) && (x as number) >= 0;
     if (
@@ -188,6 +231,11 @@ export class Service {
     )
       return fail(422, "bad_message");
     if (body.account !== session.account) return fail(409, "other_account");
+    let saves = this.saves.get(session.account);
+    if (!saves || saves.until <= this.now())
+      this.saves.set(session.account, (saves = { count: 0, until: this.now() + SAVES_MS }));
+    if (this.tooMany || saves.count >= SAVES) return fail(429, "too_many");
+    saves.count++;
     const saved = this.progress.get(session.account);
     if (body.baseRevision !== (saved?.revision ?? 0))
       return reply(
@@ -205,7 +253,7 @@ export class Service {
       revision,
       progress: body.progress,
       updatedAt: body.updatedAt as number,
-      savedAt: Date.now(),
+      savedAt: this.now(),
     });
     return reply({ revision });
   }

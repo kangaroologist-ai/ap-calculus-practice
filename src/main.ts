@@ -31,6 +31,9 @@ import {
   updateState,
   replaceState,
   restoreBackup,
+  hasBackup,
+  hasKeptCopy,
+  restoreKept,
   resetState,
   validateLocalState,
   commitMigration,
@@ -48,6 +51,8 @@ import {
   NO_CONNECTION_MESSAGE,
   SIGN_OUT_OFFLINE_MESSAGE,
   SIGN_OUT_UNSAVED_MESSAGE,
+  TOO_MANY_ATTEMPTS_MESSAGE,
+  UNAVAILABLE_MESSAGE,
   type AccountRecord,
   type AccountStatus,
   type ConflictCopy,
@@ -102,6 +107,8 @@ let config: Config,
   unsaved = false,
   // The page came to the front while it was busy, so it still has to look for newer progress.
   lookAgain = false,
+  // Why this page saves nothing.
+  temporaryNote = "Temporary session: export progress before leaving.",
   saveTimer: ReturnType<typeof setTimeout> | undefined;
 let modalCleanup: () => void = () => {};
 // The first screen over a session that is still open (G27): the site logo shows it, and
@@ -607,7 +614,7 @@ function render() {
   const signedIn = !!sync?.account;
   const savedOnline = signedIn && !sync?.account?.question;
   app.innerHTML = `<header class="site-header${signedIn ? " signed-in" : ""}"><h1 class="brand-heading"><a class="brand" href="/" aria-label="AP Calculus Practice: all topics" title="All topics">${icon}<span>AP Calculus<span class="brand-light"> Practice</span></span></a></h1><div class="header-tools">${headerTools()}</div></header>
- <main>${location.hostname === "ap-derivative-practice.pages.dev" ? '<p class="notice">We’ve moved to <a href="https://ap-calculus-practice.pages.dev/">AP Calculus Practice</a>. Use Move progress to export here, then import at the new address.</p>' : ""}<div id="notice" class="notice" role="status" ${temporary ? "" : "hidden"}>${temporary ? "Temporary session: export progress before leaving." : ""}</div>
+ <main>${location.hostname === "ap-derivative-practice.pages.dev" ? '<p class="notice">We’ve moved to <a href="https://ap-calculus-practice.pages.dev/">AP Calculus Practice</a>. Use Move progress to export here, then import at the new address.</p>' : ""}<div id="notice" class="notice" role="status" ${temporary ? "" : "hidden"}>${temporary ? temporaryNote : ""}</div>
  <div class="workspace"><section class="practice-card" aria-label="Practice">${!ses || showTopics ? welcome(state, config, savedOnline) : ses.finished ? summary() : questionView()}</section>
  ${panelView(journeyOpen, expandedLevels)}</div>
  <footer><span id="footer-note">${esc(footerNote())}</span><div><a class="text-button" href="/help.html">How to use</a>${button("input-help", "Input guide", "text-button")}${button("whats-new", `What’s new · v${__APP_VERSION__}`, "text-button")}${button("restore", "Restore backup", "text-button")}${button("reset", "Reset progress", "text-button")}</div></footer></main><div id="modal-root"></div>`;
@@ -797,7 +804,10 @@ function mountInputs() {
 function updateControls() {
   if (lookAgain && !busy && !replacing) {
     lookAgain = false;
-    void catchUp();
+    void catchUp().then(() => {
+      // A sign-in that could not finish while the page was busy.
+      if (!sync?.account && signedInCookie() !== undefined) checkAccount();
+    });
   }
   syncKeyboardControls();
   const c = state.session?.current;
@@ -1564,7 +1574,7 @@ function openTransfer() {
     "Move your progress",
     `<p>${sync?.account ? "" : "No account needed. "}Move a snapshot of your learning and review schedule to another device.</p><div class="transfer-options">${button("export", "Export progress", "button primary")}${button("import", "Import progress", "button subtle")}</div><p class="fine">Your current question and draft stay on this device. Imported progress starts with a new question.</p>`,
   );
-  on("export", exportView);
+  on("export", () => exportView());
   on("import", importView);
 }
 function signedInNote() {
@@ -1586,6 +1596,7 @@ async function startSignIn() {
   location.assign("/api/start?to=practice");
 }
 function openSignInForm() {
+  toldWhy = "";
   signInDialog(async (username, password) => {
     if (!(await upToDate())) return;
     if (sync?.account) return closeAccountDialog("signin");
@@ -1629,16 +1640,21 @@ function syncQuestion() {
       { id: "practice-mine", label: "Yes, save it to my account", style: "primary", run: () => answer(true) },
       { id: "practice-not-mine", label: "No", style: "subtle", run: () => answer(false) },
     ],
-    note: "With No, it is kept as a backup on this device.",
+    note: "With No, it is kept as a backup on this device until you sign out.",
   });
 }
 /** The session has ended, or a sign-in did not finish. */
-function signInPanel(title: string, label: string, note = "") {
+function signInPanel(
+  title: string,
+  label: string,
+  { text = "", note = "", kept }: { text?: string; note?: string; kept?: Progress } = {},
+) {
   window.mathVirtualKeyboard.hide();
   choiceDialog({
     name: "signed-out",
     title,
     closable: false,
+    text,
     choices: [
       {
         id: "sign-in-again",
@@ -1655,26 +1671,63 @@ function signInPanel(title: string, label: string, note = "") {
         style: "subtle",
         run: () => closeAccountDialog("signed-out"),
       },
+      // The export opens above the panel, which stays.
+      ...(kept
+        ? [{ id: "export-kept", label: "Export that practice", style: "subtle" as const, run: () => exportView(kept) }]
+        : []),
     ],
     note,
   });
 }
-function signedOutPanel(aside: boolean) {
+/** `unstored`: practice that only this open page still has. */
+function signedOutPanel(aside: boolean, unstored?: Progress) {
   document.getElementById("close-modal")?.click();
-  signInPanel(
-    "You were signed out.",
-    "Sign in again",
-    aside
-      ? "Your newest practice is kept on this device. Sign in again to save it."
-      : "",
-  );
+  signInPanel("You were signed out.", "Sign in again", {
+    note: unstored
+      ? "Your newest practice is only in this open page, because this browser cannot store it. Export it before you reload or leave."
+      : aside
+        ? "Your newest practice is kept on this device. Sign in again to save it."
+        : "",
+    kept: unstored,
+  });
 }
+// Said once: the page asks again at every return, and would say it again.
+let toldWhy = "";
+function signInFailed(error: unknown) {
+  const why = syncErrorText(error);
+  if (why === toldWhy) return;
+  toldWhy = why;
+  signInPanel("Sign-in did not finish.", "Sign in", { text: `<p>${esc(why)}</p>` });
+}
+/** The session has ended, and what this device holds of the account could not be removed. */
+function clearingFailed(toHome: boolean) {
+  choiceDialog({
+    name: "uncleared",
+    title: "You are signed out.",
+    closable: false,
+    text: "<p>This browser could not clear the saved practice. Free some space, then reload this page.</p>",
+    choices: [
+      {
+        id: "uncleared-done",
+        label: toHome ? "Continue" : "OK",
+        style: "primary",
+        run: () => (toHome ? location.replace("/api/out") : closeAccountDialog("uncleared")),
+      },
+    ],
+  });
+}
+const STILL_SIGNED_IN = {
+  blocked: SIGN_OUT_OFFLINE_MESSAGE,
+  "too-many": `You are still signed in. ${TOO_MANY_ATTEMPTS_MESSAGE}`,
+  unavailable: `You are still signed in. ${UNAVAILABLE_MESSAGE}`,
+};
 /** A sign-out that the home started, or that `/teacher` asked for. */
 async function signOutFromLink(v: string, quiet: boolean) {
   if (!sync?.account && signedInCookie() === undefined)
     return location.replace("/api/out");
-  if (v || quiet) return runSignOut(v || undefined, quiet);
-  askSignOut("Sign out?", "Your progress is saved online first, then removed from this device.", undefined, quiet);
+  // Only the value of the home signs out without a button, and the server checks it.
+  if (v) return runSignOut(v, quiet);
+  askSignOut("Sign out?", "Your progress is saved online first, then removed from this device.", undefined, false);
 }
 function askSignOut(title: string, text: string, v: string | undefined, quiet: boolean) {
   const stay = () => {
@@ -1701,17 +1754,24 @@ async function runSignOut(v: string | undefined, quiet: boolean) {
     outcome = await signOutHere({ v, quiet });
   } catch (error) {
     closeAccountDialog("signing-out");
+    if (signedInCookie() === undefined) return clearingFailed(true);
     return askSignOut("You are still signed in.", (error as Error).message, v, quiet);
   }
   if (outcome === "out") return location.replace("/api/out");
   closeAccountDialog("signing-out");
-  // The sheet with the two copies is open: the student chooses, and signs out from the account.
-  if (outcome === "conflict") return;
+  if (outcome === "uncleared") return clearingFailed(true);
+  // "conflict": the sheet with the two copies is open, and the student signs out from the account
+  // after the choice. "other": the page has gone on to the account that is signed in now.
+  if (outcome === "conflict" || outcome === "other") return;
+  // The value did not count, so this button asks nothing less than any other.
   if (outcome === "confirm")
-    askSignOut("Sign out?", "Select Sign out to finish.", undefined, quiet);
+    askSignOut("Sign out?", "Select Sign out to finish.", undefined, false);
   else if (outcome === "changed")
     askSignOut("Still signed in", SIGN_OUT_UNSAVED_MESSAGE, v, quiet);
-  else askSignOut("You are still signed in.", "Connect to the internet, then sign out.", v, quiet);
+  else if (outcome === "blocked")
+    askSignOut("You are still signed in.", "Connect to the internet, then sign out.", v, quiet);
+  else
+    askSignOut("You are still signed in.", outcome === "too-many" ? TOO_MANY_ATTEMPTS_MESSAGE : UNAVAILABLE_MESSAGE, v, quiet);
 }
 /** Practice waits: no answer may change progress between the last online save and the clear. */
 async function signOutHere(options: { v?: string; quiet?: boolean } = {}) {
@@ -1753,13 +1813,14 @@ function openAccountSheet() {
     }
     // The sheet with the two copies has taken this one's place.
     if (outcome === "conflict") return;
-    if (outcome !== "out") {
-      modalError(Error(outcome === "changed" ? SIGN_OUT_UNSAVED_MESSAGE : SIGN_OUT_OFFLINE_MESSAGE));
+    if (outcome === "changed" || outcome === "confirm" || outcome === "blocked" || outcome === "too-many" || outcome === "unavailable") {
+      modalError(Error(outcome === "changed" ? SIGN_OUT_UNSAVED_MESSAGE : STILL_SIGNED_IN[outcome === "confirm" ? "unavailable" : outcome]));
       signOutButton.disabled = false;
       return;
     }
     document.getElementById("close-modal")?.click();
     render();
+    if (outcome === "uncleared") clearingFailed(false);
   });
 }
 /** The two copies side by side; which one is newer is not said (F37.3). */
@@ -1767,7 +1828,10 @@ function copiesHtml(device: Progress, online: ConflictCopy) {
   const onlineWhen = online.updatedAt === null ? "Unknown" : when(online.updatedAt);
   return `<div class="conflict-copies"><section class="conflict-copy"><h3>This device</h3><p>Last practice: ${esc(when(device.updatedAt))}</p><p>${levelsText(device)}${Object.keys(device.skills).length} skills started</p></section><section class="conflict-copy"><h3>Online copy</h3><p>Last practice: ${esc(onlineWhen)}</p><p>${levelsText(online.progress)}${Object.keys(online.progress.skills).length} skills started</p></section></div>`;
 }
-const OTHER_COPY_NOTE = "The other copy is kept as a local backup. Restore backup brings it back.";
+const otherCopyNote = () =>
+  temporary
+    ? "This browser cannot store anything, so the other copy is not kept."
+    : "The other copy is kept as a local backup until you sign out. Restore backup brings it back.";
 function openConflict(online: ConflictCopy) {
   const local = state.progress;
   // The choice is for this sign-in only; another tab can change the student.
@@ -1775,7 +1839,7 @@ function openConflict(online: ConflictCopy) {
     sameStudent = () => sync?.account === student;
   modal(
     "Two copies of your progress",
-    `<p>This device and the online copy both changed since the last sync. Choose the copy to keep.</p>${copiesHtml(local, online)}<div class="conflict-actions">${button("use-online", "Use the online copy", "button primary")}${button("keep-local", "Keep this device's copy", "button subtle")}</div><p class="fine">${OTHER_COPY_NOTE}</p>`,
+    `<p>This device and the online copy both changed since the last sync. Choose the copy to keep.</p>${copiesHtml(local, online)}<div class="conflict-actions">${button("use-online", "Use the online copy", "button primary")}${button("keep-local", "Keep this device's copy", "button subtle")}</div><p class="fine">${otherCopyNote()}</p>`,
   );
   const close = () => document.getElementById("close-modal")?.click();
   const disableChoices = () => {
@@ -1824,7 +1888,7 @@ function chooseSetAside(online: ConflictCopy, device: Progress) {
         { id: "use-online", label: "Use the online copy", style: "primary", run: pick("online") },
         { id: "keep-local", label: "Keep this device's copy", style: "subtle", run: pick("device") },
       ],
-      note: OTHER_COPY_NOTE,
+      note: otherCopyNote(),
       closed: () => resolve(choice),
     });
   });
@@ -1836,6 +1900,17 @@ const storedAccount = accountStorage(
     state: () => state,
     config: () => config,
     temporary: () => temporary,
+    stopStoring: () => {
+      temporary = true;
+      temporaryNote =
+        "This browser could not clear the saved practice (its storage is full or refused). This page saves nothing. Free some space, then reload.";
+      // Before the first screen there is no notice yet; drawing the page shows it.
+      const el = document.getElementById("notice");
+      if (el) {
+        el.textContent = temporaryNote;
+        el.hidden = false;
+      }
+    },
     goOnWith,
     takeOver,
     hold: () => {
@@ -1852,15 +1927,19 @@ const accountPage: AccountPage = {
   refresh: catchUp,
   choose: chooseSetAside,
   signedOut: signedOutPanel,
+  failed: signInFailed,
   render: () => render(),
   // Without an open question the card says whether the work is online, so it is drawn too.
   showAccount: () => (!state.session || showTopics ? render() : showAccount()),
 };
-async function exportView() {
+/** `kept`: the practice that the panel after an ended session offers, in place of this page's. */
+async function exportView(kept?: Progress) {
   try {
-    await catchUp();
-    await persist();
-    const code = encodeProgress(makePortableProgress(state.progress)),
+    if (!kept) {
+      await catchUp();
+      await persist();
+    }
+    const code = encodeProgress(makePortableProgress(kept ?? state.progress)),
       frames = splitIntoQrFrames(code);
     modal(
       "Export progress",
@@ -2109,20 +2188,25 @@ function showImportPreview(p: PortableProgress, id: string, resume = false) {
     if (resume && state.lastImportedId === id) await startSession(lastStrand(state));
   });
 }
-function confirmRestore() {
+async function confirmRestore() {
   if (busy || replacing) return;
+  const account = sync?.account;
+  // The copy that the student of this account chose against is offered to that account only.
+  const other =
+    !temporary && !!account && (await hasKeptCopy(account.id).catch(() => false));
+  const backup = !other || (await hasBackup().catch(() => true));
   modal(
     "Restore your local backup?",
-    `<p>This replaces the current learning state with the last local backup. You can restore again to switch back.</p>${signedInNote()}${button("confirm-restore", "Restore backup", "button primary")}`,
+    `<p>This replaces the current learning state with the last local backup. You can restore again to switch back.</p>${signedInNote()}${backup ? button("confirm-restore", "Restore backup", "button primary") : ""}${other ? button("restore-other", "Restore the copy you did not choose", backup ? "button subtle" : "button primary") : ""}`,
   );
-  on("confirm-restore", async () => {
+  const restore = (from: () => Promise<AppState>) => async () => {
     if (!(await upToDate())) return;
     replacing = true;
     updateControls();
     try {
       clearTimeout(saveTimer);
       await saveState(state);
-      goOnWith(await restoreBackup());
+      goOnWith(await from());
       sync?.localSaved();
       render();
     } catch (e) {
@@ -2131,7 +2215,9 @@ function confirmRestore() {
       replacing = false;
       updateControls();
     }
-  });
+  };
+  on("confirm-restore", restore(restoreBackup));
+  on("restore-other", restore(() => restoreKept(account!.id)));
 }
 function confirmReset() {
   if (busy || replacing) return;
@@ -2251,8 +2337,9 @@ async function boot() {
     syncStatus = sync.status;
     syncMessage = sync.statusMessage;
     // Before the first screen: an account whose session is gone shows nothing of its progress.
+    let uncleared = false;
     if (signOutValue !== null && signedInCookie() === undefined)
-      await accounts.signOut();
+      uncleared = (await accounts.signOut()) === "uncleared";
     else await accounts.dropIfGone();
     render();
     const seen = readSeen();
@@ -2282,7 +2369,8 @@ async function boot() {
         modalError(error);
       }
     }
-    if (signOutValue !== null) await signOutFromLink(signOutValue, quiet);
+    if (uncleared) clearingFailed(true);
+    else if (signOutValue !== null) await signOutFromLink(signOutValue, quiet);
     else {
       // Another tab can have saved while this one was starting; then the sync has decided nothing.
       void accounts.check().then(catchUp).catch(showError);

@@ -19,3 +19,4 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit firefox
       - run: npm run test:e2e
+      - run: npm run test:e2e:accounts

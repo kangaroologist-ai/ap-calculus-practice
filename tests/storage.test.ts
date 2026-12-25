@@ -727,13 +727,29 @@ describe('account record and sign-out clearing', () => {
     expect(await storage.readAside(ADA)).toBeUndefined();
   });
 
-  it('removes a copy that was set aside after 180 days', async () => {
+  it('removes a copy that was set aside after 180 days, when the time of the server agrees', async () => {
     const day = 24 * 60 * 60 * 1000;
     const progress = practice(2).progress;
-    fakeIdb.records.set('aside:11', { progress, at: Date.now() - 179 * day });
-    fakeIdb.records.set('aside:12', { progress, at: Date.now() - 181 * day });
+    const keys = ['aside:11', 'aside:12', 'kept:13'] as const;
+    const fill = () => {
+      fakeIdb.records.set('aside:11', { progress, at: Date.now() - 179 * day });
+      fakeIdb.records.set('aside:12', { progress, at: Date.now() - 181 * day });
+      fakeIdb.records.set('kept:13', { progress, at: Date.now() - 181 * day });
+    };
+    const there = () => keys.filter((key) => fakeIdb.records.has(key));
+    fill();
+    // The clock of this device alone decides nothing: it can be far ahead.
     await storage.loadState();
-    expect(fakeIdb.records.has('aside:11')).toBe(true);
+    expect(await storage.readAside(12)).toBeDefined();
+    await storage.sweepCopies(undefined);
+    expect(there()).toEqual(keys);
+    await storage.sweepCopies(Date.now() - 100 * day);
+    expect(there()).toEqual(keys);
+    expect(await storage.readAside(12, Date.now() - 100 * day)).toBeDefined();
+    await storage.sweepCopies(Date.now());
+    expect(there()).toEqual(['aside:11']);
+    fill();
+    expect(await storage.readAside(12, Date.now())).toBeUndefined();
     expect(fakeIdb.records.has('aside:12')).toBe(false);
   });
 

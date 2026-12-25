@@ -80,3 +80,23 @@ test("goes to the home when the session has ended meanwhile", async ({ page, sit
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page).toHaveURL(new RegExp(`^${site.home}/go\\?to=teacher&c=`));
 });
+
+test("shows nothing of the class in a page that was left and comes back", async ({ page, site }) => {
+  await openAs(page, site, TEACHER);
+  await expect(page.locator("#teacher-view")).toBeVisible();
+  const leave = () =>
+    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
+  const comeBack = () =>
+    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await leave();
+  await expect(page.locator("#teacher-view")).toBeHidden();
+  expect(await page.locator("main").textContent()).not.toMatch(/Ada Test|Ben Test|Class one/);
+  await comeBack();
+  await expect(page.locator("#teacher-count")).toHaveText("2 students");
+  // Signed out meanwhile.
+  await leave();
+  site.service.end(TEACHER);
+  site.homeAccount = undefined;
+  await comeBack();
+  await expect(page).toHaveURL(new RegExp(`^${site.home}/go\\?to=teacher&c=`));
+});

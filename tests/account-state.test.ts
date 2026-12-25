@@ -24,6 +24,7 @@ const PASSWORD = 'correct horse';
 function practised(answers: number, at = NOW + answers * 100): Progress {
   const p = freshProgress(config, NOW - 60_000);
   stateFor(p, 'power', NOW - 60_000).basic.streak = 1;
+  stateFor(p, 'power', NOW - 60_000).lastSeen = answers;
   p.sequence = answers;
   p.updatedAt = at;
   return p;
@@ -103,27 +104,36 @@ async function openTab() {
     conflicts: [] as ConflictCopy[],
     choices: [] as { online: number; device: number }[],
     status: '',
+    failures: [] as unknown[],
+    unstored: [] as (number | undefined)[],
   };
   const tab = {
     choice: 'later' as 'online' | 'device' | 'later',
     held: false,
+    // The page is busy with an answer: it takes nothing over now.
+    busy: false,
+    // The storage was refused: nothing is written.
+    temporary: false,
   };
   const takeOver = ({ state: newest, account }: Newer) => {
     state = newest ?? emptyState(config);
     sync.takeAccount(account);
   };
-  const refresh = () =>
-    storage.updateState((newer) => {
+  const refresh = async () => {
+    if (tab.busy || tab.temporary) return;
+    await storage.updateState((newer) => {
       if (!newer) return {};
       takeOver(newer);
       return { taken: true };
     });
+  };
   const stored = accountStorage(
     {
       sync: () => sync,
       state: () => state,
       config: () => config,
-      temporary: () => false,
+      temporary: () => tab.temporary,
+      stopStoring: () => (tab.temporary = true),
       goOnWith: (next) => (state = next),
       takeOver,
       hold: () => {
@@ -137,12 +147,16 @@ async function openTab() {
     host: {
       getState: () => state,
       async refresh() {
+        if (tab.temporary) return true;
         const account = await storage.accountOfNewest();
         if (account) sync.takeAccount(account);
         return !!account;
       },
-      replaceState: async (snapshot, id, keepBackup, stillRight) =>
-        (state = await storage.replaceState(snapshot, id, keepBackup, stillRight)),
+      replaceState: async (snapshot, id, keepBackup, stillRight) => {
+        if (!tab.temporary) return (state = await storage.replaceState(snapshot, id, keepBackup, stillRight));
+        const { exportedAt, ...progress } = snapshot;
+        return (state = { version: 1, progress, lastImportedId: id });
+      },
       saveAccount: stored.save,
       setStatus: (status) => (seen.status = status),
       openConflict: (copy) => seen.conflicts.push(copy),
@@ -166,7 +180,11 @@ async function openTab() {
         seen.choices.push({ online: copy.progress.sequence, device: device.sequence });
         return tab.choice;
       },
-      signedOut: (kept) => seen.panels.push(kept),
+      signedOut: (kept, unstored) => {
+        seen.panels.push(kept);
+        seen.unstored.push(unstored?.sequence);
+      },
+      failed: (error) => seen.failures.push(error),
       render() {},
       showAccount() {},
     },
@@ -184,8 +202,16 @@ async function openTab() {
     },
     async practise(answers: number) {
       state = { version: 1, progress: practised(answers) };
-      await storage.saveState(state);
+      if (!tab.temporary) await storage.saveState(state);
       sync.localSaved();
+    },
+    /** A question that was only skipped: nothing was answered. */
+    async skip() {
+      const progress = practised(1);
+      progress.skills.power!.lastSeen = 0;
+      progress.skills.power!.basic.streak = 0;
+      state = { version: 1, progress };
+      await storage.saveState(state);
     },
     /** The 5 s wait of a save ends. */
     async wait() {
@@ -203,6 +229,7 @@ async function openTab() {
     readonly state: AppState;
     start(): Promise<void>;
     practise(answers: number): Promise<void>;
+    skip(): Promise<void>;
     wait(): Promise<void>;
   };
 }
@@ -425,7 +452,7 @@ describe('a copy that was set aside', () => {
       expect(tab.seen.choices).toEqual([{ online: 9, device: 5 }]);
       expect(tab.state.progress.sequence).toBe(choice === 'device' ? 5 : 9);
       expect(onlineAnswers(ADA)).toBe(choice === 'device' ? 5 : 9);
-      expect(backup()?.sequence).toBe(choice === 'device' ? 9 : 5);
+      expect(kept(ADA)?.progress.sequence).toBe(choice === 'device' ? 9 : 5);
       expect(aside(ADA)).toBeUndefined();
     }
   });
@@ -697,5 +724,407 @@ describe('sign-out', () => {
     await second.accounts.check();
     expect(second.sync.account).toBeUndefined();
     expect(second.state.progress.sequence).toBe(0);
+  });
+});
+
+const kept = (account: number) =>
+  fakeIdb.records.get(`kept:${account}`) as { progress: Progress; at: number } | undefined;
+const sessionsOf = (account: number) =>
+  [...service.sessions.values()].filter((s) => s.account === account).length;
+/** Runs `during` before the service answers `route`, once. */
+function meanwhile(route: string, during: () => unknown) {
+  const handle = service.handle.bind(service);
+  let done = false;
+  service.handle = async (request) => {
+    if (!done && `${request.method} ${new URL(request.url).pathname}` === route) {
+      done = true;
+      await during();
+    }
+    return handle(request);
+  };
+}
+
+describe('practice of nobody and another window', () => {
+  it('asks before it takes what another window saved while this one had no network', async () => {
+    signInBrowser(ADA);
+    service.offline = true;
+    const a = await openTab();
+    await a.start();
+    const b = await openTab();
+    await b.start();
+    await b.practise(2);
+    service.offline = false;
+    await a.accounts.check(); // the "online" event
+    expect(record()?.question).toBe(true);
+    expect(a.state.progress.sequence).toBe(2);
+    await b.refresh();
+    await b.accounts.check();
+    expect(writes()).toBe(0);
+    expect(onlineAnswers(ADA)).toBeUndefined();
+  });
+
+  it('asks before it takes what was saved while the answer about who is signed in was on its way', async () => {
+    signInBrowser(ADA);
+    const a = await openTab();
+    const b = await openTab();
+    meanwhile('GET /api/me', () => b.practise(2));
+    await a.start();
+    expect(record()?.question).toBe(true);
+    expect(writes()).toBe(0);
+  });
+
+  it('does not go round in circles when the page cannot take the newer state over', async () => {
+    signInBrowser(ADA);
+    const a = await openTab();
+    const b = await openTab();
+    await b.practise(2);
+    a.busy = true;
+    await a.accounts.check();
+    expect(record()).toBeUndefined();
+    expect(asked('GET /api/me')).toBe(1);
+    a.busy = false;
+    await a.accounts.check();
+    expect(record()?.question).toBe(true);
+    expect(writes()).toBe(0);
+  });
+
+  it('asks nothing about practice in which no question was answered', async () => {
+    const anonymous = await openTab();
+    await anonymous.skip();
+    online(ADA, practised(9));
+    signInBrowser(ADA);
+    const tab = await openTab();
+    await tab.start();
+    expect(record()?.question).toBeUndefined();
+    expect(tab.seen.conflicts).toEqual([]);
+    expect(tab.state.progress.sequence).toBe(9);
+    expect(writes()).toBe(0);
+  });
+});
+
+describe('storage that was refused, then an ended session', () => {
+  it('keeps unsaved practice in memory for the same account, and offers it', async () => {
+    const tab = await signedIn(3);
+    tab.temporary = true;
+    service.offline = true;
+    await tab.practise(5);
+    service.offline = false;
+    jar.delete('signed-in');
+    await tab.accounts.check();
+    expect(tab.state.progress.sequence).toBe(0);
+    expect(tab.seen.panels).toEqual([true]);
+    expect(tab.seen.unstored).toEqual([5]);
+    // Another account gets nothing of it.
+    signInBrowser(BEN);
+    await tab.accounts.check();
+    expect(tab.state.progress.sequence).toBe(0);
+    expect(onlineAnswers(BEN)).toBeUndefined();
+    await tab.accounts.signOut();
+    signInBrowser(ADA);
+    await tab.accounts.check();
+    expect(onlineAnswers(ADA)).toBe(5);
+    expect(tab.state.progress.sequence).toBe(5);
+  });
+
+  it('keeps the unsaved practice too when the store is too full for the copy', async () => {
+    const first = await signedIn(3);
+    service.offline = true;
+    await first.practise(5);
+    jar.delete('signed-in');
+    fakeIdb.options.failPuts.add(`aside:${ADA}`);
+    const before = structuredClone([...fakeIdb.records]);
+    const tab = await openTab();
+    await expect(tab.accounts.dropIfGone()).resolves.toBe(true);
+    // The page opens with nothing of the account, and the store is as it was.
+    expect(tab.temporary).toBe(true);
+    expect(tab.sync.account).toBeUndefined();
+    expect(tab.state.progress.sequence).toBe(0);
+    expect(new Map(fakeIdb.records)).toEqual(new Map(before));
+    expect(tab.seen.panels).toEqual([true]);
+    expect(tab.seen.unstored).toEqual([5]);
+  });
+});
+
+describe('a copy that the student chose against', () => {
+  /** Ada's session ended with 5 answers that are not online, which now has 9; two more without an account. */
+  async function twoCopies() {
+    const first = await signedIn(3);
+    service.offline = true;
+    await first.practise(5);
+    service.offline = false;
+    jar.delete('signed-in');
+    const gone = await openTab();
+    await gone.start();
+    await gone.practise(2);
+    online(ADA, practised(9), 2);
+    signInBrowser(ADA);
+    const tab = await openTab();
+    tab.choice = 'online';
+    return tab;
+  }
+
+  it('is not overwritten by "No"', async () => {
+    const tab = await twoCopies();
+    await tab.start();
+    expect(kept(ADA)?.progress.sequence).toBe(5);
+    await tab.accounts.answer(false);
+    expect(backup()?.sequence).toBe(2);
+    expect(kept(ADA)?.progress.sequence).toBe(5);
+    // The two change places, so nothing is lost.
+    const restored = await tab.storage.restoreKept(ADA);
+    expect(restored.progress.sequence).toBe(5);
+    expect(kept(ADA)?.progress.sequence).toBe(9);
+    expect(backup()?.sequence).toBe(2);
+  });
+
+  it('goes when that account leaves', async () => {
+    const tab = await twoCopies();
+    await tab.start();
+    await tab.accounts.answer(false);
+    await tab.accounts.signOut();
+    expect(kept(ADA)).toBeUndefined();
+    expect(backup()).toBeUndefined();
+  });
+
+  it('goes when the account leaves while the question is open', async () => {
+    const tab = await twoCopies();
+    await tab.start();
+    await tab.accounts.signOut();
+    expect(kept(ADA)).toBeUndefined();
+    expect(local()?.sequence).toBe(2);
+  });
+
+  it('is offered to nobody else when the sign-in did not finish, and goes with the sign-out', async () => {
+    const tab = await twoCopies();
+    tab.choice = 'device';
+    service.failing = 'PUT /api/progress';
+    await tab.start();
+    expect(record()).toBeUndefined();
+    expect(backup()).toBeUndefined();
+    expect(kept(ADA)?.progress.sequence).toBe(9);
+    service.failing = false;
+    await expect(tab.storage.restoreKept(BEN)).rejects.toThrow();
+    await expect(tab.storage.restoreKept(ADA)).rejects.toThrow();
+    await tab.accounts.signOut();
+    expect(kept(ADA)).toBeUndefined();
+  });
+});
+
+describe('a kept copy of a sign-in that never finished', () => {
+  it('goes when the session ends', async () => {
+    const first = await signedIn(3);
+    service.offline = true;
+    await first.practise(5);
+    service.offline = false;
+    jar.delete('signed-in');
+    const gone = await openTab();
+    await gone.start();
+    online(ADA, practised(9), 2);
+    signInBrowser(ADA);
+    const tab = await openTab();
+    tab.choice = 'device';
+    service.failing = 'PUT /api/progress';
+    await tab.start();
+    expect(kept(ADA)).toBeDefined();
+    service.end(ADA);
+    await tab.accounts.check();
+    expect(jar.has('signed-in')).toBe(false);
+    expect(kept(ADA)).toBeUndefined();
+  });
+});
+
+describe('sign-out, more', () => {
+  it('from a tab that still shows another account ends no session', async () => {
+    const tab = await signedIn(3);
+    signInBrowser(BEN);
+    await expect(tab.accounts.signOut()).resolves.toBe('other');
+    expect(asked('POST /api/signout')).toBe(0);
+    expect(sessionsOf(BEN)).toBe(1);
+    await tab.accounts.check();
+    expect(record()?.id).toBe(BEN);
+  });
+
+  it('ends no session of an account that signed in during the save', async () => {
+    const tab = await signedIn(3);
+    await tab.practise(4);
+    meanwhile('PUT /api/progress', () => signInBrowser(BEN));
+    await expect(tab.accounts.signOut()).resolves.toBe('other');
+    expect(asked('POST /api/signout')).toBe(0);
+    expect(sessionsOf(BEN)).toBe(1);
+  });
+
+  it('sends no save when nothing changed', async () => {
+    const tab = await signedIn(3);
+    await expect(tab.accounts.signOut()).resolves.toBe('out');
+    expect(writes()).toBe(0);
+  });
+
+  it('tells too many saves and a failing service apart from no network', async () => {
+    const tab = await signedIn(3);
+    await tab.practise(4);
+    service.tooMany = true;
+    await expect(tab.accounts.signOut()).resolves.toBe('too-many');
+    service.tooMany = false;
+    service.failing = 'PUT /api/progress';
+    await expect(tab.accounts.signOut()).resolves.toBe('unavailable');
+    expect(record()?.id).toBe(ADA);
+    expect(local()?.sequence).toBe(4);
+  });
+
+  it('says that the session has ended when only the clearing failed', async () => {
+    const tab = await signedIn(3);
+    fakeIdb.options.failPuts.add('signed-out');
+    await expect(tab.accounts.signOut()).resolves.toBe('uncleared');
+    expect(service.sessions.size).toBe(0);
+    expect(tab.temporary).toBe(true);
+    expect(tab.state.progress.sequence).toBe(0);
+  });
+});
+
+describe('a sign-in that fails after the answer about who is signed in', () => {
+  it('says why at the start of the page', async () => {
+    signInBrowser(ADA);
+    service.failing = 'GET /api/me';
+    const tab = await openTab();
+    await tab.start();
+    expect(tab.seen.failures).toMatchObject([{ kind: 'unavailable' }]);
+  });
+
+  it('says nothing when there is only no connection', async () => {
+    signInBrowser(ADA);
+    service.offline = true;
+    const tab = await openTab();
+    await tab.start();
+    expect(tab.seen.failures).toEqual([]);
+  });
+
+  it('says why after the form', async () => {
+    const first = await signedIn(3);
+    service.offline = true;
+    await first.practise(5);
+    service.offline = false;
+    jar.delete('signed-in');
+    const tab = await openTab();
+    await tab.start();
+    service.failing = 'PUT /api/progress';
+    await tab.accounts.signIn('ada1', PASSWORD, { touch: true, icon: true }, () => {});
+    expect(record()).toBeUndefined();
+    expect(tab.seen.failures).toMatchObject([{ kind: 'unavailable' }]);
+  });
+});
+
+describe('"Saved online"', () => {
+  it('is not said after a reload while the last practice is not online', async () => {
+    const first = await signedIn(3);
+    service.offline = true;
+    await first.practise(5);
+    const tab = await openTab();
+    expect(tab.sync.status).not.toBe('saved');
+  });
+
+  it('is not said when another tab takes over practice that was not saved', async () => {
+    const first = await signedIn(3);
+    const second = await openTab();
+    await second.start();
+    service.offline = true;
+    await first.practise(5);
+    await first.wait();
+    await second.refresh();
+    expect(second.sync.status).not.toBe('saved');
+  });
+
+  it('is not said after a conflict that this tab could not decide', async () => {
+    const tab = await signedIn(3);
+    const other = await openTab();
+    await tab.practise(4);
+    online(ADA, practised(9), 2);
+    meanwhile('PUT /api/progress', () => other.storage.updateState(() => ({ taken: true, save: { version: 1, progress: practised(6) } })));
+    await tab.wait();
+    expect(tab.sync.status).not.toBe('saved');
+  });
+});
+
+describe('a second tab whose session has ended', () => {
+  async function twoTabs(answers = 3) {
+    const first = await signedIn(answers);
+    const second = await openTab();
+    await second.start();
+    return { first, second };
+  }
+
+  it('shows the panel too', async () => {
+    const { first, second } = await twoTabs();
+    service.end(ADA);
+    await first.accounts.check();
+    await second.refresh();
+    await second.accounts.check();
+    await second.accounts.check();
+    expect(second.seen.panels).toEqual([false]);
+  });
+
+  it('says that the newest practice is kept', async () => {
+    const { first, second } = await twoTabs();
+    service.offline = true;
+    await first.practise(5);
+    jar.delete('signed-in');
+    await first.accounts.check();
+    await second.refresh();
+    await second.accounts.check();
+    expect(second.seen.panels).toEqual([true]);
+  });
+
+  it('shows no panel after a sign-out', async () => {
+    const { first, second } = await twoTabs();
+    await first.accounts.signOut();
+    await second.refresh();
+    await second.accounts.check();
+    expect(second.seen.panels).toEqual([]);
+  });
+});
+
+describe('late answers', () => {
+  it('of a session before the last sign-in of this page clear nothing', async () => {
+    const { getMe, signInWithKey } = await import('../src/account-api');
+    signInBrowser(ADA);
+    service.end(ADA);
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const handle = service.handle.bind(service);
+    service.handle = async (request) => {
+      const response = await handle(request);
+      if (request.url.endsWith('/api/me')) await held;
+      return response;
+    };
+    const old = getMe().then(() => 'answered', (error: { kind: string }) => error.kind);
+    const { keyOf } = await import('../src/key');
+    await signInWithKey('ada1', await keyOf('ada1', PASSWORD), { touch: true, icon: true });
+    release();
+    await expect(old).resolves.toBe('stale');
+  });
+
+  it('about an account that another tab has replaced do not sign the new one out', async () => {
+    const tab = await signedIn(3);
+    service.end(ADA);
+    const answered = vi.mocked(globalThis.fetch);
+    vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+      const response = await answered(path, init);
+      // Ben signs in, in another tab, while this answer is on its way.
+      if (path === '/api/me' && response.status === 401) signInBrowser(BEN);
+      return response;
+    });
+    await tab.accounts.check();
+    expect(jar.get('signed-in')).toBe(String(BEN));
+    expect(tab.seen.panels).toEqual([]);
+  });
+
+  it('about an earlier sign-in of the same account leave the new one alone', async () => {
+    const tab = await signedIn(3);
+    const fresh = { ...record()!, signedInAt: record()!.signedInAt + 1 };
+    fakeIdb.records.set('user', fresh);
+    service.end(ADA);
+    tab.busy = true; // the page has not taken it over yet
+    await tab.accounts.ended();
+    expect(record()).toEqual(fresh);
+    expect(tab.seen.panels).toEqual([]);
   });
 });

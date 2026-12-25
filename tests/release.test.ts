@@ -514,6 +514,8 @@ interface Scenario {
   liveRoundMs?: number;
   /** Changes what the site answers in one round, counted from 1. */
   live?: (url: string, round: number) => string | null | undefined;
+  /** What /api/me without a cookie answers, at each try counted from 1. */
+  api?: (round: number) => { status: number; body: string } | null;
 }
 
 function falseTools(scenario: Scenario = {}) {
@@ -523,6 +525,7 @@ function falseTools(scenario: Scenario = {}) {
   const logged: string[] = [];
   let clock = START;
   let round = 0;
+  let asked = 0;
   const tools: ReleaseTools = {
     stageSource: (commitHash, destination) => {
       expect(commitHash).toBe(HEAD);
@@ -569,6 +572,16 @@ function falseTools(scenario: Scenario = {}) {
         ? readFileSync(path.join(source, "dist", PAGES[page]))
         : Buffer.from(answer);
     },
+    askApi: async (url, timeoutMs) => {
+      expect(url).toBe("https://ap-calculus-practice.pages.dev/api/me");
+      expect(timeoutMs).toBeGreaterThan(0);
+      events.push("api");
+      const answer = scenario.api
+        ? scenario.api(++asked)
+        : { status: 401, body: '{"error":"no_session","message":"sign in first"}' };
+      if (answer === null) throw Error("no answer");
+      return answer;
+    },
     wait: async (ms) => {
       events.push(`wait ${ms}`);
       clock += ms;
@@ -596,6 +609,7 @@ describe("deployment", () => {
       "state",
       "deploy",
       "fetch",
+      "api",
     ]);
     expect(site.commands.map(({ line }) => line)).toEqual([
       "npm run build",
@@ -603,6 +617,31 @@ describe("deployment", () => {
     ]);
     for (const part of ["1.2.3", HEAD, "assets/main-Ab_1.js"])
       expect(site.output()).toContain(part);
+  });
+
+  it("fails when the accounts service does not answer behind the site", async () => {
+    for (const answer of [
+      { status: 503, body: '{"error":"unavailable"}' },
+      { status: 401, body: '{"error":"bad_password"}' },
+      { status: 200, body: "<!doctype html>" },
+      null,
+    ]) {
+      const site = falseTools({ api: () => answer });
+      expect(await release(["--deploy"], site.tools)).toBe(1);
+      expect(site.events.filter((event) => event === "api")).toHaveLength(3);
+      expect(site.output()).toContain("/api/me");
+      expect(site.output()).toContain("Rollback to this deployment");
+    }
+    const slow = falseTools({
+      api: (round) => ({ status: round < 3 ? 503 : 401, body: '{"error":"no_session"}' }),
+    });
+    expect(await release(["--deploy"], slow.tools)).toBe(0);
+  });
+
+  it("asks the live site nothing when it only checks", async () => {
+    const site = falseTools();
+    expect(await release([], site.tools)).toBe(0);
+    expect(site.events).toEqual([]);
   });
 
   it("removes the staged source after a success and after a failure", async () => {
@@ -664,6 +703,7 @@ describe("deployment", () => {
       "fetch",
       "wait 5000",
       "fetch",
+      "api",
     ]);
   });
 
@@ -672,10 +712,10 @@ describe("deployment", () => {
       page === "/help" && round === 1 ? "old page" : undefined;
     const fast = falseTools({ liveRoundMs: 2_000, live: stale });
     expect(await release(["--deploy"], fast.tools)).toBe(0);
-    expect(fast.events.slice(3)).toEqual(["fetch", "wait 3000", "fetch"]);
+    expect(fast.events.slice(3)).toEqual(["fetch", "wait 3000", "fetch", "api"]);
     const slow = falseTools({ liveRoundMs: 6_000, live: stale });
     expect(await release(["--deploy"], slow.tools)).toBe(0);
-    expect(slow.events.slice(3)).toEqual(["fetch", "fetch"]);
+    expect(slow.events.slice(3)).toEqual(["fetch", "fetch", "api"]);
   });
 
   it("tries once more just before the end of the 5 minutes", async () => {

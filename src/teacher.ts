@@ -41,6 +41,8 @@ const loadedText = byId<HTMLSpanElement>("teacher-loaded");
 let model: TeacherGridModel | undefined;
 let loaded: { answer: TeacherAnswer; config: Config } | undefined;
 let busy = false;
+// Each load belongs to one visit of the page: after it has been left, its answer shows nothing.
+let visit = 0;
 let classFilter = classSelect.value || ALL_CLASSES;
 let sort: TeacherSort = "name";
 
@@ -125,6 +127,7 @@ const renderGrid = () => {
 const load = async () => {
   if (busy) return;
   busy = true;
+  const asked = visit;
   showError();
   refreshButton.disabled = true;
   if (model) refreshButton.textContent = "Refreshing…";
@@ -136,20 +139,21 @@ const load = async () => {
     // The service first, so that somebody who is not signed in is sent on at once.
     const answer = await requestTeacher();
     const config = await requestConfig();
+    if (asked !== visit) return;
     const next = buildTeacherGridModel(
       answer,
       config,
       toStrand(topicSelect.value),
     );
-    const previous = classSelect.value || ALL_CLASSES;
     model = next;
     loaded = { answer, config };
-    fillClassFilter(model.classes, previous);
+    fillClassFilter(model.classes, classFilter);
     sort = sortSelect.value === "last-practice" ? "last-practice" : "name";
     view.hidden = false;
     loadedText.textContent = formatLoaded(Date.now());
     renderGrid();
   } catch (error) {
+    if (asked !== visit) return;
     const kind = error instanceof AccountError ? error.kind : undefined;
     if (kind === "signed-out") {
       location.replace("/api/start?to=teacher");
@@ -166,13 +170,34 @@ const load = async () => {
     showError(kind === "offline" ? NO_CONNECTION : UNAVAILABLE);
   } finally {
     clearTimeout(slow);
-    loading.hidden = true;
-    busy = false;
-    refreshButton.disabled = false;
-    refreshButton.textContent = "Refresh";
-    grid.setAttribute("aria-busy", "false");
+    if (asked === visit) rest();
   }
 };
+
+/** No load is under way. */
+function rest() {
+  loading.hidden = true;
+  busy = false;
+  refreshButton.disabled = false;
+  refreshButton.textContent = "Refresh";
+  grid.setAttribute("aria-busy", "false");
+}
+
+// The browser can keep a page that was left and show it again, also after a sign-out. So
+// nothing of a class stays on a page that is left, and one that comes back asks again.
+window.addEventListener("pagehide", () => {
+  visit++;
+  rest();
+  model = loaded = undefined;
+  grid.innerHTML = "";
+  classSelect.replaceChildren(new Option("All classes", ALL_CLASSES));
+  countText.textContent = loadedText.textContent = "";
+  view.hidden = forbidden.hidden = true;
+  showError();
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) void load();
+});
 
 refreshButton.addEventListener("click", () => void load());
 retryButton.addEventListener("click", () => void load());

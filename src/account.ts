@@ -47,7 +47,8 @@ export interface ConflictCopy {
   updatedAt: number | null;
 }
 
-// "waiting": the question is open, so nothing goes online.
+// "waiting": the server does not have what the page shows, and no save is on its way: the
+// question is open, or the last save was not taken.
 export type AccountStatus =
   | "saved"
   | "saving"
@@ -158,8 +159,19 @@ export type SignOutSave =
   | "prompt"
   | "ended"
   | "other"
-  // No connection, or the save failed.
-  | "blocked";
+  // No connection.
+  | "blocked"
+  | "too-many"
+  // The service failed.
+  | "unavailable";
+
+/** Why a sign-out could not reach the server. */
+export const signOutFailure = (error: unknown) => {
+  const kind = error instanceof AccountError ? error.kind : undefined;
+  if (kind === "offline") return "blocked" as const;
+  if (kind === "too-many-attempts") return "too-many" as const;
+  return "unavailable" as const;
+};
 
 const defaultApi: AccountApi = { me: getMe, save: saveProgress };
 
@@ -170,9 +182,16 @@ export function createSyncController({
   timer,
 }: SyncControllerOptions) {
   let account = initialAccount ? structuredClone(initialAccount) : undefined;
+  // The account that this tab showed last, until the page has said that it is gone.
+  let held = account?.id;
   let stopped = false;
   let signingOut = false;
-  let status: AccountStatus = initialAccount?.question ? "waiting" : "saved";
+  let status: AccountStatus =
+    initialAccount &&
+    (initialAccount.question ||
+      host.getState().progress.updatedAt !== initialAccount.mark?.updatedAt)
+      ? "waiting"
+      : "saved";
   let statusMessage: string | undefined;
   let inflight: Promise<void> | undefined;
   // Every server call runs alone. Two saves from one base revision would make
@@ -193,6 +212,9 @@ export function createSyncController({
     !account || !!account.question || stopped || signingOut;
 
   const publish = (next: AccountStatus, message?: string) => {
+    // "Saved online" only when the server has what the page shows.
+    if (next === "saved" && !account?.question && changed())
+      next = scheduler.waiting ? "saving" : "waiting";
     status = next;
     statusMessage = message;
     if (next === "stopped") stopped = true;
@@ -214,6 +236,7 @@ export function createSyncController({
     if (error instanceof NewerProgressError)
       return publish("stopped", RELOAD_MESSAGE);
     if (error instanceof AccountError) {
+      if (error.kind === "stale") return;
       if (error.kind === "signed-out") return host.ended();
       if (error.kind === "other-account") return host.otherAccount();
       return publish("offline");
@@ -546,6 +569,8 @@ export function createSyncController({
     if (!record || record.question) return "saved";
     const progress = host.getState().progress;
     const sentAt = progress.updatedAt;
+    // Nothing has changed since the last save: there is nothing to send.
+    if (sentAt === record.mark?.updatedAt) return "saved";
     publish("saving");
     let result: PutResult;
     try {
@@ -555,7 +580,7 @@ export function createSyncController({
       if (error instanceof AccountError && error.kind === "other-account")
         return "other";
       await failSync(error);
-      return "blocked";
+      return signOutFailure(error);
     }
     if (result.status === "conflict") {
       if (quiet) return "blocked";
@@ -624,12 +649,15 @@ export function createSyncController({
       else delete account.question;
       if (asked !== account.question)
         publish(account.question ? "waiting" : "saved");
+      // Another tab's progress can be on the page now, without its save.
+      else if (status === "saved") publish("saved");
       return;
     }
     if (!account && !next) return;
     scheduler.cancel();
     keepaliveNext = false;
     account = next && structuredClone(next);
+    if (account) held = account.id;
     stopped = false;
     publish(account?.question ? "waiting" : "saved");
   }
@@ -645,6 +673,12 @@ export function createSyncController({
       return statusMessage;
     },
     takeAccount,
+    get held() {
+      return held;
+    },
+    forget() {
+      held = account?.id;
+    },
     applyOnline,
     syncNow,
     localSaved,

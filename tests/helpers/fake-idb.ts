@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 export type StoreKey =
   | 'current' | 'backup' | 'pre-migration' | 'account'
   | 'latest' | 'latest-backup' | 'latest-account' | 'user' | 'older-page' | 'signed-out' | 'before-update'
-  | `aside:${number}`;
+  | `aside:${number}` | `kept:${number}` | 'ended';
 
 export const fakeIdb = (() => {
   const records = new Map<StoreKey, unknown>();

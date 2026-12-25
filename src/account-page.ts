@@ -1,19 +1,25 @@
 // The half of AccountPage that is storage and the cookie. main.ts adds what the student sees.
 import type { AccountRecord, SyncController } from "./account";
+import { serverTime } from "./account-api";
 import type { AccountPage } from "./account-state";
 import { freshProgress, type AppState } from "./progress";
 import {
   answerQuestion,
   dropAside,
+  endedElsewhere,
+  forgetKeptCopy,
+  keepCopy,
   leaveAccount,
   readAside,
   saveAccount,
-  saveBackup,
+  storedSignIn,
+  sweepCopies,
   updateState,
+  type AsideCopy,
   type Left,
   type Newer,
 } from "./storage";
-import { OtherTabError, signInOf } from "./sync";
+import { hasLearningProgress, OtherTabError, signInOf } from "./sync";
 import { makePortableProgress } from "./transfer";
 import type { Config } from "./types";
 
@@ -23,6 +29,9 @@ export interface PageState {
   config(): Config;
   // A temporary session writes nothing: its account is in memory only.
   temporary(): boolean;
+  // The store refused to clear an account: from now on the session is temporary, and the page
+  // says why.
+  stopStoring(): void;
   goOnWith(next: AppState): void;
   // Another tab has saved: the page takes its state and account.
   takeOver(newer: Newer): void;
@@ -55,29 +64,58 @@ function withinTime<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 export function accountStorage(page: PageState, timeoutMs: number) {
+  // Practice that left the page while nothing could be stored, one copy for each account,
+  // for as long as this page is open.
+  const memory = new Map<number, AsideCopy>();
+
+  function leaveInMemory(record: AccountRecord): Left {
+    // While the question is open the practice belongs to nobody, so it stays.
+    if (record.question) return { state: page.state(), aside: false };
+    const { progress } = page.state();
+    if (
+      !hasLearningProgress(progress) ||
+      record.mark?.updatedAt === progress.updatedAt
+    )
+      return {
+        state: undefined,
+        aside: memory.has(record.id),
+        unstored: memory.get(record.id)?.progress,
+      };
+    memory.set(record.id, {
+      progress,
+      ...(record.mark ? { mark: record.mark } : {}),
+      at: Date.now(),
+    });
+    return { state: undefined, aside: true, unstored: progress };
+  }
+
   /** The account leaves the device, and the page shows what is left. */
-  async function leave(record: AccountRecord): Promise<Left> {
+  async function leave(record: AccountRecord, ended = false): Promise<Left> {
     // No answer may go from the old state into the new one.
     const release = page.hold();
     try {
-      let left: Left = {
-        state: record.question ? page.state() : undefined,
-        aside: false,
-      };
-      if (!page.temporary())
+      let left: Left;
+      if (page.temporary()) left = leaveInMemory(record);
+      else
         try {
-          left = await withinTime(leaveAccount(record), timeoutMs);
+          left = await withinTime(leaveAccount(record, ended), timeoutMs);
         } catch (error) {
-          if (!(error instanceof OtherTabError)) throw error;
-          // Another tab has done this already: this page goes on from there.
-          await updateState((newer) => {
-            if (!newer) return {};
-            page.takeOver(newer);
-            return { taken: true };
-          });
-          if (signInOf(page.sync().account) !== signInOf(record))
-            return { state: page.state(), aside: false };
-          left = { state: undefined, aside: false };
+          if (error instanceof OtherTabError) {
+            // Another tab has done this already: this page goes on from there.
+            await updateState((newer) => {
+              if (!newer) return {};
+              page.takeOver(newer);
+              return { taken: true };
+            });
+            const aside = !!(await readAside(record.id));
+            if (signInOf(page.sync().account) !== signInOf(record))
+              return { state: page.state(), aside };
+            left = { state: undefined, aside };
+          } else {
+            // The store is full or refused. It stays as it is, and the page goes on without it.
+            page.stopStoring();
+            left = { ...leaveInMemory(record), stuck: true };
+          }
         }
       page.sync().takeAccount(undefined);
       page.goOnWith(left.state ?? emptyState(page.config()));
@@ -106,12 +144,31 @@ export function accountStorage(page: PageState, timeoutMs: number) {
       }
       if (next) page.goOnWith(next);
     },
-    aside: async (id) => (page.temporary() ? undefined : readAside(id)),
+    aside: async (id) =>
+      memory.get(id) ??
+      (page.temporary() ? undefined : readAside(id, serverTime())),
     dropAside: async (id) => {
+      memory.delete(id);
       if (!page.temporary()) await dropAside(id);
     },
-    backup: async (progress) => {
-      if (!page.temporary()) await saveBackup(progress);
+    backup: async (progress, id) => {
+      if (!page.temporary()) await keepCopy(id, progress);
+    },
+    superseded: async (record) => {
+      if (page.temporary()) return false;
+      const stored = await storedSignIn().catch(() => undefined);
+      return stored !== undefined && stored !== signInOf(record);
+    },
+    endedElsewhere: async (id) =>
+      page.temporary() ? undefined : endedElsewhere(id),
+    forgetKept: async (id) => {
+      // A copy that stays is offered to nobody else.
+      if (!page.temporary()) await forgetKeptCopy(id).catch(() => {});
+    },
+    sweep: async () => {
+      const now = serverTime();
+      if (now !== undefined && !page.temporary())
+        await sweepCopies(now).catch(() => {});
     },
     empty: () => makePortableProgress(freshProgress(page.config())),
   } satisfies Partial<AccountPage>;

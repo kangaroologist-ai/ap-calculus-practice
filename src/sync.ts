@@ -1,4 +1,5 @@
-import type { Progress } from "./progress";
+import { STRANDS } from "./catalog";
+import { hasPractice, type Progress } from "./progress";
 import {
   encodeProgress,
   makePortableProgress,
@@ -53,6 +54,10 @@ export type SyncAction =
 export const hasLearningProgress = (p: Progress): boolean =>
   p.sequence > 0 || Object.keys(p.skills).length > 0;
 
+// At least one question was answered; only skips or a question that was opened are nobody's practice.
+export const hasAnswers = (p: Progress): boolean =>
+  STRANDS.some((strand) => hasPractice(p, strand));
+
 // Two codes of the same progress differ only in `exportedAt`, so compare the
 // encoded snapshots with one shared export time.
 export function sameProgress(local: Progress, online: PortableProgress) {
@@ -72,7 +77,7 @@ export function decideSync(
 ): SyncAction {
   if (!online.progress) return hasLearningProgress(local) ? "upload" : "none";
   if (!mark) {
-    if (!hasLearningProgress(local)) return "download";
+    if (!hasAnswers(local)) return "download";
     return sameProgress(local, online.progress) ? "adopt" : "prompt";
   }
   const changed = local.updatedAt !== mark.updatedAt;
@@ -159,6 +164,10 @@ export function createSaveScheduler(
     cancel() {
       clear();
       pending = urgent = false;
+    },
+    // A change waits for its save.
+    get waiting() {
+      return pending;
     },
     get busy() {
       return pending || running;

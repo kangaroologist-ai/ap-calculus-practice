@@ -40,7 +40,9 @@ export type AccountErrorKind =
   | "not-allowed"
   | "bad-request"
   | "unavailable"
-  | "offline";
+  | "offline"
+  // The request is from before the last sign-in of this page: its answer says nothing now.
+  | "stale";
 
 export class AccountError extends Error {
   readonly kind: AccountErrorKind;
@@ -76,16 +78,37 @@ function errorKind(status: number, code: unknown): AccountErrorKind {
   return "unavailable";
 }
 
+// Each sign-in of this page. A request from before the last one must not sign anybody out:
+// it is given up, and a 401 that still arrives is not believed.
+let signIns = 0;
+const underWay = new Set<AbortController>();
+function newSignIn() {
+  signIns++;
+  for (const request of underWay) request.abort();
+  underWay.clear();
+}
+
+// The time of the server, from the `Date` header of the last answer. The clock of the
+// device can be far off.
+let server: { at: number; heard: number } | undefined;
+export const serverTime = (): number | undefined =>
+  server && server.at + (performance.now() - server.heard);
+
 async function send(
   path: string,
   method: "GET" | "POST" | "PUT",
   body?: unknown,
   keepalive = false,
 ): Promise<Response> {
+  const mine = signIns,
+    request = new AbortController();
+  underWay.add(request);
+  let response: Response;
   try {
-    return await fetch(path, {
+    response = await fetch(path, {
       method,
       cache: "no-store",
+      signal: request.signal,
       ...(body === undefined
         ? {}
         : {
@@ -95,8 +118,14 @@ async function send(
       ...(keepalive ? { keepalive: true } : {}),
     });
   } catch {
-    throw new AccountError("offline");
+    throw new AccountError(mine === signIns ? "offline" : "stale");
+  } finally {
+    underWay.delete(request);
   }
+  const date = Date.parse(response.headers.get("Date") ?? "");
+  if (date) server = { at: date, heard: performance.now() };
+  if (response.status === 401 && mine !== signIns) throw new AccountError("stale");
+  return response;
 }
 
 async function failure(response: Response) {
@@ -152,8 +181,10 @@ export const signInWithKey = async (
   username: string,
   key: string,
   place: { touch: boolean; icon: boolean },
-): Promise<Me> =>
-  meIn(await send("/api/session", "POST", { username, key, place }));
+): Promise<Me> => {
+  newSignIn();
+  return meIn(await send("/api/session", "POST", { username, key, place }));
+};
 
 export async function putProgress(
   body: {

@@ -383,3 +383,140 @@ for (const width of [390, 375, 320]) {
     await noPageScroll(page);
   });
 }
+
+test("an address without the value of the home signs nobody out by itself", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await page.goto("/?signout=&quiet=1");
+  await expect(dialog(page)).toContainText("Sign out?");
+  expect(site.service.sessions.size).toBe(1);
+  await dialog(page).getByRole("button", { name: "Stay signed in" }).click();
+  await expect(accountButton(page)).toBeVisible();
+});
+
+/** Refuses writes to the keys that start with `prefix`, as a full or a locked store does. */
+const refuse = (page: Page, prefix: string) =>
+  page.addInitScript((start) => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (localStorage.getItem("refuse") && String(key).startsWith(start))
+        throw new DOMException("full", "QuotaExceededError");
+      return put.call(this, value, key);
+    };
+  }, prefix);
+const startRefusing = (page: Page) => page.evaluate(() => localStorage.setItem("refuse", "1"));
+
+test("opens practice when the store is too full to set unsaved practice aside", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await refuse(page, "aside:");
+  await page.reload();
+  site.service.offline = true;
+  await answerOne(page);
+  const practised = await sequence(page);
+  await context.clearCookies({ name: "signed-in" });
+  await startRefusing(page);
+  await page.reload();
+  await expect(dialog(page)).toContainText("You were signed out.");
+  await expect(dialog(page)).toContainText("only in this open page");
+  await expect(page.locator("#notice")).toContainText("could not clear the saved practice");
+  // The store is as it was, and the newest practice can be taken along.
+  expect(await sequence(page)).toBe(practised);
+  await dialog(page).getByRole("button", { name: "Export that practice" }).click();
+  const code = await page.locator("#export-code").inputValue();
+  expect(decodeProgress(code).sequence).toBe(practised);
+  await page.locator("#close-modal").click();
+  await dialog(page).getByRole("button", { name: "Practice without an account" }).click();
+  await expect(start(page)).toBeVisible();
+});
+
+test("says that the session has ended when only the clearing failed", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await refuse(page, "signed-out");
+  await page.reload();
+  await expect(accountButton(page)).toBeVisible();
+  await startRefusing(page);
+  await accountButton(page).click();
+  await page.locator("#signout").click();
+  await expect(dialog(page)).toContainText("You are signed out.");
+  await expect(dialog(page)).toContainText("could not clear the saved practice");
+  await expect(page.locator("body")).not.toContainText("You are still signed in");
+  expect(site.service.sessions.size).toBe(0);
+});
+
+test("an old tab that signs out leaves the session of the next person", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await accountButton(page).click();
+  // Ben signs in at the home, in this browser; this tab has not looked yet.
+  await context.addCookies(
+    site.service.open(BEN).cookies.map((line) => {
+      const [name, value] = line.split(";")[0]!.split("=") as [string, string];
+      return { name, value, url: site.practice, secure: true, sameSite: "Lax" as const };
+    }),
+  );
+  await page.locator("#signout").click();
+  await expect(accountButton(page, "Ben Test")).toBeVisible();
+  expect([...site.service.sessions.values()].filter((s) => s.account === BEN)).toHaveLength(1);
+  expect(site.service.log).not.toContain("POST /api/signout");
+});
+
+test("too many saves at sign-out have their own text", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  site.service.tooMany = true;
+  await answerOne(page);
+  await accountButton(page).click();
+  await page.locator("#signout").click();
+  await expect(page.locator("#modal-error")).toHaveText(
+    "You are still signed in. Too many tries. Wait 10 minutes, then try again.",
+  );
+  await expect(page.locator("#account-status")).not.toHaveText("Saved online");
+});
+
+test("says why a sign-in did not finish after the home has signed in", async ({ context, site }) => {
+  site.service.failing = "GET /api/me";
+  site.homeAccount = ADA;
+  const page = await open(context);
+  await headerSignIn(page).click();
+  await expect(dialog(page)).toContainText("Sign-in did not finish.");
+  await expect(dialog(page)).toContainText("Online saving is unavailable right now. Try again later.");
+});
+
+test("a second tab says that the session has ended too", async ({ context, site }) => {
+  const first = await signedIn(context, site);
+  const second = await open(context);
+  await expect(accountButton(second)).toBeVisible();
+  site.service.end(ADA);
+  await front(first);
+  await expect(dialog(first)).toContainText("You were signed out.");
+  await front(second);
+  await expect(dialog(second)).toContainText("You were signed out.");
+});
+
+test("offers the copy that was not chosen after No, to that account only", async ({ context, site }) => {
+  const page = await signedIn(context, site);
+  await answerOne(page);
+  await expect.poll(() => onlineSequence(site, ADA), { timeout: 12_000 }).toBeGreaterThan(0);
+  const there = onlineSequence(site, ADA);
+  // Practice that is not online, then the session ends.
+  site.service.offline = true;
+  await answerOne(page);
+  const own = await sequence(page);
+  site.service.offline = false;
+  site.service.end(ADA);
+  await front(page);
+  await dialog(page).getByRole("button", { name: "Practice without an account" }).click();
+  await answerOne(page);
+  // The online copy has moved on, on another device.
+  const saved = site.service.progress.get(ADA)!;
+  site.service.progress.set(ADA, { ...saved, revision: saved.revision + 1 });
+  site.homeAccount = ADA;
+  await headerSignIn(page).click();
+  await dialog(page).getByRole("button", { name: "Use the online copy" }).click();
+  await expect(dialog(page)).toContainText("With No, it is kept as a backup on this device until you sign out.");
+  await dialog(page).getByRole("button", { name: "No", exact: true }).click();
+  await expect(dialog(page)).toBeHidden();
+  expect(await sequence(page)).toBe(there);
+  expect(await sequence(page, "latest-backup")).toBe(1);
+  await page.locator("#restore").click();
+  await expect(page.locator("#confirm-restore")).toBeVisible();
+  await page.getByRole("button", { name: "Restore the copy you did not choose" }).click();
+  await expect.poll(() => sequence(page)).toBe(own);
+});

@@ -12,6 +12,7 @@ import {
 } from "./account-api";
 import {
   saveProgress,
+  signOutFailure,
   type AccountRecord,
   type ConflictCopy,
   type SyncController,
@@ -19,7 +20,7 @@ import {
 import { keyOf, usernameOf } from "./key";
 import type { AppState, Progress } from "./progress";
 import type { AsideCopy, Left } from "./storage";
-import { decideSync, hasLearningProgress, OtherTabError } from "./sync";
+import { decideSync, hasAnswers, OtherTabError } from "./sync";
 import { makePortableProgress, type PortableProgress } from "./transfer";
 
 export interface AccountPage {
@@ -28,8 +29,17 @@ export interface AccountPage {
   cookie(): number | undefined;
   clearCookie(): void;
   save(record: AccountRecord, signIn: boolean): Promise<unknown>;
-  // The account leaves the device, and the page shows what is left.
-  leave(record: AccountRecord): Promise<Left>;
+  // The account leaves the device, and the page shows what is left. `ended`: its session has
+  // ended by itself.
+  leave(record: AccountRecord, ended?: boolean): Promise<Left>;
+  // Another tab has stored a newer sign-in than this one.
+  superseded(record: AccountRecord): Promise<boolean>;
+  // Whether another tab saw the session of this account end.
+  endedElsewhere(id: number): Promise<{ aside: boolean } | undefined>;
+  // The account leaves and this device has no record of it: its kept copy goes.
+  forgetKept(id: number): Promise<void>;
+  // Removes copies that are too old, after the server has given its time.
+  sweep(): Promise<unknown>;
   // The answer to the question; see answerQuestion() in storage.ts.
   answer(
     record: AccountRecord,
@@ -37,7 +47,8 @@ export interface AccountPage {
   ): Promise<unknown>;
   aside(id: number): Promise<AsideCopy | undefined>;
   dropAside(id: number): Promise<void>;
-  backup(progress: PortableProgress): Promise<unknown>;
+  // The copy that the student of this account chose against.
+  backup(progress: PortableProgress, id: number): Promise<unknown>;
   // An empty progress, for "No" without an online copy.
   empty(): PortableProgress;
   // Another tab has changed what is stored: the page goes on from there.
@@ -47,7 +58,10 @@ export interface AccountPage {
     online: ConflictCopy,
     device: PortableProgress,
   ): Promise<"online" | "device" | "later">;
-  signedOut(aside: boolean): void;
+  // `unstored`: practice that only this open page still has.
+  signedOut(aside: boolean, unstored?: Progress): void;
+  // A sign-in did not finish, and why.
+  failed(error: unknown): void;
   // The practice on the page has changed.
   render(): void;
   // Only who is signed in has changed: an answer being typed stays as it is.
@@ -70,12 +84,19 @@ export type SignOutOutcome =
   | "out"
   // The value from the home does not count: ask with a button.
   | "confirm"
+  // Another account is signed in here now: nothing was ended, and the page goes to it.
+  | "other"
+  // The session has ended, and the device could not be cleared.
+  | "uncleared"
   // Two copies differ; the student chooses, then signs out again.
   | "conflict"
   // An answer came during the save; sign out again.
   | "changed"
-  // No answer from the server: nothing has been cleared.
-  | "blocked";
+  // No answer from the server: nothing has been cleared. The last two: it answered, but did not
+  // take the save or the sign-out.
+  | "blocked"
+  | "too-many"
+  | "unavailable";
 
 const server: AccountServer = {
   me: getMe,
@@ -104,11 +125,20 @@ export function createAccountState({
   let signingOut = false;
 
   /** The step "401": the session has ended, so the copy of the account leaves the page. */
-  async function ended() {
-    page.clearCookie();
+  // `id` is from before the request: the 401 itself deletes the cookie.
+  async function ended(id = page.cookie()): Promise<void> {
     const record = sync.account;
-    const left = record ? await page.leave(record) : undefined;
-    page.signedOut(left?.aside ?? false);
+    if (record) {
+      // The answer can be about a sign-in that another tab has replaced: the new one stays.
+      if (await page.superseded(record)) return void (await page.refresh());
+      const now = page.cookie();
+      if (now !== undefined && now !== record.id) return otherAccount();
+    }
+    page.clearCookie();
+    const left = record ? await page.leave(record, true) : undefined;
+    if (!record && id !== undefined) await page.forgetKept(id);
+    sync.forget();
+    page.signedOut(left?.aside ?? false, left?.unstored);
     page.render();
   }
 
@@ -116,6 +146,7 @@ export function createAccountState({
     const record = sync.account;
     if (!record) return;
     await page.leave(record);
+    sync.forget();
     page.render();
     // Not awaited: this can run inside a check or a sync.
     void (checking ?? Promise.resolve()).then(check);
@@ -133,8 +164,22 @@ export function createAccountState({
     }
     // Another account has signed in: this copy leaves before anything of it shows.
     await page.leave(record);
+    sync.forget();
     page.render();
     return false;
+  }
+
+  /** Another tab saw the session end and has cleared the device: this tab says so too. */
+  async function endedElsewhere(): Promise<boolean> {
+    const id = sync.held;
+    if (id === undefined || sync.account || page.cookie() !== undefined)
+      return false;
+    sync.forget();
+    const end = await page.endedElsewhere(id);
+    if (!end) return false;
+    page.signedOut(end.aside);
+    page.render();
+    return true;
   }
 
   // At the start and when the page comes to the front.
@@ -143,24 +188,37 @@ export function createAccountState({
   }
 
   async function run() {
-    if (signingOut || (await dropIfGone())) return;
-    if (sync.account) return sync.syncNow();
-    if (page.cookie() === undefined) return;
+    if (signingOut || (await dropIfGone()) || (await endedElsewhere())) return;
+    if (sync.account) {
+      await sync.syncNow();
+      await page.sweep();
+      return;
+    }
+    const id = page.cookie();
+    if (id === undefined) return;
     arriving = true;
     page.showAccount();
+    let answered = false,
+      failure: unknown;
     try {
-      await arrive(await api.me());
+      const me = await api.me();
+      answered = true;
+      await arrive(me);
+      await page.sweep();
     } catch (error) {
-      if (isKind(error, "signed-out")) await ended();
-      // No answer: the page goes on as it is, and asks again when it is online.
+      if (isKind(error, "signed-out")) await ended(id);
+      // Without any answer the page goes on as it is, and asks again when it is online.
+      else if (!isKind(error, "stale") && (answered || !isKind(error, "offline")))
+        failure = error;
     } finally {
       arriving = false;
       page.showAccount();
     }
+    if (failure && !sync.account) page.failed(failure);
   }
 
   /** Signed in as `me`: by the start of the page, or by the form. */
-  async function arrive(me: Me) {
+  async function arrive(me: Me, again = 2): Promise<void> {
     const record = sync.account;
     if (record && record.id !== me.account.id) await page.leave(record);
     if (sync.account) return sync.syncNow();
@@ -179,16 +237,21 @@ export function createAccountState({
       username,
       classes,
       signedInAt: now(),
-      ...(hasLearningProgress(page.getState().progress)
+      ...(hasAnswers(page.getState().progress)
         ? { question: true }
         : {}),
     };
     try {
       await page.save(next, true);
     } catch (error) {
-      // Another tab was first. Any other failure leaves the record to this tab only.
+      // Another tab was first, or has saved practice since this page looked. Any other failure
+      // leaves the record to this tab only.
       if (error instanceof OtherTabError) {
         await page.refresh();
+        // With what is there now, it looks again. Only twice: a busy page takes nothing over,
+        // and then the next look at the page does it.
+        if (!sync.account && again > 0 && page.cookie() === id)
+          await arrive({ ...me, ...online }, again - 1);
         return;
       }
     }
@@ -216,11 +279,7 @@ export function createAccountState({
           device(),
         );
         if (chosen === "later") return;
-        try {
-          await page.backup(chosen === "online" ? device() : online.progress);
-        } catch {
-          return;
-        }
+        await page.backup(chosen === "online" ? device() : online.progress, id);
         action = chosen === "online" ? "none" : "upload";
       }
       if (action === "upload" || action === "prompt") {
@@ -261,12 +320,16 @@ export function createAccountState({
     const me = await api.signIn(name, await keyOf(name, password), place);
     accepted();
     await checking;
+    let failure: unknown;
     await (checking = arrive(me)
-      .catch((error) => {
-        if (isKind(error, "signed-out")) return ended();
+      .then(async () => void (await page.sweep()))
+      .catch(async (error) => {
+        if (isKind(error, "signed-out")) await ended(me.account.id);
+        else if (!isKind(error, "stale")) failure = error;
       })
       .finally(() => (checking = undefined)));
     page.showAccount();
+    if (failure && !sync.account) page.failed(failure);
   }
 
   /** "Is this practice yours?" */
@@ -317,50 +380,78 @@ export function createAccountState({
     v,
     quiet = false,
   }: { v?: string; quiet?: boolean } = {}): Promise<SignOutOutcome> {
-    let record = sync.account;
+    let record = sync.account,
+      stuck = false;
     const id = page.cookie();
+    const leave = async (gone: AccountRecord) => {
+      if ((await page.leave(gone)).stuck) stuck = true;
+      sync.forget();
+    };
+    const out = () => (stuck ? "uncleared" : "out");
     if (record && id === undefined) {
-      await page.leave(record);
-      return "out";
+      await leave(record);
+      return out();
     }
     if (record && id !== record.id) {
-      await page.leave(record);
+      // Without the value of the home, this is a tab that still shows the account from before.
+      if (v === undefined) {
+        await otherAccount();
+        return "other";
+      }
+      await leave(record);
       record = undefined;
     }
     if (!record && id === undefined) return "out";
+    // The value of the home is for one account, and the server checks it. Without one, only the
+    // session that this tab shows may end.
+    const replaced = () => {
+      const now = page.cookie();
+      return v === undefined && now !== undefined && now !== id;
+    };
     signingOut = true;
-    let resave = false;
+    let resave = false,
+      other = false;
     try {
       await sync.hold();
       if (sync.account && !sync.account.question) {
         const saved = await sync.saveNow(quiet);
         if (saved === "ended") {
-          page.clearCookie();
-          if (sync.account) await page.leave(sync.account);
-          return "out";
+          if (!replaced()) page.clearCookie();
+          if (sync.account) await leave(sync.account);
+          return out();
         }
-        if (saved === "other" && sync.account) await page.leave(sync.account);
-        else if (!quiet) {
+        if (saved === "other") {
+          if (v === undefined) {
+            other = true;
+            return "other";
+          }
+          if (sync.account) await leave(sync.account);
+        } else if (!quiet) {
           resave = saved === "changed";
           if (saved === "prompt") return "conflict";
-          if (saved === "changed") return "changed";
-          if (saved === "blocked") return "blocked";
+          if (saved !== "saved") return saved;
         }
+      }
+      if (replaced()) {
+        other = true;
+        return "other";
       }
       try {
         await api.end(v);
       } catch (error) {
         resave = true;
         if (isKind(error, "confirm")) return "confirm";
-        if (!isKind(error, "signed-out")) return "blocked";
+        if (!isKind(error, "signed-out")) return signOutFailure(error);
       }
       page.clearCookie();
       // Practice that another tab saved after the online save is set aside, not lost.
-      if (sync.account) await page.leave(sync.account);
-      return "out";
+      if (sync.account) await leave(sync.account);
+      else if (id !== undefined) await page.forgetKept(id);
+      return out();
     } finally {
       signingOut = false;
       sync.release(resave);
+      if (other) await otherAccount();
     }
   }
 
