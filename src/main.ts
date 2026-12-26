@@ -568,7 +568,8 @@ function headerTools() {
 }
 const footerNote = () => {
   const name = (sync?.account ?? undecided())?.name;
-  return name === undefined ? "No account. No uploaded answers." : `Signed in as ${name}`;
+  if (name !== undefined) return `Signed in as ${name}`;
+  return accounts?.arriving ? "Signing in…" : "No account. No uploaded answers.";
 };
 /** The button of the header that had the focus, so that drawing the header anew keeps it there. */
 const headerFocus = () => document.activeElement?.closest(".header-tools button")?.id;
