@@ -1,6 +1,6 @@
 # AP Calculus Practice
 
-AP 微积分自适应练习网页。首页列出四个板块（极限、导数、积分、图表题）；现在能练的是导数和积分，其余两个板块标为 Coming soon。另有三张「第一步」路线图（见“板块和路线图”）。电脑与手机均可使用。不登录时学习状态只存在浏览器本机，可用进度代码／二维码迁移；学生用老师发的登录码登录后，进度同时保存在线上，换任何设备都能接着练（见“学生账号与在线保存”）。
+AP 微积分自适应练习网页。首页列出四个板块（极限、导数、积分、图表题）；现在能练的是导数和积分，其余两个板块标为 Coming soon。另有三张「第一步」路线图（见“板块和路线图”）。电脑与手机均可使用。不登录时学习状态只存在浏览器本机，可用进度代码／二维码迁移；学生用自己的账号（用户名和密码）登录后，进度同时保存在线上，换任何设备都能接着练（见“学生账号与在线保存”）。
 
 ## 本地启动
 
@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-字体、公式组件、判分 Worker 都随站点部署。无需任何付费 API。学生账号用 Cloudflare 免费计划里的 Pages Functions 和一个 D1 数据库。`npm run dev` 不运行 Functions；要在本机试账号功能，先运行 `npm run build` 和 `npm run db:local`（建表并写入测试班级 TEST），再运行 `npx wrangler pages dev dist --ip 127.0.0.1 --port 8788`，打开 http://127.0.0.1:8788/ ；开着它时 `npm run dev` 也会把 `/api` 转发过去。手机访问本机开发服务时可用 `npm run dev -- --host 0.0.0.0` 并打开电脑的局域网地址；普通局域网 HTTP 不提供摄像头权限，请使用代码／二维码图片导入。正式站点使用 HTTPS。
+字体、公式组件、判分 Worker 都随站点部署。无需任何付费 API。账号和在线保存由首页站的服务提供：正式站点的 `functions/api/` 把 `/api/*` 原样交给它。本机和预览版没有这个服务（`/api/*` 回答 503），不登录的练习照常；账号功能用 `npm run test:e2e:accounts` 对内存里的替身服务测试。手机访问本机开发服务时可用 `npm run dev -- --host 0.0.0.0` 并打开电脑的局域网地址；普通局域网 HTTP 不提供摄像头权限，请使用代码／二维码图片导入。正式站点使用 HTTPS。
 
 ## 教师设置
 
@@ -148,9 +148,11 @@ v1 Ready 技能迁移为 Basic 已通过（标记为 legacy），Mixed 从 0/2 �
 
 账号是可选的：不登录时一切照旧，进度只存在本机，Move progress 照常可用。
 
-**登录码。** 老师用脚本（见下）给每个学生生成一个登录码，形如 `CALC-K7QM-4ZX9-B2`：前面是班级前缀（2–8 个字母），后面是 10 位随机字符（Crockford Base32，约 50 bit）。输入不分大小写，空格和连字符可有可无，随机部分里的 O 当作 0、I／L 当作 1。同一个码可以在任意多台设备上用；它是钥匙，不锁设备。服务器只保存码的 SHA-256 哈希，不保存码本身，所以码丢了只能由老师换新码（进度保留）。
+**账号。** 账号由首页站管理，和老师其他网站用的是同一套：老师发注册纸条，学生在首页站注册用户名和密码。本站不建账号。1.6.1 及以前的登录码（`CALC-…`）从 1.7.0 起不能用，学生要用新纸条注册。
 
-**登录。** 页眉的 Sign in 打开登录窗口：输入登录码，点 Sign in。窗口里有一句隐私说明（见下）。扫纸条上的二维码会打开 `/#login=<码>`：网站把码填进登录窗口，并立即从地址栏删掉；码在 URL fragment 里，不会发给服务器。码不对时提示 “This code doesn't match a student. Check the code on your slip.”；同一网络 10 分钟内输错 60 次后提示 “Too many attempts. Wait 10 minutes, then try again.”。登录后页眉显示 “Signed in as <姓名>” 和保存状态（Saved online／Saving…／Offline: saved on this device；窄屏上最多折成两行，不截断），页脚显示 “Signed in as <姓名>”。登录窗口的错误提示紧贴输入框下方，iPhone 键盘弹起时也看得到。
+**登录。** 页眉的 Sign in 转到首页站登录，再回到练习页；首页站已经登录的话只需确认一下。只有从 iPhone 主屏幕图标打开的页面，登录表单直接开在页面里（图标和 Safari 的 cookie 不通）：用户名不分大小写；密码不离开设备，页面在本机把它算成密钥再发送。没走完登录时提示 “Sign-in did not finish.”；首页站已经登录、但之后的步骤失败时，同一提示里写原因。登录后页眉显示 “Signed in as <姓名>” 和保存状态（Saved online／Saving…／Offline: saved on this device／Not saved online yet；窄屏上最多折成两行，不截断），页脚显示 “Signed in as <姓名>”。“Saved online” 只在服务器确实收下了页面上的进度时显示，否则显示 Saving…、Offline 或 Not saved online yet。账号窗口列出姓名、班级、状态和最后一次在线保存。
+
+**第一次登录。** 设备上已经有不登录时做的练习（至少答过一题；只跳过不算）时，页面先问 “Is this practice yours?”。另一个窗口刚保存的练习也算在内。回答之前什么都不存、不取（所有标签页、刷新之后也一样）。Yes, save it to my account：按下面的表合并到账号。No：这份练习成为本机备份（Restore backup 可换回，退出登录时删除），页面换成线上副本。
 
 **同步规则。** 本机 IndexedDB 仍是主存储，在线副本是第二份。服务器给每次保存一个修订号（revision），设备记下上次同步的修订号和当时的 `updatedAt`；判断哪份更新只看修订号，不看设备时钟（设备时钟可能不准）。“本机有新作答”指 `updatedAt` 与上次同步时不同；只保存当前题目或草稿不算。
 
@@ -159,43 +161,24 @@ v1 Ready 技能迁移为 Basic 已通过（标记为 legacy），Mixed 从 0/2 �
 | 线上没变，本机没变 | 不做任何事 |
 | 线上没变，本机有新作答 | 保存到线上 |
 | 线上更新了，本机没变 | 直接用线上副本，不提示 |
-| 线上更新了，本机也有新作答 | 弹出 “Two copies of your progress”，学生选一份；两份相同则不提示 |
+| 线上更新了，本机也有新作答 | 弹出 “Two copies of your progress”，学生选一份；两份相同、或两份都还没学过任何东西时不提示。关掉窗口等于以后再选：页眉写 “Not saved online yet”，下次答题或回到页面时再问 |
 | 第一次在这台设备登录，账号是空的 | 本机有进度就上传 |
-| 第一次在这台设备登录，账号有进度 | 本机没进度就下载；本机也有进度就弹窗（两份相同则不提示） |
+| 第一次在这台设备登录，账号有进度 | 本机没答过题就下载；本机也答过题就弹窗（两份相同则不提示） |
 | 老师清空了账号 | 本机有进度就重新上传 |
 
-每道题保存一次：进度变化后等 5 秒，没有新变化就保存（答题和 Next 合成一次保存）；切到后台或关闭页面时立即保存（`keepalive`）。这是负责人 2026-10-22 的要求（学生不多，同时尽量节省 Cloudflare 额度）：按 30 名学生、每人每天 40 题估算，每天约 1,200 次写入和 1,300 次请求，约为免费上限的 1.3%。`public/_routes.json` 只让 `/api/*` 运行 Function，静态文件不占请求额度。每个标签页的联网操作一个接一个进行，不会同时发出两次保存；同一浏览器的几个标签页共用上次同步的记录，不是最新进度的标签页不下载，也不弹出 “Two copies of your progress”。等待保存时状态显示 Saving…；浏览器报告离线时显示 Offline: saved on this device。没网时照常练习，联网后再保存。注意：开始练习要读取 `practice-config.json`，所以要先联网打开练习，之后断网也能继续。打开页面、登录后都会先取一次线上副本。两台设备各自离线练习后才会出现弹窗；弹窗里两份各显示最后练习时间、每个练过的板块的已解锁等级和已开始的技能数，按钮 Use the online copy／Keep this device's copy。没选中的那份存为本机备份，Restore backup 可以换回。不弹窗的自动下载不改动本机备份（被替换的那份已经在线上，或者是空的）。网站从不合并两份历史。登录状态下 Reset、Import、Restore 的确认窗口会提示在线进度也会跟着变。
+每道题保存一次：进度变化后等 5 秒，没有新变化就保存（答题和 Next 合成一次保存）；切到后台或关闭页面时立即保存（`keepalive`）。每次保存带账号编号，服务器发现这个浏览器已经换了账号就拒绝。每个标签页的联网操作一个接一个进行；同一浏览器的几个标签页共用上次同步的记录，不是最新进度的标签页不下载，也不弹出 “Two copies of your progress”。没网时照常练习，联网后再保存。注意：开始练习要读取 `practice-config.json`，所以要先联网打开练习，之后断网也能继续。两台设备各自离线练习后才会出现弹窗；弹窗里两份各显示最后练习时间、每个练过的板块的已解锁等级和已开始的技能数，按钮 Use the online copy／Keep this device's copy。没选中的那份存为本机备份，属于这个账号：账号离开这台设备时一起删除。登录还没走完时选掉的那份单独保存，只给这个账号（Restore backup 里的 Restore the copy you did not choose），No 不会覆盖它。网站从不合并两份历史。登录状态下 Reset、Import、Restore 的确认窗口会提示在线进度也会跟着变。
 
-**退出。** 账号窗口里的 Sign out 先把最新进度保存到线上，成功后删除这台设备上的登录码和全部本机进度（含备份），以免共用电脑的下一个学生看到。没网时不退出，并说明原因。退出过程中暂停作答。老师换了码以后，旧码在这台设备上存不了新进度：退出时提示先导出，按钮变成 Remove progress and sign out，学生确认后才删除。Safari 的 7 天清理也会删掉本机保存的登录码，所以学生要保管好纸条。
+**会话结束和换账号。** 登录在学生账号上有效 180 天；在别处把这台设备退出、或老师重置账号后，页面显示 “You were signed out.”（没网时只要登录标记没了也一样）。这个账号的进度立即从页面上撤下：已存到线上的直接删除；还没存的按账号另存一份（不含姓名，留 180 天；天数从服务器时间记起，没联网时另存的那份从下次联网起算；只有设备时钟和服务器时间都超过 180 天才删除），同一账号再登录时取回，两边都改过就让学生选。开着的其他标签页也显示同一提示。浏览器存不下或拒绝写入时，这份练习只留在打开着的页面里，提示里可以用 Export that practice 导出；账号记录清不掉或写不进时页面照常打开，但本机什么都不保存，并说明原因。同一浏览器换成另一个账号登录时也这样处理。
 
-**隐私（网站上的英文原文由负责人 2026-10-22 批准）。** 登录窗口：“Signing in saves your progress online so you can continue on any device. Your teacher can see your name and your progress. Keep your code private.” 帮助页 Saving online 一节说明：线上保存姓名（老师在名单里输入的文字）、班级、进度快照和保存时间，存放在 Cloudflare；老师能看到；拿到登录码的人也能打开进度；删除线上进度请找老师；不登录则线上什么都不存。服务器日志不记录姓名、登录码或 IP；IP 只以哈希形式存在于输错计数表里；每次有人输错时，服务器删除 20 分钟以前的计数。
+**退出。** 账号窗口里的 Sign out 依次做三步：保存最新进度到线上（没有变化就不发请求）、结束这台设备的登录、删除本机的账号记录和进度（含备份）。没网时什么都不删，并提示 “You are still signed in. Connect to the internet, then sign out.”；请求太多（429）和服务故障各有自己的提示。会话已经结束、只是本机清不掉时提示 “You are signed out.”。在还显示旧账号的标签页里点 Sign out，不会结束后来登录的人的会话，页面直接换到那个账号。退出过程中暂停作答。只退出这一台设备。在首页站点退出时，练习页自动做同样三步再回到首页站；来源不明的退出链接只显示按钮，由学生自己点（只有首页站给的、服务器认可的值才不用点按钮）。
 
-**服务器。** `functions/api/` 下三个端点，所有回答都带 `Cache-Control: no-store`：
+**设备上保存什么。** IndexedDB 里的账号记录只有账号编号、姓名、用户名、班级和同步记号；不存密码或密钥。登录本身在 `HttpOnly` cookie 里。
 
-- `POST /api/session` `{ code }` → 姓名、班级、修订号和在线副本（DSP2 进度代码，空账号为 `null`）。
-- `PUT /api/progress` `{ code, baseRevision, progress, updatedAt }` → 新修订号；`baseRevision` 不是当前修订号时返回 409 和当前在线副本。
-- `POST /api/teacher` `{ code }`（教师码）→ 所有班级和学生的在线副本。
+**隐私（网站上的英文原文是 1.7.0 的草稿，待负责人确认）。** 登录表单：“Signing in saves your progress online so you can continue on any device. Your teachers can see your name and your progress.” 账号窗口：“Signing out saves your progress online, then removes it from this device.” 帮助页 Saving online 一节另有说明。
 
-D1 表（`migrations/0001_accounts.sql`）：`classes`（前缀、班名）、`students`（编号、码哈希、班级、姓名、在线副本、修订号、`updated_at`、`saved_at`）、`teacher`（教师码哈希，只有一行）、`login_failures`（IP 哈希、10 分钟窗口、次数）。服务器只存取进度代码文本，不解码，所以将来进度格式升级不需要改服务器。同一 IP（IPv6 按 /64）10 分钟内输错 60 次后返回 429；输对不计数，所以全班在同一个校园网里登录不会被锁。请求体上限 16 KB。D1 Time Travel 可把数据库恢复到 7 天内任意时刻。
+**服务器。** 本仓库只有一个 Function：`functions/api/[[path]].ts` 把 `/api/*` 的请求原样交给服务绑定 `HOME`（附上 `CF-Connecting-IP`）；没有绑定时回答 503。账号、会话、进度和限流都在首页站的服务里，不在本仓库。本站用到的接口：`/api/start`、`/api/enter`、`/api/me`、`PUT /api/progress`、`/api/session`、`/api/signout`、`/api/out`、`/api/teacher`。服务器只存取进度代码文本，不解码，所以将来进度格式升级不需要改服务器。`public/_routes.json` 只让 `/api/*` 运行 Function。
 
-**教师页面。** `/teacher`（不被搜索引擎收录）用教师码打开；码只存在本标签页的 `sessionStorage`，Close 清除。完整网格：每行一个学生，按班级分组；每列一个技能，按学习路径顺序，`practice-config.json` 关闭的技能不显示。每格显示掌握度百分比，并用颜色分档（低于 60%、低于 80%、低于 85%、85% 及以上）；没开始的技能留空。前三列是姓名、最后练习时间、已解锁等级；左右滚动时姓名列固定。可按班级筛选，按姓名或最后练习时间排序。班级筛选旁边的 Topic 选择看哪个板块（Derivatives 或 Integrals），等级列和技能列随之改变；选择在本标签页内保留，Close 清除，改变选择不重新下载。线上副本来自更新的网站版本时该行显示 “Reload the page to update”，读不出的副本只在该行显示 “Can't read”。页面只读。
-
-**建班最简单的办法**：在访达里双击 `scripts/new-class.command`。它列出现有班级，问班级前缀和班名（班级已存在就跳过建班），再让你把名单文件拖进窗口（或直接回车，新建一个名单用文本编辑打开），然后添加学生，并用浏览器打开纸条页供打印（⌘P）。没登录 Cloudflare 时它会提示并帮你运行 `npx wrangler login`。
-
-**教师脚本**（在笔记本上运行，需要先 `npx wrangler login`）：
-
-```sh
-npm run accounts -- create-class CALC "AP Calculus AB 2026"
-npm run accounts -- add-students CALC names.txt
-npm run accounts -- reissue CALC "学生姓名"
-npm run accounts -- delete-student CALC "学生姓名"
-npm run accounts -- delete-class CALC
-npm run accounts -- teacher-code
-npm run accounts -- report [CALC]
-npm run accounts -- list
-```
-
-`names.txt` 每行一个姓名（空行忽略，同班重名拒绝）。`add-students` 生成登录码，先写好打印用的纸条页（每人一张：姓名、班级、登录码、登录二维码和 “Keep this slip. You need the code to sign in on a new device.”）和姓名－登录码 CSV，再把姓名和码哈希写入 D1。`reissue` 换新码并保留进度（学生编号不变）。两个删除命令要输入 DELETE 确认。`teacher-code` 生成新教师码并只显示一次，旧码立即失效。`report` 生成与教师页面相同网格的独立 HTML（样式内嵌，不联网），班里练过的每个板块一张表。打印时（A4 横向）每张表的全部技能都在页宽内，每个板块另起一页。纸条、CSV 和报告写到 `~/Documents/20_Study/AP Calculus/accounts-private/`（可用 `--out` 改），脚本拒绝写进本仓库的任何工作区；文件只有本人可读（权限 600）。姓名只通过 SQL 文件传给 wrangler，不出现在命令行里，并关闭 wrangler 的日志文件。加 `--local` 则操作本机测试数据库。
+**教师页面。** `/teacher`（不被搜索引擎收录）用老师账号打开：没登录时先转去首页站；学生账号看到 “This page is for teachers.”。页面列出这个账号能看的班级和学生：每行一个学生，按班级分组（在两个班的学生两个班里都有）；每列一个技能，按学习路径顺序，`practice-config.json` 关闭的技能不显示。每格显示掌握度百分比，并用颜色分档（低于 60%、低于 80%、低于 85%、85% 及以上）；没开始的技能留空。前三列是姓名、最后练习时间、已解锁等级；左右滚动时姓名列固定。可按班级筛选，按姓名或最后练习时间排序。Topic 选择看哪个板块（Derivatives 或 Integrals），等级列和技能列随之改变；改变选择不重新下载。可以给新纸条的学生，名字旁有 New code 链接，打开首页站的页面。线上副本来自更新的网站版本时该行显示 “Reload the page to update”，读不出的副本只在该行显示 “Can't read”。Sign out 转到练习页退出。页面只读。班级和名单在首页站管理；以前的本机教师脚本和离线报告已删除。
 
 ## 判分边界
 
@@ -224,7 +207,7 @@ ln -s ../ap-calculus-practice/node_modules node_modules
 ln -s ../ap-calculus-practice/.venv .venv
 ```
 
-`test:math` 生成固定随机种子 corpus 并使用 SymPy 独立核对：导数题每个模板 100 个种子，独立求导；积分题每个模板 20 个种子，不定积分对答案求导，定积分和收敛的反常积分做数值积分，发散的用 SymPy 自己的原函数取极限，判断不了的算失败。`INTEGRAL_SEEDS=50 npx vitest run tests/integral-templates.test.ts` 用 50 个种子检查积分题的判分（平时 4 个）。`node --import tsx scripts/key-usage.ts` 统计题库答案里各运算和函数出现的比例，数学键盘的布局依据它来取舍。`test:e2e:accounts` 先构建并用 `npm run db:local` 建好本机 D1（测试班级 TEST、学生 Ada Test 和 Ben Test、测试教师码，均为编造的测试值），再在 `wrangler pages dev`（端口 8788）上跑账号、同步和教师页面测试；服务器单元测试在 Node 里直接调用处理函数，D1 用 `node:sqlite` 代替。浏览器测试使用临时测试数据；真机证据与模拟视口证据分别记录在 `docs/acceptance.md`。
+`test:math` 生成固定随机种子 corpus 并使用 SymPy 独立核对：导数题每个模板 100 个种子，独立求导；积分题每个模板 20 个种子，不定积分对答案求导，定积分和收敛的反常积分做数值积分，发散的用 SymPy 自己的原函数取极限，判断不了的算失败。`INTEGRAL_SEEDS=50 npx vitest run tests/integral-templates.test.ts` 用 50 个种子检查积分题的判分（平时 4 个）。`node --import tsx scripts/key-usage.ts` 统计题库答案里各运算和函数出现的比例，数学键盘的布局依据它来取舍。`test:e2e:accounts` 先构建，再让 `tests/accounts/` 在内存里的替身服务上跑登录、同步、退出和教师页面（`tests/helpers/`；两个 HTTPS 地址，需要本机有 `openssl`；账号都是编造的）。浏览器测试使用临时测试数据；真机证据与模拟视口证据分别记录在 `docs/acceptance.md`。
 
 `tests/fixtures/dsp1.txt`、`dsp2-profile1.txt`、`dsp2-profile3.txt`、`local-state-v2.json`、`local-state-v1.json`、`generator-1.1.0.json` 是旧格式的冻结样本；`dsp2-profile2.txt` 与 `local-state-v1-q2.json` 是 Phase 2 迁移基线。所有文件一经提交都不得重新生成或手工编辑；`tests/legacy-fixtures.test.ts` 用当前代码解码／校验它们。只需生成新增的两份时，运行 `node --import tsx scripts/capture-fixtures.ts --phase2-only`；该选项只写 profile 2 与 q2 本机状态，退出前不会运行原有四份样本的捕获代码。捕获脚本不在测试或构建中运行。
 
@@ -242,22 +225,13 @@ npm run design:capture
 
 **版本与更新记录：** `package.json` 的 `version` 是网站版本号，构建时注入页面。每次发布学生可见的变化，都要提升版本号，并在 `src/whats-new.ts` 顶部新增同版本条目（英文，2–6 条要点）；单元测试要求两者一致。纯重构、测试或内部文档不改版本、不加条目。
 
-静态页面加 `functions/api/` 下的 Pages Functions 和一个 D1 数据库（绑定名 `DB`，见 `wrangler.toml`），都在现有账号的免费计划内（每天 100,000 次 Function 请求、100,000 行 D1 写入；静态页面不计数）。不在仓库保存 token。
+静态页面加 `functions/api/[[path]].ts` 一个 Pages Function，都在现有账号的免费计划内（每天 100,000 次 Function 请求；静态页面不计数）。不在仓库保存 token。
 
-第一次启用账号时（只做一次）：
+`wrangler.toml` 给正式环境绑定一个服务：`HOME` → Worker `learn` 的入口 `PracticeDoor`。预览环境没有这个绑定。首页站的 Worker 要先部署好，再部署本站。以前的两个 D1 数据库（`ap-calculus-practice` 和 `ap-calculus-practice-preview`）不再绑定，本仓库的任何命令都不读写它们；删不删由负责人决定。
 
-```sh
-npx wrangler d1 create ap-calculus-practice
-# 把输出的 database_id 写进 wrangler.toml
-npx wrangler d1 execute ap-calculus-practice --remote --file migrations/0001_accounts.sql
-npm run accounts -- teacher-code
-```
+在 Cloudflare 控制台 Pages 项目的 Settings → Runtime 选择 fail open：每日额度用完时静态页面照常打开，只有账号和在线保存暂停。
 
-2026-10-22 已做完：数据库在 APAC 区域，id 已写进 `wrangler.toml`。`d1 migrations apply` 会停下来等确认，所以直接执行建表 SQL（全部是 `CREATE … IF NOT EXISTS`，重复执行无害）。教师码写在 `accounts-private/teacher-code.txt`（权限 600），没有出现在任何日志里。注意：同一个 Cloudflare 账号里还有其他 D1 数据库和 Worker，免费额度是整个账号共用的。
-
-再在 Cloudflare 控制台 Pages 项目的 Settings → Runtime 选择 fail open：每日额度用完时静态页面照常打开，只有在线保存暂停。
-
-部署正式网站只用发布脚本。它必须在 `main` 分支的工作区里运行（主文件夹 `ap-calculus-practice`）：
+部署正式网站只用发布脚本，而且只从 GitHub 运行：负责人同意这次发布后，在私有仓库 `class-live` 里手动启动工作流 `deploy.yml`（`site` 选 `practice`，`confirm` 填 `deploy`）。它检出本仓库的 `main` 再运行脚本。Cloudflare 的钥匙只存在那个私有仓库里，本仓库不放。脚本本身：
 
 ```sh
 npm run release              # 只检查，不部署
@@ -266,14 +240,14 @@ npm run release -- --deploy  # 检查全部通过后部署
 
 脚本列出每项检查的结果，有一项不通过就不部署：
 
-- 本机状态：当前分支是 `main`，没有未提交或未跟踪的文件，`git fetch` 后与 `origin/main` 相同。
+- 工作区状态：当前分支是 `main`，没有未提交或未跟踪的文件，`git fetch` 后与 `origin/main` 相同。
 - 软件包：`node_modules` 里安装的版本与 `package-lock.json` 相同。
 - GitHub 测试：从最新提交往回找，第一个有 `check.yml` 推送测试记录的提交，它的测试必须全部成功。测试还在运行、失败、取消或没有记录，都不部署。测试偶然失败时，在 GitHub 上点 Re-run failed jobs，成功后再运行脚本。
 - 之后的改动：从那个提交到最新提交，只可以改 `docs/` 里的文件和根目录的 Markdown 文件，因为它们不进入网站。改了任何其他文件，都要先推送并等测试通过。
 
-加 `--deploy` 后依次执行：在一个只含该提交文件的临时文件夹里构建；再查一次提交没有变；把班级数据库备份到 `accounts-private/`（只有本人可读，文件名带日期和版本号）；部署；最多等 5 分钟，直到线上的 `/`、`/help`、`/roadmap`、`/teacher` 与构建结果逐字节一致。任何一步失败，后面的步骤都不执行。部署后的核对失败时，脚本不会自动回退：在 Cloudflare 控制台的 Pages 项目 `ap-calculus-practice` → Deployments 里，对上一个版本选 Rollback to this deployment。
+加 `--deploy` 后依次执行：在一个只含该提交文件的临时文件夹里构建；再查一次提交没有变；部署；最多等 5 分钟，直到线上的 `/`、`/help`、`/roadmap`、`/teacher` 与构建结果逐字节一致；然后不带 cookie 请求线上的 `/api/me`，必须回答 401 `no_session`（说明账号服务接上了；最多试 3 次）。只检查时（不加 `--deploy`）不请求这两样。任何一步失败，后面的步骤都不执行。部署后的核对失败时，脚本不会自动回退：在 Cloudflare 控制台的 Pages 项目 `ap-calculus-practice` → Deployments 里，对上一个版本选 Rollback to this deployment。
 
-需要先 `npx wrangler login` 和 `gh auth login`。Pages 项目已经建好；重建时才运行 `npx wrangler pages project create ap-calculus-practice --production-branch main --force`。
+在自己的电脑上运行只检查的那一条，需要先 `gh auth login`；部署预览版需要先 `npx wrangler login`。Pages 项目已经建好；重建时才运行 `npx wrangler pages project create ap-calculus-practice --production-branch main --force`。
 
 预览版（发布前在真机上检查用）：
 
@@ -282,7 +256,7 @@ npm run build
 npx wrangler pages deploy dist --project-name ap-calculus-practice --branch <分支名>
 ```
 
-除 `main` 以外的分支都是预览，网址是 `https://<分支名>.ap-calculus-practice.pages.dev/`（分支名里的 `/` 变成 `-`）。预览版用自己的 D1 数据库 `ap-calculus-practice-preview`（`wrangler.toml` 的 `[[env.preview.d1_databases]]`，2026-12-24 创建），里面只有测试班级 TEST 和编造的学生，登录码与本机测试相同（`tests/helpers/account-seed.ts`）；学生的真实登录码在预览版上无效，预览版也读写不到班级数据库。`npm run db:preview` 把预览库恢复成初始的测试数据；它先删除全部行，所以脚本里写死了只对预览库执行。
+除 `main` 以外的分支都是预览，网址是 `https://<分支名>.ap-calculus-practice.pages.dev/`（分支名里的 `/` 变成 `-`）。预览版没有账号服务：`/api/*` 回答 503，只能检查不登录的功能。
 
 GitHub 仓库（公开）只用于源码和测试；推送代码不会触发部署。
 

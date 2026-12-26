@@ -1,5 +1,6 @@
 import "./style.css";
 import "./teacher.css";
+import { AccountError, getTeacher, isClassList } from "./account-api";
 import { STRAND_NAMES, STRANDS, validateConfig } from "./catalog";
 import {
   ALL_CLASSES,
@@ -11,11 +12,11 @@ import {
 } from "./teacher-grid";
 import type { Config, Strand } from "./types";
 
-const SESSION_KEY = "teacher-code";
 const TOPIC_KEY = "teacher-topic";
 const UNAVAILABLE = "Class progress is unavailable. Try again later.";
-const CODE_MESSAGE = "This teacher code doesn't work.";
-const RATE_MESSAGE = "Too many attempts. Wait 10 minutes, then try again.";
+const NO_CONNECTION = "No connection. Try again.";
+// Loading that is over sooner than this shows nothing.
+const LOADING_DELAY_MS = 300;
 
 const byId = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
@@ -23,18 +24,14 @@ const byId = <T extends HTMLElement>(id: string): T => {
   return element as T;
 };
 
-const gate = byId<HTMLElement>("teacher-gate");
 const view = byId<HTMLElement>("teacher-view");
 const loading = byId<HTMLParagraphElement>("teacher-loading");
-const errorMessage = byId<HTMLParagraphElement>("teacher-error");
+const errorBox = byId<HTMLDivElement>("teacher-error");
+const errorText = byId<HTMLParagraphElement>("teacher-error-text");
+const retryButton = byId<HTMLButtonElement>("teacher-retry");
+const forbidden = byId<HTMLElement>("teacher-forbidden");
 const grid = byId<HTMLDivElement>("teacher-grid");
-const form = byId<HTMLFormElement>("teacher-form");
-const codeInput = byId<HTMLInputElement>("teacher-code");
-const openButton = form.querySelector<HTMLButtonElement>(
-  "button[type='submit']",
-)!;
 const refreshButton = byId<HTMLButtonElement>("teacher-refresh");
-const closeButton = byId<HTMLButtonElement>("teacher-close");
 const classSelect = byId<HTMLSelectElement>("teacher-class-filter");
 const topicSelect = byId<HTMLSelectElement>("teacher-topic");
 const sortSelect = byId<HTMLSelectElement>("teacher-sort");
@@ -43,50 +40,11 @@ const loadedText = byId<HTMLSpanElement>("teacher-loaded");
 
 let model: TeacherGridModel | undefined;
 let loaded: { answer: TeacherAnswer; config: Config } | undefined;
-let activeCode: string | undefined;
 let busy = false;
-let requestId = 0;
+// Each load belongs to one visit of the page: after it has been left, its answer shows nothing.
+let visit = 0;
 let classFilter = classSelect.value || ALL_CLASSES;
 let sort: TeacherSort = "name";
-
-class TeacherRequestError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-    this.name = "TeacherRequestError";
-  }
-}
-
-const responseError = (status: number): TeacherRequestError => {
-  if (status === 400 || status === 401 || status === 413)
-    return new TeacherRequestError(status, CODE_MESSAGE);
-  if (status === 429) return new TeacherRequestError(status, RATE_MESSAGE);
-  return new TeacherRequestError(status, UNAVAILABLE);
-};
-
-const readStoredCode = (): string | undefined => {
-  try {
-    return sessionStorage.getItem(SESSION_KEY) ?? undefined;
-  } catch {
-    return undefined;
-  }
-};
-const storeCode = (code: string) => {
-  try {
-    sessionStorage.setItem(SESSION_KEY, code);
-  } catch {
-    /* The grid still works when this tab cannot keep storage. */
-  }
-};
-const clearStoredCode = () => {
-  try {
-    sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* Nothing to clear when storage is unavailable. */
-  }
-};
 
 const toStrand = (value: string | null): Strand =>
   STRANDS.find((strand) => strand === value) ?? "derivatives";
@@ -104,48 +62,22 @@ const storeTopic = (strand: Strand) => {
     /* The choice still holds until the page reloads. */
   }
 };
-const clearStoredTopic = () => {
-  try {
-    sessionStorage.removeItem(TOPIC_KEY);
-  } catch {
-    /* Nothing to clear when storage is unavailable. */
-  }
-};
-
-const isTeacherAnswer = (value: unknown): value is TeacherAnswer => {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const answer = value as Partial<TeacherAnswer>;
-  return Array.isArray(answer.classes) && Array.isArray(answer.students);
-};
-
-const requestTeacher = async (code: string): Promise<TeacherAnswer> => {
-  const response = await fetch("/api/teacher", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code }),
-    cache: "no-store",
-  });
-  if (!response.ok) throw responseError(response.status);
-  let answer: unknown;
-  try {
-    answer = await response.json();
-  } catch {
-    throw new TeacherRequestError(0, UNAVAILABLE);
-  }
-  if (!isTeacherAnswer(answer))
-    throw new TeacherRequestError(0, UNAVAILABLE);
-  return answer;
+const requestTeacher = async (): Promise<TeacherAnswer> => {
+  const answer = await getTeacher();
+  if (!isClassList(answer.classes) || !Array.isArray(answer.students))
+    throw new AccountError("unavailable");
+  return answer as unknown as TeacherAnswer;
 };
 
 const requestConfig = async () => {
   const response = await fetch("/practice-config.json", { cache: "no-store" });
-  if (!response.ok) throw new TeacherRequestError(0, UNAVAILABLE);
+  if (!response.ok) throw new AccountError("unavailable");
   return validateConfig(await response.json());
 };
 
 const showError = (message?: string) => {
-  errorMessage.textContent = message ?? "";
-  errorMessage.hidden = !message;
+  errorText.textContent = message ?? "";
+  errorBox.hidden = !message;
 };
 
 const fillClassFilter = (
@@ -182,124 +114,106 @@ const renderGrid = () => {
     sort,
     now: Date.now(),
   });
-  const count = grid.querySelectorAll("tr.teacher-student-row").length;
+  // A student in two classes has a row in each.
+  const count = new Set(
+    Array.from(
+      grid.querySelectorAll<HTMLElement>("tr.teacher-student-row"),
+      (row) => row.dataset.studentId,
+    ),
+  ).size;
   countText.textContent = `${count} ${count === 1 ? "student" : "students"}`;
 };
 
-const setBusy = (value: boolean) => {
-  busy = value;
-  openButton.disabled = value;
-  refreshButton.disabled = value;
-  refreshButton.textContent =
-    value && model ? "Refreshing…" : "Refresh";
-  grid.setAttribute("aria-busy", value ? "true" : "false");
-};
-
-const showGate = () => {
-  gate.hidden = false;
-  view.hidden = true;
-  loading.hidden = true;
-};
-
-const load = async (code: string, refresh: boolean) => {
+const load = async () => {
   if (busy) return;
-  const id = ++requestId;
-  setBusy(true);
+  busy = true;
+  const asked = visit,
+    // A button that rests loses the focus.
+    pressed = document.activeElement;
   showError();
-  if (refresh && model) {
-    gate.hidden = true;
-    view.hidden = false;
-    loading.hidden = true;
-  } else {
-    gate.hidden = true;
-    view.hidden = true;
-    loading.hidden = false;
-  }
+  refreshButton.disabled = true;
+  if (model) refreshButton.textContent = "Refreshing…";
+  grid.setAttribute("aria-busy", "true");
+  const slow = model
+    ? undefined
+    : setTimeout(() => (loading.hidden = false), LOADING_DELAY_MS);
   try {
-    // Ask the teacher endpoint first so an invalid or rate-limited code gets
-    // its own message even when the public config also fails.
-    const answer = await requestTeacher(code);
+    // The service first, so that somebody who is not signed in is sent on at once.
+    const answer = await requestTeacher();
     const config = await requestConfig();
+    if (asked !== visit) return;
     const next = buildTeacherGridModel(
       answer,
       config,
       toStrand(topicSelect.value),
     );
-    if (id !== requestId) return;
-    const previous = classSelect.value || ALL_CLASSES;
     model = next;
     loaded = { answer, config };
-    fillClassFilter(model.classes, previous);
+    fillClassFilter(model.classes, classFilter);
     sort = sortSelect.value === "last-practice" ? "last-practice" : "name";
-    activeCode = code;
-    storeCode(code);
-    codeInput.value = "";
-    loading.hidden = true;
-    gate.hidden = true;
     view.hidden = false;
     loadedText.textContent = formatLoaded(Date.now());
-    showError();
     renderGrid();
   } catch (error) {
-    if (id !== requestId) return;
-    const requestError =
-      error instanceof TeacherRequestError ? error : undefined;
-    const rejected =
-      requestError !== undefined &&
-      [400, 401, 413].includes(requestError.status);
-    if (rejected) {
-      clearStoredCode();
-      activeCode = undefined;
-      model = undefined;
-      loaded = undefined;
+    if (asked !== visit) return;
+    const kind = error instanceof AccountError ? error.kind : undefined;
+    if (kind === "signed-out") {
+      location.replace("/api/start?to=teacher");
+      return;
+    }
+    if (kind === "not-allowed") {
+      model = loaded = undefined;
       grid.innerHTML = "";
-      countText.textContent = "";
-      loadedText.textContent = "";
+      view.hidden = true;
+      forbidden.hidden = false;
+      forbidden.querySelector("h2")!.focus();
+      return;
     }
-    if (!model) showGate();
-    else {
-      gate.hidden = true;
-      view.hidden = false;
-      loading.hidden = true;
-    }
-    showError(requestError?.message ?? UNAVAILABLE);
+    showError(kind === "offline" ? NO_CONNECTION : UNAVAILABLE);
   } finally {
-    if (id === requestId) {
-      setBusy(false);
-      loading.hidden = true;
+    clearTimeout(slow);
+    if (asked === visit) {
+      rest();
+      // A quick answer can come before the browser takes the focus off the button that is
+      // now hidden.
+      const focused = document.activeElement;
+      if (focused === document.body || focused === pressed)
+        if (pressed === refreshButton || pressed === retryButton)
+          (retryButton.checkVisibility() ? retryButton : refreshButton).focus();
     }
   }
 };
 
-const close = () => {
-  requestId++;
+/** No load is under way. */
+function rest() {
+  loading.hidden = true;
   busy = false;
-  model = undefined;
-  loaded = undefined;
-  activeCode = undefined;
-  clearStoredCode();
-  clearStoredTopic();
-  topicSelect.value = "derivatives";
-  grid.innerHTML = "";
-  countText.textContent = "";
-  loadedText.textContent = "";
-  showError();
-  showGate();
-  setBusy(false);
-  codeInput.value = "";
-  codeInput.focus();
-};
+  refreshButton.disabled = false;
+  refreshButton.textContent = "Refresh";
+  grid.setAttribute("aria-busy", "false");
+}
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (busy) return;
-  void load(codeInput.value, false);
+// The browser can keep a page that was left and show it again, also after a sign-out. So
+// nothing of a class stays on a page that is left, and one that comes back asks again.
+window.addEventListener("pagehide", () => {
+  visit++;
+  rest();
+  model = loaded = undefined;
+  grid.innerHTML = "";
+  classSelect.replaceChildren(new Option("All classes", ALL_CLASSES));
+  countText.textContent = loadedText.textContent = "";
+  view.hidden = forbidden.hidden = true;
+  showError();
 });
-refreshButton.addEventListener("click", () => {
-  if (!activeCode || busy) return;
-  void load(activeCode, true);
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) void load();
 });
-closeButton.addEventListener("click", close);
+
+refreshButton.addEventListener("click", () => void load());
+retryButton.addEventListener("click", () => void load());
+// Sign-out is the practice page's: it saves first what is on this device.
+for (const button of document.querySelectorAll("[data-signout]"))
+  button.addEventListener("click", () => location.assign("/?signout="));
 classSelect.addEventListener("change", () => {
   classFilter = classSelect.value || ALL_CLASSES;
   renderGrid();
@@ -323,5 +237,4 @@ topicSelect.replaceChildren(
 );
 topicSelect.value = readStoredTopic();
 
-const stored = readStoredCode();
-if (stored) void load(stored, false);
+void load();

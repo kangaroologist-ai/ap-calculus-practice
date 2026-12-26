@@ -10,7 +10,7 @@
 
 - **用户**：备考 AP Calculus AB/BC 的高中生。主要设备是 iPhone Safari，其次是笔记本电脑。
 - **场景**：课间、通勤、写作业间隙的短时练习；常常单手操作。每题要在数学键盘上点十几到几十次。
-- **约束**：离线优先，本机浏览器是进度的主存储。账号可选（1.4.0 起）：学生用老师发的登录码登录后，进度另存一份在线上；不登录时一切照旧，没有任何上传。界面文字只用英文。
+- **约束**：离线优先，本机浏览器是进度的主存储。账号可选（1.4.0 起；1.7.0 起是首页站的用户名和密码账号）：登录后进度另存一份在线上；不登录时一切照旧，没有任何上传。界面文字只用英文。
 - **第二类用户**：老师，在电脑或手机上用 `/teacher` 查看全班掌握度（只读）。
 - **设计取向**：安静、清楚、像 Apple 系统应用。品牌感只体现在细节（公式排版、f′ 图标），不靠装饰。
 
@@ -254,27 +254,28 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 ### 5.7 账号（登录、保存状态、两份副本）
 
 - **页眉，未登录**：保留 “On your device” 标签（≤ 700 px 时隐藏），在 Move progress 前加次要按钮 **Sign in**。≤ 430 px 时品牌名先让出空间（f′ 图标不缩），Move progress 缩成 Move（读屏名不变），这样 200% 页面缩放时一行也放得下（媒体查询看不到页面缩放，WCAG 1.4.10；`tests/app.spec.ts` 的 200% zoom 检查）。
-- **页眉，已登录**：状态标签（状态点加文字：Saved online／Saving…／Offline: saved on this device／同步停止时的说明）和账号按钮 “Signed in as <姓名>”（次要按钮）。状态点颜色：已保存 `--success`，保存中 `--tint`，离线 `--warning`，停止 `--danger`；文字始终可见，颜色只是辅助。状态变化用 `role="status"` 礼貌播报。
+- **页眉，已登录**：状态标签（状态点加文字：Saved online／Saving…／Offline: saved on this device／Not saved online yet（服务器还没有页面上的进度，也没有正在进行的保存：第一次登录的问题还没回答，两份副本还没选，或上一次保存没被收下；有网但服务器拒收时也是这一句，不写 Offline）／同步停止时的说明。“Saved online” 只在服务器收下了页面上的进度时显示）和账号按钮 “Signed in as <姓名>”（次要按钮）。状态点颜色：已保存 `--success`，保存中 `--tint`，离线和未回答 `--warning`，停止 `--danger`；文字始终可见，颜色只是辅助。状态变化用 `role="status"` 礼貌播报。
 - **窄屏（≤ 700 px）已登录**：页面不横向滚动。保存状态是必须读到的文字：最多折成两行，**从不截断**（2026-10-22 设计审核 R6）。让出空间的是品牌名（只在已登录时隐藏，只留 f′ 图标；未登录照常显示）、Move progress（缩成 Move，读屏名仍是 Move progress）和账号按钮的 “Signed in as” 前缀（只显示姓名，最宽 8.5rem 截断；读屏名仍是完整的 “Signed in as <姓名>”）。按钮在页眉里用 caption 字号；≤ 430 px 时页眉左右边距与正文一致（16 px）。
 - **页脚**：未登录 “No account. No uploaded answers.”；已登录 “Signed in as <姓名>”。页脚不写保存状态，保存状态只在页眉（R6：页脚只在 `render()` 时写入，会和离线状态矛盾）。
 - **登录后的文案**：欢迎卡片写 “Your work is saved on this device and online.”；Move progress 窗口去掉 “No account needed.”。未登录时保持原文。
-- **登录窗口**（`modal("Sign in")`）：标签 “Login code” 的单行输入框（等宽感的大写输入，`autocomplete="off"`、`autocapitalize="characters"`、`spellcheck="false"`、`enterkeyhint="go"`），批准过的隐私短句，主按钮 **Sign in**，下方一行 “You can also practice without signing in.”。错误紧贴输入框下方（预留一行高度，窗口不跳动；输入框 `aria-describedby` 指向它，出错时 `aria-invalid="true"`），这样 iPhone 键盘弹起时也看得到。请求进行中按钮显示 “Signing in…” 并禁用。
-- **账号窗口**（`modal("Your account")`）：定义列表列出姓名、班级、状态、最后一次在线保存时间（还没保存过时写 “Nothing to save yet”）；说明句 “Signing out saves your progress online, then removes it from this device.” 和次要按钮 **Sign out**（不用危险按钮：退出先保存，不丢数据）。退出过程中按钮禁用，练习也暂停（`replacing`），直到保存并清除完成。老师换码后有未保存的进度时，按钮变成危险按钮 **Remove progress and sign out**：这是会删数据的确认步骤，符合 5.1。
-- **两份副本窗口**（“Two copies of your progress”）：两块并排（窄屏上下排）的摘要，“This device” 与 “Online copy”，各列最后练习时间、每个练过的板块的已解锁等级（1.6.0）、已开始的技能数；主按钮 **Use the online copy**，次要按钮 **Keep this device's copy**；底部小字 “The other copy is kept as a local backup. Restore backup brings it back.”。标题与按钮都用学生的话，不出现 revision 等术语。
-- 落实位置：`src/main.ts` 的 `headerTools`、`openSignIn`、`openAccountSheet`、`openConflict`；`src/account.ts`（状态文字、错误文字）；`src/style.css` 的 `.header-tools`、`.account-status`、`.account-button`、`.login-input`、`.account-facts`、`.conflict-copies`；`tests/accounts/account.spec.ts`（含 390 px 页眉）。
+- **登录**：Sign in 转到首页站（`/api/start?to=practice`），回来时还在问是谁的那一刻页眉显示 “Signing in…”（0.3 s 后才出现）。只有从 iPhone 主屏幕图标打开的页面在页内开表单窗口（`signInDialog`）：Username、Password（带 Show／Hide 文字按钮）两个 16 px 以上、至少 44 px 高的输入框，`autocomplete="username"`／`"current-password"`、`autocapitalize="none"`、`spellcheck="false"`；隐私短句；主按钮 **Sign in**；下方 “You can also practice without signing in.”。错误在输入框下方（`role="alert"`，输入框 `aria-invalid`、`aria-describedby`）。请求中按钮显示 “Signing in…” 并禁用，回车等于按钮。
+- **账号的提示窗口**（`choiceDialog`）：放在页面根节点之外的独立 `<dialog id="account-dialog">`，页面重画不影响它。标题是一句话，正文最多一两句。没有 ×、Escape 关不掉、只能用按钮离开的窗口：“Is this practice yours?”（主按钮和次要按钮，下面小字 “With No, it is kept as a backup on this device until you sign out.”，浏览器存不下时改为 “This browser cannot store anything, so with No it is not kept as a backup.”）、“Signing out…”（没有按钮）、退出确认（“Sign out?”／“Still signed in”／“You are still signed in.”，主按钮 Sign out、次要按钮 Stay signed in）、“You were signed out.” 和 “Sign-in did not finish.”（主按钮登录、次要按钮 Practice without an account；后者在登录后的步骤失败时正文写原因，同一原因只说一次）、“You are signed out.”（本机清不掉时；一个按钮 Continue 或 OK）。只有当浏览器存不下没上传的练习时，“You were signed out.” 多一个按钮 **Export that practice**（打开导出窗口，盖在提示之上），它排在最前、作主按钮，登录按钮降为次要按钮（点它会离开页面，这份练习就没了），小字写明这份练习只在打开着的页面里。有 × 且 Escape 可关的：登录表单和两份副本的选择（关掉等于以后再选）。标题以外的正文段落由 `aria-describedby` 读出。窗口关上后焦点回到原来的地方；那里已经重画时，焦点落在页眉的账号按钮（没登录时是 Sign in）。
+- **登录时那份副本的选择被推后**（1.7.0）：登录已经有效，所以页眉按已登录的样子显示：“Not saved online yet” 和次要按钮 **Choose a copy**，页脚 “Signed in as <姓名>”，不显示 Sign in。窗口不会自己再弹出来，只在点这个按钮或重新打开页面时出现；窗口第一句写明是谁的账号。点按钮时没网或服务器不答，页面上方写原因，选择继续等着。
+- **账号窗口**（`modal("Your account")`）：定义列表列出姓名、班级、状态、最后一次在线保存时间（还没保存过时写 “Nothing to save yet”）；说明句 “Signing out saves your progress online, then removes it from this device.” 和次要按钮 **Sign out**（不用危险按钮：退出先保存，不丢数据）。退出过程中按钮写 “Signing out…” 并禁用，练习也暂停（`replacing`），直到保存、结束登录、清除三步完成。没网时窗口里写 “You are still signed in. Connect to the internet, then sign out.”，429 和服务故障写各自的原因（同样以 “You are still signed in.” 开头），什么都不删。
+- **两份副本窗口**（“Two copies of your progress”）：两块并排（窄屏上下排）的摘要，“This device” 与 “Online copy”，各列最后练习时间、每个练过的板块的已解锁等级（1.6.0）、已开始的技能数；主按钮 **Use the online copy**，次要按钮 **Keep this device's copy**；底部小字 “The other copy is kept as a local backup until you sign out. Restore backup brings it back.”（浏览器存不下时改为 “This browser cannot store anything, so the other copy is not kept.”）。登录还没走完时选掉的那份，在 Restore backup 窗口里是单独的按钮 **Restore the copy you did not choose**，只给这个账号。标题与按钮都用学生的话，不出现 revision 等术语。
+- 落实位置：`src/main.ts` 的 `headerTools`、`openSignInForm`、`openAccountSheet`、`openConflict`；`src/account-ui.ts`；`src/account.ts`（状态文字、错误文字）；`src/style.css` 的 `.header-tools`、`.account-status`、`.account-button`、`.login-input`、`.account-facts`、`.conflict-copies`；`tests/accounts/account.spec.ts`（含 390 px 页眉）。
 
 ### 5.8 教师页面（`/teacher`）
 
-独立页面 `teacher.html`，沿用帮助页的头部和令牌；样式在 `src/teacher.css`，网格 HTML 由纯函数 `src/teacher-grid.ts` 生成（教师脚本的离线报告也用它）。
+独立页面 `teacher.html`，沿用帮助页的头部和令牌；样式在 `src/teacher.css`，网格 HTML 由纯函数 `src/teacher-grid.ts` 生成。
 
-- **入口**：一个卡片，标签 “Teacher code” 的输入框和主按钮 **Open**。错误信息显示在卡片里：401 “This teacher code doesn't work.”，429 “Too many attempts. Wait 10 minutes, then try again.”，其他 “Class progress is unavailable. Try again later.”。
-- **工具栏**：班级筛选、**Topic**（Derivatives／Integrals，1.6.0：一次看一个板块，等级列和技能列随之改变，换板块后网格回到最左边）、排序（姓名／最后练习）、学生人数和加载时间、次要按钮 **Refresh** 与 **Close**。
+- **入口**：用首页站的老师账号；没登录直接转过去。学生账号看到一张卡片 “This page is for teachers.” 和 **Sign out**。读取失败时在页面上方显示原因（`role="alert"`）和 **Try again**，已读到的内容不清掉；离开页面时清空班级和网格，从浏览器的前进后退缓存回来时重新读取；加载超过 0.3 s 才显示占位文字。
+- **工具栏**：班级筛选、**Topic**（Derivatives／Integrals，1.6.0：一次看一个板块，等级列和技能列随之改变，换板块后网格回到最左边）、排序（姓名／最后练习）、学生人数和加载时间、次要按钮 **Refresh** 与 **Sign out**（转到练习页退出）。
 - **网格**：`<table>` 放在横向滚动容器里，页面本身不横向滚动。两行表头：等级分组（Level 1 …）在上，技能名在下；表头行在纵向滚动时固定在顶部，姓名列在横向滚动时固定在左侧。前三列是姓名、最后练习、等级。全部班级时每个班一个 `<tbody>`，班名行用 `scope="rowgroup"`。
 - **单元格**：百分比文字（`--label` 色），背景按掌握度分四档，用 `color-mix` 把语义色混入 `--surface`：低于 60% `--danger` 12%；低于 80% `--warning` 13%；低于 85% `--tint` 10%；85% 及以上 `--success` 16%。颜色只是辅助，数字始终可读（WCAG 1.4.1）。没开始的技能留空。
-- **行状态**：没有在线副本的学生只显示姓名；副本来自更新版本时整行显示 “Reload the page to update”；读不出时显示 “Can't read”，只影响该行。
+- **行状态**：没有在线副本的学生只显示姓名；副本来自更新版本时整行显示 “Reload the page to update”；读不出时显示 “Can't read”，只影响该行。可以给新纸条的学生，姓名下有 **New code** 链接（读屏名带姓名，点击区 44 px）。两个班的学生两个班里都有，人数只算一次。
 - **层级与手机**：姓名表头在左上角，横向和纵向滚动时都盖在其他表头之上（选择器优先级要高于 `thead th` 的 `z-index`，R6）。≤ 430 px 时姓名列约 7rem，长名字换行。
 - **下拉框**：`appearance: none` 加 `--label-2` 的箭头，高度 44 px（WebKit 默认的原生下拉框只有 23 px 高，R6）。
-- **离线报告的打印**（1.6.0）：A4 横向，全部技能列都在页宽内：列变窄，技能名竖排，从下往上读；每个板块另起一页，板块名是标题。此前打印只印得出前 13 列。
 - **无障碍**：`<caption>`（视觉隐藏）、列头 `scope="col"`、姓名 `scope="row"`；尊重减少动态效果。
 - 落实位置：`src/teacher.ts`、`src/teacher-grid.ts`、`src/teacher.css`；`tests/teacher-grid.test.ts`、`tests/accounts/teacher.spec.ts`。
 

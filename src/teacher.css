@@ -48,49 +48,31 @@
   box-shadow: var(--shadow-card);
 }
 .teacher-gate h2 {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-5);
   font-size: var(--t-title2);
   letter-spacing: -0.4px;
 }
-.teacher-gate-copy {
-  margin: 0 0 var(--space-6);
-  color: var(--label-2);
-  font-size: var(--t-subhead);
-  line-height: 1.6;
+.teacher-gate h2:focus {
+  outline: none;
 }
-#teacher-form {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-5);
+.teacher-gate .button,
+.teacher-message .button {
+  min-height: 44px;
 }
-.teacher-field {
-  display: grid;
-  width: 100%;
-  gap: var(--space-2);
-  color: var(--label);
-  font-size: var(--t-footnote);
-  font-weight: 600;
+.teacher-message p {
+  margin: 0 0 var(--space-3);
 }
-.teacher-input,
 .teacher-select {
   min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--label);
-  font: inherit;
-}
-.teacher-input {
-  width: 100%;
-  font-size: var(--t-callout);
-  font-weight: 400;
-}
-.teacher-select {
   width: 100%;
   min-width: 150px;
+  padding: var(--space-2) var(--space-3);
   padding-right: calc(var(--space-3) + 1.5rem);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--label);
+  font: inherit;
   font-size: var(--t-callout);
   font-weight: 400;
   appearance: none;
@@ -104,13 +86,18 @@
   background-repeat: no-repeat;
   background-size: 5px 5px, 5px 5px;
 }
-.teacher-input:focus-visible,
 .teacher-select:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.teacher-open {
-  min-width: 120px;
+.teacher-slip {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: max-content;
+  color: var(--tint);
+  font-size: var(--t-caption);
+  font-weight: 400;
 }
 .teacher-toolbar {
   display: flex;
@@ -298,8 +285,7 @@
   font-size: var(--t-caption);
 }
 .teacher-empty-row td {
-  padding: var(--space-6);
-  text-align: center;
+  padding: var(--space-6) var(--space-3);
 }
 .teacher-table tbody:last-child tr:last-child > * {
   border-bottom: 0;
@@ -356,6 +342,10 @@
   }
 }
 @media (max-width: 430px) {
+  /* The name of a class needs the row. */
+  .teacher-control:first-child {
+    flex-basis: 100%;
+  }
   .teacher-col-name {
     width: 7rem;
   }

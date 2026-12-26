@@ -1,4 +1,12 @@
-import { normalizeLoginCode } from "./account-code";
+import {
+  AccountError,
+  getMe,
+  putProgress,
+  type ClassRef,
+  type Me,
+  type OnlineCopy,
+  type PutResult,
+} from "./account-api";
 import { NewerProgressError } from "./migrate";
 import type { AppState, Progress } from "./progress";
 import {
@@ -12,59 +20,26 @@ import {
   type SyncMark,
 } from "./sync";
 import {
-  decodeProgress,
   encodeProgress,
   makePortableProgress,
   type PortableProgress,
 } from "./transfer";
 
-// Online account client (S4, S5). This module owns the API calls and the
-// sync decisions; the page owns the state, storage, and all DOM.
+// The sync of the signed-in account (S4, S5). This module owns the decisions; the page
+// owns the state, storage, and all DOM. Sign-in and sign-out are in account-state.ts.
 
+// What the device keeps about the account. No password, no key, no session.
 export interface AccountRecord {
-  code: string;
+  id: number;
   name: string;
-  className: string;
-  classPrefix: string;
+  username: string;
+  classes: ClassRef[];
   mark?: SyncMark;
-  // Tells two sign-ins with one code apart. Records of 1.6.0 have none.
-  signedInAt?: number;
+  // Set while "Is this practice yours?" is open: nothing is saved or loaded then.
+  question?: true;
+  // Tells two sign-ins of one account apart.
+  signedInAt: number;
 }
-
-export type AccountErrorKind =
-  | "unknown-code"
-  | "too-many-attempts"
-  | "unavailable"
-  | "offline"
-  | "bad-request";
-
-export class AccountError extends Error {
-  readonly kind: AccountErrorKind;
-  constructor(kind: AccountErrorKind) {
-    super(kind);
-    this.name = "AccountError";
-    this.kind = kind;
-  }
-}
-
-export interface SessionAnswer {
-  name: string;
-  className: string;
-  classPrefix: string;
-  revision: number;
-  progress: PortableProgress | undefined;
-  updatedAt: number | null;
-}
-
-export interface OnlineCopy {
-  revision: number;
-  progress: PortableProgress | undefined;
-  updatedAt: number | null;
-}
-
-export type PutResult =
-  | { status: "saved"; revision: number }
-  | ({ status: "conflict" } & OnlineCopy);
 
 export interface ConflictCopy {
   revision: number;
@@ -72,23 +47,25 @@ export interface ConflictCopy {
   updatedAt: number | null;
 }
 
-export type AccountStatus = "saved" | "saving" | "offline" | "stopped";
+// "waiting": the server does not have what the page shows, and no save is on its way: the
+// question is open, or the last save was not taken.
+export type AccountStatus =
+  | "saved"
+  | "saving"
+  | "offline"
+  | "waiting"
+  | "stopped";
 
-export const UNKNOWN_CODE_MESSAGE =
-  "This code doesn't match a student. Check the code on your slip.";
+export const WRONG_PASSWORD_MESSAGE =
+  "The username or password is not right.";
 export const TOO_MANY_ATTEMPTS_MESSAGE =
-  "Too many attempts. Wait 10 minutes, then try again.";
-export const OFFLINE_SIGN_IN_MESSAGE =
-  "You're offline. Connect to the internet, then try again.";
+  "Too many tries. Wait 10 minutes, then try again.";
+export const NO_CONNECTION_MESSAGE = "No connection. Try again.";
 export const UNAVAILABLE_MESSAGE =
   "Online saving is unavailable right now. Try again later.";
-export const CODE_STOPPED_MESSAGE =
-  "This code no longer works. Ask your teacher for a new one.";
 export const RELOAD_MESSAGE = "Reload the page to update.";
 export const SIGN_OUT_OFFLINE_MESSAGE =
-  "You're offline. Your latest progress isn't saved online yet. Connect to the internet, then sign out.";
-export const SIGN_OUT_DEAD_MESSAGE =
-  "This code no longer works, so your latest progress can't be saved online. Export it first if you want to keep it, then select Remove progress and sign out.";
+  "You are still signed in. Connect to the internet, then sign out.";
 export const SIGN_OUT_UNSAVED_MESSAGE =
   "Your progress changed while signing out, so it's still on this device. Sign out again to finish.";
 
@@ -98,6 +75,8 @@ export function statusLabel(status: AccountStatus, message?: string) {
       return "Saving…";
     case "offline":
       return "Offline: saved on this device";
+    case "waiting":
+      return "Not saved online yet";
     case "stopped":
       return message || RELOAD_MESSAGE;
     default:
@@ -108,122 +87,28 @@ export function statusLabel(status: AccountStatus, message?: string) {
 export function signInFailureMessage(error: unknown) {
   if (error instanceof NewerProgressError) return RELOAD_MESSAGE;
   if (error instanceof AccountError) {
-    if (error.kind === "unknown-code") return UNKNOWN_CODE_MESSAGE;
+    if (error.kind === "wrong-password") return WRONG_PASSWORD_MESSAGE;
     if (error.kind === "too-many-attempts") return TOO_MANY_ATTEMPTS_MESSAGE;
-    if (error.kind === "offline") return OFFLINE_SIGN_IN_MESSAGE;
+    if (error.kind === "offline") return NO_CONNECTION_MESSAGE;
   }
   return UNAVAILABLE_MESSAGE;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-async function jsonObject(response: Response) {
-  try {
-    const value: unknown = await response.json();
-    return isRecord(value) ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function errorKind(status: number): AccountErrorKind {
-  if (status === 401) return "unknown-code";
-  if (status === 429) return "too-many-attempts";
-  if (status === 400 || status === 413) return "bad-request";
-  return "unavailable";
-}
-
-// The code always travels in the JSON body, never in the URL.
-async function request(
-  path: string,
-  method: "POST" | "PUT",
-  body: unknown,
-  keepalive = false,
-): Promise<Response> {
-  try {
-    return await fetch(path, {
-      method,
-      cache: "no-store",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      ...(keepalive ? { keepalive: true } : {}),
-    });
-  } catch {
-    throw new AccountError("offline");
-  }
-}
-
-function decodedOnlineCopy(data: Record<string, unknown> | undefined) {
-  if (
-    !data ||
-    typeof data.revision !== "number" ||
-    !Number.isSafeInteger(data.revision) ||
-    !(data.progress === null || typeof data.progress === "string") ||
-    !(data.updatedAt === null || typeof data.updatedAt === "number")
-  )
-    throw new AccountError("unavailable");
-  return {
-    revision: data.revision,
-    progress:
-      data.progress === null ? undefined : decodeProgress(data.progress),
-    updatedAt: data.updatedAt as number | null,
-  };
-}
-
-export async function fetchSession(input: string): Promise<SessionAnswer> {
-  const code = normalizeLoginCode(input);
-  if (code === null) throw new AccountError("unknown-code");
-  const response = await request("/api/session", "POST", { code });
-  if (!response.ok) throw new AccountError(errorKind(response.status));
-  const data = await jsonObject(response);
-  if (
-    !data ||
-    typeof data.name !== "string" ||
-    typeof data.className !== "string" ||
-    typeof data.classPrefix !== "string" ||
-    typeof data.revision !== "number" ||
-    !Number.isSafeInteger(data.revision) ||
-    !(data.progress === null || typeof data.progress === "string") ||
-    !(data.updatedAt === null || typeof data.updatedAt === "number")
-  )
-    throw new AccountError("unavailable");
-  return {
-    name: data.name,
-    className: data.className,
-    classPrefix: data.classPrefix,
-    revision: data.revision,
-    progress: data.progress === null ? undefined : decodeProgress(data.progress),
-    updatedAt: data.updatedAt as number | null,
-  };
-}
-
-export async function putProgress(
+export function saveProgress(
   account: AccountRecord,
   progress: Progress,
   keepalive = false,
 ): Promise<PutResult> {
   const snapshot = makePortableProgress(progress);
-  const response = await request(
-    "/api/progress",
-    "PUT",
+  return putProgress(
     {
-      code: account.code,
+      account: account.id,
       baseRevision: account.mark?.revision ?? 0,
       progress: encodeProgress(snapshot),
       updatedAt: snapshot.updatedAt,
     },
     keepalive,
   );
-  if (response.status === 409) {
-    const online = decodedOnlineCopy(await jsonObject(response));
-    return { status: "conflict", ...online };
-  }
-  if (!response.ok) throw new AccountError(errorKind(response.status));
-  const data = await jsonObject(response);
-  if (!data || typeof data.revision !== "number")
-    throw new AccountError("unavailable");
-  return { status: "saved", revision: data.revision };
 }
 
 export interface SyncHost {
@@ -240,15 +125,17 @@ export interface SyncHost {
   ): Promise<AppState>;
   // Refused with an OtherTabError when the account of the device is another one.
   saveAccount(record: AccountRecord, signIn: boolean): Promise<unknown>;
-  clearLocal(): Promise<void>;
   setStatus(status: AccountStatus, message?: string): void;
   openConflict(online: ConflictCopy): void;
-  reportError(message: string): void;
+  // The server has ended the session: the copy of the account leaves the page.
+  ended(): Promise<void>;
+  // Another account is signed in here than the one of the record.
+  otherAccount(): Promise<void>;
   render(): void;
 }
 
 export interface AccountApi {
-  session(code: string): Promise<SessionAnswer>;
+  me(): Promise<Me>;
   save(
     account: AccountRecord,
     progress: Progress,
@@ -263,13 +150,30 @@ export interface SyncControllerOptions {
   timer?: SaveTimer;
 }
 
-export type SignOutResult =
-  | { ok: true }
-  | { ok: false; message: string }
-  | { ok: false; message: string; discard: true }
-  | { ok: false; conflict: true };
+// What the save before a sign-out ended with.
+export type SignOutSave =
+  | "saved"
+  // An answer came while the save was on its way.
+  | "changed"
+  // Two copies differ; the student chooses one first.
+  | "prompt"
+  | "ended"
+  | "other"
+  // No connection.
+  | "blocked"
+  | "too-many"
+  // The service failed.
+  | "unavailable";
 
-const defaultApi: AccountApi = { session: fetchSession, save: putProgress };
+/** Why a sign-out could not reach the server. */
+export const signOutFailure = (error: unknown) => {
+  const kind = error instanceof AccountError ? error.kind : undefined;
+  if (kind === "offline") return "blocked" as const;
+  if (kind === "too-many-attempts") return "too-many" as const;
+  return "unavailable" as const;
+};
+
+const defaultApi: AccountApi = { me: getMe, save: saveProgress };
 
 export function createSyncController({
   host,
@@ -278,9 +182,16 @@ export function createSyncController({
   timer,
 }: SyncControllerOptions) {
   let account = initialAccount ? structuredClone(initialAccount) : undefined;
+  // The account that this tab showed last, until the page has said that it is gone.
+  let held = account?.id;
   let stopped = false;
   let signingOut = false;
-  let status: AccountStatus = "saved";
+  let status: AccountStatus =
+    initialAccount &&
+    (initialAccount.question ||
+      host.getState().progress.updatedAt !== initialAccount.mark?.updatedAt)
+      ? "waiting"
+      : "saved";
   let statusMessage: string | undefined;
   let inflight: Promise<void> | undefined;
   // Every server call runs alone. Two saves from one base revision would make
@@ -296,8 +207,14 @@ export function createSyncController({
 
   const changed = () =>
     !!account && host.getState().progress.updatedAt !== account.mark?.updatedAt;
+  // Nothing is saved or loaded without an account, or while its question is open.
+  const resting = () =>
+    !account || !!account.question || stopped || signingOut;
 
   const publish = (next: AccountStatus, message?: string) => {
+    // "Saved online" only when the server has what the page shows.
+    if (next === "saved" && !account?.question && changed())
+      next = scheduler.waiting ? "saving" : "waiting";
     status = next;
     statusMessage = message;
     if (next === "stopped") stopped = true;
@@ -309,27 +226,22 @@ export function createSyncController({
     try {
       await host.saveAccount(structuredClone(account), false);
     } catch {
-      // The code and mark still work for this session.
+      // The record and its mark still work in this tab.
     }
   };
 
-  const failSync = (error: unknown) => {
+  const failSync = async (error: unknown) => {
     // The page goes on from the other tab's progress and syncs again.
-    if (error instanceof OtherTabError) {
-      publish("saved");
-      return;
-    }
-    if (error instanceof NewerProgressError) {
-      publish("stopped", RELOAD_MESSAGE);
-      return;
-    }
+    if (error instanceof OtherTabError) return publish("saved");
+    if (error instanceof NewerProgressError)
+      return publish("stopped", RELOAD_MESSAGE);
     if (error instanceof AccountError) {
-      if (error.kind === "unknown-code") {
-        publish("stopped", CODE_STOPPED_MESSAGE);
-        return;
-      }
-      publish("offline");
-      return;
+      if (error.kind === "stale") return;
+      if (error.kind === "signed-out") return host.ended();
+      if (error.kind === "other-account") return host.otherAccount();
+      if (error.kind === "offline") return publish("offline");
+      // The service refused. What the page shows can be online all the same.
+      return publish(changed() ? "waiting" : "saved");
     }
     publish("stopped", (error as Error)?.message || RELOAD_MESSAGE);
   };
@@ -377,7 +289,7 @@ export function createSyncController({
       result = await sendNow(record, progress);
     } catch (error) {
       record.mark = previous;
-      if (account === record) failSync(error);
+      if (account === record) await failSync(error);
       return;
     }
     // Another tab changed the account while the request was pending.
@@ -390,6 +302,12 @@ export function createSyncController({
     }
     record.mark = previous;
     await conflict(record, result);
+  }
+
+  /** Nothing is saved until the student has chosen, also when the window is closed. */
+  function ask({ revision, progress, updatedAt }: ConflictCopy) {
+    publish("waiting");
+    host.openConflict({ revision, progress, updatedAt });
   }
 
   async function apply(action: SyncAction, online: OnlineCopy) {
@@ -414,12 +332,7 @@ export function createSyncController({
         await download(online);
         return;
       case "prompt":
-        if (online.progress)
-          host.openConflict({
-            revision: online.revision,
-            progress: online.progress,
-            updatedAt: online.updatedAt,
-          });
+        if (online.progress) ask({ ...online, progress: online.progress });
         else await upload(online.revision);
         return;
     }
@@ -445,11 +358,7 @@ export function createSyncController({
       progress: online.progress,
     });
     if (action === "prompt" && online.progress) {
-      host.openConflict({
-        revision: online.revision,
-        progress: online.progress,
-        updatedAt: online.updatedAt,
-      });
+      ask({ ...online, progress: online.progress });
       return "prompt" as const;
     }
     await apply(action, online);
@@ -458,7 +367,7 @@ export function createSyncController({
 
   const saveWaiting = async (keepalive: boolean) => {
     const record = account;
-    if (!record || stopped) return;
+    if (!record || record.question || stopped) return;
     const progress = host.getState().progress;
     if (progress.updatedAt === record.mark?.updatedAt) return;
     const sentAt = progress.updatedAt;
@@ -467,7 +376,7 @@ export function createSyncController({
     try {
       result = await api.save(record, progress, keepalive);
     } catch (error) {
-      if (account === record) failSync(error);
+      if (account === record) await failSync(error);
       return;
     }
     if (account !== record) return;
@@ -475,7 +384,7 @@ export function createSyncController({
       try {
         await conflict(record, result);
       } catch (error) {
-        failSync(error);
+        await failSync(error);
       }
       return;
     }
@@ -499,20 +408,20 @@ export function createSyncController({
   }, timer);
 
   function localSaved() {
-    if (!account || stopped || signingOut || !changed()) return;
+    if (resting() || !changed()) return;
     // The newest answer is only on this device until the waiting save runs.
     publish(globalThis.navigator?.onLine === false ? "offline" : "saving");
     scheduler.request();
   }
 
   function retry() {
-    if (!account || stopped || signingOut) return;
+    if (resting()) return;
     if (changed()) scheduler.request();
     else void syncNow();
   }
 
   function flush() {
-    if (!account || stopped || signingOut || !changed()) return;
+    if (resting() || !changed()) return;
     keepaliveNext = true;
     scheduler.request();
     scheduler.flush();
@@ -525,21 +434,27 @@ export function createSyncController({
   async function syncOnce() {
     const record = account;
     if (!record || stopped || signingOut) return;
-    publish("saving");
+    // A look with nothing to save leaves "Saved online" as it is.
+    if (record.question) publish("waiting");
+    else if (changed()) publish("saving");
     while (account === record && !stopped && !signingOut) {
       const mark = record.mark;
       const asked = structuredClone(host.getState().progress);
-      let answer: SessionAnswer;
+      let answer: Me;
       try {
-        answer = await api.session(record.code);
+        answer = await api.me();
       } catch (error) {
-        if (account === record) failSync(error);
+        if (account !== record) return;
+        // An open question needs no connection, but an ended session closes it.
+        if (record.question && !isEnded(error)) publish("waiting");
+        else await failSync(error);
         return;
       }
       if (account !== record || stopped || signingOut) return;
-      record.name = answer.name;
-      record.className = answer.className;
-      record.classPrefix = answer.classPrefix;
+      if (answer.account.id !== record.id) return host.otherAccount();
+      record.name = answer.account.name;
+      record.username = answer.account.username;
+      record.classes = answer.account.classes;
       await remember();
       if (account !== record || stopped || signingOut) return;
       if (!(await host.refresh())) {
@@ -547,6 +462,7 @@ export function createSyncController({
         return;
       }
       if (account !== record || stopped || signingOut) return;
+      if (record.question) return publish("waiting");
       // A save that finished while this response was pending moved the mark
       // forward, so the response describes an older copy. Ask again rather
       // than applying it over newer progress.
@@ -561,70 +477,35 @@ export function createSyncController({
         record.mark = { revision: answer.revision, updatedAt: asked.updatedAt };
       try {
         await apply(
-          decideSync(record.mark, host.getState().progress, {
-            revision: answer.revision,
-            progress: answer.progress,
-          }),
+          decideSync(record.mark, host.getState().progress, answer),
           answer,
         );
       } catch (error) {
-        failSync(error);
+        await failSync(error);
       }
       return;
     }
   }
 
-  async function signIn(input: string) {
-    const code = normalizeLoginCode(input);
-    if (code === null) throw new AccountError("unknown-code");
-    const answer = await api.session(code);
-    const next: AccountRecord = {
-      code,
-      name: answer.name,
-      className: answer.className,
-      classPrefix: answer.classPrefix,
-      signedInAt: Date.now(),
-    };
-    // Another tab can have signed in while the request was pending.
-    if (account) throw new OtherTabError();
-    try {
-      await host.saveAccount(structuredClone(next), true);
-    } catch (error) {
-      if (error instanceof OtherTabError) throw error;
-      // The code still works for this session.
-    }
-    account = next;
-    stopped = false;
-    publish("saved");
-    return answer;
-  }
-
-  function afterSignIn(answer: SessionAnswer) {
+  // The first sync of a sign-in, with the answer that the sign-in brought.
+  function applyOnline(online: OnlineCopy) {
     const record = account;
-    return exclusive(() => applySignIn(record, answer));
-  }
-
-  async function applySignIn(
-    record: AccountRecord | undefined,
-    answer: SessionAnswer,
-  ) {
-    if (!record || account !== record) return;
-    publish("saving");
-    try {
-      if (!(await host.refresh())) throw new OtherTabError();
-      if (account !== record) return;
-      // Another tab has the same account and has synced it.
-      if (record.mark) return await syncOnce();
-      await apply(
-        decideSync(record.mark, host.getState().progress, {
-          revision: answer.revision,
-          progress: answer.progress,
-        }),
-        answer,
-      );
-    } catch (error) {
-      failSync(error);
-    }
+    return exclusive(async () => {
+      if (!record || account !== record || record.question) return;
+      publish("saving");
+      try {
+        if (!(await host.refresh())) throw new OtherTabError();
+        if (account !== record) return;
+        // Another tab has the same sign-in and has synced it.
+        if (record.mark) return await syncOnce();
+        await apply(
+          decideSync(record.mark, host.getState().progress, online),
+          online,
+        );
+      } catch (error) {
+        await failSync(error);
+      }
+    });
   }
 
   // A choice waits for the open request, and the student can change meanwhile.
@@ -641,7 +522,7 @@ export function createSyncController({
     try {
       await download(online, true);
     } catch (error) {
-      failSync(error);
+      await failSync(error);
       throw error;
     }
   }
@@ -667,7 +548,7 @@ export function createSyncController({
     } catch (error) {
       record.mark = previous;
       if (account !== record) return;
-      failSync(error);
+      await failSync(error);
       throw error;
     }
     if (result.status === "conflict") {
@@ -681,29 +562,27 @@ export function createSyncController({
     publish("saved");
   }
 
-  async function saveForSignOut(): Promise<
-    "saved" | "dead" | "dead-changed" | "blocked" | "changed" | "prompt"
-  > {
+  // `quiet`: nobody is asked, so two copies that differ are not resolved here.
+  async function saveForSignOut(quiet: boolean): Promise<SignOutSave> {
     const record = account;
-    if (!record) return "saved";
+    if (!record || record.question) return "saved";
     const progress = host.getState().progress;
     const sentAt = progress.updatedAt;
+    // Nothing has changed since the last save: there is nothing to send.
+    if (sentAt === record.mark?.updatedAt) return "saved";
     publish("saving");
     let result: PutResult;
     try {
       result = await sendNow(record, progress);
     } catch (error) {
-      if (error instanceof AccountError && error.kind === "unknown-code") {
-        failSync(error);
-        // The server answered, so this is not an offline sign out. An
-        // unchanged device already has its copy under the old code.
-        // Its newest answers can never reach the server under this code.
-        return changed() ? "dead-changed" : "dead";
-      }
-      failSync(error);
-      return "blocked";
+      if (isEnded(error)) return "ended";
+      if (error instanceof AccountError && error.kind === "other-account")
+        return "other";
+      await failSync(error);
+      return signOutFailure(error);
     }
     if (result.status === "conflict") {
+      if (quiet) return "blocked";
       try {
         const outcome = await conflict(record, result);
         if (outcome === "prompt") return "prompt";
@@ -716,7 +595,7 @@ export function createSyncController({
         }
         return "saved";
       } catch (error) {
-        failSync(error);
+        await failSync(error);
         return "blocked";
       }
     }
@@ -733,60 +612,31 @@ export function createSyncController({
     return "saved";
   }
 
-  // `discard`: the student confirmed removing progress that a replaced code
-  // can no longer save online.
-  async function signOut(discard = false): Promise<SignOutResult> {
-    const record = account;
-    if (!record) return { ok: true };
+  // No save starts and none runs from here until release().
+  async function hold() {
     signingOut = true;
     scheduler.cancel();
     keepaliveNext = false;
-    let resave = false;
-    try {
-      if (inflight) await inflight.catch(() => {});
-      // Always attempt the online save, even when sync has stopped: only that
-      // request can tell offline apart from a code the teacher replaced.
-      const outcome = await exclusive(saveForSignOut);
-      if (outcome === "prompt") return { ok: false, conflict: true };
-      if (outcome === "dead-changed" && !discard)
-        return { ok: false, message: SIGN_OUT_DEAD_MESSAGE, discard: true };
-      if (outcome === "changed") {
-        resave = true;
-        return { ok: false, message: SIGN_OUT_UNSAVED_MESSAGE };
-      }
-      if (outcome === "blocked")
-        return { ok: false, message: SIGN_OUT_OFFLINE_MESSAGE };
-      // Detach the account before clearing, so a save that finishes meanwhile
-      // cannot write the record back into storage after the clear.
-      account = undefined;
-      try {
-        await host.clearLocal();
-      } catch (error) {
-        account = record;
-        // Another tab saved an answer while the online save was pending.
-        if (error instanceof OtherTabError) {
-          publish("saving");
-          resave = true;
-          return { ok: false, message: SIGN_OUT_UNSAVED_MESSAGE };
-        }
-        host.reportError((error as Error)?.message || "Could not clear this device.");
-        return { ok: false, message: "Could not clear this device. Try again." };
-      }
-      stopped = false;
-      scheduler.cancel();
-      publish("saved");
-      return { ok: true };
-    } finally {
-      signingOut = false;
-      if (resave && account === record && !stopped) scheduler.request();
-    }
+    if (inflight) await inflight.catch(() => {});
   }
 
-  // Another tab signed in, signed out or synced: this tab goes on with its record.
+  // `resave`: the account stays, and something waits to go online.
+  function release(resave = false) {
+    signingOut = false;
+    if (resave && !resting()) scheduler.request();
+  }
+
+  function saveNow(quiet = false) {
+    return exclusive(() => saveForSignOut(quiet));
+  }
+
+  // A sign-in, or another tab has signed in, signed out, answered or synced: this tab
+  // goes on with that record.
   function takeAccount(next: AccountRecord | undefined) {
     if (account && next && signInOf(next) === signInOf(account)) {
       const { mark } = next,
-        own = account.mark;
+        own = account.mark,
+        asked = account.question;
       if (
         mark &&
         (!own ||
@@ -794,14 +644,21 @@ export function createSyncController({
           (mark.revision === own.revision && mark.updatedAt !== own.updatedAt))
       )
         account.mark = { ...mark };
+      if (next.question) account.question = true;
+      else delete account.question;
+      if (asked !== account.question)
+        publish(account.question ? "waiting" : "saved");
+      // Another tab's progress can be on the page now, without its save.
+      else if (status === "saved") publish("saved");
       return;
     }
     if (!account && !next) return;
     scheduler.cancel();
     keepaliveNext = false;
     account = next && structuredClone(next);
+    if (account) held = account.id;
     stopped = false;
-    publish("saved");
+    publish(account?.question ? "waiting" : "saved");
   }
 
   return {
@@ -815,16 +672,26 @@ export function createSyncController({
       return statusMessage;
     },
     takeAccount,
-    signIn,
-    afterSignIn,
+    get held() {
+      return held;
+    },
+    forget() {
+      held = account?.id;
+    },
+    applyOnline,
     syncNow,
     localSaved,
     retry,
     flush,
-    signOut,
+    hold,
+    release,
+    saveNow,
     useOnlineCopy,
     keepLocalCopy,
   };
 }
+
+const isEnded = (error: unknown) =>
+  error instanceof AccountError && error.kind === "signed-out";
 
 export type SyncController = ReturnType<typeof createSyncController>;

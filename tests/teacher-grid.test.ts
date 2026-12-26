@@ -59,7 +59,7 @@ function student(
   return {
     id,
     name,
-    classPrefix,
+    classes: [classPrefix],
     revision: 1,
     progress,
     updatedAt,
@@ -404,5 +404,48 @@ describe('teacher grid with server data', () => {
     );
     expect(model.rows[0].studentId).toBe('7');
     expect(renderTeacherGrid(model)).toContain('data-student-id="7"');
+  });
+});
+
+describe('teacher grid and the accounts service', () => {
+  const two = { ...student('a', 'Ada', 'CALC', null, null), classes: ['CALC', 'BC'] };
+
+  it('shows a student of two classes in both, and once when one class is chosen', () => {
+    const model = buildTeacherGridModel(
+      answer([two, student('b', 'Ben', 'BC', null, null)]),
+      config,
+    );
+    expect(ids(renderTeacherGrid(model, { now: NOW }))).toEqual(['a', 'a', 'b']);
+    expect(ids(renderTeacherGrid(model, { classFilter: 'CALC', now: NOW }))).toEqual(['a']);
+    expect(ids(renderTeacherGrid(model, { classFilter: 'BC', now: NOW }))).toEqual(['a', 'b']);
+  });
+
+  it('lists a class that only a student names, and a student without a class', () => {
+    const model = buildTeacherGridModel(
+      answer([
+        student('a', 'Ada', 'NEW', null, null),
+        { ...student('b', 'Ben', 'CALC', null, null), classes: [] },
+      ]),
+      config,
+    );
+    const html = renderTeacherGrid(model, { now: NOW });
+    expect(ids(html)).toEqual(['a', 'b']);
+    expect(html).toContain('>NEW<');
+    expect(html).toContain('>No class<');
+  });
+
+  it('links to a new slip only for a student that the teacher may give one', () => {
+    const students = [
+      { ...student('7', 'Ada "A"', 'CALC', null, null), reissue: true },
+      { ...student('8', 'Ben', 'CALC', null, null), reissue: false },
+    ];
+    const rendered = (home?: string) =>
+      renderTeacherGrid(buildTeacherGridModel({ ...answer(students), home }, config), { now: NOW });
+    const html = rendered('https://home.test');
+    expect(html.match(/class="teacher-slip"/g)).toHaveLength(1);
+    expect(html).toContain('href="https://home.test/code/7"');
+    expect(html).toContain('aria-label="New code for Ada &quot;A&quot;"');
+    for (const home of [undefined, '', 'javascript:alert(1)', 'https://home.test/path'])
+      expect(rendered(home)).not.toContain('teacher-slip');
   });
 });

@@ -10,9 +10,12 @@ export interface TeacherClass {
   name: string;
 }
 export interface TeacherStudent {
-  // D1 returns a number; tests use readable strings.
+  // The service sends a number; tests use readable strings.
   id: number | string;
-  classPrefix: string;
+  // The prefixes of the classes this student is in, of those that the teacher sees.
+  classes: string[];
+  // The teacher may print a new slip for this student.
+  reissue?: boolean;
   name: string;
   revision: number;
   progress: string | null;
@@ -22,6 +25,8 @@ export interface TeacherStudent {
 export interface TeacherAnswer {
   classes: TeacherClass[];
   students: TeacherStudent[];
+  // The address of the accounts service, for the pages of a new slip.
+  home?: string;
 }
 export type TeacherRowState = "ok" | "empty" | "newer" | "damaged";
 export type MasteryBand = "weak" | "learning" | "passed" | "ready";
@@ -39,8 +44,9 @@ export interface TeacherGridCell {
 export interface TeacherGridRow {
   studentId: string;
   name: string;
-  classPrefix: string;
-  className: string;
+  classPrefixes: string[];
+  // Where a new slip for this student is made.
+  slipUrl?: string;
   revision: number;
   updatedAt: number | null;
   savedAt: number | null;
@@ -98,13 +104,16 @@ export function buildTeacherGridModel(
   const classNames = new Map<string, string>(
     answer.classes.map((entry) => [entry.prefix, entry.name] as const),
   );
+  // Only an address on the web becomes a link.
+  const home = /^https?:\/\/[^/]+$/.test(answer.home ?? "") ? answer.home : "";
   const rows: TeacherGridRow[] = answer.students.map((student) => {
-    const className = classNames.get(student.classPrefix) || student.classPrefix;
     const base = {
       studentId: String(student.id),
       name: student.name,
-      classPrefix: student.classPrefix,
-      className,
+      classPrefixes: [...new Set(student.classes)],
+      ...(student.reissue && home
+        ? { slipUrl: `${home}/code/${encodeURIComponent(student.id)}` }
+        : {}),
       revision: student.revision,
       updatedAt: isTime(student.updatedAt) ? student.updatedAt : null,
       savedAt: isTime(student.savedAt) ? student.savedAt : null,
@@ -154,9 +163,13 @@ export function buildTeacherGridModel(
       };
     }
   });
+  // A class that only a student names is listed by its prefix.
+  for (const row of rows)
+    for (const prefix of row.classPrefixes)
+      if (!classNames.has(prefix)) classNames.set(prefix, prefix);
   return {
     strand,
-    classes: answer.classes.map(({ prefix, name }) => ({ prefix, name })),
+    classes: [...classNames].map(([prefix, name]) => ({ prefix, name })),
     columns,
     rows,
   };
@@ -223,33 +236,26 @@ const visibleGroups = (
   sort: TeacherSort,
 ): RowGroup[] => {
   const matching = model.rows.filter(
-    (row) => classFilter === ALL_CLASSES || row.classPrefix === classFilter,
+    (row) =>
+      classFilter === ALL_CLASSES || row.classPrefixes.includes(classFilter),
   );
   if (!matching.length) return [];
   if (classFilter !== ALL_CLASSES)
     return [{ prefix: "", name: "", rows: sortRows(matching, sort) }];
-  const groupOrder: { prefix: string; name: string }[] = [];
-  const seen = new Set<string>();
-  for (const entry of model.classes)
-    if (!seen.has(entry.prefix)) {
-      seen.add(entry.prefix);
-      groupOrder.push(entry);
-    }
-  for (const row of matching)
-    if (!seen.has(row.classPrefix)) {
-      seen.add(row.classPrefix);
-      groupOrder.push({ prefix: row.classPrefix, name: row.className });
-    }
-  return groupOrder
-    .map((entry) => ({
-      prefix: entry.prefix,
-      name: entry.name || entry.prefix,
-      rows: sortRows(
-        matching.filter((row) => row.classPrefix === entry.prefix),
-        sort,
-      ),
-    }))
-    .filter((group) => group.rows.length > 0);
+  const groups = model.classes.map((entry) => ({
+    prefix: entry.prefix,
+    name: entry.name || entry.prefix,
+    // A student in two classes is in both.
+    rows: matching.filter((row) => row.classPrefixes.includes(entry.prefix)),
+  }));
+  groups.push({
+    prefix: "",
+    name: "No class",
+    rows: matching.filter((row) => !row.classPrefixes.length),
+  });
+  return groups
+    .filter((group) => group.rows.length > 0)
+    .map((group) => ({ ...group, rows: sortRows(group.rows, sort) }));
 };
 
 const levelGroups = (
@@ -283,7 +289,7 @@ const renderStudent = (
       : row.state === "newer"
         ? `<td class="teacher-row-message" colspan="${skillSpan}"><span class="visually-hidden">Status: </span>Reload the page to update</td>`
         : `<td class="teacher-row-message" colspan="${skillSpan}"><span class="visually-hidden">Status: </span>Can't read</td>`;
-  return `<tr class="teacher-student-row" data-student-id="${escapeHtml(row.studentId)}" data-state="${row.state}"><th class="teacher-name-cell" scope="row">${escapeHtml(row.name)}</th><td class="teacher-last-practice">${lastPractice}</td><td class="teacher-level-cell">${level}</td>${skills}</tr>`;
+  return `<tr class="teacher-student-row" data-student-id="${escapeHtml(row.studentId)}" data-state="${row.state}"><th class="teacher-name-cell" scope="row">${escapeHtml(row.name)}${row.slipUrl ? `<a class="teacher-slip" href="${escapeHtml(row.slipUrl)}" aria-label="New code for ${escapeHtml(row.name)}">New code</a>` : ""}</th><td class="teacher-last-practice">${lastPractice}</td><td class="teacher-level-cell">${level}</td>${skills}</tr>`;
 };
 
 export function renderTeacherGrid(
@@ -316,7 +322,7 @@ export function renderTeacherGrid(
           return `<tbody>${heading}${students}</tbody>`;
         })
         .join("")
-    : `<tbody><tr class="teacher-empty-row"><td colspan="${totalSpan}">No students.</td></tr></tbody>`;
+    : `<tbody><tr class="teacher-empty-row"><td colspan="${totalSpan}"><span class="teacher-class-label">No students.</span></td></tr></tbody>`;
   const columns = `<colgroup><col class="teacher-col-name"><col class="teacher-col-last"><col class="teacher-col-level">${model.columns.map(() => '<col class="teacher-col-skill">').join("")}</colgroup>`;
   return `<table class="teacher-table" style="width:${tableWidth}px"><caption class="visually-hidden">Student mastery by skill</caption>${columns}${head}${body}</table>`;
 }

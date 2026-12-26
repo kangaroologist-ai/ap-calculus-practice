@@ -1,160 +1,129 @@
-import { execFileSync } from "node:child_process";
-import { expect, test, type Page } from "@playwright/test";
-import { TEST_STUDENTS, TEST_TEACHER_CODE } from "../helpers/account-seed";
+import { expect, type Page } from "@playwright/test";
+import { test, type Site } from "../helpers/site";
 
-test.describe.configure({ timeout: 90_000 });
+// Invented people.
+const TEACHER = 1,
+  ADA = 11,
+  BEN = 12;
+const class1 = { prefix: "ONE", name: "Class one", own: true },
+  class2 = { prefix: "TWO", name: "Class two", own: false };
 
-test.beforeEach(() => {
-  try {
-    execFileSync("npm", ["run", "db:local"], { stdio: "pipe" });
-  } catch (error) {
-    const stderr = (error as { stderr?: Buffer }).stderr;
-    throw new Error(`db:local failed.${stderr ? `\n${stderr.toString()}` : ""}`);
-  }
+test.beforeEach(async ({ site }) => {
+  await site.service.add({ id: TEACHER, group: "teacher", name: "Tess Test", username: "tess", classes: [class1, class2] });
+  await site.service.add({ id: ADA, group: "student", name: "Ada Test", username: "ada1", classes: [class1, class2], reissue: true });
+  await site.service.add({ id: BEN, group: "student", name: "Ben Test", username: "ben1", classes: [class2] });
 });
 
-async function openTeacher(page: Page, code: string): Promise<void> {
+async function openAs(page: Page, site: Site, account: number) {
+  site.homeAccount = account;
+  // What a visit does first: no session, so the home, then back here.
   await page.goto("/teacher");
-  await page.locator("#teacher-code").fill(code);
-  await page.getByRole("button", { name: "Open" }).click();
 }
 
-test("a wrong teacher code shows the message", async ({ page }) => {
-  await openTeacher(page, "RJ7K-2M4X-9QWD-5T8Z");
-  await expect(page.locator("#teacher-error")).toHaveText(
-    "This teacher code doesn't work.",
-  );
-  await expect(page.locator("#teacher-gate")).toBeVisible();
-  await expect(page.locator("#teacher-view")).toBeHidden();
+test("somebody who is not signed in goes to the home", async ({ page, site }) => {
+  await page.goto("/teacher");
+  await expect(page).toHaveURL(new RegExp(`^${site.home}/go\\?to=teacher&c=`));
 });
 
-test("the seed teacher code shows the grid with both seed students", async ({
-  page,
-}) => {
-  await openTeacher(page, TEST_TEACHER_CODE);
-  await expect(page.locator("#teacher-view")).toBeVisible();
+test("a student reads that the page is for teachers", async ({ page, site }) => {
+  await openAs(page, site, ADA);
+  await expect(page.getByRole("heading", { name: "This page is for teachers." })).toBeFocused();
+  await expect(page.locator("#teacher-view")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Back to practice" })).toBeVisible();
+});
 
+test("shows the classes and the grid, with a student of two classes in both", async ({ page, site }) => {
+  await openAs(page, site, TEACHER);
+  await expect(page).toHaveURL(`${site.practice}/teacher`);
   const grid = page.locator("#teacher-grid");
-  await expect(
-    grid.getByText(TEST_STUDENTS[0].name, { exact: true }),
-  ).toBeVisible();
-  await expect(
-    grid.getByText(TEST_STUDENTS[1].name, { exact: true }),
-  ).toBeVisible();
+  await expect(grid.locator(".teacher-class-label")).toHaveText(["Class one", "Class two"]);
+  await expect(grid.getByRole("rowheader", { name: /Ada Test/ })).toHaveCount(2);
   await expect(page.locator("#teacher-count")).toHaveText("2 students");
   await expect(page.locator("#teacher-error")).toBeHidden();
-
-  const selects = page.locator(".teacher-select");
-  const selectCount = await selects.count();
-  expect(selectCount).toBeGreaterThan(0);
-  for (let index = 0; index < selectCount; index++) {
-    const box = await selects.nth(index).boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+  const slip = grid.getByRole("link", { name: "New code for Ada Test" }).first();
+  await expect(slip).toHaveAttribute("href", `${site.home}/code/${ADA}`);
+  await expect(grid.getByRole("link", { name: "New code for Ben Test" })).toHaveCount(0);
+  expect((await slip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  for (const select of await page.locator(".teacher-select").all())
+    expect((await select.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.getByLabel("Class").selectOption("ONE");
+  await expect(page.locator("#teacher-count")).toHaveText("1 student");
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });
 
-test("the topic changes the grid with no new request and lasts until Close", async ({
-  page,
-}) => {
-  await openTeacher(page, TEST_TEACHER_CODE);
+test("offers to try again without a connection, and signs out through the practice page", async ({ page, site }) => {
+  await openAs(page, site, TEACHER);
   await expect(page.locator("#teacher-view")).toBeVisible();
-
-  const topic = page.getByLabel("Topic");
-  const headings = page.locator("#teacher-grid .teacher-skill-heading");
-  await expect(topic).toHaveValue("derivatives");
-  await expect(topic.locator("option")).toHaveText(["Derivatives", "Integrals"]);
-  await expect(headings.first()).toHaveText("Constants");
-  const topicBox = await topic.boundingBox();
-  const classBox = await page.locator("#teacher-class-filter").boundingBox();
-  expect(topicBox!.height).toBe(classBox!.height);
-
-  const requests: string[] = [];
-  page.on("request", (request) => requests.push(request.url()));
-  await topic.selectOption("integrals");
-  await expect(headings.first()).toHaveText("Powers of x");
+  site.service.offline = true;
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByRole("alert")).toHaveText("No connection. Try again.");
+  await expect(page.getByRole("button", { name: "Try again" })).toBeFocused();
+  // What was loaded stays.
   await expect(page.locator("#teacher-count")).toHaveText("2 students");
-  await topic.selectOption("derivatives");
-  await expect(headings.first()).toHaveText("Constants");
-  await topic.selectOption("integrals");
-  await expect(headings.first()).toHaveText("Powers of x");
-  expect(requests).toEqual([]);
-
-  await page.reload();
-  await expect(topic).toHaveValue("integrals");
-  await expect(headings.first()).toHaveText("Powers of x");
-
-  await page.getByRole("button", { name: "Close" }).click();
-  expect(
-    await page.evaluate(() => sessionStorage.getItem("teacher-topic")),
-  ).toBeNull();
-  await page.locator("#teacher-code").fill(TEST_TEACHER_CODE);
-  await page.getByRole("button", { name: "Open" }).click();
-  await expect(topic).toHaveValue("derivatives");
-  await expect(headings.first()).toHaveText("Constants");
+  site.service.offline = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("#teacher-error")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Refresh" })).toBeFocused();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.locator("#account-dialog")).toContainText("Sign out?");
+  await page.locator("#account-dialog").getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL(`${site.home}/out`);
+  expect(site.service.sessions.size).toBe(0);
 });
 
-test("the name column stays visible after horizontal scroll at 390 px", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openTeacher(page, TEST_TEACHER_CODE);
+test("keeps the focus when the answer comes before the browser draws", async ({ page, site }) => {
+  await openAs(page, site, TEACHER);
   await expect(page.locator("#teacher-view")).toBeVisible();
-
-  const grid = page.locator("#teacher-grid");
-  const nameCell = grid
-    .locator("tr.teacher-student-row .teacher-name-cell")
-    .first();
-  await expect(nameCell).toHaveText(TEST_STUDENTS[0].name);
-
-  await grid.evaluate((element) => {
-    element.scrollLeft = element.scrollWidth;
+  site.service.offline = true;
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeFocused();
+  site.service.offline = false;
+  // Both answers are here already, so the page is done before the hidden button loses the focus.
+  await page.evaluate(async () => {
+    const ask = window.fetch,
+      answers = new Map<string, Response>();
+    for (const path of ["/api/teacher", "/practice-config.json"]) {
+      const response = await ask(path);
+      const body = await response.text();
+      const ready = new Response(body, { status: response.status, headers: response.headers });
+      ready.json = async () => JSON.parse(body);
+      answers.set(path, ready);
+    }
+    window.fetch = async (input) => answers.get(String(input))!;
+    document.querySelector<HTMLButtonElement>("#teacher-retry")!.click();
   });
-  await expect
-    .poll(() => grid.evaluate((element) => element.scrollLeft))
-    .toBeGreaterThan(0);
-
-  const gridBox = await grid.boundingBox();
-  const cellBox = await nameCell.boundingBox();
-  expect(gridBox).not.toBeNull();
-  expect(cellBox).not.toBeNull();
-  expect(cellBox!.x).toBeGreaterThanOrEqual(gridBox!.x - 1);
-  expect(cellBox!.x + cellBox!.width).toBeLessThanOrEqual(
-    gridBox!.x + gridBox!.width + 1,
-  );
-
-  const headingBox = await grid
-    .locator("thead .teacher-name-heading")
-    .boundingBox();
-  const headingIsOnTop = await page.evaluate(
-    ({ x, y }) => {
-      const top = document.elementFromPoint(x, y);
-      const heading = document.querySelector(
-        ".teacher-table thead .teacher-name-heading",
-      );
-      return !!top && !!heading && heading.contains(top);
-    },
-    {
-      x: headingBox!.x + headingBox!.width / 2,
-      y: headingBox!.y + headingBox!.height / 2,
-    },
-  );
-  expect(headingIsOnTop).toBe(true);
+  await expect(page.locator("#teacher-error")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Refresh" })).toBeFocused();
 });
 
-test("Close returns to the form and clears sessionStorage", async ({
-  page,
-}) => {
-  await openTeacher(page, TEST_TEACHER_CODE);
+test("goes to the home when the session has ended meanwhile", async ({ page, site }) => {
+  await openAs(page, site, TEACHER);
   await expect(page.locator("#teacher-view")).toBeVisible();
-  expect(
-    await page.evaluate(() => sessionStorage.getItem("teacher-code")),
-  ).not.toBeNull();
+  site.service.end(TEACHER);
+  site.homeAccount = undefined;
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page).toHaveURL(new RegExp(`^${site.home}/go\\?to=teacher&c=`));
+});
 
-  await page.getByRole("button", { name: "Close" }).click();
-
-  await expect(page.locator("#teacher-gate")).toBeVisible();
+test("shows nothing of the class in a page that was left and comes back", async ({ page, site }) => {
+  await openAs(page, site, TEACHER);
+  await expect(page.locator("#teacher-view")).toBeVisible();
+  const leave = () =>
+    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
+  const comeBack = () =>
+    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await leave();
   await expect(page.locator("#teacher-view")).toBeHidden();
-  expect(
-    await page.evaluate(() => sessionStorage.getItem("teacher-code")),
-  ).toBeNull();
+  expect(await page.locator("main").textContent()).not.toMatch(/Ada Test|Ben Test|Class one/);
+  await comeBack();
+  await expect(page.locator("#teacher-count")).toHaveText("2 students");
+  // Signed out meanwhile.
+  await leave();
+  site.service.end(TEACHER);
+  site.homeAccount = undefined;
+  await comeBack();
+  await expect(page).toHaveURL(new RegExp(`^${site.home}/go\\?to=teacher&c=`));
 });

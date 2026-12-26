@@ -5,72 +5,10 @@ import { validateLocalState } from '../src/storage';
 import { makePortableProgress } from '../src/transfer';
 import type { AppState, Progress } from '../src/progress';
 import type { Config } from '../src/types';
+import type { AccountRecord } from '../src/account';
 
-type StoreKey =
-  | 'current' | 'backup' | 'pre-migration' | 'account'
-  | 'latest' | 'latest-backup' | 'latest-account' | 'older-page' | 'signed-out' | 'before-update';
-
-const fakeIdb = vi.hoisted(() => {
-  const records = new Map<StoreKey, unknown>();
-  const options = { failPuts: new Set<StoreKey>() };
-  const clone = <T>(value: T): T =>
-    value === undefined ? value : structuredClone(value);
-
-  const db = {
-    async get(_store: string, key: StoreKey) {
-      return clone(records.get(key));
-    },
-    async put(_store: string, value: unknown, key: StoreKey) {
-      if (options.failPuts.has(key)) throw new Error(`injected put failure: ${key}`);
-      records.set(key, clone(value));
-      return key;
-    },
-    transaction(_store: string, _mode: string) {
-      const staged = new Map<StoreKey, unknown>();
-      for (const [key, value] of records) staged.set(key, clone(value));
-      let aborted = false;
-      let donePromise: Promise<void> | undefined;
-      const tx = {
-        store: {
-          async get(key: StoreKey) {
-            return clone(staged.get(key));
-          },
-          async put(value: unknown, key: StoreKey) {
-            if (options.failPuts.has(key)) {
-              aborted = true;
-              throw new Error(`injected put failure: ${key}`);
-            }
-            staged.set(key, clone(value));
-            return key;
-          },
-          async delete(key: StoreKey) {
-            staged.delete(key);
-          },
-        },
-        abort() {
-          aborted = true;
-        },
-        get done() {
-          donePromise ??= Promise.resolve().then(() => {
-            if (!aborted) {
-              records.clear();
-              for (const [key, value] of staged) records.set(key, clone(value));
-            }
-          });
-          return donePromise;
-        },
-      };
-      return tx;
-    },
-  };
-
-  const openDB = vi.fn(async (_name: string, _version: number, opts?: { upgrade?: (db: unknown) => void }) => {
-    opts?.upgrade?.({ createObjectStore() {} });
-    return db;
-  });
-  return { db, openDB, options, records };
-});
-
+// One database for every tab: resetting the modules must not make a new one.
+const { fakeIdb } = await vi.hoisted(() => import('./helpers/fake-idb'));
 vi.mock('idb', () => ({ openDB: fakeIdb.openDB }));
 
 const storage = await import('../src/storage');
@@ -95,6 +33,15 @@ function appState(progress: Progress, lastImportedId?: string): AppState {
 function snapshot(progress: Progress, exportedAt = NOW) {
   return makePortableProgress(progress, exportedAt);
 }
+
+// Invented students. `record` is what this version keeps about an account.
+const ADA = 11, BEN = 12;
+const record = (id: number, extra: Partial<AccountRecord> = {}): AccountRecord => ({
+  id, name: id === ADA ? 'Ada Test' : 'Ben Test', username: id === ADA ? 'ada1' : 'ben1',
+  classes: [{ prefix: 'TEST', name: 'Test class', own: true }], signedInAt: 1, ...extra,
+});
+/** The account of this tab leaves, as at a sign-out. */
+const signOut = async (tab: typeof storage = storage) => tab.leaveAccount((await tab.loadAccount())!);
 
 beforeEach(async () => {
   fakeIdb.records.clear();
@@ -232,10 +179,12 @@ describe('serialized local persistence and backup replacement', () => {
       later.progress.updatedAt += ms;
       return later;
     };
-    const account = (updatedAt: number, code = 'TESTK7QM4ZX9B2') => ({
+    // The record of a page up to 1.6.0, with its login code.
+    const olderAccount = (updatedAt: number, code = 'TESTK7QM4ZX9B2') => ({
       code, name: 'Ada Test', className: 'Test', classPrefix: 'TEST', mark: { revision: 6, updatedAt },
     });
-    const own = (key: 'latest-backup' | 'latest-account' | 'latest') => fakeIdb.records.get(key);
+    const account = (updatedAt: number, id = ADA) => record(id, { mark: { revision: 6, updatedAt } });
+    const own = (key: 'latest-backup' | 'user' | 'latest') => fakeIdb.records.get(key);
 
     it('clears the device when it signs out', async () => {
       await upgradeAndPractise();
@@ -253,29 +202,30 @@ describe('serialized local persistence and backup replacement', () => {
       await expect(storage.saveAccount(account(1))).rejects.toThrow('signed out');
       await expect(storage.resetState(state)).rejects.toThrow('signed out');
       const other = practisedOnOldPage(5_000);
-      const theirs = account(other.progress.updatedAt, 'TESTB7QM4ZX9B2');
+      const theirs = olderAccount(other.progress.updatedAt, 'TESTB7QM4ZX9B2');
       fakeIdb.records.set('current', other);
       fakeIdb.records.set('account', theirs);
       expect(await storage.loadState()).toEqual(other);
-      expect(await storage.loadAccount()).toEqual(theirs);
+      // Its login code is of no use here, so no account comes with the practice.
+      expect(await storage.loadAccount()).toBeUndefined();
       expect(own('latest')).toEqual({});
     });
 
     it('goes on with its practice when this version was not used after the update', async () => {
       const old = format3();
       fakeIdb.records.set('current', old);
-      fakeIdb.records.set('account', account(old.progress.updatedAt));
+      fakeIdb.records.set('account', olderAccount(old.progress.updatedAt));
       await storage.loadState();
       const { state } = validateLocalState(old);
       await storage.commitMigration(old, state, true);
       const later = practisedOnOldPage(2_000);
       fakeIdb.records.set('current', later);
-      fakeIdb.records.set('account', account(later.progress.updatedAt));
+      fakeIdb.records.set('account', olderAccount(later.progress.updatedAt));
       // The open page of this version is hidden: it must not write its older state.
       await storage.saveState(state);
       expect(fakeIdb.records.get('current')).toEqual(later);
       expect(await storage.loadState()).toEqual(later);
-      expect(await storage.loadAccount()).toEqual(account(later.progress.updatedAt));
+      expect(await storage.loadAccount()).toBeUndefined();
     });
 
     it('goes on with an older copy that the student imported there, and keeps the other one', async () => {
@@ -302,20 +252,22 @@ describe('serialized local persistence and backup replacement', () => {
       await storage.saveAccount(account(1), true);
       const later = practisedOnOldPage(2_000);
       fakeIdb.records.set('current', later);
-      fakeIdb.records.set('account', account(later.progress.updatedAt));
+      fakeIdb.records.set('account', olderAccount(later.progress.updatedAt));
       expect(await storage.loadState()).toEqual(state);
-      expect(own('latest-backup')).toEqual(later);
+      // Nothing says that the student of the login code is the one signed in here.
+      expect(own('latest-backup')).toBeUndefined();
+      expect(fakeIdb.records.get('older-page')).toEqual(later);
       expect(await storage.loadAccount()).toEqual(account(1));
     });
 
-    it('takes a sign-in on the old page over without its mark when both were used', async () => {
+    it('never takes over the login code of the old page', async () => {
       await upgradeAndPractise();
       const later = practisedOnOldPage(2_000);
       fakeIdb.records.set('current', later);
-      fakeIdb.records.set('account', account(later.progress.updatedAt));
+      fakeIdb.records.set('account', olderAccount(later.progress.updatedAt));
       await storage.loadState();
-      const { mark: _, ...unmarked } = account(0);
-      expect(await storage.loadAccount()).toEqual(unmarked);
+      expect(await storage.loadAccount()).toBeUndefined();
+      expect(fakeIdb.records.get('user')).toBeUndefined();
     });
 
     it('leaves its practice as the backup once, and never an empty state', async () => {
@@ -417,28 +369,28 @@ describe('serialized local persistence and backup replacement', () => {
     it('does not bring a student back who signed out here', async () => {
       await upgradeAndPractise();
       await storage.saveAccount(account(1), true);
-      await storage.clearDevice();
+      await signOut();
       // The old page still holds the student, and saves on its own.
       const theirs = practisedOnOldPage(2_000);
       fakeIdb.records.set('current', theirs);
-      fakeIdb.records.set('account', account(theirs.progress.updatedAt));
+      fakeIdb.records.set('account', olderAccount(theirs.progress.updatedAt));
       expect(await storage.loadState()).toBeUndefined();
       expect(await storage.loadAccount()).toBeUndefined();
 
       const next = appState({ ...freshProgress(config, NOW), sequence: 1 });
       await storage.saveState(next);
-      await storage.saveAccount(account(NOW, 'TESTB7QM4ZX9B2'), true);
+      await storage.saveAccount(account(NOW, BEN), true);
       fakeIdb.records.set('current', practisedOnOldPage(3_000));
       fakeIdb.records.delete('account');
       expect(await storage.loadState()).toEqual(next);
       expect(own('latest-backup')).toBeUndefined();
-      expect((await storage.loadAccount())?.code).toBe('TESTB7QM4ZX9B2');
+      expect((await storage.loadAccount())?.id).toBe(BEN);
     });
 
     it('goes on without an account after a sign-out here, when it was never signed in', async () => {
       await storage.saveState(appState(freshProgress(config, NOW)));
       await storage.saveAccount(account(1), true);
-      await storage.clearDevice();
+      await signOut();
       const signedOutAt = Date.now();
       await storage.saveState(appState(freshProgress(config, NOW)));
       // What it held until the sign-out stays away; what it does after that counts.
@@ -471,10 +423,10 @@ describe('serialized local persistence and backup replacement', () => {
       const state = await upgradeAndPractise();
       const later = practisedOnOldPage(2_000);
       fakeIdb.records.set('current', later);
-      fakeIdb.records.set('account', account(later.progress.updatedAt));
+      fakeIdb.records.set('account', olderAccount(later.progress.updatedAt));
       await storage.saveState(state);
       expect(own('latest-backup')).toEqual(later);
-      await storage.saveAccount(account(1, 'TESTB7QM4ZX9B2'), true);
+      await storage.saveAccount(account(1, BEN), true);
       expect(own('latest-backup')).toBeUndefined();
     });
 
@@ -483,7 +435,7 @@ describe('serialized local persistence and backup replacement', () => {
       await storage.saveAccount(account(1), true);
       const later = practisedOnOldPage(2_000);
       fakeIdb.records.set('current', later);
-      fakeIdb.records.set('account', account(later.progress.updatedAt, 'TESTB7QM4ZX9B2'));
+      fakeIdb.records.set('account', olderAccount(later.progress.updatedAt, 'TESTB7QM4ZX9B2'));
       await storage.loadState();
       expect(own('latest-backup')).toBeUndefined();
       expect(fakeIdb.records.get('older-page')).toEqual(later);
@@ -707,13 +659,9 @@ describe('serialized local persistence and backup replacement', () => {
 });
 
 describe('account record and sign-out clearing', () => {
-  const account = {
-    code: 'TEST-AAAA-BBBB-CC',
-    name: 'Test Student',
-    className: 'Test class',
-    classPrefix: 'TEST',
-    mark: { revision: 4, updatedAt: NOW },
-  };
+  // Saved online: the mark is of the practice at NOW.
+  const account = record(ADA, { mark: { revision: 4, updatedAt: NOW } });
+  const practice = (sequence: number) => appState({ ...freshProgress(config, NOW), sequence });
 
   it('saves and loads the account record', async () => {
     await storage.saveAccount(account, true);
@@ -726,7 +674,7 @@ describe('account record and sign-out clearing', () => {
     fakeIdb.records.set('pre-migration', appState(freshProgress(config, NOW - 2)));
     await storage.saveAccount(account, true);
 
-    await storage.clearDevice();
+    expect(await signOut()).toEqual({ state: undefined, aside: false });
 
     // The time says that an older page can still hold the student (S22 of 1.6.0); "latest" is an empty mark.
     expect([...fakeIdb.records.keys()].sort()).toEqual(['latest', 'signed-out']);
@@ -753,6 +701,120 @@ describe('account record and sign-out clearing', () => {
       progress: onlineProgress,
     });
   });
+
+  it('sets practice that is not online aside, without a name, one copy for each account', async () => {
+    await storage.saveState(practice(3));
+    await storage.saveAccount(record(ADA), true);
+    expect(await signOut()).toEqual({ state: undefined, aside: true });
+    expect([...fakeIdb.records.keys()].sort()).toEqual(['aside:11', 'latest', 'signed-out']);
+    const copy = await storage.readAside(ADA);
+    expect(Object.keys(copy!).sort()).toEqual(['at', 'progress']);
+    expect(copy!.progress.sequence).toBe(3);
+
+    // The sign-out of somebody else does not touch it.
+    await storage.saveState(practice(1));
+    await storage.saveAccount(record(BEN, { mark: { revision: 1, updatedAt: NOW } }), true);
+    await signOut();
+    expect((await storage.readAside(ADA))!.progress.sequence).toBe(3);
+    expect(await storage.readAside(BEN)).toBeUndefined();
+
+    // A newer copy of the same account takes its place, with its mark.
+    await storage.saveState(practice(5));
+    await storage.saveAccount(record(ADA, { mark: { revision: 2, updatedAt: NOW - 1 } }), true);
+    await signOut();
+    expect(await storage.readAside(ADA)).toMatchObject({ progress: { sequence: 5 }, mark: { revision: 2 } });
+    await storage.dropAside(ADA);
+    expect(await storage.readAside(ADA)).toBeUndefined();
+  });
+
+  it('removes a copy that was set aside after 180 days, when the time of the server agrees', async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const progress = practice(2).progress;
+    const keys = ['aside:11', 'aside:12', 'kept:13'] as const;
+    const fill = () => {
+      fakeIdb.records.set('aside:11', { progress, at: Date.now() - 179 * day });
+      fakeIdb.records.set('aside:12', { progress, at: Date.now() - 181 * day });
+      fakeIdb.records.set('kept:13', { progress, at: Date.now() - 181 * day });
+    };
+    const there = () => keys.filter((key) => fakeIdb.records.has(key));
+    fill();
+    // The clock of this device alone decides nothing: it can be far ahead.
+    await storage.loadState();
+    expect(await storage.readAside(12)).toBeDefined();
+    await storage.sweepCopies(undefined);
+    expect(there()).toEqual(keys);
+    await storage.sweepCopies(Date.now() - 100 * day);
+    expect(there()).toEqual(keys);
+    expect(await storage.readAside(12, Date.now() - 100 * day)).toBeDefined();
+    await storage.sweepCopies(Date.now());
+    expect(there()).toEqual(['aside:11']);
+    fill();
+    expect(await storage.readAside(12, Date.now())).toBeUndefined();
+    expect(fakeIdb.records.has('aside:12')).toBe(false);
+  });
+
+  it('starts the 180 days at the first time of the server for a copy that was made without it', async () => {
+    const day = 24 * 60 * 60 * 1000;
+    await storage.saveState(practice(3));
+    await storage.saveAccount(record(ADA), true);
+    await signOut();
+    const copy = () => fakeIdb.records.get('aside:11') as { at?: number } | undefined;
+    expect(copy()!.at).toBeUndefined();
+    await storage.sweepCopies(undefined);
+    expect(copy()!.at).toBeUndefined();
+    const heard = Date.now() - 200 * day;
+    await storage.sweepCopies(heard);
+    expect(copy()!.at).toBe(heard);
+    await storage.sweepCopies(Date.now());
+    expect(copy()).toBeUndefined();
+  });
+
+  it('keeps the practice while the question is open, because it belongs to nobody', async () => {
+    await storage.saveState(practice(3));
+    await storage.saveAccount(record(ADA, { question: true }), true);
+    expect(await signOut()).toEqual({ state: practice(3), aside: false });
+    expect(await storage.loadState()).toEqual(practice(3));
+    expect(await storage.loadAccount()).toBeUndefined();
+    expect(fakeIdb.records.has('aside:11')).toBe(false);
+  });
+
+  it('ends the question only by an answer, not by a late save of the account', async () => {
+    await storage.saveState(practice(3));
+    const asked = record(ADA, { question: true });
+    await storage.saveAccount(asked, true);
+    await storage.saveAccount(record(ADA));
+    expect(fakeIdb.records.get('user')).toMatchObject({ question: true });
+    await storage.answerQuestion(asked);
+    await storage.saveAccount(asked);
+    expect(fakeIdb.records.get('user')).not.toHaveProperty('question');
+    await expect(storage.answerQuestion(asked)).rejects.toThrow('another tab');
+  });
+
+  it('replaces the practice and ends the question in one step for "No"', async () => {
+    await storage.saveState(practice(3));
+    const asked = record(ADA, { question: true });
+    await storage.saveAccount(asked, true);
+    const online = snapshot({ ...freshProgress(config, NOW + 5), sequence: 7 });
+    fakeIdb.options.failPuts.add('user');
+    await expect(storage.answerQuestion(asked, { progress: online, id: 'answer:1' })).rejects.toThrow('injected');
+    fakeIdb.options.failPuts.clear();
+    // Nothing of it happened: the practice and the question are both as before.
+    expect(fakeIdb.records.get('latest')).toEqual(practice(3));
+    expect(fakeIdb.records.get('user')).toEqual(asked);
+
+    const mark = { revision: 9, updatedAt: online.updatedAt };
+    const next = await storage.answerQuestion(asked, { progress: online, id: 'answer:2', mark });
+    expect(next!.progress.sequence).toBe(7);
+    expect(fakeIdb.records.get('latest-backup')).toEqual(practice(3));
+    expect(fakeIdb.records.get('user')).toEqual(record(ADA, { mark }));
+  });
+
+  it('removes the account record of 1.6.1, which holds a login code', async () => {
+    fakeIdb.records.set('latest-account', { code: 'TESTK7QM4ZX9B2', name: 'Ada Test' });
+    await storage.loadState();
+    expect(fakeIdb.records.has('latest-account')).toBe(false);
+    expect(await storage.loadAccount()).toBeUndefined();
+  });
 });
 
 describe('two tabs of this version', () => {
@@ -761,9 +823,7 @@ describe('two tabs of this version', () => {
     ...appState({ ...freshProgress(config, NOW + sequence), sequence }),
     ...extra,
   });
-  const record = (code: string, revision: number) => ({
-    code, name: 'Ada Test', className: 'Test', classPrefix: 'TEST', mark: { revision, updatedAt: NOW + revision },
-  });
+  const marked = (id: number, revision: number) => record(id, { mark: { revision, updatedAt: NOW + revision } });
   const stored = () => fakeIdb.records.get('latest') as AppState;
   // Each call is a tab of its own: the module holds what the tab knows.
   async function openTab(): Promise<Storage> {
@@ -849,7 +909,7 @@ describe('two tabs of this version', () => {
     await expect(b.resetState(at(0))).rejects.toThrow(message);
     await expect(b.restoreBackup()).rejects.toThrow(message);
     await expect(b.replaceState(snapshot(at(3).progress), 'x')).rejects.toThrow(message);
-    await expect(b.clearDevice()).rejects.toThrow(message);
+    await expect(b.leaveAccount(marked(ADA, 1))).rejects.toThrow(message);
     expect(stored().progress.sequence).toBe(5);
   });
 
@@ -857,20 +917,20 @@ describe('two tabs of this version', () => {
     const a = await openTab();
     await a.saveState(at(4));
     const b = await openTab();
-    await a.saveAccount(record('TESTK7QM4ZX9B2', 1), true);
+    await a.saveAccount(marked(ADA, 1), true);
     // No other account can take its place without a look, and no answer goes to it.
-    await expect(b.saveAccount(record('TESTB7QM4ZX9B2', 1), true)).rejects.toThrow('another tab');
+    await expect(b.saveAccount(marked(BEN, 1), true)).rejects.toThrow('another tab');
     expect(await b.accountOfNewest()).toBeUndefined();
     await b.updateState((newer) => {
-      expect(newer).toEqual({ state: at(4), account: record('TESTK7QM4ZX9B2', 1) });
+      expect(newer).toEqual({ state: at(4), account: marked(ADA, 1) });
       return { taken: true };
     });
-    expect((await b.accountOfNewest())?.code).toBe('TESTK7QM4ZX9B2');
+    expect((await b.accountOfNewest())?.id).toBe(ADA);
 
-    await b.clearDevice();
+    await signOut(b);
     await a.saveState(at(5));
-    await expect(a.saveAccount(record('TESTK7QM4ZX9B2', 2))).rejects.toThrow('another tab');
-    expect(fakeIdb.records.get('latest-account')).toBeUndefined();
+    await expect(a.saveAccount(marked(ADA, 2))).rejects.toThrow('another tab');
+    expect(fakeIdb.records.get('user')).toBeUndefined();
     expect(stored()).toEqual({});
     await a.updateState((newer) => {
       expect(newer).toEqual({ state: undefined, account: undefined });
@@ -881,50 +941,62 @@ describe('two tabs of this version', () => {
   it('keeps the mark of the latest online save', async () => {
     const a = await openTab();
     await a.saveState(at(4));
-    await a.saveAccount(record('TESTK7QM4ZX9B2', 1), true);
+    await a.saveAccount(marked(ADA, 1), true);
     const b = await openTab();
-    await a.saveAccount(record('TESTK7QM4ZX9B2', 3));
-    await b.saveAccount(record('TESTK7QM4ZX9B2', 2));
+    await a.saveAccount(marked(ADA, 3));
+    await b.saveAccount(marked(ADA, 2));
     expect((await b.accountOfNewest())?.mark?.revision).toBe(3);
   });
 
   it('does not bring a student back, or an old mark, with a late save of the account', async () => {
-    const signedIn = (signedInAt: number, revision?: number) => ({
-      code: 'TESTK7QM4ZX9B2', name: 'Ada Test', className: 'Test', classPrefix: 'TEST', signedInAt,
-      ...(revision === undefined ? {} : { mark: { revision, updatedAt: NOW } }),
-    });
+    const signedIn = (signedInAt: number, revision?: number) =>
+      record(ADA, { signedInAt, ...(revision === undefined ? {} : { mark: { revision, updatedAt: NOW } }) });
     const a = await openTab();
     await a.saveState(at(4));
     await a.saveAccount(signedIn(1), true);
     const b = await openTab();
-    await b.clearDevice();
+    await signOut(b);
     // The tab that took the sign-out over has a save on its way.
     await a.updateState(() => ({ taken: true }));
     await expect(a.saveAccount(signedIn(1, 5))).rejects.toThrow('another tab');
-    expect(fakeIdb.records.get('latest-account')).toBeUndefined();
-    // The same code again is a new sign-in: its first sync compares the two copies.
+    expect(fakeIdb.records.get('user')).toBeUndefined();
+    // The same account again is a new sign-in: its first sync compares the two copies.
     await b.saveState(at(1));
     await b.saveAccount(signedIn(2), true);
     await expect(a.saveAccount(signedIn(1, 5))).rejects.toThrow('another tab');
-    expect(fakeIdb.records.get('latest-account')).toEqual(signedIn(2));
+    expect(fakeIdb.records.get('user')).toEqual(signedIn(2));
     expect(await a.accountOfNewest()).toBeUndefined();
   });
 
   it('starts with a state and an account that belong together', async () => {
     const a = await openTab();
     await a.saveState(at(4));
-    await a.saveAccount(record('TESTK7QM4ZX9B2', 1), true);
+    await a.saveAccount(marked(ADA, 1), true);
     // The student changes in the other tab between the two reads of the start.
     const b = await openTab();
-    await a.clearDevice();
+    await signOut(a);
     await a.saveState(at(9));
-    await a.saveAccount(record('TESTB7QM4ZX9B2', 1), true);
-    expect((await b.loadAccount())?.code).toBe('TESTK7QM4ZX9B2');
+    await a.saveAccount(marked(BEN, 1), true);
+    expect((await b.loadAccount())?.id).toBe(ADA);
     await b.updateState((newer) => {
-      expect(newer).toEqual({ state: at(9), account: record('TESTB7QM4ZX9B2', 1) });
+      expect(newer).toEqual({ state: at(9), account: marked(BEN, 1) });
       return { taken: true };
     });
-    expect((await b.loadAccount())?.code).toBe('TESTB7QM4ZX9B2');
+    expect((await b.loadAccount())?.id).toBe(BEN);
+  });
+
+  it('tells the other tab that the question is answered', async () => {
+    const a = await openTab();
+    await a.saveState(at(4));
+    await a.saveAccount(record(ADA, { question: true }), true);
+    const b = await openTab();
+    await a.answerQuestion(record(ADA, { question: true }));
+    expect(await b.accountOfNewest()).toBeUndefined();
+    await b.updateState((newer) => {
+      expect(newer?.account).toEqual(record(ADA));
+      return { taken: true };
+    });
+    expect(await b.accountOfNewest()).toEqual(record(ADA));
   });
 
   it('keeps no copy as the backup when the student has changed', async () => {
@@ -949,12 +1021,13 @@ describe('two tabs of this version', () => {
   it('does not bring a student back who signed out while this tab was upgrading', async () => {
     const old = JSON.parse(readFileSync(new URL('./fixtures/local-state-v3.json', import.meta.url), 'utf8')) as AppState;
     fakeIdb.records.set('current', old);
-    fakeIdb.records.set('account', record('TESTK7QM4ZX9B2', 1));
+    fakeIdb.records.set('account', { code: 'TESTK7QM4ZX9B2' });
     const a = await openTab();
+    await a.saveAccount(marked(ADA, 1), true);
     const b = await openTab();
     const { state } = validateLocalState(old);
     await a.commitMigration(old, state, true);
-    await a.clearDevice();
+    await signOut(a);
     expect(await b.commitMigration(old, state, true)).toBeUndefined();
     expect(stored()).toEqual({});
   });
@@ -983,8 +1056,8 @@ describe('two tabs of this version', () => {
     expect(await tab.loadState()).toEqual(state);
     await tab.saveState(at(5));
     expect(refused()).toBe(true);
-    await tab.saveAccount(record('TESTK7QM4ZX9B2', 1), true);
-    await tab.clearDevice();
+    await tab.saveAccount(marked(ADA, 1), true);
+    await signOut(tab);
     expect(refused()).toBe(true);
     expect(fakeIdb.records.get('before-update')).toBeUndefined();
     // This version itself goes on after its sign-out.
