@@ -12,6 +12,9 @@
   --label-2: #6c6c70;
   --separator: #d2d2d7;
   --control-border: #86868b;
+  /* The icon on the Home Screen, which is the same in light and dark. */
+  --icon-tile: #1d1d1f;
+  --icon-mark: #f5f5f7;
   --fill: #f0f0f3;
   --bg: #f5f5f7;
   --surface: #ffffff;
@@ -1372,6 +1375,207 @@ div.path-level > .level {
 .account-sheet .button {
   margin-top: var(--space-2);
 }
+/* The daily reminder: its controls are 44 px high, so the row takes the gaps of the list into them. */
+.account-facts > .reminder {
+  align-items: center;
+  margin: calc(-1 * var(--space-2)) 0;
+}
+.reminder dd {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.reminder-time {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.reminder-time select {
+  height: 44px;
+  padding: 0 var(--space-5) 0 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  field-sizing: content;
+}
+.reminder-time select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* A smaller one makes an iPhone zoom in. */
+@media (pointer: coarse) {
+  .reminder-time select {
+    font-size: 1rem;
+  }
+}
+.reminder-time option {
+  background: var(--surface);
+}
+.reminder-time svg {
+  position: absolute;
+  right: 2px;
+  color: var(--label-2);
+  pointer-events: none;
+}
+/* Three lines on a phone: the row keeps the gaps then. */
+.account-facts > .reminder[data-state="denied"] {
+  align-items: start;
+  margin: 0;
+}
+.reminder[data-state="denied"] dd {
+  align-items: start;
+}
+.reminder[data-state="denied"] .switch {
+  margin-top: calc(-1 * var(--space-2));
+}
+.reminder-denied {
+  flex: 1;
+  margin-right: var(--space-3);
+}
+/* The smallest phones: a wider second column, and the sentence stands above the switch. */
+@media (max-width: 360px) {
+  .account-facts > div {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+  .account-facts > .reminder[data-state="ready"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .reminder dd {
+    flex-wrap: wrap;
+  }
+  .reminder[data-state="ready"] .reminder-time {
+    margin-left: auto;
+  }
+  .reminder[data-state="ready"] .switch {
+    margin-left: 0;
+  }
+  .reminder-denied {
+    flex: 1 0 100%;
+  }
+  .reminder[data-state="denied"] .switch {
+    margin-top: 0;
+  }
+}
+.reminder:not([data-state="denied"]) .reminder-denied,
+.reminder:not([data-state="ready"]) .reminder-time {
+  display: none;
+}
+/* Without an answer of the service nothing claims to be on or off. */
+.reminder[data-state="waiting"] .switch {
+  visibility: hidden;
+}
+.reminder[data-state="unknown"] .switch,
+.reminder:not([data-state="unknown"]) #reminder-again {
+  display: none;
+}
+#reminder-again {
+  margin-left: calc(-1 * var(--space-1));
+  font-size: inherit;
+}
+#reminder-error {
+  margin: 0 0 var(--space-5);
+}
+.switch {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+}
+.switch span {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-full);
+}
+.switch i {
+  position: absolute;
+  top: 3.5px;
+  left: 3.5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--control-border);
+}
+/* Only after a tap: when the window opens the switch stands where it is. */
+.reminder[data-touched] .switch span {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.reminder[data-touched] .switch i {
+  transition:
+    transform var(--dur-fast) var(--ease-in-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.switch:active:not([aria-disabled="true"]) span {
+  opacity: 0.7;
+}
+.switch[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.switch[aria-checked="true"] span {
+  border-color: var(--tint);
+  background: var(--tint);
+}
+.switch[aria-checked="true"] i {
+  background: var(--bg);
+  transform: translateX(20px);
+}
+.install-steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.modal-body .install-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  counter-increment: step;
+}
+.install-steps li::before {
+  content: counter(step);
+  width: 12px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+.install-steps small {
+  display: block;
+  color: var(--label-2);
+  font-size: var(--t-footnote);
+}
+.step-icon,
+.install-steps .brand-mark {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+}
+.install-steps .brand-mark {
+  color: var(--icon-mark);
+  background: var(--icon-tile);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.step-icon {
+  background: var(--fill);
+}
 .conflict-copies {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -2133,6 +2337,9 @@ body > .ML__keyboard {
   .button:active:not(:disabled),
   .text-button:active:not(:disabled) {
     transform: none;
+  }
+  .switch i {
+    transition: none;
   }
   dialog {
     transform: none;

@@ -43,6 +43,11 @@ export class Service {
   private tickets = new Map<string, { account: number; challenge: string; family: string; expires: number }>();
   private signOuts = new Map<string, { account: number; expires: number }>();
   private saves = new Map<number, { count: number; until: number }>();
+  // The reminder of a sign-in, and the last time that an account chose.
+  readonly reminders = new Map<string, { account: number; minute: number; zone: string; address: Record<string, string> | null }>();
+  private times = new Map<number, number>();
+  // The public half of an invented key pair.
+  readonly pushKey = "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4";
   // What was asked, for tests: "PUT /api/progress".
   readonly log: string[] = [];
   // No request gets an answer.
@@ -189,6 +194,25 @@ export class Service {
     if (route === "GET /api/me")
       return reply(this.me(session.account, session.form));
     if (route === "PUT /api/progress") return this.put(request, session);
+    if (route === "GET /api/reminder") {
+      const mine = this.reminders.get(session.family);
+      return reply({
+        on: !!mine?.address,
+        minute: (mine?.address ? mine.minute : this.times.get(session.account)) ?? 1200,
+        zone: mine?.address ? mine.zone : null,
+        key: this.pushKey,
+      });
+    }
+    if (route === "PUT /api/reminder") {
+      const body = await bodyOf(request),
+        { minute, zone, address } = body ?? {};
+      if (typeof minute !== "number" || minute % 30 || minute < 420 || minute > 1290 || typeof zone !== "string" || address === undefined)
+        return fail(422, "bad_message");
+      if (body!.account !== session.account) return fail(409, "other_account");
+      this.times.set(session.account, minute);
+      this.reminders.set(session.family, { account: session.account, minute, zone, address: address as Record<string, string> | null });
+      return new Response(null, { status: 204 });
+    }
     if (route === "POST /api/signout") {
       const body = await bodyOf(request);
       if (!body) return fail(422, "bad_message");
@@ -198,6 +222,7 @@ export class Service {
         this.signOuts.delete(body.v as string);
       }
       this.sessions.delete(jar.get("__Host-s")!);
+      this.reminders.delete(session.family);
       return new Response(null, { status: 204, headers: lines(ENDED) });
     }
     if (route === "GET /api/teacher") return this.teacher(session.account);

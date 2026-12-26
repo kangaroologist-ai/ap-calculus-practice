@@ -1,11 +1,11 @@
 {
   "name": "ap-calculus-practice",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc -p tsconfig.sw.json && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:progress": "vitest run tests/progress.test.ts tests/transfer.test.ts",

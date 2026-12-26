@@ -150,7 +150,7 @@ v1 Ready 技能迁移为 Basic 已通过（标记为 legacy），Mixed 从 0/2 �
 
 **账号。** 账号由首页站管理，和老师其他网站用的是同一套：老师发注册纸条，学生在首页站注册用户名和密码。本站不建账号。1.6.1 及以前的登录码（`CALC-…`）从 1.7.0 起不能用，学生要用新纸条注册。
 
-**登录。** 页眉的 Sign in 转到首页站登录，再回到练习页；首页站已经登录的话只需确认一下。只有从 iPhone 主屏幕图标打开的页面，登录表单直接开在页面里（图标和 Safari 的 cookie 不通）：用户名不分大小写；密码不离开设备，页面在本机把它算成密钥再发送。没走完登录时提示 “Sign-in did not finish.”；首页站已经登录、但之后的步骤失败时，同一提示里写原因。登录后页眉显示 “Signed in as <姓名>” 和保存状态（Saved online／Saving…／Offline: saved on this device／Not saved online yet；窄屏上最多折成两行，不截断），页脚显示 “Signed in as <姓名>”。“Saved online” 只在服务器确实收下了页面上的进度时显示，否则显示 Saving…、Offline 或 Not saved online yet。账号窗口列出姓名、班级、状态和最后一次在线保存。
+**登录。** 页眉的 Sign in 转到首页站登录，再回到练习页；首页站已经登录的话只需确认一下。只有从 iPhone 主屏幕图标打开的页面，登录表单直接开在页面里（图标和 Safari 的 cookie 不通）：用户名不分大小写；密码不离开设备，页面在本机把它算成密钥再发送。没走完登录时提示 “Sign-in did not finish.”；首页站已经登录、但之后的步骤失败时，同一提示里写原因。登录后页眉显示 “Signed in as <姓名>” 和保存状态（Saved online／Saving…／Offline: saved on this device／Not saved online yet；窄屏上最多折成两行，不截断），页脚显示 “Signed in as <姓名>”。“Saved online” 只在服务器确实收下了页面上的进度时显示，否则显示 Saving…、Offline 或 Not saved online yet。账号窗口列出姓名、班级、状态、最后一次在线保存和每日提醒的开关。
 
 **第一次登录。** 设备上已经有不登录时做的练习（至少答过一题；只跳过不算）时，页面先问 “Is this practice yours?”。另一个窗口刚保存的练习也算在内。回答之前什么都不存、不取（所有标签页、刷新之后也一样）。Yes, save it to my account：按下面的表合并到账号。No：这份练习成为本机备份（Restore backup 可换回，退出登录时删除），页面换成线上副本。
 
@@ -172,11 +172,13 @@ v1 Ready 技能迁移为 Basic 已通过（标记为 legacy），Mixed 从 0/2 �
 
 **退出。** 账号窗口里的 Sign out 依次做三步：保存最新进度到线上（没有变化就不发请求）、结束这台设备的登录、删除本机的账号记录和进度（含备份）。没网时什么都不删，并提示 “You are still signed in. Connect to the internet, then sign out.”；请求太多（429）和服务故障各有自己的提示。会话已经结束、只是本机清不掉时提示 “You are signed out.”。在还显示旧账号的标签页里点 Sign out，不会结束后来登录的人的会话，页面直接换到那个账号。退出过程中暂停作答。只退出这一台设备。在首页站点退出时，练习页自动做同样三步再回到首页站；来源不明的退出链接只显示按钮，由学生自己点（只有首页站给的、服务器认可的值才不用点按钮）。
 
+**每日提醒（1.8.0）。** 登录的学生点自己的名字，在账号窗口里打开 Daily reminder，手机每天按时收到一条通知。默认晚上 8:00，能改成早上 7:00 到晚上 9:30 的任一个半点，按手机的时间。每台设备各有一个开关，每台一天最多一条。网站不主动问，只在学生点开关时才弹出手机的允许框。点了不允许，开关旁边写 “Allow notifications in your phone’s settings”。iPhone 和 iPad 只有主屏幕图标收得到通知（Apple 的限制）：在 Safari 里点开关，会显示加图标的三步。学生关掉提醒或退出登录（包括从别的设备上退出这台），服务器马上删掉收通知的地址，选的时间留在账号里。服务器还不知道当天做了几题，所以练过的日子也会收到。收不到通知的浏览器不显示这一行。通知由 构建出的 `/sw.js` 显示（源文件 `src/sw.ts`），它不缓存任何页面。图标用 `node --import tsx scripts/make-icons.ts` 从 `favicon.svg` 生成。
+
 **设备上保存什么。** IndexedDB 里的账号记录只有账号编号、姓名、用户名、班级和同步记号；不存密码或密钥。登录本身在 `HttpOnly` cookie 里。
 
 **隐私（网站上的英文原文是 1.7.0 的草稿，待负责人确认）。** 登录表单：“Signing in saves your progress online so you can continue on any device. Your teachers can see your name and your progress.” 账号窗口：“Signing out saves your progress online, then removes it from this device.” 帮助页 Saving online 一节另有说明。
 
-**服务器。** 本仓库只有一个 Function：`functions/api/[[path]].ts` 把 `/api/*` 的请求原样交给服务绑定 `HOME`（附上 `CF-Connecting-IP`）；没有绑定时回答 503。账号、会话、进度和限流都在首页站的服务里，不在本仓库。本站用到的接口：`/api/start`、`/api/enter`、`/api/me`、`PUT /api/progress`、`/api/session`、`/api/signout`、`/api/out`、`/api/teacher`。服务器只存取进度代码文本，不解码，所以将来进度格式升级不需要改服务器。`public/_routes.json` 只让 `/api/*` 运行 Function。
+**服务器。** 本仓库只有一个 Function：`functions/api/[[path]].ts` 把 `/api/*` 的请求原样交给服务绑定 `HOME`（附上 `CF-Connecting-IP`）；没有绑定时回答 503。账号、会话、进度和限流都在首页站的服务里，不在本仓库。本站用到的接口：`/api/start`、`/api/enter`、`/api/me`、`PUT /api/progress`、`/api/session`、`/api/signout`、`/api/out`、`/api/teacher`、`/api/reminder`。服务器只存取进度代码文本，不解码，所以将来进度格式升级不需要改服务器。`public/_routes.json` 只让 `/api/*` 运行 Function。
 
 **教师页面。** `/teacher`（不被搜索引擎收录）用老师账号打开：没登录时先转去首页站；学生账号看到 “This page is for teachers.”。页面列出这个账号能看的班级和学生：每行一个学生，按班级分组（在两个班的学生两个班里都有）；每列一个技能，按学习路径顺序，`practice-config.json` 关闭的技能不显示。每格显示掌握度百分比，并用颜色分档（低于 60%、低于 80%、低于 85%、85% 及以上）；没开始的技能留空。前三列是姓名、最后练习时间、已解锁等级；左右滚动时姓名列固定。可按班级筛选，按姓名或最后练习时间排序。Topic 选择看哪个板块（Derivatives 或 Integrals），等级列和技能列随之改变；改变选择不重新下载。可以给新纸条的学生，名字旁有 New code 链接，打开首页站的页面。线上副本来自更新的网站版本时该行显示 “Reload the page to update”，读不出的副本只在该行显示 “Can't read”。Sign out 转到练习页退出。页面只读。班级和名单在首页站管理；以前的本机教师脚本和离线报告已删除。
 

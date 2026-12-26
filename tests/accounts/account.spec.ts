@@ -106,7 +106,7 @@ test("signs in through the home, shows the name and saves practice", async ({ co
   await accountButton(page).click();
   const sheet = page.locator("#dialog");
   await expect(sheet).toContainText("Signing out saves your progress online, then removes it from this device.");
-  await expect(sheet.locator(".account-facts dd")).toHaveText(["Ada Test", "Test class", "Saved online", "Nothing to save yet"]);
+  await expect(sheet.locator(".account-facts dd")).toHaveText(["Ada Test", "Test class", "Saved online", "Nothing to save yet", /./]);
   await sheet.getByRole("button", { name: "Close" }).click();
   await answerOne(page);
   await expect.poll(() => onlineSequence(site, ADA), { timeout: 12_000 }).toBeGreaterThan(0);

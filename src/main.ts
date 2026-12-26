@@ -66,6 +66,8 @@ import {
   type SignOutOutcome,
 } from "./account-state";
 import { accountStorage, emptyState, signedInCookie } from "./account-page";
+import "./no-install-offer";
+import { dropAddress, followClock, installHtml, installTitle, reminderErrorHtml, reminderHtml, startReminder } from "./reminder-ui";
 import {
   accountDialogName,
   onAccountDialogClosed,
@@ -1837,8 +1839,18 @@ function openAccountSheet() {
   const classes = account.classes.map((c) => c.name).join(", ");
   modal(
     "Your account",
-    `<div class="account-sheet"><dl class="account-facts"><div><dt>Name</dt><dd>${esc(account.name)}</dd></div>${classes ? `<div><dt>Class</dt><dd>${esc(classes)}</dd></div>` : ""}<div><dt>Status</dt><dd><span class="status-dot" id="account-sheet-dot" data-status="${syncStatus}" aria-hidden="true"></span><span id="account-sheet-status">${esc(statusLabel(syncStatus, syncMessage))}</span></dd></div><div><dt>Last online save</dt><dd>${esc(lastSaved)}</dd></div></dl><p>Signing out saves your progress online, then removes it from this device.</p>${button("signout", "Sign out", "button subtle")}</div>`,
+    `<div class="account-sheet"><dl class="account-facts"><div><dt>Name</dt><dd>${esc(account.name)}</dd></div>${classes ? `<div><dt>Class</dt><dd>${esc(classes)}</dd></div>` : ""}<div><dt>Status</dt><dd><span class="status-dot" id="account-sheet-dot" data-status="${syncStatus}" aria-hidden="true"></span><span id="account-sheet-status">${esc(statusLabel(syncStatus, syncMessage))}</span></dd></div><div><dt>Last online save</dt><dd>${esc(lastSaved)}</dd></div>${reminderHtml()}</dl>${reminderErrorHtml}<p>Signing out saves your progress online, then removes it from this device.</p>${button("signout", "Sign out", "button subtle")}</div>`,
   );
+  startReminder({
+    account: account.id,
+    messageOf: syncErrorText,
+    signedOut: checkAccount,
+    showInstall: () => {
+      document.getElementById("close-modal")?.click();
+      modal(installTitle(), installHtml(icon));
+      on("install-later", () => document.getElementById("close-modal")?.click());
+    },
+  });
   on("signout", async () => {
     if (busy || replacing) return;
     const signOutButton = document.getElementById("signout") as HTMLButtonElement;
@@ -1968,6 +1980,12 @@ const storedAccount = accountStorage(
 );
 const accountPage: AccountPage = {
   ...storedAccount,
+  leave: async (record, ended) => {
+    const left = await storedAccount.leave(record, ended);
+    // Not when another account is signed in by now: the address can be its own.
+    if (signedInCookie() === undefined) void dropAddress().catch(() => {});
+    return left;
+  },
   refresh: catchUp,
   choose: chooseSetAside,
   signedOut: signedOutPanel,
@@ -2426,6 +2444,7 @@ async function boot() {
     else {
       // Another tab can have saved while this one was starting; then the sync has decided nothing.
       void accounts.check().then(catchUp).catch(showError);
+      if (sync.account && signedInCookie() !== undefined) void followClock(sync.account.id).catch(() => {});
       if (signInFailed && !sync.account)
         signInPanel("Sign-in did not finish.", "Sign in", { text: "<p>Nothing on this device has changed. Try again.</p>" });
     }

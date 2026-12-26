@@ -7,6 +7,15 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.8.0",
+    date: "2026-12-26",
+    title: "A daily reminder on your phone",
+    items: [
+      "Signed in, you can turn on a <strong>Daily reminder</strong>: select your name at the top of the page, then the switch. It comes once a day, at the time you choose.",
+      "On an iPhone or iPad, first add practice to your Home Screen, open it from the icon and sign in there.",
+    ],
+  },
+  {
     version: "1.7.0",
     date: "2026-12-26",
     title: "Sign in with your account",
