@@ -195,7 +195,8 @@ body {
 .status-dot[data-status="saving"] {
   background: var(--tint);
 }
-.status-dot[data-status="offline"] {
+.status-dot[data-status="offline"],
+.status-dot[data-status="waiting"] {
   background: var(--warning);
 }
 .status-dot[data-status="stopped"] {
@@ -1253,6 +1254,9 @@ div.path-level > .level {
   line-height: 1.7;
   font-size: var(--t-footnote);
 }
+.modal-body:empty {
+  display: none;
+}
 .modal-body > p:first-child {
   margin-top: 0;
 }
@@ -1300,7 +1304,7 @@ div.path-level > .level {
 }
 .login-error {
   min-height: 1.6em;
-  margin: 0;
+  margin: var(--space-2) 0 0;
   color: var(--danger);
 }
 .signin-sheet .button.primary {

@@ -130,8 +130,12 @@ test("asks once whether the practice is yours, in every tab and after a reload",
   await other.reload();
   await expect(dialog(other)).toContainText("Is this practice yours?");
   expect(writes(site)).toBe(0);
+  // The reason and the note are read out after the title.
+  const described = (await dialog(page).getAttribute("aria-describedby"))!.split(" ");
+  await expect(page.locator(`#${described[0]}`)).toContainText("Signed in as Ada Test.");
   await dialog(page).getByRole("button", { name: "Yes, save it to my account" }).click();
   await expect(dialog(page)).toBeHidden();
+  await expect(accountButton(page)).toBeFocused();
   await expect.poll(() => onlineSequence(site, ADA)).toBeGreaterThan(0);
   await front(other);
   await expect(dialog(other)).toBeHidden();
@@ -172,6 +176,15 @@ test("the Home Screen icon signs in with the form in the page", async ({ context
   await expect(username).toBeFocused();
   await expect(username).toHaveAttribute("autocomplete", "username");
   await expect(username).toHaveAttribute("autocapitalize", "none");
+  // Only what is empty is marked, and the message leaves with the first key.
+  await username.fill("Ada1");
+  await submit.click();
+  await expect(dialog(page).getByRole("alert")).toHaveText("Enter your username and password.");
+  await expect(password).toHaveAttribute("aria-invalid", "true");
+  await expect(password).toBeFocused();
+  await expect(username).not.toHaveAttribute("aria-invalid", "true");
+  await password.fill("w");
+  await expect(dialog(page).getByRole("alert")).toHaveText("");
   await expect(password).toHaveAttribute("autocomplete", "current-password");
   await username.fill("Ada1");
   await password.fill("wrong password");
@@ -192,7 +205,7 @@ test("the Home Screen icon signs in with the form in the page", async ({ context
 
   await password.fill(PASSWORD);
   await submit.click();
-  await expect(accountButton(page)).toBeVisible();
+  await expect(accountButton(page)).toBeFocused();
   await expect(dialog(page)).toBeHidden();
   expect(site.service.log).not.toContain("GET /api/start");
   expect(bodies.join()).not.toContain(PASSWORD);
@@ -220,6 +233,8 @@ test("sign-out without a network clears nothing", async ({ context, site }) => {
   await accountButton(page).click();
   await page.locator("#signout").click();
   await expect(page.locator("#modal-error")).toHaveText("You are still signed in. Connect to the internet, then sign out.");
+  await expect(page.locator("#signout")).toBeFocused();
+  await expect(page.locator("#signout")).toHaveText("Sign out");
   await expect(accountButton(page)).toBeVisible();
   expect(await sequence(page)).toBeGreaterThan(0);
   await context.setOffline(false);
@@ -353,6 +368,17 @@ test("two devices that both practised ask which copy to keep", async ({ browser,
     await second.evaluate(() => window.dispatchEvent(new Event("online")));
     const sheet = second.locator("#dialog");
     await expect(sheet).toContainText("Two copies of your progress");
+    // Put off: the page says that this practice is not online, and asks again.
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await expect(second.locator("#account-status")).toHaveText("Not saved online yet");
+    const warning = await second.evaluate(() => {
+      const probe = document.createElement("i");
+      probe.style.color = "var(--warning)";
+      document.body.append(probe);
+      return getComputedStyle(probe).color;
+    });
+    await expect(second.locator("#account-status-label .status-dot")).toHaveCSS("background-color", warning);
+    await front(second);
     await sheet.getByRole("button", { name: "Use the online copy" }).click();
     await expect.poll(() => sequence(second)).toBe(there);
     expect(await sequence(second, "latest-backup")).toBe(here);
@@ -551,6 +577,18 @@ test("offers the copy that was not chosen after No, to that account only", async
   site.service.progress.set(ADA, { ...saved, revision: saved.revision + 1 });
   site.homeAccount = ADA;
   await headerSignIn(page).click();
+  // Put off: the page still says who is signed in, and does not ask again by itself.
+  await expect(dialog(page)).toContainText("Signed in as Ada Test.");
+  await dialog(page).getByRole("button", { name: "Close" }).click();
+  const choose = page.getByRole("button", { name: "Choose a copy" });
+  await expect(choose).toBeVisible();
+  await expect(choose).toBeFocused();
+  await expect(headerSignIn(page)).toHaveCount(0);
+  await expect(page.locator("#account-status")).toHaveText("Not saved online yet");
+  await expect(page.locator("#footer-note")).toHaveText("Signed in as Ada Test");
+  await front(page);
+  await expect(dialog(page)).toBeHidden();
+  await choose.click();
   await dialog(page).getByRole("button", { name: "Use the online copy" }).click();
   await expect(dialog(page)).toContainText("With No, it is kept as a backup on this device until you sign out.");
   await dialog(page).getByRole("button", { name: "No", exact: true }).click();

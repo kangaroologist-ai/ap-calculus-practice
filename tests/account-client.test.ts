@@ -562,7 +562,22 @@ describe('sync controller', () => {
     expect(c.calls.save).toHaveLength(1);
     expect(c.calls.save[0].base).toBe(3);
     expect(c.h.conflicts).toHaveLength(1);
+    // Nothing is being saved while the choice is open, or after it was put off.
+    expect(c.h.statuses.at(-1)?.status).toBe('waiting');
     expect(c.controller.account?.mark).toEqual(mark);
+  });
+
+  it('says that a save which was refused is not online yet, not that the page is offline', async () => {
+    for (const kind of ['unavailable', 'too-many-attempts'] as const) {
+      const c = controllerFor(practised(NOW + 30_000, 6), account({ revision: 3, updatedAt: NOW }), {
+        save: async () => {
+          throw new AccountError(kind);
+        },
+      });
+      c.controller.localSaved();
+      await c.t.advance(5_000);
+      expect(c.h.statuses.at(-1)?.status, kind).toBe('waiting');
+    }
   });
 
   it('goes offline and retries with the waiting change when the network returns', async () => {

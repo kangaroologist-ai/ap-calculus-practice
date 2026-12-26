@@ -30,7 +30,11 @@ export function closeAccountDialog(name?: string) {
   element.close();
   element.remove();
   spec.closed?.();
+  afterClose();
 }
+/** The page puts the focus back: what had it before the dialog can be drawn anew since. */
+let afterClose = () => {};
+export const onAccountDialogClosed = (run: () => void) => void (afterClose = run);
 
 function accountDialog(spec: DialogSpec): HTMLDialogElement {
   closeAccountDialog();
@@ -72,6 +76,11 @@ export function choiceDialog({
     ...spec,
     body: `${text}${choices.length ? `<div class="conflict-actions">${choices.map((c) => `<button type="button" id="${c.id}" class="button ${c.style}">${esc(c.label)}</button>`).join("")}</div>` : ""}${note ? `<p class="fine">${esc(note)}</p>` : ""}`,
   });
+  // Read out after the title, which has the focus.
+  const lines = Array.from(element.querySelectorAll(".modal-body > p"));
+  lines.forEach((line, index) => (line.id = `account-text-${index}`));
+  if (lines.length)
+    element.setAttribute("aria-describedby", lines.map((line) => line.id).join(" "));
   for (const choice of choices)
     element
       .querySelector(`#${choice.id}`)!
@@ -105,9 +114,9 @@ export function signInDialog(
     show = element.querySelector<HTMLButtonElement>("#signin-show")!,
     button = element.querySelector<HTMLButtonElement>("#signin-submit")!,
     errorLine = element.querySelector("#signin-error")!;
-  const invalid = (yes: boolean) => {
+  const invalid = (...wrong: HTMLInputElement[]) => {
     for (const input of [username, password])
-      if (yes) input.setAttribute("aria-invalid", "true");
+      if (wrong.includes(input)) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
   };
   show.addEventListener("click", () => {
@@ -118,7 +127,10 @@ export function signInDialog(
     password.focus();
   });
   for (const input of [username, password])
-    input.addEventListener("input", () => invalid(false));
+    input.addEventListener("input", () => {
+      invalid();
+      errorLine.textContent = "";
+    });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     // One request for one press; Enter comes here too.
@@ -126,8 +138,9 @@ export function signInDialog(
     errorLine.textContent = "";
     if (!username.value.trim() || !password.value) {
       errorLine.textContent = "Enter your username and password.";
-      invalid(true);
-      (username.value.trim() ? password : username).focus();
+      const empty = [username, password].filter((input) => !(input === username ? input.value.trim() : input.value));
+      invalid(...empty);
+      empty[0]?.focus();
       return;
     }
     button.disabled = true;
@@ -135,7 +148,7 @@ export function signInDialog(
     void submit(username.value, password.value)
       .catch((error) => {
         errorLine.textContent = (error as Error).message;
-        invalid(true);
+        invalid(username, password);
         password.focus();
       })
       .finally(() => {

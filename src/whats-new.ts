@@ -8,12 +8,12 @@ export type WhatsNewEntry = {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     version: "1.7.0",
-    date: "2026-12-25",
+    date: "2026-12-26",
     title: "Sign in with your account",
     items: [
       "Sign in with a <strong>username and password</strong>. Login codes no longer work: ask your teacher for a new slip to make your account.",
       "If this device already has practice when you sign in, you are asked <strong>Is this practice yours?</strong> before anything is saved online.",
-      "If you are signed out, practice that was not saved online yet is kept on this device and comes back when you sign in again.",
+      "If your sign-in ends by itself, practice that was not saved online yet is kept on this device and comes back when you sign in again.",
       "<strong>Sign out</strong> saves your progress first and signs out only this device.",
       "In practice opened from an iPhone Home Screen icon, you sign in inside the page.",
     ],

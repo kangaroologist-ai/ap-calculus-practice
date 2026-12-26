@@ -60,11 +60,13 @@ test("offers to try again without a connection, and signs out through the practi
   site.service.offline = true;
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page.getByRole("alert")).toHaveText("No connection. Try again.");
+  await expect(page.getByRole("button", { name: "Try again" })).toBeFocused();
   // What was loaded stays.
   await expect(page.locator("#teacher-count")).toHaveText("2 students");
   site.service.offline = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator("#teacher-error")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Refresh" })).toBeFocused();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.locator("#account-dialog")).toContainText("Sign out?");
   await page.locator("#account-dialog").getByRole("button", { name: "Sign out", exact: true }).click();

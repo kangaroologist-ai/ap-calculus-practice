@@ -322,7 +322,7 @@ export function renderTeacherGrid(
           return `<tbody>${heading}${students}</tbody>`;
         })
         .join("")
-    : `<tbody><tr class="teacher-empty-row"><td colspan="${totalSpan}">No students.</td></tr></tbody>`;
+    : `<tbody><tr class="teacher-empty-row"><td colspan="${totalSpan}"><span class="teacher-class-label">No students.</span></td></tr></tbody>`;
   const columns = `<colgroup><col class="teacher-col-name"><col class="teacher-col-last"><col class="teacher-col-level">${model.columns.map(() => '<col class="teacher-col-skill">').join("")}</colgroup>`;
   return `<table class="teacher-table" style="width:${tableWidth}px"><caption class="visually-hidden">Student mastery by skill</caption>${columns}${head}${body}</table>`;
 }

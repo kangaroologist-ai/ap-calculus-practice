@@ -161,7 +161,7 @@ v1 Ready 技能迁移为 Basic 已通过（标记为 legacy），Mixed 从 0/2 �
 | 线上没变，本机没变 | 不做任何事 |
 | 线上没变，本机有新作答 | 保存到线上 |
 | 线上更新了，本机没变 | 直接用线上副本，不提示 |
-| 线上更新了，本机也有新作答 | 弹出 “Two copies of your progress”，学生选一份；两份相同、或两份都还没学过任何东西时不提示 |
+| 线上更新了，本机也有新作答 | 弹出 “Two copies of your progress”，学生选一份；两份相同、或两份都还没学过任何东西时不提示。关掉窗口等于以后再选：页眉写 “Not saved online yet”，下次答题或回到页面时再问 |
 | 第一次在这台设备登录，账号是空的 | 本机有进度就上传 |
 | 第一次在这台设备登录，账号有进度 | 本机没答过题就下载；本机也答过题就弹窗（两份相同则不提示） |
 | 老师清空了账号 | 本机有进度就重新上传 |
@@ -231,7 +231,7 @@ npm run design:capture
 
 在 Cloudflare 控制台 Pages 项目的 Settings → Runtime 选择 fail open：每日额度用完时静态页面照常打开，只有账号和在线保存暂停。
 
-部署正式网站只用发布脚本。它必须在 `main` 分支的工作区里运行（主文件夹 `ap-calculus-practice`）：
+部署正式网站只用发布脚本，而且只从 GitHub 运行：负责人同意这次发布后，在私有仓库 `class-live` 里手动启动工作流 `deploy.yml`（`site` 选 `practice`，`confirm` 填 `deploy`）。它检出本仓库的 `main` 再运行脚本。Cloudflare 的钥匙只存在那个私有仓库里，本仓库不放。脚本本身：
 
 ```sh
 npm run release              # 只检查，不部署
@@ -240,14 +240,14 @@ npm run release -- --deploy  # 检查全部通过后部署
 
 脚本列出每项检查的结果，有一项不通过就不部署：
 
-- 本机状态：当前分支是 `main`，没有未提交或未跟踪的文件，`git fetch` 后与 `origin/main` 相同。
+- 工作区状态：当前分支是 `main`，没有未提交或未跟踪的文件，`git fetch` 后与 `origin/main` 相同。
 - 软件包：`node_modules` 里安装的版本与 `package-lock.json` 相同。
 - GitHub 测试：从最新提交往回找，第一个有 `check.yml` 推送测试记录的提交，它的测试必须全部成功。测试还在运行、失败、取消或没有记录，都不部署。测试偶然失败时，在 GitHub 上点 Re-run failed jobs，成功后再运行脚本。
 - 之后的改动：从那个提交到最新提交，只可以改 `docs/` 里的文件和根目录的 Markdown 文件，因为它们不进入网站。改了任何其他文件，都要先推送并等测试通过。
 
 加 `--deploy` 后依次执行：在一个只含该提交文件的临时文件夹里构建；再查一次提交没有变；部署；最多等 5 分钟，直到线上的 `/`、`/help`、`/roadmap`、`/teacher` 与构建结果逐字节一致；然后不带 cookie 请求线上的 `/api/me`，必须回答 401 `no_session`（说明账号服务接上了；最多试 3 次）。只检查时（不加 `--deploy`）不请求这两样。任何一步失败，后面的步骤都不执行。部署后的核对失败时，脚本不会自动回退：在 Cloudflare 控制台的 Pages 项目 `ap-calculus-practice` → Deployments 里，对上一个版本选 Rollback to this deployment。
 
-需要先 `npx wrangler login` 和 `gh auth login`。Pages 项目已经建好；重建时才运行 `npx wrangler pages project create ap-calculus-practice --production-branch main --force`。
+在自己的电脑上运行只检查的那一条，需要先 `gh auth login`；部署预览版需要先 `npx wrangler login`。Pages 项目已经建好；重建时才运行 `npx wrangler pages project create ap-calculus-practice --production-branch main --force`。
 
 预览版（发布前在真机上检查用）：
 

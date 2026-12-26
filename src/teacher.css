@@ -285,8 +285,7 @@
   font-size: var(--t-caption);
 }
 .teacher-empty-row td {
-  padding: var(--space-6);
-  text-align: center;
+  padding: var(--space-6) var(--space-3);
 }
 .teacher-table tbody:last-child tr:last-child > * {
   border-bottom: 0;
@@ -343,6 +342,10 @@
   }
 }
 @media (max-width: 430px) {
+  /* The name of a class needs the row. */
+  .teacher-control:first-child {
+    flex-basis: 100%;
+  }
   .teacher-col-name {
     width: 7rem;
   }

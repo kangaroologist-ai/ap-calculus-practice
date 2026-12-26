@@ -59,6 +59,7 @@ export interface AccountPage {
   choose(
     online: ConflictCopy,
     device: PortableProgress,
+    name: string,
   ): Promise<"online" | "device" | "later">;
   // `unstored`: practice that only this open page still has.
   signedOut(aside: boolean, unstored?: Progress): void;
@@ -124,6 +125,9 @@ export function createAccountState({
   let checking: Promise<void> | undefined;
   // A sign-in that the page has not finished: the cookie is there, the record is not.
   let arriving = false;
+  // The student closed the choice between two copies. The session is there, and nothing of the
+  // account opens on the page until the choice is made: at a button, or at the next load.
+  let postponed: { id: number; name: string } | undefined;
   let signingOut = false;
   // The request of the form is under way. A look now would ask with the cookies from before it,
   // and its 401 would end the new session; `due` remembers that somebody wanted one.
@@ -133,6 +137,7 @@ export function createAccountState({
   /** The step "401": the session has ended, so the copy of the account leaves the page. */
   // `id` is from before the request: the 401 itself deletes the cookie.
   async function ended(id = page.cookie()): Promise<void> {
+    postponed = undefined;
     const record = sync.account;
     if (record) {
       // The answer can be about a sign-in that another tab has replaced: the new one stays.
@@ -197,12 +202,23 @@ export function createAccountState({
     if (signingIn) return void (due = true);
     if (signingOut || (await dropIfGone()) || (await endedElsewhere())) return;
     if (sync.account) {
+      postponed = undefined;
       await sync.syncNow();
       await page.sweep();
       return;
     }
     const id = page.cookie();
+    if (postponed) {
+      if (postponed.id === id) return;
+      postponed = undefined;
+      page.showAccount();
+    }
     if (id === undefined) return;
+    await look(id);
+  }
+
+  /** Asks whose session it is and opens the account. False when nobody answered. */
+  async function look(id: number): Promise<boolean> {
     arriving = true;
     page.showAccount();
     let answered = false,
@@ -222,10 +238,35 @@ export function createAccountState({
       page.showAccount();
     }
     if (failure && !sync.account) page.failed(failure);
+    return answered;
+  }
+
+  /** The button "Choose a copy". False when there is no connection: the choice stays open. */
+  async function choose(): Promise<boolean> {
+    const before = postponed;
+    if (!before || checking) return true;
+    const id = page.cookie();
+    if (id !== before.id) {
+      await check();
+      return true;
+    }
+    postponed = undefined;
+    let answered = false;
+    checking = look(id).then((yes) => void (answered = yes));
+    try {
+      await checking;
+    } finally {
+      checking = undefined;
+    }
+    if (answered || sync.account || page.cookie() !== id) return true;
+    postponed = before;
+    page.showAccount();
+    return false;
   }
 
   /** Signed in as `me`: by the start of the page, or by the form. */
   async function arrive(me: Me, again = 2): Promise<void> {
+    postponed = undefined;
     const record = sync.account;
     if (record && record.id !== me.account.id) await page.leave(record);
     if (sync.account) return sync.syncNow();
@@ -233,8 +274,11 @@ export function createAccountState({
     let online: OnlineCopy = me;
     const aside = await page.aside(id);
     if (aside) {
-      const merged = await mergeAside(id, aside, online);
-      if (!merged) return;
+      const merged = await mergeAside(id, name, aside, online);
+      if (!merged) {
+        postponed = { id, name };
+        return;
+      }
       online = merged;
     }
     // Practice that is here already belongs to nobody, so the page asks.
@@ -275,6 +319,7 @@ export function createAccountState({
    */
   async function mergeAside(
     id: number,
+    name: string,
     aside: AsideCopy,
     first: OnlineCopy,
   ): Promise<OnlineCopy | undefined> {
@@ -286,6 +331,7 @@ export function createAccountState({
         const chosen = await page.choose(
           { ...online, progress: online.progress },
           device(),
+          name,
         );
         if (chosen === "later") return;
         await page.backup(chosen === "online" ? device() : online.progress, id);
@@ -476,6 +522,11 @@ export function createAccountState({
   }
 
   return {
+    /** The account whose two copies wait for a choice. */
+    get postponed() {
+      return postponed;
+    },
+    choose,
     get arriving() {
       return arriving;
     },

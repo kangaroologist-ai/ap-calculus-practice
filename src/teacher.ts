@@ -127,7 +127,9 @@ const renderGrid = () => {
 const load = async () => {
   if (busy) return;
   busy = true;
-  const asked = visit;
+  const asked = visit,
+    // A button that rests loses the focus.
+    pressed = document.activeElement;
   showError();
   refreshButton.disabled = true;
   if (model) refreshButton.textContent = "Refreshing…";
@@ -170,7 +172,12 @@ const load = async () => {
     showError(kind === "offline" ? NO_CONNECTION : UNAVAILABLE);
   } finally {
     clearTimeout(slow);
-    if (asked === visit) rest();
+    if (asked === visit) {
+      rest();
+      if (document.activeElement === document.body)
+        if (pressed === refreshButton || pressed === retryButton)
+          (retryButton.checkVisibility() ? retryButton : refreshButton).focus();
+    }
   }
 };
 

@@ -68,6 +68,7 @@ import {
 import { accountStorage, emptyState, signedInCookie } from "./account-page";
 import {
   accountDialogName,
+  onAccountDialogClosed,
   choiceDialog,
   closeAccountDialog,
   restChoices,
@@ -550,18 +551,47 @@ function accountButton(account: AccountRecord) {
 function transferButton() {
   return `<button id="transfer" class="button subtle" aria-label="Move progress"><span class="transfer-long">Move progress</span><span class="transfer-short" aria-hidden="true">Move</span></button>`;
 }
+/** Signed in, and the choice between two copies was put off: the account opens after it. */
+const undecided = () => (sync?.account ? undefined : accounts?.postponed);
+const statusView = (status: AccountStatus, message?: string) =>
+  `<span id="account-status-label" class="private-label account-status" role="status"><span class="status-dot" data-status="${status}" aria-hidden="true"></span><span class="status-text" id="account-status">${esc(statusLabel(status, message))}</span></span>`;
 function headerTools() {
   const account = sync?.account;
   if (account)
-    return `<span id="account-status-label" class="private-label account-status" role="status"><span class="status-dot" data-status="${syncStatus}" aria-hidden="true"></span><span class="status-text" id="account-status">${esc(statusLabel(syncStatus, syncMessage))}</span></span>${accountButton(account)}${transferButton()}`;
+    return `${statusView(syncStatus, syncMessage)}${accountButton(account)}${transferButton()}`;
+  if (undecided())
+    return `${statusView("waiting")}${button("choose-copy", "Choose a copy", "button subtle account-button")}${transferButton()}`;
   // The session is there, and the page has not heard yet whose it is.
   if (accounts?.arriving)
     return `<span class="private-label account-status arriving" role="status">Signing in…</span>${transferButton()}`;
   return `<span class="private-label"><span class="status-dot" aria-hidden="true"></span> On your device</span>${button("signin", "Sign in", "button subtle")}${transferButton()}`;
 }
-const footerNote = () =>
-  sync?.account ? `Signed in as ${sync.account.name}` : "No account. No uploaded answers.";
+const footerNote = () => {
+  const name = (sync?.account ?? undecided())?.name;
+  return name === undefined ? "No account. No uploaded answers." : `Signed in as ${name}`;
+};
+/** The button of the header that had the focus, so that drawing the header anew keeps it there. */
+const headerFocus = () => document.activeElement?.closest(".header-tools button")?.id;
+// A dialog gives the focus back to what had it. When that is gone, it goes to the button of the
+// account, as soon as the header has one.
+let accountWantsFocus = false;
+const focusIsLost = () => !document.activeElement || document.activeElement === document.body;
+function focusHeader(id?: string) {
+  if (id) document.getElementById(id)?.focus({ preventScroll: true });
+  if (id) accountWantsFocus ||= focusIsLost();
+  if (!accountWantsFocus) return;
+  const target = document.querySelector<HTMLElement>("#account, #choose-copy, #signin");
+  if (focusIsLost()) target?.focus({ preventScroll: true });
+  if (target) accountWantsFocus = false;
+}
+onAccountDialogClosed(() => {
+  accountWantsFocus = focusIsLost();
+  focusHeader();
+});
 function wireHeader() {
+  on("choose-copy", async () => {
+    if (!(await accounts!.choose())) showError(Error("No connection. Connect to the internet, then choose a copy."));
+  });
   on("signin", startSignIn);
   on("account", openAccountSheet);
   on("transfer", openTransfer);
@@ -569,11 +599,13 @@ function wireHeader() {
 /** Changes the account on the page and nothing else. */
 function showAccount() {
   const tools = document.querySelector(".header-tools"),
-    note = document.getElementById("footer-note");
-  document.querySelector(".site-header")?.classList.toggle("signed-in", !!sync?.account);
+    note = document.getElementById("footer-note"),
+    focused = headerFocus();
+  document.querySelector(".site-header")?.classList.toggle("signed-in", !!(sync?.account ?? undecided()));
   if (tools) tools.innerHTML = headerTools();
   if (note) note.textContent = footerNote();
   wireHeader();
+  focusHeader(focused);
   updateControls();
   syncQuestion();
 }
@@ -611,14 +643,16 @@ function render() {
   stopCelebration();
   const ses = state.session,
     cur = ses?.current;
-  const signedIn = !!sync?.account;
-  const savedOnline = signedIn && !sync?.account?.question;
+  const signedIn = !!(sync?.account ?? undecided()),
+    focused = headerFocus();
+  const savedOnline = !!sync?.account && !sync.account.question;
   app.innerHTML = `<header class="site-header${signedIn ? " signed-in" : ""}"><h1 class="brand-heading"><a class="brand" href="/" aria-label="AP Calculus Practice: all topics" title="All topics">${icon}<span>AP Calculus<span class="brand-light"> Practice</span></span></a></h1><div class="header-tools">${headerTools()}</div></header>
  <main>${location.hostname === "ap-derivative-practice.pages.dev" ? '<p class="notice">We’ve moved to <a href="https://ap-calculus-practice.pages.dev/">AP Calculus Practice</a>. Use Move progress to export here, then import at the new address.</p>' : ""}<div id="notice" class="notice" role="status" ${temporary ? "" : "hidden"}>${temporary ? temporaryNote : ""}</div>
  <div class="workspace"><section class="practice-card" aria-label="Practice">${!ses || showTopics ? welcome(state, config, savedOnline) : ses.finished ? summary() : questionView()}</section>
  ${panelView(journeyOpen, expandedLevels)}</div>
  <footer><span id="footer-note">${esc(footerNote())}</span><div><a class="text-button" href="/help.html">How to use</a>${button("input-help", "Input guide", "text-button")}${button("whats-new", `What’s new · v${__APP_VERSION__}`, "text-button")}${button("restore", "Restore backup", "text-button")}${button("reset", "Reset progress", "text-button")}</div></footer></main><div id="modal-root"></div>`;
   wireHeader();
+  focusHeader(focused);
   for (const strand of STRANDS) on(START_IDS[strand], () => openStrand(strand));
   on("again", () => startSession(lastStrand(state)));
   wirePanel();
@@ -1805,21 +1839,24 @@ function openAccountSheet() {
     if (busy || replacing) return;
     const signOutButton = document.getElementById("signout") as HTMLButtonElement;
     signOutButton.disabled = true;
+    signOutButton.textContent = "Signing out…";
+    const still = (error: unknown) => {
+      modalError(error);
+      signOutButton.textContent = "Sign out";
+      signOutButton.disabled = false;
+      signOutButton.focus();
+    };
     if (!(await upToDate())) return;
     let outcome: SignOutOutcome;
     try {
       outcome = await signOutHere();
     } catch (error) {
-      modalError(error);
-      signOutButton.disabled = false;
-      return;
+      return still(error);
     }
     // The sheet with the two copies has taken this one's place.
     if (outcome === "conflict") return;
     if (outcome === "changed" || outcome === "confirm" || outcome === "blocked" || outcome === "too-many" || outcome === "unavailable") {
-      modalError(Error(outcome === "changed" ? SIGN_OUT_UNSAVED_MESSAGE : STILL_SIGNED_IN[outcome === "confirm" ? "unavailable" : outcome]));
-      signOutButton.disabled = false;
-      return;
+      return still(Error(outcome === "changed" ? SIGN_OUT_UNSAVED_MESSAGE : STILL_SIGNED_IN[outcome === "confirm" ? "unavailable" : outcome]));
     }
     document.getElementById("close-modal")?.click();
     render();
@@ -1875,7 +1912,7 @@ function openConflict(online: ConflictCopy) {
   });
 }
 /** Practice that was set aside on this device differs from the online copy (F37). */
-function chooseSetAside(online: ConflictCopy, device: Progress) {
+function chooseSetAside(online: ConflictCopy, device: Progress, name: string) {
   document.getElementById("close-modal")?.click();
   return new Promise<"online" | "device" | "later">((resolve) => {
     let choice: "online" | "device" | "later" = "later";
@@ -1886,7 +1923,7 @@ function chooseSetAside(online: ConflictCopy, device: Progress) {
     choiceDialog({
       name: "set-aside",
       title: "Two copies of your progress",
-      text: `<p>Practice that was kept on this device differs from the online copy. Choose the copy to keep.</p>${copiesHtml(device, online)}`,
+      text: `<p>Signed in as ${esc(name)}. Practice that was kept on this device differs from the online copy. Choose the copy to keep.</p>${copiesHtml(device, online)}`,
       choices: [
         { id: "use-online", label: "Use the online copy", style: "primary", run: pick("online") },
         { id: "keep-local", label: "Keep this device's copy", style: "subtle", run: pick("device") },
@@ -2200,7 +2237,7 @@ async function confirmRestore() {
   const backup = !other || (await hasBackup().catch(() => true));
   modal(
     "Restore your local backup?",
-    `<p>This replaces the current learning state with the last local backup. You can restore again to switch back.</p>${signedInNote()}${backup ? button("confirm-restore", "Restore backup", "button primary") : ""}${other ? button("restore-other", "Restore the copy you did not choose", backup ? "button subtle" : "button primary") : ""}`,
+    `<p>This replaces the current learning state with the last local backup. You can restore again to switch back.</p>${signedInNote()}<div class="conflict-actions">${backup ? button("confirm-restore", "Restore backup", "button primary") : ""}${other ? button("restore-other", "Restore the copy you did not choose", backup ? "button subtle" : "button primary") : ""}</div>`,
   );
   const restore = (from: () => Promise<AppState>) => async () => {
     if (!(await upToDate())) return;
@@ -2386,7 +2423,7 @@ async function boot() {
       // Another tab can have saved while this one was starting; then the sync has decided nothing.
       void accounts.check().then(catchUp).catch(showError);
       if (signInFailed && !sync.account)
-        signInPanel("Sign-in did not finish.", "Sign in");
+        signInPanel("Sign-in did not finish.", "Sign in", { text: "<p>Nothing on this device has changed. Try again.</p>" });
     }
   } catch (e) {
     app.innerHTML = `<main class="boot-error"><h1>We couldn’t open practice.</h1><p>${esc((e as Error).message)}</p><p>Your saved progress has not been changed.</p><button onclick="location.reload()">Try again</button></main>`;

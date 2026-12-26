@@ -463,10 +463,31 @@ describe('a copy that was set aside', () => {
     expect(aside(ADA)?.progress.sequence).toBe(5);
     expect(record()).toBeUndefined();
     expect(onlineAnswers(ADA)).toBe(9);
-    tab.choice = 'device';
+    // The page knows whose session it is, and a look at the page asks nothing again.
+    expect(tab.accounts.postponed).toEqual({ id: ADA, name: 'Ada Test' });
     await tab.accounts.check();
+    expect(tab.seen.choices).toHaveLength(1);
+    // Without a connection the button leaves the choice open.
+    service.offline = true;
+    expect(await tab.accounts.choose()).toBe(false);
+    expect(tab.accounts.postponed?.id).toBe(ADA);
+    service.offline = false;
+    tab.choice = 'device';
+    expect(await tab.accounts.choose()).toBe(true);
+    expect(tab.accounts.postponed).toBeUndefined();
     expect(onlineAnswers(ADA)).toBe(5);
     expect(record()?.id).toBe(ADA);
+  });
+
+  it('is not asked about any more when the session of the open choice is gone', async () => {
+    const tab = await setAside(5, () => online(ADA, practised(9), 2));
+    await tab.start();
+    expect(tab.accounts.postponed?.id).toBe(ADA);
+    jar.delete('signed-in');
+    await tab.accounts.check();
+    expect(tab.accounts.postponed).toBeUndefined();
+    expect(aside(ADA)?.progress.sequence).toBe(5);
+    expect(record()).toBeUndefined();
   });
 
   it('is compared first, and then the practice on the device is asked about', async () => {

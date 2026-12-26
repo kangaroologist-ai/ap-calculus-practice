@@ -239,7 +239,8 @@ export function createSyncController({
       if (error.kind === "stale") return;
       if (error.kind === "signed-out") return host.ended();
       if (error.kind === "other-account") return host.otherAccount();
-      return publish("offline");
+      // With a connection and no save the progress is not online, and the page is not offline.
+      return publish(error.kind === "offline" ? "offline" : "waiting");
     }
     publish("stopped", (error as Error)?.message || RELOAD_MESSAGE);
   };
@@ -302,6 +303,12 @@ export function createSyncController({
     await conflict(record, result);
   }
 
+  /** Nothing is saved until the student has chosen, also when the window is closed. */
+  function ask({ revision, progress, updatedAt }: ConflictCopy) {
+    publish("waiting");
+    host.openConflict({ revision, progress, updatedAt });
+  }
+
   async function apply(action: SyncAction, online: OnlineCopy) {
     const record = account;
     if (!record) return;
@@ -324,12 +331,7 @@ export function createSyncController({
         await download(online);
         return;
       case "prompt":
-        if (online.progress)
-          host.openConflict({
-            revision: online.revision,
-            progress: online.progress,
-            updatedAt: online.updatedAt,
-          });
+        if (online.progress) ask({ ...online, progress: online.progress });
         else await upload(online.revision);
         return;
     }
@@ -355,11 +357,7 @@ export function createSyncController({
       progress: online.progress,
     });
     if (action === "prompt" && online.progress) {
-      host.openConflict({
-        revision: online.revision,
-        progress: online.progress,
-        updatedAt: online.updatedAt,
-      });
+      ask({ ...online, progress: online.progress });
       return "prompt" as const;
     }
     await apply(action, online);
