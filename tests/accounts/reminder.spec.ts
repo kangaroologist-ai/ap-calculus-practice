@@ -188,8 +188,35 @@ test.describe("a phone that has travelled", () => {
   });
 });
 
+test("a phone that has lost its address, or whose address has ended, gets a new one when the page starts", async ({ page, site }) => {
+  await play(page, {});
+  await signedIn(page);
+  await toggle(page).click();
+  await expect.poll(() => online(site)[0]?.address).toBeTruthy();
+  const puts = () => site.service.log.filter((entry) => entry === "PUT /api/reminder").length;
+  expect(puts()).toBe(1);
+  await page.evaluate(() => sessionStorage.setItem("phone", JSON.stringify({ permission: "granted" })));
+  await page.reload();
+  await expect.poll(puts).toBe(2);
+  // The push service has ended it: the service has no address any more, and the browser still holds the old one.
+  const [family] = site.service.reminders.keys();
+  online(site)[0]!.address = null;
+  site.service.ended.add(family!);
+  await page.reload();
+  await expect.poll(() => online(site)[0]?.address).toBeTruthy();
+  expect(site.service.ended.size).toBe(0);
+  // Switched off by the student: it stays off.
+  await openAccount(page);
+  await toggle(page).click();
+  await expect.poll(() => online(site)[0]?.address).toBeNull();
+  await page.reload();
+  await openAccount(page);
+  await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
+  expect(online(site)[0]?.address).toBeNull();
+});
+
 test("a page without a reminder asks the service nothing about it", async ({ page, site }) => {
-  await play(page, { permission: "granted" });
+  await play(page, {});
   await signedIn(page);
   await page.reload();
   await expect(page.locator("#account-status")).toHaveText("Saved online");

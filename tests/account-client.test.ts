@@ -194,7 +194,7 @@ describe('account API client', () => {
     const { url, init, body } = sent(fetchMock);
     expect([url, init.method, init.keepalive]).toEqual(['/api/progress', 'PUT', undefined]);
     expect(body).toMatchObject({ account: ADA, baseRevision: 3, updatedAt: local.updatedAt });
-    expect(Object.keys(body).sort()).toEqual(['account', 'baseRevision', 'progress', 'updatedAt']);
+    expect(Object.keys(body).sort()).toEqual(['account', 'baseRevision', 'progress', 'totals', 'updatedAt']);
     expect(body.progress).toMatch(/^DSP2\.[a-f0-9]{8}\./);
 
     await saveProgress(account(), local, true);

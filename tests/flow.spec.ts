@@ -151,7 +151,7 @@ test.describe('session transition flows', () => {
     await expect.poll(() => currentPrimarySkill(page)).toBe('constant');
     const firstQuestion = await currentSignature(page);
     await expect(page.locator('#streak')).toContainText('0 in a row');
-    await expect(page.locator('#today-count')).toContainText('practiced today');
+    await expect(page.locator('#segments .full')).toHaveCount(0);
     await expect(page.locator('.answer-equation')).toBeVisible();
 
     const field = page.locator('math-field').first();
@@ -159,7 +159,7 @@ test.describe('session transition flows', () => {
     await field.press('Enter');
     await expect(page.locator('#feedback')).toContainText('Correct');
     await expect(page.locator('#streak')).toContainText('1 in a row');
-    await expect(page.locator('#today-count')).toContainText('1 practiced today');
+    await expect(page.locator('#segments .full')).toHaveCount(1);
     await page.screenshot({
       path: path.join(screenshotDir, `${browserName}-flow-streak-desktop.png`),
       fullPage: true,
@@ -239,19 +239,18 @@ test.describe('session transition flows', () => {
     await expect(feedback).toContainText('Not quite');
     await expect(feedback).not.toContainText('Correct');
     await expect(page.locator('#streak')).toContainText('0 in a row');
-    await expect(page.locator('#today-count')).toContainText('1 practiced today');
+    await expect(page.locator('#segments .full')).toHaveCount(0);
     await expect(field).toBeFocused();
     await expect(page.locator('#auto-next')).toBeHidden();
     await expect.poll(() => sessionCompleted(page)).toBe(0);
 
-    // A retry may update the visible verdict, but the same question is only
-    // counted once in the daily total and cannot turn the failed streak back
-    // into a correct streak.
+    // The corrected answer counts for the day, but it cannot turn the failed
+    // streak back into a correct streak.
     await setMathfield(field, await currentAnswer(page));
     await page.getByRole('button', { name: 'Check answer' }).click();
     await expect(page.locator('#feedback')).toContainText('Correct');
     await expect(page.locator('#streak')).toContainText('0 in a row');
-    await expect(page.locator('#today-count')).toContainText('1 practiced today');
+    await expect(page.locator('#segments .full')).toHaveCount(1);
   });
 
   test('every success celebrates from five, with full-screen celebration from ten', async ({ page }) => {
@@ -283,7 +282,7 @@ test.describe('session transition flows', () => {
         await page.screenshot({path:'artifacts/ux-refresh/verified-celebration.png'});
         await expect(page.locator('.full-celebration')).toHaveCSS('pointer-events','none');
       }
-      await expect(page.locator('#today-count')).toContainText(`${item.before + 1} practiced today`);
+      await expect(page.locator('#segments .full')).toHaveCount(5);
     }
   });
 

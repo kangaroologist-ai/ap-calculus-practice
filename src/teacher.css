@@ -175,6 +175,9 @@
 .teacher-col-last {
   width: 138px;
 }
+.teacher-col-week {
+  width: 96px;
+}
 .teacher-col-level {
   width: 78px;
 }
@@ -214,6 +217,7 @@
 }
 .teacher-name-heading,
 .teacher-last-heading,
+.teacher-week-heading,
 .teacher-level-heading {
   border-right: 1px solid var(--separator);
 }
@@ -232,6 +236,7 @@
   overflow-wrap: anywhere;
 }
 .teacher-last-practice,
+.teacher-week,
 .teacher-level-cell {
   border-right: 1px solid var(--separator);
 }
@@ -240,9 +245,15 @@
   font-size: var(--t-caption);
   font-variant-numeric: tabular-nums;
 }
+.teacher-week,
 .teacher-level-cell {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.teacher-week span {
+  display: block;
+  color: var(--label-2);
+  font-size: var(--t-caption);
 }
 .teacher-class-heading {
   background: var(--fill);

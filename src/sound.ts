@@ -1,12 +1,16 @@
 // The sound of a correct answer: a Shepard scale. Five sounds go round, and each one seems higher than
 // the one before, so the scale never reaches a top. A wrong answer is silent and does not lower it.
+// The check-in has a sound of its own.
 const FILES = [
   new URL("./sounds/rise-1.mp3", import.meta.url),
   new URL("./sounds/rise-2.mp3", import.meta.url),
   new URL("./sounds/rise-3.mp3", import.meta.url),
   new URL("./sounds/rise-4.mp3", import.meta.url),
   new URL("./sounds/rise-5.mp3", import.meta.url),
+  // The check-in of the day.
+  new URL("./sounds/day.mp3", import.meta.url),
 ];
+const RISE = 5;
 /** Seconds from one play of a step to the next play of the same step. */
 const AGAIN = 0.31;
 /** A sound that comes later than this after its answer does not play. */
@@ -19,7 +23,7 @@ export function repeats(row: number) {
 }
 /** The file of a step; the first step is 1. */
 export function fileOfStep(step: number) {
-  return (step - 1) % FILES.length;
+  return (step - 1) % RISE;
 }
 /** A short tap for each play, with the pauses between them, in milliseconds. */
 export function vibration(times: number) {
@@ -139,4 +143,10 @@ export function playCorrect(row: number) {
   play(fileOfStep(step), times).catch(() => {});
   // Android only: an iPhone has no vibration for web pages.
   navigator.vibrate?.(vibration(times));
+}
+/** The check-in: the curve is drawn while it sounds. */
+export function playDay() {
+  if (off) return;
+  play(RISE, 1).catch(() => {});
+  navigator.vibrate?.([12, 60, 24]);
 }

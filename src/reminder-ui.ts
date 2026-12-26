@@ -1,4 +1,4 @@
-// The row "Daily reminder" in the account window, the steps for the Home Screen icon, and the browser's own part: its question,
+// The row "Daily reminder" in the account window and in the check-in, the steps for the Home Screen icon, and the browser's own part: its question,
 // the service worker and the address that a push service gives.
 import { AccountError, getReminder, putReminder, type PushAddress } from "./account-api";
 import { appleDevice, REMINDER_TIMES, reminderRow, timeLabel, type Device } from "./reminder";
@@ -16,12 +16,18 @@ const deviceNow = (): Device => ({
 const svg = (size: number, box: number, path: string) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
 
-/** A line of the account window's list, or nothing on a browser that cannot do it. `reminderErrorHtml` stands below the list. */
-export function reminderHtml(): string {
+/**
+ * The row of the reminder, or nothing on a browser that cannot do it: a line of the account window's list, or the line
+ * below the curve of the check-in, with a bell for its name. An element #reminder-error stands below it.
+ */
+export function reminderHtml(place: "list" | "check-in" = "list"): string {
   const row = reminderRow(deviceNow());
   if (row === "none") return "";
   const where = appleDevice(deviceNow()) === "iPad" ? "iPad" : matchMedia("(pointer: coarse)").matches ? "phone" : "browser";
-  return `<div id="reminder" class="reminder"><dt id="reminder-label">Daily reminder</dt><dd><span class="reminder-time"><select id="reminder-time" aria-label="Reminder time">${REMINDER_TIMES.map((minute) => `<option value="${minute}">${timeLabel(minute)}</option>`).join("")}</select>${svg(12, 12, "M2.5 4.5 6 8l3.5-3.5")}</span><span id="reminder-denied" class="reminder-denied" role="status" data-text="Allow notifications in your ${where}’s settings"></span><button type="button" id="reminder-again" class="text-button">Try again</button><button type="button" id="reminder-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="reminder-label"><span><i></i></span></button></dd></div>`;
+  const controls = `<span class="reminder-time"><select id="reminder-time" aria-label="Reminder time">${REMINDER_TIMES.map((minute) => `<option value="${minute}">${timeLabel(minute)}</option>`).join("")}</select>${svg(12, 12, "M2.5 4.5 6 8l3.5-3.5")}</span><span id="reminder-denied" class="reminder-denied" role="status" data-text="Allow notifications in your ${where}’s settings"></span><button type="button" id="reminder-again" class="text-button">Try again</button><button type="button" id="reminder-switch" class="switch" role="switch" aria-checked="false" aria-labelledby="reminder-label"><span><i></i></span></button>`;
+  return place === "list"
+    ? `<div id="reminder" class="reminder"><dt id="reminder-label">Daily reminder</dt><dd class="reminder-set">${controls}</dd></div>`
+    : `<div id="reminder" class="reminder with-bell" title="Daily reminder">${svg(22, 24, "M6.5 16v-5.5a5.5 5.5 0 0 1 11 0V16l1.5 2H5zM10 20.5a2.2 2.2 0 0 0 4 0")}<span id="reminder-label" class="unseen">Daily reminder</span><div class="reminder-set">${controls}</div></div>`;
 }
 
 export const reminderErrorHtml = `<p id="reminder-error" class="notice" role="status" hidden></p>`;
@@ -80,12 +86,18 @@ async function addressOf(key: string) {
   const made = await subscription().catch(() => undefined);
   return made && madeFor(made, key) ? made : undefined;
 }
-/** At the start of a signed-in page: a phone that has travelled gets its reminder by its own clock again. */
+/**
+ * At the start of a signed-in page: a phone that has travelled gets its reminder by its own clock again, and one whose
+ * address has ended gets a new one.
+ */
 export async function followClock(account: number): Promise<void> {
-  if (reminderRow(deviceNow()) !== "ready" || Notification.permission !== "granted" || !(await subscription())) return;
-  const { on, minute, zone, key } = await getReminder();
-  if (on && zone !== zoneNow() && (await addressOf(key)))
-    await putReminder({ account, minute, zone: zoneNow(), address: await addressFor(key) });
+  if (reminderRow(deviceNow()) !== "ready" || Notification.permission !== "granted") return;
+  const { on, ended, minute, zone, key } = await getReminder();
+  if (!on && !ended) return;
+  if (on && zone === zoneNow() && (await addressOf(key))) return;
+  // The browser can still hold the address that its push service has ended.
+  if (ended) await (await subscription())?.unsubscribe();
+  await putReminder({ account, minute, zone: zoneNow(), address: await within(addressFor(key), 20_000) });
 }
 /** After a sign-out. The service has forgotten the address already; the browser forgets it too. */
 export async function dropAddress(): Promise<void> {

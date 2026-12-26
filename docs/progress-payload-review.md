@@ -1,6 +1,6 @@
 # DSP2 / QR 进度载荷审查
 
-> **历史记录（2026-09，26 个技能，profile 1–3）。** 文中的「当前」「现行」都指当时；现行格式是 profile 5，见 [`docs/spec.md`](spec.md) 的 F31 和 README「在设备之间迁移」。
+> **历史记录（2026-09，26 个技能，profile 1–3）。** 文中的「当前」「现行」都指当时；现行格式是 profile 6，见 [`docs/spec.md`](spec.md) 的 F31 和 README「在设备之间迁移」。
 
 本文件保存 Phase 1 profile 1/2 的历史尺寸审查，并在文末记录现行 profile 3。现行导出经过 `makePortableProgress → encodeProgress`：progress v2 的两条学习线按 profile 3 编码；profile 1/2 与 DSP1 仍可解码并迁移。没有使用真实学生数据。
 

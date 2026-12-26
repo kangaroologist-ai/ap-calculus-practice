@@ -1,5 +1,6 @@
 // The routes of the accounts service that the practice site calls. All are under /api on this
 // site; the session is in a cookie that scripts cannot read.
+import type { Totals } from "./streak";
 import { decodeProgress, type PortableProgress } from "./transfer";
 
 export type Group = "owner" | "screen" | "teacher" | "own-student" | "student";
@@ -162,6 +163,23 @@ const isClass = (value: unknown): value is ClassRef =>
 export const isClassList = (value: unknown): value is ClassRef[] =>
   Array.isArray(value) && value.every(isClass);
 
+/** The place of a student on the leaderboard of a class, when it is one of the first three. */
+export interface OwnPlace {
+  place: number | null;
+  // Null for staff, who are on no leaderboard.
+  hidden: boolean | null;
+}
+type PlaceListener = (account: number, own: OwnPlace) => void;
+let tellPlace: PlaceListener = () => {};
+/** `/api/me` and every save bring the place along. */
+export const onPlace = (listener: PlaceListener) => {
+  tellPlace = listener;
+};
+function heardPlace(account: number, data: Record<string, unknown> | undefined) {
+  if (data?.hidden !== null && typeof data?.hidden !== "boolean") return;
+  tellPlace(account, { place: isCount(data.place) ? data.place : null, hidden: data.hidden });
+}
+
 async function meIn(response: Response): Promise<Me> {
   if (!response.ok) throw await failure(response);
   const data = await jsonObject(response),
@@ -175,6 +193,7 @@ async function meIn(response: Response): Promise<Me> {
     !isClassList(account.classes)
   )
     throw new AccountError("unavailable");
+  heardPlace(account.id, data);
   return { account: account as unknown as Account, ...onlineCopy(data) };
 }
 
@@ -196,6 +215,7 @@ export async function putProgress(
     baseRevision: number;
     progress: string;
     updatedAt: number;
+    totals: Totals;
   },
   keepalive = false,
 ): Promise<PutResult> {
@@ -209,7 +229,58 @@ export async function putProgress(
   if (!response.ok) throw await failure(response);
   const data = await jsonObject(response);
   if (!data || !isCount(data.revision)) throw new AccountError("unavailable");
+  heardPlace(body.account, data);
   return { status: "saved", revision: data.revision };
+}
+
+export interface BoardPlace {
+  name: string;
+  solved: number;
+  own: boolean;
+}
+export interface Board {
+  name: string;
+  // So many places are shown at most.
+  size: number;
+  places: BoardPlace[];
+  // The caller can come onto this board.
+  counted: boolean;
+}
+export interface Boards {
+  // Null for staff.
+  hidden: boolean | null;
+  solved: number | null;
+  classes: Board[];
+  // Null for a teacher.
+  all: Board | null;
+}
+const isBoard = (value: unknown): value is Board =>
+  isRecord(value) &&
+  typeof value.name === "string" &&
+  isCount(value.size) &&
+  typeof value.counted === "boolean" &&
+  Array.isArray(value.places) &&
+  value.places.every((p) => isRecord(p) && typeof p.name === "string" && isCount(p.solved) && typeof p.own === "boolean");
+/** The leaderboards of this week. */
+export async function getBoard(): Promise<Boards> {
+  const response = await send("/api/board", "GET");
+  if (!response.ok) throw await failure(response);
+  const data = await jsonObject(response);
+  if (
+    !data ||
+    (data.hidden !== null && typeof data.hidden !== "boolean") ||
+    (data.solved !== null && !isCount(data.solved)) ||
+    !Array.isArray(data.classes) ||
+    !data.classes.every(isBoard) ||
+    (data.all !== null && !isBoard(data.all))
+  )
+    throw new AccountError("unavailable");
+  return { hidden: data.hidden, solved: data.solved, classes: data.classes, all: data.all };
+}
+/** Whether the other students see the name of this one. */
+export async function putBoard(body: { account: number; hidden: boolean }): Promise<void> {
+  const response = await send("/api/board", "PUT", body);
+  if (!response.ok) throw await failure(response);
 }
 
 /** `v` is the value that the home made for a sign-out that started there. */
@@ -231,6 +302,8 @@ export interface OnlineReminder {
   zone: string | null;
   // The public key that a browser needs to make an address.
   key: string;
+  // The push service has ended the address, and the student has not switched the reminder off.
+  ended: boolean;
 }
 /** The daily reminder of this device. */
 export async function getReminder(): Promise<OnlineReminder> {
@@ -239,7 +312,7 @@ export async function getReminder(): Promise<OnlineReminder> {
   const data = await jsonObject(response);
   if (typeof data?.on !== "boolean" || !isCount(data.minute) || typeof data.key !== "string" || (data.zone !== null && typeof data.zone !== "string"))
     throw new AccountError("unavailable");
-  return { on: data.on, minute: data.minute, zone: data.zone, key: data.key };
+  return { on: data.on, minute: data.minute, zone: data.zone, key: data.key, ended: data.ended === true };
 }
 /** `address`: null switches the reminder off here, and the service forgets the old address. */
 export async function putReminder(body: {
