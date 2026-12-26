@@ -728,7 +728,8 @@ footer .text-button {
 .text-button:active:not(:disabled) {
   transform: scale(0.97);
 }
-/* Check and Next stand on an edge and go down onto it. A finger on the top stays on the button. */
+/* Check and Next stand on an edge and go down onto it. A finger on the top stays on the button,
+   also while it comes up again: the area above it always takes the press. */
 .actions .button.primary {
   --edge: color-mix(in srgb, var(--tint) 68%, black);
   position: relative;
@@ -739,7 +740,7 @@ footer .text-button {
   transform: translateY(var(--space-1));
   box-shadow: 0 0 0 var(--edge);
 }
-.actions .button.primary:is(:active, .is-down)::before {
+.actions .button.primary::before {
   content: "";
   position: absolute;
   inset: calc(-1 * var(--space-1)) 0 auto;
