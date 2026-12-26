@@ -7,6 +7,16 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.9.0",
+    date: "2026-12-26",
+    title: "A sound for each correct answer",
+    items: [
+      "Each correct answer now has a <strong>sound</strong>, one step higher than the last one. At 10 in a row it plays twice, at 20 three times. A wrong answer makes no sound.",
+      "To turn the sound off, select the speaker at the top right of the question. This device remembers your choice. An iPhone in silent mode plays no sound.",
+      "The answer box turns green when you are right, and Check answer goes down when you press it.",
+    ],
+  },
+  {
     version: "1.8.0",
     date: "2026-12-26",
     title: "A daily reminder on your phone",

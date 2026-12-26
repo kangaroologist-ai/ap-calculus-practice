@@ -3,8 +3,8 @@ task: practice-motivation
 phase: implement
 scope: ap-calculus-practice (page, icon, service worker), class-live (reminder routes, sending)
 branch: claude/project-thread-78xzie in both repositories
-version: 1.7.0 → 1.8.0 (slice 1)
-commits: []
+version: 1.8.0 (slice 1), 1.9.0 (sounds)
+commits: [fdd68b6 (slice 1, PR 5; class-live d830ae5, PR 9 and 10)]
 ---
 
 # Motivation: check-in, sounds, leaderboard, daily reminder
@@ -16,22 +16,24 @@ commits: []
 | # | Question | Owner's answer | Date (+08) |
 |---|---|---|---|
 | G1 | Start the code by these rules? | 「照这些规则做」. The card also said: first only one reminder, tried on the owner's iPhone; each release is asked again; if the free plan is not enough, USD 5 a month is asked then | 2026-12-26 20:17 |
-| G2 | Release slice 1 | open: asked when it is ready | |
+| G2 | Release slice 1 | 「上线，我来试」, for this one time | 2026-12-26 21:48 |
+| G3 | (the owner opened the site after the release) | 「怎么没有音效？」 So the sounds do not wait for the trial of the reminder: they need no server and no notification. They are built now and released alone, after a question | 2026-12-26 22:24 |
+| G4 | Release the sounds | open: asked when it is ready | |
 
 ## Slices
 
 1. **One reminder on a real iPhone.** The Home Screen icon, the sign-in from the icon (it exists since 1.7.0), the switch `Daily reminder` behind the own name, one push at the chosen time. Released alone. If nothing arrives, the work stops and the Spec changes.
-2. Check-in: 5 correct a day, `Day N`, the 14-day curve, the server learns the day's count. The reminder then says the day, stays away after a check-in and pauses after 5 without practice.
-3. Sounds and the livelier correct answer. `Keep practicing`.
-4. The leaderboard, `Show my name on the leaderboard`, the teacher column, the two privacy sentences.
+2. **Sounds and the livelier correct answer** (version 1.9.0, this repository only).
+3. Check-in: 5 correct a day, `Day N`, the 14-day curve, the server learns the day's count. The reminder then says the day, stays away after a check-in and pauses after 5 without practice.
+4. `Keep practicing`. The leaderboard, `Show my name on the leaderboard`, the teacher column, the two privacy sentences.
 
-Slices 2 to 4 are released together, after a second question to the owner. Their technical part is written here when slice 1 has passed.
+Slices 3 and 4 are released together, after one more question to the owner. Their technical part is written here when slice 1 has passed on the owner's iPhone.
 
 ### What slice 1 does not do yet
 
 - The server does not know the check-ins, so the text is `Time for today’s 5 questions.`, it comes on a day with practice too, and it does not pause.
 - Only the menu behind the name has the switch; the check-in screen does not exist yet.
-- An address that the push service has ended switches the reminder off. Slice 2 makes a new one at the start of the page.
+- An address that the push service has ended switches the reminder off. Slice 3 makes a new one at the start of the page.
 - A new sign-in on the same day can bring a second reminder that day: nothing about the device is kept after a sign-out.
 
 ## Approach, slice 1
@@ -53,7 +55,18 @@ Slices 2 to 4 are released together, after a second question to the owner. Their
 - `src/reminder.ts` holds the decisions without the DOM (which state the row shows, the list of times), `src/reminder-ui.ts` the row and the browser calls. `src/main.ts` only places the row.
 - The browser asks for the permission only after a tap on the switch. An iPhone or iPad outside the icon shows the three steps of the mock.
 
-### Not chosen
+## Approach, slice 2 (sounds)
+
+- `src/sound.ts` holds everything about the sound; `src/main.ts` calls it when a correct verdict is saved, before it paints. The five files are those that the owner heard in the mock, unchanged (`src/sounds/`, 14 kB each, from the owner's own script, no licence of others). They load after the first tap, not with the page.
+- Web Audio, one context, opened in the first tap or key press and again after each return to the page. Every tap may resume it, because an iPhone leaves it "interrupted" after the background. Audio session "ambient": the mute switch counts, other music goes on.
+- A sound that could only start more than 0.4 s after the answer is dropped, so none comes at a wrong moment.
+- The step lives in memory: a new page starts at any step of a scale without a top, so nobody can hear the difference. Nothing goes into the progress or to the server. Only "off" is stored, on the device.
+- How often a step plays follows the streak of the site. A corrected answer does not add to it and plays once.
+- The motion is a class that only a new verdict sets, so a page that is drawn again does not play it again.
+- The countdown stays at 1.5 s (owner, 2026-09-27); the mock has 1.2 s, and the rules of the Spec do not name a new time. `Check answer` keeps its words for the same reason.
+- `README.md`, `help.html`, `docs/spec.md` F48, F13.8, F19.6 and `docs/design/DESIGN.md` (direction, P2, 5.1, 5.3, 5.6, 7) changed in the same round.
+
+### Not chosen (slice 1)
 
 | Option | Why not |
 |---|---|
@@ -67,10 +80,12 @@ Slices 2 to 4 are released together, after a second question to the owner. Their
 - [x] **T1** `class-live`: contract, migration `0004`, `src/lib/push.ts`, `src/practice/reminders.ts`, cron. *Verify:* RFC 8291 test vector; signature checked with the public key; every end of a sign-in; not twice a day; limits; rows read. *Owner:* lead.
 - [x] **T2** Page: icon, manifest, service worker, row, install steps, stand-in service. *Verify:* unit tests, account browser tests, a real push into Chromium through the DevTools protocol. *Owner:* lead.
 - [x] **T3** Review of permissions and data: Opus `high`, only the change and the Spec. *After* T1, T2.
-- [ ] **T4** Question to the owner: may slice 1 go live. *After* T3 and the checks below.
-- [ ] **T5** Release (`learn`, then the practice site), the trial on the owner's iPhone, CPU time read from Cloudflare. The owner's words go to the thread that keeps the Spec.
+- [x] **T4** Question to the owner: may slice 1 go live. *After* T3 and the checks below.
+- [ ] **T5** Release (`learn`, then the practice site; done 2026-12-26 22:10), the trial on the owner's iPhone, CPU time read from Cloudflare. The owner's words go to the thread that keeps the Spec.
+- [x] **T6** Slice 2: `src/sound.ts`, the speaker, the moment of a correct answer. *Verify:* `tests/sound.test.ts`; the plays recorded in Chromium for six answers in `tests/flow.spec.ts`; reduced motion. *Owner:* lead.
+- [ ] **T7** Slice 2: screen check and full design review (done 2026-12-26), then the question to the owner, the release and the sound on the owner's iPhone. *After* T6.
 
-Project obligations:
+Project obligations (ticked for slice 1; slice 2 repeats P3 to P6 in T7):
 - [x] **P1** Standing Spec `docs/spec.md`: add the reminder
 - [x] **P3** Screen check of every changed page (desktop, tablet, phone), in the background, by a Sonnet `high` subagent that returns only the problems, each with its screenshot; the lead opens those and judges. **It runs before a pull request is opened and before each release.**
 - [x] **P4** `README.md`, `help.html`, version 1.8.0, What's new, `docs/design/DESIGN.md`
@@ -96,10 +111,25 @@ Project obligations:
 
 The before/after set of `npm run design:capture` was not made: it needs WebKit, which this machine does not have, and its states did not change. `docs/design/DESIGN.md` 5.7 describes the row.
 
+**Slice 2, screens and design**, Sonnet `high`, full review, 2026-12-26, 66 screenshots (320, 390, 820, 1280 px, light and dark, Chromium) and the live page: no P0, one P1, one P2, nine P3.
+
+| Fixed | Not changed, and why |
+|---|---|
+| P1: at 200 % text size the speaker left the card: the row wraps now, with a test | Enter on the speaker within 1.5 s of a correct answer does not stop the countdown: the speaker is not part of the answer, and the countdown is an older rule (F12) |
+| P2: Check answer stood 2 px above Need a hint? and Skip | |
+| The button comes up when the finger slides off, with a second finger, and does not go down for the right mouse button | |
+| Next question has its colour at once | |
+| Sound: no resume in the background; all missing files are asked for again at the next answer | |
+| Words: "it plays twice"; "An iPhone in silent mode plays no sound." | |
+
+Not verified: a real iPhone (mute switch, return from the background, the press), a real Android phone (vibration), the sound by ear in the site. `npm run design:capture` needs WebKit, which this machine does not have.
+
 ## Acceptance
 
 | Item | Evidence | Result |
 |---|---|---|
-| One reminder on the owner's iPhone | after the release | open |
+| One reminder on the owner's iPhone | released 2026-12-26 22:10; the first one can come on 2026-12-27 at 7:00 | open |
+| Ten correct answers: the sound rises, the tenth plays twice; a wrong one is silent, the next goes on | `tests/flow.spec.ts` "each correct answer sounds one step higher, …" | passed in Chromium; by ear on the owner's iPhone: open |
+| No movement, scaling or confetti with reduced motion | `tests/flow.spec.ts`, `tests/motion.spec.ts` | passed in Chromium |
 
 Not known before the release: the CPU time of a live run. In `workerd` on this machine one message takes 0.18 ms (300 and 3,000 in a row, 2026-12-26), so 20 messages stay under the 10 ms of the free plan; the live number is read after the first runs.

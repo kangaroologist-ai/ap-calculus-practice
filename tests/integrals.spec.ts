@@ -212,7 +212,7 @@ test('a correct answer without bars shows the reminder and starts no countdown',
   const question = await questionOf(page, 'integrals');
   await check(page, `${latex(withoutBars(question.answers[0]))}+C`);
 
-  await expect(page.locator('.answer-verdict')).toHaveText('✓ Correct');
+  await expect(page.locator('.answer-verdict')).toHaveText('Correct');
   await expect(page.locator('#feedback')).toContainText('✓ Correct.');
   await expect(page.locator('#feedback')).toContainText('can be negative here.');
   await expect(message(page)).toBeVisible();
