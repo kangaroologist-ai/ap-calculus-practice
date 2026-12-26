@@ -648,7 +648,18 @@ dialog.roadmap-dialog[open] {
   flex-shrink: 0;
 }
 .practice-status {
+  flex-wrap: wrap;
   gap: var(--space-4);
+}
+#today-count {
+  margin-left: auto;
+}
+/* 44 px to tap, without a taller row; the icon ends where the row ends. */
+.sound-button {
+  display: grid;
+  place-items: center;
+  margin: calc(-1 * var(--space-2)) -11px calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+  border-radius: var(--radius-md);
 }
 
 /* Components — button */
@@ -717,6 +728,23 @@ footer .text-button {
 .text-button:active:not(:disabled) {
   transform: scale(0.97);
 }
+/* Check and Next stand on an edge and go down onto it. A finger on the top stays on the button. */
+.actions .button.primary {
+  --edge: color-mix(in srgb, var(--tint) 68%, black);
+  position: relative;
+  box-shadow: 0 var(--space-1) 0 var(--edge);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+}
+.actions .button.primary:not(:disabled):is(:active, .is-down) {
+  transform: translateY(var(--space-1));
+  box-shadow: 0 0 0 var(--edge);
+}
+.actions .button.primary:is(:active, .is-down)::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-1)) 0 auto;
+  height: var(--space-1);
+}
 .icon-button:active:not(:disabled) {
   background: var(--fill);
 }
@@ -784,6 +812,8 @@ math-field::part(menu-toggle) {
   gap: var(--space-3);
   align-items: center;
   margin-top: var(--space-4);
+  /* The edge of the main button. */
+  padding-bottom: var(--space-1);
   flex-wrap: wrap;
 }
 .actions .next {
@@ -816,6 +846,7 @@ math-field::part(menu-toggle) {
 }
 /* Wraps each answer field so an in-field result can sit over its right end. */
 .answer-box {
+  --box: var(--surface);
   display: block;
   position: relative;
   margin-top: var(--space-2);
@@ -833,7 +864,7 @@ math-field::part(menu-toggle) {
   padding: 0 var(--space-4) 0 var(--space-10);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   /* Solid behind the words, fading out to the left so a long answer shows through. */
-  background: linear-gradient(to right, transparent, var(--surface) var(--space-8));
+  background: linear-gradient(to right, transparent, var(--box) var(--space-8));
   font-size: var(--t-subhead);
   font-weight: 600;
   line-height: 1;
@@ -875,8 +906,20 @@ math-field::part(menu-toggle) {
 .answer-box[data-note] .answer-meter {
   display: none;
 }
+.answer-box[data-verdict="correct"] {
+  --box: color-mix(in srgb, var(--success) 10%, var(--surface));
+}
 .answer-box[data-verdict="correct"] math-field {
   border-color: var(--success);
+  background: var(--box);
+}
+.answer-verdict svg {
+  margin-right: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .answer-box[data-verdict="incorrect"] math-field {
   border-color: var(--warning);
@@ -1864,10 +1907,14 @@ body > .ML__keyboard {
   color: var(--bg);
   font-size: var(--t-callout);
   font-weight: 600;
+  /* The same edge as the button in the card, as deep as the gap between the keys allows. */
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tint) 68%, black);
 }
 /* MathLive does not see taps on our controls, so we draw their pressed state. */
 .ML__keyboard .MLK__rows > .MLK__row > div.practice-enter.is-pressed {
   background: color-mix(in srgb, var(--tint) 80%, var(--label));
+  box-shadow: none;
+  transform: translateY(3px);
 }
 .ML__keyboard .kb-tool.is-pressed {
   opacity: 0.55;
@@ -2134,6 +2181,7 @@ body > .ML__keyboard {
     position: absolute;
     width: 1px;
     height: 1px;
+    padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
@@ -2226,7 +2274,7 @@ body > .ML__keyboard {
   /* A narrower fade, so that the end of an answer such as "+ C" stays readable. */
   .answer-verdict {
     padding-left: var(--space-5);
-    background: linear-gradient(to right, transparent, var(--surface) var(--space-4));
+    background: linear-gradient(to right, transparent, var(--box) var(--space-4));
   }
   .progress-summary {
     flex-wrap: wrap;
@@ -2259,6 +2307,20 @@ body > .ML__keyboard {
 .streak strong {
   font-size: var(--t-title-large);
   font-variant-numeric: tabular-nums;
+}
+/* The moment of a correct answer: the box, its check mark and the count, once. */
+.answer-box.just-correct {
+  animation: answer-pop 220ms var(--ease-out);
+}
+.answer-box.just-correct .answer-verdict path {
+  stroke-dasharray: 22;
+  animation: check-draw 180ms var(--ease-out);
+}
+.streak strong {
+  display: inline-block;
+}
+.streak .bounce {
+  animation: count-bounce 320ms var(--ease-out);
 }
 .streak.milestone {
   animation: streak-pulse 650ms var(--ease-out);
@@ -2293,6 +2355,27 @@ body > .ML__keyboard {
   z-index: 1100;
 }
 
+@keyframes answer-pop {
+  45% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 22;
+  }
+}
+
+@keyframes count-bounce {
+  40% {
+    transform: translateY(-5px) scale(1.18);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+
 @keyframes streak-pulse {
   40% {
     transform: scale(1.12);
@@ -2314,6 +2397,11 @@ body > .ML__keyboard {
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
+  }
+  .answer-box.just-correct,
+  .answer-box.just-correct .answer-verdict path,
+  .streak .bounce {
+    animation: none;
   }
   .streak.milestone {
     animation: none;
@@ -2337,6 +2425,17 @@ body > .ML__keyboard {
   .button:active:not(:disabled),
   .text-button:active:not(:disabled) {
     transform: none;
+  }
+  .ML__keyboard .MLK__rows > .MLK__row > div.practice-enter.is-pressed {
+    transform: none;
+  }
+  .actions .button.primary {
+    transition: none;
+  }
+  .actions .button.primary:not(:disabled):is(:active, .is-down) {
+    transform: none;
+    box-shadow: 0 var(--space-1) 0 var(--edge);
+    background: color-mix(in srgb, var(--tint) 80%, var(--label));
   }
   .switch i {
     transition: none;

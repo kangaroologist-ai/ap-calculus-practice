@@ -94,6 +94,15 @@ import { ROADMAP_ICON, START_IDS, welcome } from "./topics-card";
 import { WHATS_NEW, unseenEntries, type WhatsNewEntry } from "./whats-new";
 import { renderChart, wireChart } from "./roadmap/chart";
 import { chartById } from "./roadmap/data";
+import {
+  SOUND_OFF_KEY,
+  playCorrect,
+  rereadSound,
+  restSound,
+  setSoundOff,
+  soundIsOff,
+  wakeSound,
+} from "./sound";
 import "./style.css";
 MathfieldElement.fontsDirectory = "/fonts";
 MathfieldElement.soundsDirectory = null;
@@ -314,6 +323,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     cancelAutoNext();
     stopCelebration();
+    restSound();
     clearTimeout(saveTimer);
     void persist();
     sync?.flush();
@@ -328,6 +338,39 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted) comeToFront();
 });
 window.addEventListener("online", () => checkAccount());
+for (const type of ["pointerup", "touchend", "keydown"])
+  window.addEventListener(type, wakeSound, true);
+window.addEventListener("storage", (event) => {
+  if (event.key !== SOUND_OFF_KEY && event.key !== null) return;
+  rereadSound();
+  showSoundButton();
+});
+// iOS Safari applies :active late or not at all, so the main button gets a class while it is down.
+let buttonDown: Element | null = null;
+function liftButton() {
+  buttonDown?.classList.remove("is-down");
+  buttonDown = null;
+}
+window.addEventListener(
+  "pointerdown",
+  (event) => {
+    liftButton();
+    if (event.button !== 0) return;
+    buttonDown = (event.target as Element | null)?.closest?.(".actions .button.primary") ?? null;
+    buttonDown?.classList.add("is-down");
+  },
+  true,
+);
+for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, liftButton, true);
+// A finger that slides off the button no longer presses it.
+window.addEventListener(
+  "pointermove",
+  (event) => {
+    if (!buttonDown) return;
+    if (!buttonDown.contains(document.elementFromPoint(event.clientX, event.clientY))) liftButton();
+  },
+  true,
+);
 /** Takes over what another tab saved, then asks who is signed in here. */
 function comeToFront() {
   void catchUp().then(checkAccount);
@@ -701,6 +744,7 @@ function updateActivity(celebrate = false) {
   if (badge) {
     badge.innerHTML = `<strong>${streak}</strong> in a row`;
     badge.classList.remove("milestone", "celebrate");
+    if (celebrate) badge.firstElementChild!.className = "bounce";
     if (celebrate && streak >= 5) {
       void badge.offsetWidth;
       badge.classList.add("celebrate");
@@ -712,11 +756,32 @@ function updateActivity(celebrate = false) {
   if (daily)
     daily.textContent = `${todayCount(state.progress)} practiced today`;
 }
+const SOUND_ICON = {
+  on: '<path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  off: '<path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+};
+function showSoundButton() {
+  const b = document.getElementById("sound");
+  if (!b) return;
+  const off = soundIsOff();
+  b.innerHTML = `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/>${SOUND_ICON[off ? "off" : "on"]}</svg>`;
+  b.title = off ? "Turn sound on" : "Mute sound";
+  b.setAttribute("aria-label", b.title);
+}
+function mountSoundButton() {
+  showSoundButton();
+  // The answer keeps the focus, so the math keyboard goes on writing into it.
+  document.getElementById("sound")?.addEventListener("mousedown", (e) => e.preventDefault());
+  on("sound", () => {
+    setSoundOff(!soundIsOff());
+    showSoundButton();
+  });
+}
 function questionView() {
   const s = state.session!,
     c = s.current!,
     q = c.question;
-  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span id="today-count" class="muted">${todayCount(state.progress)} practiced today</span></div><div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${(q.answerKind ? wrappingMath : math)(q.prompt)}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>${q.answerKind === "value" || q.answerKind === "improper" ? "Exact value, not a decimal." : "Equivalent forms are welcome."}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
+  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span id="today-count" class="muted">${todayCount(state.progress)} practiced today</span>${button("sound", "", "icon-button sound-button")}</div><div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${(q.answerKind ? wrappingMath : math)(q.prompt)}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>${q.answerKind === "value" || q.answerKind === "improper" ? "Exact value, not a decimal." : "Equivalent forms are welcome."}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
 }
 function noteHtml(argument: string) {
   return barsNote(argument)
@@ -831,6 +896,7 @@ function mountInputs() {
     c.question.answerKind,
   ) as import("mathlive").VirtualKeyboardLayout[];
   renderAnswerVerdict();
+  mountSoundButton();
   on("keyboard", () => {
     if (window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
     else {
@@ -992,12 +1058,17 @@ async function submit() {
       recorded = recordOutcome(state.progress, c, s.config, v);
     });
     if (!kept) return showNewest();
-    updateActivity(recorded && v.status === "correct" && c.hintsUsed === 0);
+    const good = recorded && v.status === "correct" && c.hintsUsed === 0;
+    if (v.status === "correct") playCorrect(good ? (state.progress.streak ?? 0) : 0);
+    updateActivity(good);
     const f = document.getElementById("feedback")!;
     f.hidden = false;
     f.className = `feedback ${v.status}`;
     f.innerHTML = feedback(v, c.question);
     renderAnswerVerdict();
+    document
+      .querySelector(".answer-box")
+      ?.classList.toggle("just-correct", v.status === "correct");
   } finally {
     busy = false;
     updateControls();
@@ -1071,8 +1142,10 @@ async function next() {
 }
 
 // Only the first field shows a verdict: it applies to the whole answer, not one component.
-const VERDICT_TEXT: Record<Verdict["status"], string> = {
-  correct: "✓ Correct",
+const CHECK_MARK =
+  '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg>';
+const VERDICT_HTML: Record<Verdict["status"], string> = {
+  correct: `${CHECK_MARK}Correct`,
   incorrect: "! Not quite",
   invalid: "Check your input",
   inconclusive: "Check your input",
@@ -1087,7 +1160,7 @@ function renderAnswerVerdict(clear = false) {
   else delete box.dataset.verdict;
   const hasNote = v?.status === "correct" && !!v.note;
   box.toggleAttribute("data-note", hasNote);
-  text.textContent = v ? VERDICT_TEXT[v.status] : "";
+  text.innerHTML = v ? VERDICT_HTML[v.status] : "";
   const message = document.getElementById("answer-message");
   if (message) {
     message.innerHTML = v && current ? answerMessage(v, current.question) : "";

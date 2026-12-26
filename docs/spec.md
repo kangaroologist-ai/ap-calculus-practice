@@ -6,7 +6,7 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, not released, not yet accepted)
+Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, released 2026-12-26, not yet accepted; F48, F13.1, F13.8, F19.6, version 1.9.0, not released)
 Describes: branch `main` at commit `078a204` (2026-12-24); site version 1.6.1, generator 3.0.0, curriculum `ap-calculus-1`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
@@ -68,6 +68,7 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F45 | Release script (`npm run release`) | implemented | draft |
 | F46 | The account on a device (start, first sign-in, copies set aside) | implemented | draft |
 | F47 | Daily reminder and the Home Screen icon | implemented | draft |
+| F48 | Sound of a correct answer | implemented | draft |
 
 ## Project-wide requirements
 
@@ -508,12 +509,13 @@ Not doing, or rejected:
 Status: implemented
 
 Requirements:
-- **F13.1** On every device, with the keyboard open or closed, the verdict shows inside the first answer box: "✓ Correct" (green border), "! Not quite" (amber border), "Check your input" (neutral border, for invalid and inconclusive). *Accept:* `tests/app.spec.ts` "phone keyboard shows in-field verdicts and clears them when the answer changes"; "answer-box results remain visible with ${view.name}". *From:* 2026-09-27-keyboard-polish S6, G11, G22.
+- **F13.1** On every device, with the keyboard open or closed, the verdict shows inside the first answer box: a check mark with "Correct" (green border, green box), "! Not quite" (amber border), "Check your input" (neutral border, for invalid and inconclusive). *Accept:* `tests/app.spec.ts` "phone keyboard shows in-field verdicts and clears them when the answer changes"; "answer-box results remain visible with ${view.name}". *From:* 2026-09-27-keyboard-polish S6, G11, G22.
 - **F13.2** A correct answer shows a 3 px countdown line at the bottom of the box, driven by the same timer as F12. *Accept:* `tests/flow.spec.ts` "the 1.5-second countdown advances only once". *From:* 2026-09-27-keyboard-polish S6.
 - **F13.3** For invalid or inconclusive answers, one line of caption under the box gives the reason, in the warning colour with no symbol. *Accept:* `tests/app.spec.ts` "phone keyboard keeps the in-field verdict and new hints above the keyboard". *From:* 2026-09-27-keyboard-polish G19, G21.
 - **F13.4** Editing the answer clears the not-correct label and the caption at once. A correct verdict is not cleared by editing, but editing cancels the countdown. *Accept:* `tests/app.spec.ts` "phone keyboard shows in-field verdicts and clears them when the answer changes". *From:* 2026-09-27-keyboard-polish S6.
 - **F13.5** The panel `#feedback` and `#auto-next` stay in the page but are only visually hidden; `#feedback` is an `aria-live` region and carries the "Not quite" explanation sentence for screen readers. *Accept:* `tests/app.spec.ts` "answer-box results remain visible with ${view.name}". *From:* 2026-09-27-keyboard-polish S6; `docs/design/DESIGN.md` 5.3.
 - **F13.6** With several answer boxes only the first shows the verdict. *Accept:* no test found; check by hand. *From:* 2026-09-27-keyboard-polish S6.
+- **F13.8** At the moment of a correct answer the box grows by 2 % for 220 ms and the check mark is drawn; not when the page is drawn again, and not with reduced motion. *Accept:* `tests/flow.spec.ts` "a correct answer moves the box, its check mark and the count once, and the button goes down". *From:* 2026-12-26-practice-motivation.
 - **F13.7** A wrong "domain" verdict reads "Check the domain. Your expression is undefined...". *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 
 Flow (status: draft):
@@ -721,6 +723,7 @@ Requirements:
 - **F19.3** At streak 10 or more, each such success also plays a full-screen confetti canvas for 1.6 s, 100 pieces. It is removed on render, on hide, and when the page is hidden. *Accept:* `tests/flow.spec.ts` "every success celebrates from five, with full-screen celebration from ten". *From:* 2026-09-26-design-system D7 (cancelled; kept as is).
 - **F19.4** With `prefers-reduced-motion: reduce` the streak count still updates but no sparks, pulse or confetti play. *Accept:* `tests/flow.spec.ts` "reduced motion keeps the streak without full-screen animation". *From:* `docs/design/DESIGN.md` section 7.
 - **F19.5** A wrong first try, a hint or a skip resets the streak; a retry does not extend it. *Accept:* `tests/activity.test.ts`. *From:* `README.md` 连对与今日题数.
+- **F19.6** The number jumps once each time it grows. *Accept:* `tests/flow.spec.ts` "a correct answer moves the box, its check mark and the count once, and the button goes down". *From:* 2026-12-26-practice-motivation.
 
 Flow (status: draft):
 
@@ -1828,3 +1831,26 @@ Shared with other features: the account window (F35.15); sign out (F38).
 
 Not doing, or rejected:
 - A reminder without an account, and by e-mail, text message or calendar file. *From:* the same.
+
+### F48 Sound of a correct answer
+
+Status: implemented
+
+Requirements:
+- **F48.1** Each correct answer plays one sound, one step higher than the last one; five sounds go round and seem to rise without end. A corrected answer and one after a hint sound, too. A wrong answer is silent and does not lower the scale. *Accept:* `tests/sound.test.ts`; `tests/flow.spec.ts` "each correct answer sounds one step higher, a wrong one is silent, and ten in a row sounds twice". *From:* 2026-12-26-practice-motivation.
+- **F48.2** When the streak reaches 10 the step plays twice, at 20 three times, at 30 four times, and at 40 and each ten after it five times. *Accept:* `tests/sound.test.ts` "plays the step again at each ten in a row, at most five times". *From:* the same task.
+- **F48.3** The sound is on at first. The speaker at the top right of the card turns it off and on; the device keeps the choice in local storage `apcalc.soundOff`, outside the progress. The answer keeps the focus. *Accept:* the same browser test; `tests/sound.test.ts`. *From:* the same task.
+- **F48.4** On an iPhone the sound obeys the mute switch and leaves other audio playing (audio session "ambient"). *Accept:* by hand on the owner's iPhone. *From:* the same task.
+- **F48.5** An Android phone gives a tap of 12 ms for each play, only while the sound is on. *Accept:* `tests/sound.test.ts` "gives one short tap for each play" (the pattern); by hand on a phone. *From:* the same task.
+- **F48.6** A sound that cannot load or start never stops the page; one that would come more than 0.4 s late does not play. Nothing sounds while the page is hidden. *Accept:* no test found; check by hand. *From:* the same task.
+
+Flow (status: draft):
+
+Trigger: a verdict "correct" that was saved.
+1. The step goes up by one. With the sound off, nothing else happens.
+2. The sound starts together with the green box and the count.
+
+Result: one to five plays of one step.
+Earlier live checks: none
+
+Not doing, or rejected: another sound or an ornament at 10 in a row; a scale that stops at a top; a sound for a wrong answer. *From:* the same task.

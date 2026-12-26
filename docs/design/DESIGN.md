@@ -12,14 +12,14 @@
 - **场景**：课间、通勤、写作业间隙的短时练习；常常单手操作。每题要在数学键盘上点十几到几十次。
 - **约束**：离线优先，本机浏览器是进度的主存储。账号可选（1.4.0 起；1.7.0 起是首页站的用户名和密码账号）：登录后进度另存一份在线上；不登录时一切照旧，没有任何上传。界面文字只用英文。
 - **第二类用户**：老师，在电脑或手机上用 `/teacher` 查看全班掌握度（只读）。
-- **设计取向**：安静、清楚、像 Apple 系统应用。品牌感只体现在细节（公式排版、f′ 图标），不靠装饰。
+- **设计取向**：做题时安静、清楚、像 Apple 系统应用；答对的那一下可以热闹（负责人 2026-12-26，任务 `2026-12-26-practice-motivation`）。品牌感只体现在细节（公式排版、f′ 图标），不靠装饰。
 
 ## 2. 设计原则
 
 | # | 原则 | 含义 | 落实位置 |
 |---|---|---|---|
 | P1 | 每个状态只有一个主操作 | 任何时刻最多一个 `.button.primary`；禁用的控件不保留主按钮样式 | `src/main.ts` 的 `updateControls()`；`tests/app.spec.ts` 答对状态用例 |
-| P2 | 高频操作不做动画 | 按键、输入、提交这类每次练习重复成百上千次的操作，反馈必须即时，不加过渡 | 第 7 节 |
+| P2 | 高频操作不做动画 | 按键、输入、提交这类每次练习重复成百上千次的操作，反馈必须即时，不加过渡。例外：答对的那一下（第 7 节“答对”），画面先是最终状态，动画不挡下一步操作 | 第 7 节 |
 | P3 | 位置稳定 | 同一个功能在不同页面、不同状态下出现在同一位置（例如键盘的导航键在两页位置相同） | 第 6 节；`tests/math-keyboard-layout.test.ts` |
 | P4 | 触屏不依赖悬停 | 悬停只能增强，不能承载信息；触屏上不出现悬停气泡或残留的高亮 | 第 6、7 节 |
 | P5 | 先数据后布局 | 键盘等高频组件的取舍依据题库统计，而不是感觉 | `scripts/key-usage.ts` |
@@ -165,6 +165,7 @@ rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts`
 | 默认 | 最小高度 44 px；圆角 `--radius-md` | `src/style.css` 的 `.button` |
 | 悬停 | 只在 `@media (hover: hover) and (pointer: fine)` 下生效 | `src/style.css` 的 `/* Components — button */` 一节；`tests/motion.spec.ts` |
 | 按下 | `transform: scale(0.97)`，`--dur-press`；图标按钮只变背景 | `src/style.css` 的 `.button:active`、`.icon-button:active`；`tests/motion.spec.ts` |
+| 答题卡的主按钮（Check answer、Next question） | 下面有 4 px 的深色边（`--tint` 加 32% 黑），按下去沉 4 px，`--dur-press`；减少动态时不沉，只变色。iOS 的 `:active` 来得晚，所以按下时加 `.is-down`。数学键盘的 Check / Next 键同样，深 3 px，没有过渡 | `src/style.css` 的 `.actions .button.primary`、`.practice-enter`；`tests/flow.spec.ts` |
 | 焦点 | 3 px `--focus` 描边，偏移 4 px，只在 `:focus-visible` | `src/style.css` 的 `/* Base */` 一节 |
 | 禁用 | 透明度 0.5；**不保留主按钮样式**（P1） | 透明度见 `src/style.css` 的 `button:disabled`；答对后 Check answer 直接隐藏、Next 成为主按钮（`src/main.ts` 的 `updateControls()`） |
 
@@ -178,14 +179,14 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 | 判定 | 框内右侧文字 | 边框 | 框下小字 | 计入答错 |
 |---|---|---|---|---|
-| correct | “✓ Correct”，`--success` | `--success`；框底 3 px 倒计时线 | — | — |
+| correct | 对勾图标加 “Correct”，`--success` | `--success`，框内底色是 10% `--success`；框底 3 px 倒计时线 | — | — |
 | incorrect | “! Not quite”，`--warning` | `--warning` | —（说明句只给读屏）；积分题漏写 + C 或给了小数时写原因，`--warning` | 是 |
 | correct 加提醒（积分题漏写绝对值） | 同 correct | `--success`，没有倒计时线 | 提醒句，`--label`，公式排版 | — |
 | invalid | “Check your input”，`--label-2` | 不变 | 具体原因，`--warning`、`--t-footnote`，不加符号 | 否 |
 | inconclusive | 同 invalid | 不变 | 同 invalid | 否 |
 
 - 颜色之外的区分（WCAG 1.4.1）：答对、答错靠 ✓ / ! 符号，无法判分的两种情况靠文字本身（“Check your input” 加框下原因）。
-- 框内文字下垫一层 `--surface` 底色，向左约 32 px 渐变为透明，长答案的末尾淡出但仍可见。修改答案后，答错类标签和框下小字随即清除，换板块再回来也不会再出现。
+- 框内文字下垫一层和框一样的底色，向左约 32 px 渐变为透明，长答案的末尾淡出但仍可见。修改答案后，答错类标签和框下小字随即清除，换板块再回来也不会再出现。
 - 有提醒时不自动前进（1.5 秒读不完）：Next question → 获得焦点，学生按 Enter 继续（1.6.0，S15）。框下小字里放不下的公式在行内左右滚动，不撑宽卡片。
 - 积分题的题目和解答公式在窄屏上自动换行（1.6.0）：先在括号外的等号前断开，仍放不下时在括号外的 +、−、· 前断开，列在一起的几个公式在逗号后断开；宽屏上仍是一行。求导题的公式不换行，放不下时左右滚动。
 - 答题框下方的小字：能写成多种形式的题写 “Equivalent forms are welcome.”，要精确值的积分题写 “Exact value, not a decimal.”。
@@ -249,7 +250,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 ### 5.6 图标
 
-一律使用内联 SVG，与文字同色（`currentColor`），不用 emoji 充当图标。“Math keyboard” 按钮使用内联 SVG 键盘图标（`src/main.ts` 的 `questionView()`）。
+一律使用内联 SVG，与文字同色（`currentColor`），不用 emoji 充当图标。答题卡右上角的喇叭（`#sound`）是图标按钮，44 × 44 px，不加高那一行；提示和读屏名称写点了以后会怎样：Mute sound / Turn sound on。按它不抢走答题框的焦点。“Math keyboard” 按钮使用内联 SVG 键盘图标（`src/main.ts` 的 `questionView()`）。
 
 ### 5.7 账号（登录、保存状态、两份副本）
 
@@ -390,15 +391,16 @@ MathLive 把键帽的 `tooltip` 优先用作 `aria-label`，所以 `tooltip` 只
 | 每次练习数百次 | 键盘按键、输入、光标移动 | 不做动画 |
 | 每题一次 | 框内结果出现、按钮状态变化、⇧ 打开时键帽变色 | 只做颜色 / 背景过渡，`--dur-fast` |
 | 按需 | 长按气泡 | 出现 `--dur-fast`（透明度加 0.95→1 缩放），输入时立即消失，取消时 `--dur-press` 淡出；见 6.3 |
+| 答对时，每题最多一次 | 答题框、对勾、连对数字 | 答题框放大到 1.02 再回来（220 ms），对勾画出来（180 ms），连对数字跳一下（320 ms，只在第一次就答对时），都用 `--ease-out`；和声音同时开始，重画页面时不重播 |
 | 偶尔 | 对话框 | `@starting-style` 从 `scale(0.95)` 加透明度进入，`--dur-base`；退出不慢于进入 |
 | 少见 | 连对庆祝 | 见下文 |
 | 讲解 | 路线图例题走一步 | 正在问的那一块沿线移动（按路程 380–1300 ms），身后的线变成强调色；式子里同名的部分从旧位置移到新位置（620 ms），底色滑到新的一块（420 ms），都用 `--ease-in-out`。页面立即是新的状态，动效只解释它；新的操作立即结束动效；减少动态时不移动 |
 
 - 进入和按下一律 `--ease-out`；不用 ease-in；不从 `scale(0)` 开始。
-- 只对 `transform`、`opacity`、颜色类属性做动画，写明属性名，不用 `transition: all`。例外：路线图里跟在后面的线用 `stroke-dashoffset`。
-- 不做动画：连对数字本身（不做滚动计数）、学习路径的展开收起、自动前进进度条（已经是每 50 ms 线性更新）。
+- 只对 `transform`、`opacity`、颜色类属性做动画，写明属性名，不用 `transition: all`。例外：路线图里跟在后面的线和答对的对勾用 `stroke-dashoffset`，主按钮的边用 `box-shadow`。
+- 不做动画：答错（连声音也没有）、下一题出现、连对数字的滚动计数、学习路径的展开收起、自动前进进度条（已经是每 50 ms 线性更新）。
 - 连对庆祝：连对达到 10 以后，每答对一题放一次满屏彩纸（1.6 秒）；连对数字跳动加火花。这是用户明确保留的设计（2026-09-26）。
-- **减少动态**（`prefers-reduced-motion: reduce`）：去掉位移、缩放和彩纸（包括长按气泡的缩放），保留颜色和透明度过渡；不再使用“所有 transition 一律关闭”的通配规则。MathLive 不检查这项设置，所以另有一条规则关闭键盘的滑入动画（同一个媒体查询里的 `.ML__keyboard`）。
+- **减少动态**（`prefers-reduced-motion: reduce`）：去掉位移、缩放、画对勾和彩纸（包括长按气泡的缩放和主按钮的下沉），保留颜色和透明度过渡；不再使用“所有 transition 一律关闭”的通配规则。MathLive 不检查这项设置，所以另有一条规则关闭键盘的滑入动画（同一个媒体查询里的 `.ML__keyboard`）。
 
 ## 8. 无障碍底线
 

@@ -73,6 +73,14 @@ describe("theme token contrast", () => {
     }
   });
 
+  test("Correct stays readable on the green answer box", () => {
+    for (const block of [lightBlock!, darkBlock!]) {
+      const tokens = tokenSet(block);
+      for (const text of ["success", "label"])
+        expect(contrast(tokens[text], mix(tokens.success, tokens.surface, 0.1)), text).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   test("the required text and status pairs meet WCAG AA in both themes", () => {
     expect(lightBlock).toBeDefined();
     expect(darkBlock).toBeDefined();
