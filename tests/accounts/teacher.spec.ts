@@ -74,6 +74,31 @@ test("offers to try again without a connection, and signs out through the practi
   expect(site.service.sessions.size).toBe(0);
 });
 
+test("keeps the focus when the answer comes before the browser draws", async ({ page, site }) => {
+  await openAs(page, site, TEACHER);
+  await expect(page.locator("#teacher-view")).toBeVisible();
+  site.service.offline = true;
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeFocused();
+  site.service.offline = false;
+  // Both answers are here already, so the page is done before the hidden button loses the focus.
+  await page.evaluate(async () => {
+    const ask = window.fetch,
+      answers = new Map<string, Response>();
+    for (const path of ["/api/teacher", "/practice-config.json"]) {
+      const response = await ask(path);
+      const body = await response.text();
+      const ready = new Response(body, { status: response.status, headers: response.headers });
+      ready.json = async () => JSON.parse(body);
+      answers.set(path, ready);
+    }
+    window.fetch = async (input) => answers.get(String(input))!;
+    document.querySelector<HTMLButtonElement>("#teacher-retry")!.click();
+  });
+  await expect(page.locator("#teacher-error")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Refresh" })).toBeFocused();
+});
+
 test("goes to the home when the session has ended meanwhile", async ({ page, site }) => {
   await openAs(page, site, TEACHER);
   await expect(page.locator("#teacher-view")).toBeVisible();

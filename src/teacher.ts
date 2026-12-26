@@ -174,7 +174,10 @@ const load = async () => {
     clearTimeout(slow);
     if (asked === visit) {
       rest();
-      if (document.activeElement === document.body)
+      // A quick answer can come before the browser takes the focus off the button that is
+      // now hidden.
+      const focused = document.activeElement;
+      if (focused === document.body || focused === pressed)
         if (pressed === refreshButton || pressed === retryButton)
           (retryButton.checkVisibility() ? retryButton : refreshButton).focus();
     }
