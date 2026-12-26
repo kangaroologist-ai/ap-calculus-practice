@@ -6,7 +6,7 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, not released, not yet accepted)
+Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, not released, not yet accepted)
 Describes: branch `main` at commit `078a204` (2026-12-24); site version 1.6.1, generator 3.0.0, curriculum `ap-calculus-1`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
@@ -67,6 +67,7 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F44 | Roadmap page and the interactive charts | implemented | verified |
 | F45 | Release script (`npm run release`) | implemented | draft |
 | F46 | The account on a device (start, first sign-in, copies set aside) | implemented | draft |
+| F47 | Daily reminder and the Home Screen icon | implemented | draft |
 
 ## Project-wide requirements
 
@@ -1808,3 +1809,22 @@ Shared with other features: local storage (F29); sync (F36, F37); sign out (F38)
 
 Not doing, or rejected:
 - A second progress on one device for a second account - one device shows one person at a time. *From:* `2026-12-25-accounts`.
+
+### F47 Daily reminder and the Home Screen icon
+
+Status: implemented (first slice; the check-in comes later)
+
+Requirements:
+- **F47.1** A signed-in student turns the reminder on and off with the switch "Daily reminder" in the account window. The site never asks by itself: the phone's question comes only after a tap on the switch. *Accept:* `tests/accounts/reminder.spec.ts` "on after the phone's question, another time, off; the time stays". *From:* `2026-12-26-practice-motivation`.
+- **F47.2** The time is a half hour from 7:00 AM to 9:30 PM by the clock of the phone; 8:00 PM at first. Each device has its own switch and gets at most one reminder a day. The time that was chosen last stays with the account. *Accept:* `tests/reminder.test.ts` "half hours from 7:00 AM to 9:30 PM"; the service's own tests. *From:* the same.
+- **F47.3** When the phone does not allow notifications, the line "Allow notifications in your phone's settings" (on a computer: browser's) stands beside the resting switch, until the settings change. *Accept:* `tests/accounts/reminder.spec.ts` "no to the phone's question". *From:* the same.
+- **F47.4** On an iPhone or iPad outside the Home Screen icon the switch opens "Add the icon first" with three steps and asks nothing. A browser that cannot get a notification has no such row. *Accept:* the same file, "in Safari the switch shows how to add the icon, and asks nothing"; `tests/reminder.test.ts` "what the row shows". *From:* the same.
+- **F47.5** The switch shows "on" only when the service has an address, the phone allows notifications and the browser still has its address. A change that did not get through goes back and says why. *Accept:* the same file, "a switch that did not get through goes back and says why". *From:* the same.
+- **F47.6** The address leaves the service when the reminder is turned off and when the sign-in ends in any way; no other person ever sees it. *Accept:* the service's own tests; `tests/accounts/reminder.spec.ts` "another account in the same browser finds it off". *From:* the same.
+- **F47.7** The page has a manifest and icons, named "AP Calculus" on the Home Screen, and opens from the icon without the bars of the browser. *Accept:* the same file, "the page has an icon and a manifest that a phone accepts". *From:* the same.
+- **F47.8** The service worker shows a reminder and opens practice from it. It has no fetch handler and no cache. *Accept:* `tests/sw.test.ts`. *From:* the same.
+
+Shared with other features: the account window (F35.15); sign out (F38).
+
+Not doing, or rejected:
+- A reminder without an account, and by e-mail, text message or calendar file. *From:* the same.

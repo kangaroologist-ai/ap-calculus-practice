@@ -218,6 +218,40 @@ export async function endSession(v?: string): Promise<void> {
   if (!response.ok) throw await failure(response);
 }
 
+export interface PushAddress {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+export interface OnlineReminder {
+  on: boolean;
+  // After local midnight.
+  minute: number;
+  // The time zone that the reminder follows; null when it is off.
+  zone: string | null;
+  // The public key that a browser needs to make an address.
+  key: string;
+}
+/** The daily reminder of this device. */
+export async function getReminder(): Promise<OnlineReminder> {
+  const response = await send("/api/reminder", "GET");
+  if (!response.ok) throw await failure(response);
+  const data = await jsonObject(response);
+  if (typeof data?.on !== "boolean" || !isCount(data.minute) || typeof data.key !== "string" || (data.zone !== null && typeof data.zone !== "string"))
+    throw new AccountError("unavailable");
+  return { on: data.on, minute: data.minute, zone: data.zone, key: data.key };
+}
+/** `address`: null switches the reminder off here, and the service forgets the old address. */
+export async function putReminder(body: {
+  account: number;
+  minute: number;
+  zone: string;
+  address: PushAddress | null;
+}): Promise<void> {
+  const response = await send("/api/reminder", "PUT", body);
+  if (!response.ok) throw await failure(response);
+}
+
 /** For staff: the progress of their students. */
 export async function getTeacher(): Promise<Record<string, unknown>> {
   const response = await send("/api/teacher", "GET");
