@@ -109,6 +109,8 @@ async function openTab() {
   };
   const tab = {
     choice: 'later' as 'online' | 'device' | 'later',
+    // What happens while the window with the choice is open.
+    duringChoice: () => {},
     held: false,
     // The page is busy with an answer: it takes nothing over now.
     busy: false,
@@ -178,7 +180,9 @@ async function openTab() {
       refresh,
       async choose(copy, device) {
         seen.choices.push({ online: copy.progress.sequence, device: device.sequence });
-        return tab.choice;
+        const { choice } = tab;
+        tab.duringChoice();
+        return choice;
       },
       signedOut: (kept, unstored) => {
         seen.panels.push(kept);
@@ -469,14 +473,40 @@ describe('a copy that was set aside', () => {
     expect(tab.seen.choices).toHaveLength(1);
     // Without a connection the button leaves the choice open.
     service.offline = true;
-    expect(await tab.accounts.choose()).toBe(false);
+    expect(await tab.accounts.choose()).toMatchObject({ kind: 'offline' });
     expect(tab.accounts.postponed?.id).toBe(ADA);
     service.offline = false;
     tab.choice = 'device';
-    expect(await tab.accounts.choose()).toBe(true);
+    // Nor when the service does not take the copy that was chosen.
+    service.failing = 'PUT /api/progress';
+    expect(await tab.accounts.choose()).toMatchObject({ kind: 'unavailable' });
+    expect(tab.accounts.postponed?.id).toBe(ADA);
+    expect(tab.seen.failures).toEqual([]);
+    expect(aside(ADA)?.progress.sequence).toBe(5);
+    service.failing = false;
+    expect(await tab.accounts.choose()).toBeUndefined();
     expect(tab.accounts.postponed).toBeUndefined();
     expect(onlineAnswers(ADA)).toBe(5);
     expect(record()?.id).toBe(ADA);
+  });
+
+  it('opens nothing when the session ends, or changes, while the choice is open', async () => {
+    for (const choice of ['online', 'later'] as const)
+      for (const next of [undefined, BEN]) {
+        fakeIdb.records.clear();
+        const tab = await setAside(5, () => online(ADA, practised(9), 2));
+        tab.choice = choice;
+        tab.duringChoice = () => {
+          tab.choice = 'later';
+          if (next) signInBrowser(next);
+          else jar.delete('signed-in');
+        };
+        await tab.start();
+        await vi.waitFor(() => expect(tab.accounts.arriving).toBe(false));
+        expect(tab.accounts.postponed).toBeUndefined();
+        await vi.waitFor(() => expect(record()?.id).toBe(next));
+        expect(aside(ADA)?.progress.sequence).toBe(5);
+      }
   });
 
   it('is not asked about any more when the session of the open choice is gone', async () => {

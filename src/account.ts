@@ -239,8 +239,9 @@ export function createSyncController({
       if (error.kind === "stale") return;
       if (error.kind === "signed-out") return host.ended();
       if (error.kind === "other-account") return host.otherAccount();
-      // With a connection and no save the progress is not online, and the page is not offline.
-      return publish(error.kind === "offline" ? "offline" : "waiting");
+      if (error.kind === "offline") return publish("offline");
+      // The service refused. What the page shows can be online all the same.
+      return publish(changed() ? "waiting" : "saved");
     }
     publish("stopped", (error as Error)?.message || RELOAD_MESSAGE);
   };

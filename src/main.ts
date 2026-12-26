@@ -585,13 +585,15 @@ function focusHeader(id?: string) {
   if (focusIsLost()) target?.focus({ preventScroll: true });
   if (target) accountWantsFocus = false;
 }
-onAccountDialogClosed(() => {
+const focusAfterDialog = () => {
   accountWantsFocus = focusIsLost();
   focusHeader();
-});
+};
+onAccountDialogClosed(focusAfterDialog);
 function wireHeader() {
   on("choose-copy", async () => {
-    if (!(await accounts!.choose())) showError(Error("No connection. Connect to the internet, then choose a copy."));
+    const failure = await accounts!.choose();
+    if (failure) showError(Error(syncErrorText(failure)));
   });
   on("signin", startSignIn);
   on("account", openAccountSheet);
@@ -1525,6 +1527,7 @@ function modal(title: string, body: string, kind = "") {
     modalCleanup = () => {};
     d.close();
     d.remove();
+    if (sync?.account) focusAfterDialog();
   };
   on("close-modal", close);
   d.addEventListener("cancel", close);

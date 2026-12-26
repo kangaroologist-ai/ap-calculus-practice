@@ -209,7 +209,15 @@ export function createAccountState({
     }
     const id = page.cookie();
     if (postponed) {
-      if (postponed.id === id) return;
+      if (postponed.id === id) {
+        // Does not open the window again; it only sees whether the session is still there.
+        try {
+          await api.me();
+        } catch (error) {
+          if (isKind(error, "signed-out")) await ended(id);
+        }
+        return;
+      }
       postponed = undefined;
       page.showAccount();
     }
@@ -217,8 +225,8 @@ export function createAccountState({
     await look(id);
   }
 
-  /** Asks whose session it is and opens the account. False when nobody answered. */
-  async function look(id: number): Promise<boolean> {
+  /** Asks whose session it is and opens the account. Gives what stopped it. */
+  async function look(id: number, quiet = false): Promise<unknown> {
     arriving = true;
     page.showAccount();
     let answered = false,
@@ -237,31 +245,27 @@ export function createAccountState({
       arriving = false;
       page.showAccount();
     }
-    if (failure && !sync.account) page.failed(failure);
-    return answered;
+    if (failure && !sync.account && !quiet) page.failed(failure);
+    return answered ? failure : (failure ?? new AccountError("offline"));
   }
 
-  /** The button "Choose a copy". False when there is no connection: the choice stays open. */
-  async function choose(): Promise<boolean> {
+  /** The button "Choose a copy". Gives what stopped it; the choice stays open then. */
+  async function choose(): Promise<unknown> {
     const before = postponed;
-    if (!before || checking) return true;
+    if (!before || checking) return;
     const id = page.cookie();
-    if (id !== before.id) {
-      await check();
-      return true;
-    }
-    postponed = undefined;
-    let answered = false;
-    checking = look(id).then((yes) => void (answered = yes));
+    if (id !== before.id) return check();
+    let failure: unknown;
+    checking = look(id, true).then((said) => void (failure = said));
     try {
       await checking;
     } finally {
       checking = undefined;
     }
-    if (answered || sync.account || page.cookie() !== id) return true;
+    if (!failure || sync.account || page.cookie() !== id) return;
     postponed = before;
     page.showAccount();
-    return false;
+    return failure;
   }
 
   /** Signed in as `me`: by the start of the page, or by the form. */
@@ -274,11 +278,20 @@ export function createAccountState({
     let online: OnlineCopy = me;
     const aside = await page.aside(id);
     if (aside) {
-      const merged = await mergeAside(id, name, aside, online);
-      if (!merged) {
-        postponed = { id, name };
-        return;
-      }
+      const open = () => {
+        // While the window was open the session can have ended, or another account have come.
+        if (page.cookie() === id) postponed = { id, name };
+        else void (checking ?? Promise.resolve()).then(check).catch(() => {});
+      };
+      let asked = false;
+      const merged = await mergeAside(id, name, aside, online, () => (asked = true)).catch(
+        (error: unknown) => {
+          // The student has chosen and the service did not take it: the choice stays open.
+          if (asked && !isKind(error, "signed-out") && !isKind(error, "stale")) open();
+          throw error;
+        },
+      );
+      if (!merged) return open();
       online = merged;
     }
     // Practice that is here already belongs to nobody, so the page asks.
@@ -322,6 +335,7 @@ export function createAccountState({
     name: string,
     aside: AsideCopy,
     first: OnlineCopy,
+    asked: () => void,
   ): Promise<OnlineCopy | undefined> {
     let online = first;
     const device = () => makePortableProgress(aside.progress);
@@ -333,7 +347,9 @@ export function createAccountState({
           device(),
           name,
         );
-        if (chosen === "later") return;
+        // No look at the page has run while the window was open.
+        if (chosen === "later" || page.cookie() !== id) return;
+        asked();
         await page.backup(chosen === "online" ? device() : online.progress, id);
         action = chosen === "online" ? "none" : "upload";
       }
@@ -453,7 +469,10 @@ export function createAccountState({
       if ((await page.leave(gone)).stuck) stuck = true;
       sync.forget();
     };
-    const out = () => (stuck ? "uncleared" : "out");
+    const out = () => {
+      postponed = undefined;
+      return stuck ? "uncleared" : "out";
+    };
     if (record && id === undefined) {
       await leave(record);
       return out();

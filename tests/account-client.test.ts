@@ -580,6 +580,16 @@ describe('sync controller', () => {
     }
   });
 
+  it('keeps saying that all is online when only a look was refused', async () => {
+    const c = controllerFor(practised(NOW, 6), account({ revision: 3, updatedAt: NOW }), {
+      me: async () => {
+        throw new AccountError('unavailable');
+      },
+    });
+    await c.controller.syncNow();
+    expect(c.h.statuses.at(-1)?.status).toBe('saved');
+  });
+
   it('goes offline and retries with the waiting change when the network returns', async () => {
     let offline = true;
     const local = practised(NOW + 30_000, 6);
