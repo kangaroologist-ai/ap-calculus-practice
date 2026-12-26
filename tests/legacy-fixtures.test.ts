@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LATEST_FORMAT, migrateProgress } from '../src/migrate';
+import { checkInsFrom } from '../src/streak';
 import { decodeProgress } from '../src/transfer';
 import { validateLocalState } from '../src/storage';
 import { SKILLS } from '../src/catalog';
@@ -101,7 +102,7 @@ describe('frozen fixtures stay readable by the current code', () => {
   });
 
   // `readings-1.5.0.json` holds what the released version 1.5.0 made of each
-  // fixture (format 3). Format 4 may change four fields and nothing else.
+  // fixture (format 3). Later versions change four fields and add the check-ins, and nothing else.
   it('keeps every value that version 1.5.0 read from each frozen fixture', () => {
     const readings = JSON.parse(fixture('readings-1.5.0.json')) as Record<string, any>;
     expect(Object.keys(readings)).toHaveLength(10);
@@ -119,6 +120,7 @@ describe('frozen fixtures stay readable by the current code', () => {
         curriculumVersion: 'ap-calculus-1',
         skillCount: SKILLS.length,
         unlocked: { derivatives: unlockedLevel, integrals: 1 },
+        checkIns: checkInsFrom(old.practiceDays),
       });
       expect(Object.keys(now.skills), name).toEqual(Object.keys(old.skills));
     }

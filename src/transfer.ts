@@ -4,7 +4,7 @@ import { strToU8, strFromU8, zlibSync, Unzlib } from "fflate";
 import QRCode from "qrcode";
 import { SKILLS } from "./catalog";
 import { seedMastery } from "./mastery";
-import { lineReady, localPracticeDay, type Progress } from "./progress";
+import { checkInsOf, lineReady, localPracticeDay, type Progress } from "./progress";
 import {
   dedupeKeepLast,
   migrateProgress,
@@ -20,7 +20,7 @@ export function makePortableProgress(
   const copy = structuredClone(p);
   for (const [id, skill] of Object.entries(copy.skills)) {
     delete skill.lastTemplate;
-    // Profile 5 always carries both fields, so export them explicitly to keep
+    // The code always carries both fields, so export them explicitly to keep
     // the decode result equal to the portable snapshot. Unknown ids are left
     // for validateSnapshot to reject.
     const level = SKILLS.find((s) => s.id === id)?.level;
@@ -47,6 +47,7 @@ export function makePortableProgress(
     ...copy,
     streak: p.streak ?? 0,
     practiceDays: { ...p.practiceDays },
+    checkIns: checkInsOf(copy),
     exportedAt: now,
   };
 }
