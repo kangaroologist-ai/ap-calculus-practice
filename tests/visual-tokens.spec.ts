@@ -51,7 +51,7 @@ for (const width of [390, 1280]) {
         }
 
         await page.screenshot({ path: `${output}/after-${width}-${scheme}-welcome.png` });
-        await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).click();
+        await page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ }).click();
         await page.locator("math-field").first().waitFor({ state: "visible" });
         await page.screenshot({ path: `${output}/after-${width}-${scheme}-question.png` });
         const heading = page.locator(".question-body h2");
@@ -89,7 +89,7 @@ test("one-page math keyboard geometry and primary tooltips match on phone and de
     ];
     for (const { page, width, touch } of viewports) {
       await page.goto("/");
-      await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).click();
+      await page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ }).click();
       await page.locator("math-field").first().waitFor({ state: "visible" });
       // This test is about geometry; the toggle button is covered in app.spec.ts. On a touch
       // screen the answer's focus handler also opens the keyboard, so a click could race it.
@@ -264,7 +264,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/");
       await expectReadableText(page);
 
-      await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).click();
+      await page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ }).click();
       await page.locator("math-field").first().waitFor({ state: "visible" });
       await expectReadableText(page);
 

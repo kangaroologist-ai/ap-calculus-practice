@@ -28,6 +28,26 @@ describe("speakable", () => {
     expect(speakable("\\int_{0}^{3} x\\,\\mathrm{d}x", say)).toBe("[\\int_{0}^{3} x\\,\\mathrm{d}x]");
   });
 
+  it("reads a limit with its point and its side", () => {
+    expect(speakable("\\lim_{x\\to 2^{-}} \\frac{1}{x-2}", say)).toBe(
+      "[\\text{ the limit as }x\\text{ goes to } 2\\text{ from the left}\\text{, of } \\frac{1}{x-2}]",
+    );
+    expect(speakable("\\lim_{h\\to 0}f(h)=\\infty", say)).toBe(
+      "[\\text{ the limit as }h\\text{ goes to } 0\\text{, of }f(h)=\\infty]",
+    );
+    // The point can hold brackets and a fraction.
+    expect(speakable("\\lim_{x\\to \\left(\\frac{\\pi}{2}\\right)^{+}} f(x)", say)).toBe(
+      "[\\text{ the limit as }x\\text{ goes to } \\left(\\frac{\\pi}{2}\\right)\\text{ from the right}\\text{, of } f(x)]",
+    );
+  });
+
+  it("reads an arrow outside a limit too, and leaves other powers alone", () => {
+    expect(speakable("x\\to 2^{-}:\\quad x-2\\to 0^{-}", say)).toBe(
+      "[x\\text{ goes to } 2\\text{ from the left}\\text{: } x-2\\text{ goes to } 0\\text{ from the left}]",
+    );
+    expect(speakable("x^{-2}+\\top", say)).toBe("[x^{-2}+\\top]");
+  });
+
   it("speaks each piece of a piecewise function with its condition", () => {
     const tex = "f(x)=\\begin{cases}x^2+b^2 & x<2\\\\ bx+2b & x\\ge2\\end{cases}\\ \\text{continuous}";
     expect(speakable(tex, say)).toBe(
@@ -39,6 +59,14 @@ describe("speakable", () => {
     expect(speakable("\\begin{cases}1 & \\text{if } x>0\\\\ 0 & \\text{otherwise}\\end{cases}", say)).toBe(
       "piecewise: [1] when [x>0]; [0] otherwise; end piecewise",
     );
+  });
+});
+
+describe("signs that MathLive does not speak", () => {
+  it("says that x is not equal to a number", () => {
+    const speak = (tex: string) => tex;
+    expect(speakable("x\\ne -2", speak)).toContain("is not equal to");
+    expect(speakable("f(x)=\\begin{cases}4x+4 & x\\ne -2\\\\ -5 & x=-2\\end{cases}", speak)).toMatch(/when .*is not equal to/);
   });
 });
 
@@ -71,6 +99,24 @@ describe("formulaParts", () => {
     expect(termParts("-x")).toEqual(["-x"]);
     expect(termParts("x=5:\\quad -2=A")).toEqual(["x=5:\\quad -2=A"]);
     expect(termParts("2\\cdot -3")).toEqual(["2", "\\cdot -3"]);
+  });
+
+  it("can go on the next line after the colon of an approach", () => {
+    expect(formulaParts("x\\to 2^{-}:\\quad x-2\\to 0^{-},\\quad x\\to 2")).toEqual(["x\\to 2^{-}:", " x-2\\to 0^{-},", " x\\to 2"]);
+  });
+
+  it("keeps a piecewise formula in one part", () => {
+    const tex = "f(x)=\\begin{cases}x^{2}-4x+8 & x<2\\\\ 5\\cdot 2^{x}+1 & x=2,\\quad x>2\\end{cases}";
+    expect(formulaParts(tex)).toEqual([tex]);
+    const spaced = tex.replace("=\\begin", "= \\begin");
+    expect(formulaParts(spaced)).toEqual([spaced]);
+    // A comma still separates two formulas, also when the second one starts with its pieces.
+    const pieces = tex.slice("f(x)=".length);
+    expect(formulaParts(`x=1,\\quad ${pieces}`)).toEqual(["x=1,", ` ${pieces}`]);
+    expect(termParts(tex)).toEqual([tex]);
+    expect(formulaParts(`${tex},\\quad g(x)=x-1`)).toEqual([`${tex},`, " g(x)=x-1"]);
+    expect(termParts(`${tex}+7`)).toEqual([tex, "+7"]);
+    expect(formulaParts("a=\\begin{aligned}b=c\\end{aligned}=d")).toEqual(["a=\\begin{aligned}b=c\\end{aligned}", "=d"]);
   });
 
   it("loses nothing", () => {

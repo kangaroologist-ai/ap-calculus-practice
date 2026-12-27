@@ -7,6 +7,9 @@ for (const width of [390, 1280]) {
   test(`help and integrated path at ${width}px`, async ({page}) => {
     await page.setViewportSize({width,height:900});
     await page.goto('/');
+    // The panel follows the strand in practice; before any practice it shows Limits.
+    await page.locator('#start').click();
+    await expect(page.locator('math-field').first()).toBeVisible();
     await page.locator('.progress-summary').click();
     await expect(page.locator('.path-level')).toHaveCount(6);
     await expect(page.locator('.skills-details')).toHaveCount(0);
@@ -18,8 +21,6 @@ for (const width of [390, 1280]) {
     await locked.locator('summary').click();
     await expect(locked.getByText('Sine', {exact:true})).toBeVisible();
     await locked.locator('summary').click();
-    await page.getByRole('button', {name:/Start practicing|Continue practicing/}).click();
-    await expect(page.locator('math-field').first()).toBeVisible();
     await expect(foundation).toHaveAttribute('open','');
     await foundation.scrollIntoViewIfNeeded();
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 export type StoreKey =
   | 'current' | 'backup' | 'pre-migration' | 'account'
   | 'latest' | 'latest-backup' | 'latest-account' | 'user' | 'older-page' | 'signed-out' | 'before-update'
+  | `${'state' | 'backup' | 'account' | 'older-page' | 'signed-out' | 'before-update'}-f4-s${number}`
   | `aside:${number}` | `kept:${number}` | 'ended';
 
 export const fakeIdb = (() => {
@@ -41,6 +42,9 @@ export const fakeIdb = (() => {
           },
           async delete(key: StoreKey) {
             staged.delete(key);
+          },
+          async count(key: StoreKey) {
+            return staged.has(key) ? 1 : 0;
           },
           async getAllKeys() {
             return [...staged.keys()];

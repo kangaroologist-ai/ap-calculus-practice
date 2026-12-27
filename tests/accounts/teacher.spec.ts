@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
+import { chooseNext, freshProgress, recordOutcome, totalsOf, type Current } from "../../src/progress";
+import { skillsOf } from "../../src/catalog";
+import { encodeProgress, makePortableProgress } from "../../src/transfer";
+import type { Config } from "../../src/types";
 import { test, type Site } from "../helpers/site";
 
 // Invented people.
@@ -52,6 +57,32 @@ test("shows the classes and the grid, with a student of two classes in both", as
     await page.setViewportSize({ width, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
+});
+
+test("shows the skills of Limits, also for a student whose page is older", async ({ page, site }) => {
+  const config = JSON.parse(readFileSync("public/practice-config.json", "utf8")) as Config;
+  const p = freshProgress(config);
+  for (let i = 0; i < 3; i++) {
+    const current: Current = { ...chooseNext(p, config, "limits", Date.now() + i), draft: [""], hintsUsed: 0, recorded: false, closed: false };
+    recordOutcome(p, current, config, { status: "correct", evidence: "numeric" }, Date.now() + i);
+  }
+  const put = (id: number, progress: string) =>
+    site.service.progress.set(id, { revision: 1, progress, updatedAt: Date.now(), savedAt: Date.now(), totals: totalsOf(p) });
+  put(ADA, encodeProgress(makePortableProgress(p)));
+  // Saved by a page of 1.10.0, which has no Limits.
+  put(BEN, readFileSync("tests/fixtures/dsp2-profile6-48.txt", "utf8").trim());
+  await openAs(page, site, TEACHER);
+  const grid = page.locator("#teacher-grid"), topic = page.getByLabel("Topic");
+  const cells = (name: string) => grid.getByRole("row", { name: new RegExp(name) }).first().locator(".teacher-cell");
+  await expect(topic.locator("option")).toHaveText(["Limits", "Derivatives", "Integrals"]);
+  await expect(topic).toHaveValue("derivatives");
+  const started = (name: string) => cells(name).filter({ hasText: /%/ });
+  expect(await started("Ben Test").count()).toBeGreaterThan(5);
+  await topic.selectOption("limits");
+  await expect(grid.locator(".teacher-skill-heading")).toHaveText(skillsOf("limits").map(({ label }) => label));
+  await expect(started("Ada Test")).toHaveCount(Object.keys(p.skills).length);
+  await expect(started("Ben Test")).toHaveCount(0);
+  await expect(grid.getByRole("row", { name: /Ben Test/ })).not.toContainText(/newer|damaged|read/i);
 });
 
 test("offers to try again without a connection, and signs out through the practice page", async ({ page, site }) => {

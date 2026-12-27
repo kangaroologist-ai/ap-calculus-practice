@@ -1,7 +1,7 @@
 export type Expr = number | string | [string, ...Expr[]];
 // A strand is one topic with its own skills, levels and sessions. Its name is
 // part of saved progress: never rename one.
-export type Strand = "derivatives" | "integrals";
+export type Strand = "derivatives" | "integrals" | "limits";
 export interface Skill {
   id: string;
   strand: Strand;
@@ -44,7 +44,7 @@ export type Curve =
   | { type: "circle" | "hyperbola"; parameter: number }
   | { type: "graph"; free: "x" | "y"; branches: Expr[] };
 export interface Domain {
-  variable: "x" | "t" | "theta";
+  variable: "x" | "t" | "theta" | "h";
   intervals: [number, number][];
   curve?: Curve;
   guards: Expr[];
@@ -55,10 +55,32 @@ export interface Domain {
 // What an Integrals question asks for. "antiderivative": source[0] is the
 // integrand and answers[0] the key without C. "value" and "improper": answers[0]
 // is an exact number, or "Diverges" for a divergent improper integral.
-export type AnswerKind = "antiderivative" | "value" | "improper";
+// What a Limits question asks for. "limit": answers[0] is an exact number,
+// "Infinity", ["Negate", "Infinity"] or "DNE". "constant": answers[0] is the
+// number k that makes f continuous.
+export type AnswerKind =
+  | "antiderivative"
+  | "value"
+  | "improper"
+  | "limit"
+  | "constant";
 export interface Question {
   // Absent means a derivative question.
   answerKind?: AnswerKind;
+  // Where a "limit" question takes its limit; "Infinity" and
+  // ["Negate", "Infinity"] stand for an infinite point. No side means both.
+  // `form` says what `source` holds: one formula, the piece left and the piece
+  // right of the point, or the lower and the upper bound. `closed` names the
+  // piece that holds at the point; `value` is a separate value there (a dot).
+  limit?: {
+    point: Expr;
+    side?: "left" | "right";
+    form?: "one" | "pieces" | "bounds";
+    closed?: "left" | "right";
+    value?: Expr;
+  };
+  // A formula above the question: the pieces or the bounds of f.
+  given?: string;
   // The lower and upper limit of a "value" or "improper" question; "Infinity"
   // and ["Negate", "Infinity"] stand for an infinite one.
   limits?: [Expr, Expr];

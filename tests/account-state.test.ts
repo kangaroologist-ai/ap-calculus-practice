@@ -83,9 +83,9 @@ const onlineAnswers = (account: number) => {
 const asked = (route: string) => service.log.filter((entry) => entry === route).length;
 const writes = () => asked('PUT /api/progress');
 
-const record = () => fakeIdb.records.get('user') as AccountRecord | undefined;
-const local = () => (fakeIdb.records.get('latest') as AppState | undefined)?.progress;
-const backup = () => (fakeIdb.records.get('latest-backup') as AppState | undefined)?.progress;
+const record = () => fakeIdb.records.get('account-f4-s64') as AccountRecord | undefined;
+const local = () => (fakeIdb.records.get('state-f4-s64') as AppState | undefined)?.progress;
+const backup = () => (fakeIdb.records.get('backup-f4-s64') as AppState | undefined)?.progress;
 const aside = (account: number) =>
   fakeIdb.records.get(`aside:${account}`) as { progress: Progress; mark?: unknown } | undefined;
 
@@ -1024,7 +1024,7 @@ describe('sign-out, more', () => {
 
   it('says that the session has ended when only the clearing failed', async () => {
     const tab = await signedIn(3);
-    fakeIdb.options.failPuts.add('signed-out');
+    fakeIdb.options.failPuts.add('signed-out-f4-s64');
     await expect(tab.accounts.signOut()).resolves.toBe('uncleared');
     expect(service.sessions.size).toBe(0);
     expect(tab.temporary).toBe(true);
@@ -1171,7 +1171,7 @@ describe('late answers', () => {
   it('about an earlier sign-in of the same account leave the new one alone', async () => {
     const tab = await signedIn(3);
     const fresh = { ...record()!, signedInAt: record()!.signedInAt + 1 };
-    fakeIdb.records.set('user', fresh);
+    fakeIdb.records.set('account-f4-s64', fresh);
     service.end(ADA);
     tab.busy = true; // the page has not taken it over yet
     await tab.accounts.ended();
@@ -1192,7 +1192,7 @@ describe('sign-out in a session that stores nothing', () => {
   it('says so when the store cannot be cleared', async () => {
     const tab = await signedIn(3);
     tab.temporary = true;
-    fakeIdb.options.failPuts.add('signed-out');
+    fakeIdb.options.failPuts.add('signed-out-f4-s64');
     await expect(tab.accounts.signOut()).resolves.toBe('uncleared');
     expect(service.sessions.size).toBe(0);
     expect(tab.state.progress.sequence).toBe(0);
@@ -1233,7 +1233,7 @@ describe('a look while the request of the form is under way', () => {
 describe('a sign-in whose account record cannot be written', () => {
   it('stores no practice, which would be nobody’s after a reload', async () => {
     signInBrowser(ADA);
-    fakeIdb.options.failPuts.add('user');
+    fakeIdb.options.failPuts.add('account-f4-s64');
     const tab = await openTab();
     await tab.start();
     expect(tab.temporary).toBe(true);
