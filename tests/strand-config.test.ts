@@ -39,7 +39,7 @@ describe('the configuration of a strand', () => {
     const config = validateConfig(shipped);
     expect(startLevel(config, 'integrals')).toBe(1);
     expect(disabledSkills(config)).toEqual(shipped.disabledFamilies);
-    expect(freshProgress(config).unlocked).toEqual({ derivatives: 1, integrals: 1 });
+    expect(freshProgress(config).unlocked).toEqual({ derivatives: 1, integrals: 1, limits: 1 });
   });
 
   it('reads the start level and the disabled skills of Integrals', () => {
@@ -48,8 +48,24 @@ describe('the configuration of a strand', () => {
     expect(startLevel(config, 'integrals')).toBe(4);
     expect(startLevel(config, 'derivatives')).toBe(shipped.initialUnlockedLevel);
     expect(disabledSkills(config)).toEqual([...shipped.disabledFamilies, 'int.arc']);
-    expect(freshProgress(config).unlocked).toEqual({ derivatives: 1, integrals: 4 });
+    expect(freshProgress(config).unlocked).toEqual({ derivatives: 1, integrals: 4, limits: 1 });
     expect(() => validateConfig150(file)).not.toThrow();
+  });
+
+  it('reads the start level and the disabled skills of Limits beside those of Integrals', () => {
+    const file = {
+      ...shipped,
+      strands: {
+        limits: { initialUnlockedLevel: 3, disabledSkills: ['lim.lhop'] },
+        integrals: { initialUnlockedLevel: 2, disabledSkills: ['int.arc'] },
+      },
+    };
+    const config = validateConfig(file);
+    expect(freshProgress(config).unlocked).toEqual({ derivatives: 1, integrals: 2, limits: 3 });
+    expect(disabledSkills(config)).toEqual([...shipped.disabledFamilies, 'int.arc', 'lim.lhop']);
+    const limits = (entry: unknown) => () => validateConfig({ ...shipped, strands: { limits: entry } });
+    expect(limits({ initialUnlockedLevel: 7, disabledSkills: [] })).toThrow(/Invalid practice configuration/);
+    expect(limits({ initialUnlockedLevel: 1, disabledSkills: ['int.arc'] })).toThrow(/Invalid practice configuration/);
   });
 
   it.each([
@@ -74,7 +90,7 @@ describe('the configuration of a strand', () => {
   });
 
   it('accepts a strand that only a newer page knows', () => {
-    const config = validateConfig({ ...shipped, strands: { limits: { anything: true } } });
+    const config = validateConfig({ ...shipped, strands: { graphs: { anything: true } } });
     expect(disabledSkills(config)).toEqual(shipped.disabledFamilies);
   });
 });

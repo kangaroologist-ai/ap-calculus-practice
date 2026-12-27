@@ -1,0 +1,11 @@
+1. **P1｜回滚启动会解除旧标签页的写入限制（S26）。** 1.7.0 保存新练习后，启动一次 1.6.0 或 1.6.1。旧版在拒绝打开 64 技能进度之前，就删除或清空了 `latest`。仍开着的 1.7.0 会误报 “Reload this page”，仍开着的 1.6.x 则可恢复写入。下次启动 1.7.0 时，旧进度可覆盖新版记录。最小修复是让回滚入口在写事务前拒绝新版记录，并让 1.7.0 仅在确认旧版已登出后接管旧记录。 [v160/src/storage.ts:174](/private/tmp/claude-501/s/228546809453/scratchpad/v160/src/storage.ts:174) · [v161/src/storage.ts:236](/private/tmp/claude-501/s/228546809453/scratchpad/v161/src/storage.ts:236) · [src/storage.ts:115](/private/tmp/claude-501/s/228546809453/scratchpad/wt/src/storage.ts:115)
+
+2. **P1｜迁移提交会恢复已登出的学生（S25、S26）。** 1.7.0 读完旧进度，1.5.0、1.6.0 或 1.6.1 随即登出。`commitMigration` 只比较新版状态和账号，漏掉旧版删除的标记，于是重新写入旧进度并继续使用旧账号。应在迁移事务内核对标记和来源记录，发现登出就放弃旧快照。 [src/storage.ts:485](/private/tmp/claude-501/s/228546809453/scratchpad/wt/src/storage.ts:485)
+
+3. **P1｜迟到的 1.6.x 迁移会覆盖 1.7.0 的练习（S25、S26）。** 1.6.0 或 1.6.1 先读到 1.5.0 的进度。1.7.0 抢先完成迁移并保存答案，随后旧版完成迁移，把 48 技能快照写进 `current`。下次启动 1.7.0 会采用这个快照，丢掉新版答案。最小修复是在新版标记有效时优先使用 `state-f4-s64`，仅对 1.5.0 的写入走兼容处理。 [v160/src/storage.ts:332](/private/tmp/claude-501/s/228546809453/scratchpad/v160/src/storage.ts:332) · [v161/src/storage.ts:436](/private/tmp/claude-501/s/228546809453/scratchpad/v161/src/storage.ts:436) · [src/storage.ts:297](/private/tmp/claude-501/s/228546809453/scratchpad/wt/src/storage.ts:297)
+
+4. **P1｜迟到的登出会清掉下一位学生的记录（S27）。** 1.7.0 发出登出前的在线保存，期间 1.5.0 完成登出，下一位学生在旧页登录并练习。1.7.0 的 `clearDevice` 看见新版记录未变，便删除下一位学生的 `current` 和 `account`。应在清除事务内同时检查旧版登出标记，发现变化就拒绝清除并提示重试。 [v150/src/storage.ts:26](/private/tmp/claude-501/s/228546809453/scratchpad/v150/src/storage.ts:26) · [src/storage.ts:391](/private/tmp/claude-501/s/228546809453/scratchpad/wt/src/storage.ts:391)
+
+5. **P2｜迁移期间，新答案被降为备份，另一标签页还可能看到空白进度（S26、F29.6）。** 1.7.0 读完 1.5.0 的快照后，旧页立即答题。新版提交旧快照，把刚答的题放进备份，尽管只有旧页做了练习。若旧页再答一题，另一 1.7.0 标签页启动时会先把 `state-f4-s64` 置空。此时关闭第二页，第一页切回前台就会看到空白进度。应在同一事务内选取、验证并发布迁移结果。 [src/storage.ts:323](/private/tmp/claude-501/s/228546809453/scratchpad/wt/src/storage.ts:323) · [src/storage.ts:485](/private/tmp/claude-501/s/228546809453/scratchpad/wt/src/storage.ts:485)
+
+以上用各版本的存储代码和内存 IndexedDB 替身复核。未运行仓库测试或真实浏览器，未验证线上冲突对话框、S18 的逐字段及编码兼容性、S27 的五秒超时。未改文件。

@@ -150,7 +150,7 @@ async function readCurrentQuestion(page: Page): Promise<Question> {
 async function startQuestion(page: Page, base: URL): Promise<Question> {
   await openCandidate(page, base, true);
   await page
-    .getByRole("button", { name: /Start practicing|Continue practicing/ })
+    .getByRole("button", { name: /Derivatives: (start|continue) practicing/ })
     .click();
   await page.locator("math-field").first().waitFor({ state: "visible" });
   return readCurrentQuestion(page);

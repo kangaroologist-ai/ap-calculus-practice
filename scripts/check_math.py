@@ -5,8 +5,8 @@ The TypeScript generator is deliberately not used as the oracle here.  This
 script converts the stored MathJSON-like expressions to SymPy expressions and
 checks each supported family with the appropriate calculus rule.  ``--limit``
 means that many questions to check per family; the default checks the complete
-registered-template corpus (100 seeds for Derivatives, 20 for Integrals).
-``--strand`` checks only one of the two parts.
+registered-template corpus (100 seeds for Derivatives, 20 for Integrals and for
+Limits).  ``--strand`` checks only one of the three parts.
 """
 
 from __future__ import annotations
@@ -14,11 +14,15 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
+import signal
 import sys
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator, NamedTuple
 
 import mpmath
 import sympy as sp
@@ -1010,6 +1014,350 @@ def run_integrals(questions: list[dict[str, Any]]) -> int:
     return 1 if failures else 0
 
 
+# Limits. A side of the point is one variable s > 0: x = a - s or x = a + s with
+# s -> 0, and x = s or x = -s with s -> oo for an infinite point. So |x - a| has
+# its own sign on each side.
+K = sp.Symbol("k", real=True)
+DOES_NOT_EXIST = "DNE"
+OSCILLATES = "oscillates"
+# Time of the processor, not of the clock: a busy computer does not change it.
+LIMIT_SECONDS = 3.0
+NEAR_DIGITS = 50
+EXACT = 1e-30
+# The nearest values are 1e-14 from the point (or 1e20 out), at 50 digits.
+CLOSE = 1e-10
+
+
+class Undecided(Exception):
+    """SymPy, or the look at the numbers, gives no answer."""
+
+
+class OutOfTime(BaseException):
+    """Not an Exception, so that no handler inside SymPy can swallow it."""
+
+
+class Side(NamedTuple):
+    name: str
+    anchor: sp.Expr
+    start: Any  # the anchor as an mpmath number
+    direction: int
+    infinite: bool
+
+
+# The limit of a stored formula on one side: a number, an infinity or OSCILLATES.
+LimitOf = Callable[[Any, str, Side], Any]
+
+
+@contextmanager
+def time_limit(seconds: float) -> Iterator[None]:
+    def stop(*_: Any) -> None:
+        raise OutOfTime
+
+    signal.signal(signal.SIGVTALRM, stop)
+    # It rings again each second, in case the first one falls into a destructor.
+    signal.setitimer(signal.ITIMER_VIRTUAL, seconds, 1)
+    try:
+        yield
+    except OutOfTime:
+        raise Undecided(f"no result after {seconds:g} s") from None
+    finally:
+        signal.setitimer(signal.ITIMER_VIRTUAL, 0)
+
+
+def names_in(expr: Any) -> set[str]:
+    if isinstance(expr, str):
+        return set() if expr in {"e", "ExponentialE", "Pi"} else {expr}
+    if isinstance(expr, list):
+        return set().union(*map(names_in, expr[1:]))
+    return set()
+
+
+def sides_of(limit: dict[str, Any]) -> list[Side]:
+    point = limit_value(limit["point"])
+    if point.is_infinite:
+        return [Side("end", sp.Integer(0), mpmath.mpf(0), 1 if point == sp.oo else -1, True)]
+    start = precise(point)
+    both = [Side("left", point, start, -1, False), Side("right", point, start, 1, False)]
+    return [side for side in both if limit.get("side") in (None, side.name)]
+
+
+def formulas_on(q: dict[str, Any], side: Side) -> list[Any]:
+    """The formulas that hold on this side: two bounds, or one formula."""
+
+    if q["limit"]["form"] == "pieces":
+        return [q["source"][0 if side.name == "left" else 1]]
+    return q["source"]
+
+
+def symbolic_limit(tree: Any, name: str, side: Side) -> Any:
+    s = sp.Symbol("s", positive=True)
+    try:
+        # to_sympy puts the entry of the dict in the place of the variable.
+        expr = to_sympy(tree, {name: side.anchor + side.direction * s})
+        value = sp.limit(expr, s, sp.oo if side.infinite else 0, "-" if side.infinite else "+")
+    except Exception as error:  # SymPy raises many types, also AssertionError
+        raise Undecided(f"{type(error).__name__}: {error}") from error
+    if isinstance(value, sp.AccumBounds):
+        return OSCILLATES
+    if value in (sp.oo, -sp.oo):
+        return value
+    if (
+        not value.free_symbols <= {K}
+        or value.has(sp.Limit, sp.AccumBounds, sp.oo, -sp.oo, sp.zoo, sp.nan)
+        or value.is_real is False
+    ):
+        raise Undecided(f"SymPy gives {value!s}")
+    return value
+
+
+def numeric_limit(tree: Any, name: str, side: Side) -> Any:
+    """The same from values close to the point, or far out for an infinite point."""
+
+    def at(distance: Any) -> Any:
+        return real_value(tree, {name: side.start + side.direction * distance})
+
+    with mpmath.workdps(NEAR_DIGITS):
+        exponents = range(4, 21) if side.infinite else range(-4, -15, -1)
+        distances = [mpmath.mpf(10) ** exponent for exponent in exponents]
+        # Uneven steps, so that no oscillation looks settled.
+        uneven = [1 + mpmath.mpf(37 * index) / 100 for index in range(24)]
+        try:
+            steps = [at(distance) for distance in distances]
+            far = [at(distances[len(distances) // 2] * factor) for factor in uneven]
+            near = [at(distances[-1] * factor) for factor in uneven]
+        except (ValueError, ZeroDivisionError, OverflowError) as error:
+            raise Undecided(f"no value near the point: {error}") from error
+        last = near[0]
+        if all(abs(value - last) <= CLOSE * max(1, abs(last)) for value in near):
+            return sp.Float(mpmath.nstr(last, 40), 40)
+        # Without a bound: each step is ten times closer, and the gains do not
+        # shrink. A function with a finite limit has shrinking gains.
+        gains = [abs(after) - abs(before) for before, after in zip(steps, steps[1:])]
+        one_sign = all(value > 0 for value in steps) or all(value < 0 for value in steps)
+        if one_sign and all(gain > 0 for gain in gains) and gains[-1] >= gains[0] / 2:
+            return sp.oo if last > 0 else -sp.oo
+        spread, spread_far = max(near) - min(near), max(far) - min(far)
+        if spread > 0.01 and spread >= spread_far / 2 and max(map(abs, near)) < 1e6:
+            return OSCILLATES
+    raise Undecided("the values do not settle")
+
+
+def same_value(left: Any, right: Any, tolerance: float) -> bool:
+    if isinstance(left, str) or isinstance(right, str):
+        return isinstance(left, str) and isinstance(right, str) and left == right
+    if left == right:
+        return True
+    if left.is_infinite or right.is_infinite:
+        return False
+    size = max(1, abs(sp.N(right, 40)))
+    return bool(abs(sp.N(left - right, 40)) <= tolerance * size)
+
+
+def computed_limit(q: dict[str, Any], limit_of: LimitOf, tolerance: float) -> Any:
+    name = q["domain"]["variable"]
+    values = [
+        limit_of(tree, name, side) for side in sides_of(q["limit"]) for tree in formulas_on(q, side)
+    ]
+    agree = OSCILLATES not in [value for value in values if isinstance(value, str)] and all(
+        same_value(values[0], value, tolerance) for value in values[1:]
+    )
+    bounds = q["limit"]["form"] == "bounds"
+    if bounds and not agree:
+        raise AssertionError(f"the two bounds do not have one limit: {values}")
+    if bounds and not values[0].is_infinite:
+        # The points of check_near_point can miss a change of order closer in. The gap
+        # goes to 0, so it is positive close to the point exactly when 1/gap goes to oo.
+        lower, upper = q["source"]
+        for side in sides_of(q["limit"]):
+            inverse = limit_of(["Divide", 1, ["Add", upper, ["Negate", lower]]], name, side)
+            if isinstance(inverse, str) or inverse != sp.oo:
+                raise AssertionError(f"the lower bound is not below the upper one close to the point ({side.name})")
+    return values[0] if agree else DOES_NOT_EXIST
+
+
+def value_at_point(q: dict[str, Any]) -> sp.Expr:
+    limit, name = q["limit"], q["domain"]["variable"]
+    if "value" in limit:
+        value = to_sympy(limit["value"], {})
+    elif limit["form"] == "pieces" and limit.get("closed") in {"left", "right"}:
+        piece = q["source"][0 if limit["closed"] == "left" else 1]
+        value = to_sympy(piece, {name: limit_value(limit["point"])})
+    else:
+        raise AssertionError("f has no value at the point")
+    if not value.free_symbols <= {K} or value.has(sp.oo, -sp.oo, sp.zoo, sp.nan):
+        raise AssertionError(f"the value at the point is not a number: {value!s}")
+    return value
+
+
+def solved_constant(q: dict[str, Any], limit_of: LimitOf, tolerance: float) -> sp.Expr:
+    """The one k with left limit = right limit = value at the point."""
+
+    name = q["domain"]["variable"]
+    left, right = [
+        limit_of(tree, name, side) for side in sides_of(q["limit"]) for tree in formulas_on(q, side)
+    ]
+    if any(isinstance(value, str) or value.is_infinite for value in (left, right)):
+        raise AssertionError(f"a one-sided limit is not a number: {left!s}, {right!s}")
+    differences = [sp.expand(left - right), sp.expand(left - value_at_point(q))]
+    with_k = [difference for difference in differences if K in difference.free_symbols]
+    if not all(same_value(d, sp.Integer(0), tolerance) for d in differences if d not in with_k):
+        raise AssertionError("no k makes f continuous")
+    if not with_k:
+        raise AssertionError("each k makes f continuous")
+    try:
+        solutions = sp.solveset(with_k[0], K, sp.S.Reals)
+    except Exception as error:
+        raise Undecided(f"{type(error).__name__}: {error}") from error
+    if solutions is not sp.S.EmptySet and not isinstance(solutions, sp.FiniteSet):
+        raise Undecided(f"SymPy solves for k: {solutions}")
+    fitting = [
+        root
+        for root in solutions
+        if all(same_value(d.subs(K, root), sp.Integer(0), tolerance) for d in with_k[1:])
+    ]
+    if len(fitting) != 1:
+        raise AssertionError(f"not exactly one k makes f continuous: {fitting}")
+    return fitting[0]
+
+
+def judge_limit(q: dict[str, Any], limit_of: LimitOf, tolerance: float) -> None:
+    key = q["answers"][0]
+    expected = DOES_NOT_EXIST if key == DOES_NOT_EXIST else limit_value(key)
+    solve = solved_constant if q["answerKind"] == "constant" else computed_limit
+    found = solve(q, limit_of, tolerance)
+    if not same_value(found, expected, tolerance):
+        raise AssertionError(f"the result is {found!s}, the key is {expected!s}")
+
+
+def check_limit_shape(q: dict[str, Any]) -> None:
+    kind, limit, name = q.get("answerKind"), q.get("limit"), q["domain"]["variable"]
+    if kind not in {"limit", "constant"} or not isinstance(limit, dict) or "point" not in limit:
+        raise AssertionError(f"not a limit question: {kind!r}, {limit!r}")
+    form = limit.get("form")
+    if form not in {"one", "pieces", "bounds"} or limit.get("side") not in {None, "left", "right"}:
+        raise AssertionError(f"unsupported limit {limit!r}")
+    if len(q["source"]) != (1 if form == "one" else 2) or len(q["answers"]) != 1:
+        raise AssertionError("wrong number of formulas or keys")
+    if name not in {"x", "h"}:
+        raise AssertionError(f"unsupported variable {name!r}")
+    constant = kind == "constant"
+    if not names_in(["Add", *q["source"]]) <= ({name, "k"} if constant else {name}):
+        raise AssertionError(f"unexpected symbol in {q['source']}")
+    if limit_value(limit["point"]).is_infinite and (
+        constant or form == "pieces" or any(field in limit for field in ("side", "closed", "value"))
+    ):
+        raise AssertionError("an infinite point has no sides and no value")
+    if constant and (form == "bounds" or limit.get("side")):
+        raise AssertionError("a constant question needs both sides of f")
+
+
+def check_near_point(q: dict[str, Any]) -> None:
+    """f is real on each side that counts, and two bounds are in order there."""
+
+    name = q["domain"]["variable"]
+    with mpmath.workdps(NEAR_DIGITS):
+        for side in sides_of(q["limit"]):
+
+            def at(tree: Any, distance: Any) -> Any:
+                values = {name: side.start + side.direction * distance, "k": mpmath.mpf(1)}
+                try:
+                    return real_value(tree, values)
+                except (ValueError, ZeroDivisionError) as error:
+                    raise AssertionError(f"no real value near the point ({side.name}): {error}") from error
+
+            trees = formulas_on(q, side)
+            for exponent in (3, 6, 9):
+                for tree in trees:
+                    at(tree, mpmath.mpf(10) ** (exponent if side.infinite else -exponent))
+            if q["limit"]["form"] != "bounds":
+                continue
+            for index in range(1, 11):
+                distance = mpmath.mpf(100 * index) if side.infinite else mpmath.mpf(index) / 20
+                if not at(trees[0], distance) < at(trees[1], distance):
+                    raise AssertionError(
+                        f"the lower bound is not below the upper one, {mpmath.nstr(distance)} from the point"
+                    )
+
+
+def check_limit(q: dict[str, Any]) -> bool:
+    """Raises for a wrong key. True when the numbers decided, not SymPy."""
+
+    check_limit_shape(q)
+    check_near_point(q)
+    try:
+        with time_limit(LIMIT_SECONDS):
+            judge_limit(q, symbolic_limit, EXACT)
+        return False
+    except Undecided as error:
+        reason = str(error)
+    try:
+        with time_limit(LIMIT_SECONDS):
+            judge_limit(q, numeric_limit, CLOSE)
+    except Undecided as error:
+        raise AssertionError(f"cannot be decided: {reason}; with numbers: {error}") from error
+    return True
+
+
+def limit_result(q: dict[str, Any]) -> tuple[str | None, bool]:
+    """Why the key is wrong or cannot be decided, and whether the numbers decided."""
+
+    try:
+        return None, check_limit(q)
+    except AssertionError as error:
+        return str(error), False
+    except Exception as error:  # SymPy raises many types; none of them may skip a case.
+        return f"cannot be decided: {type(error).__name__}: {error}", False
+
+
+def limit_kind(q: dict[str, Any]) -> str:
+    if q.get("answerKind") == "constant":
+        return "constant"
+    key = q["answers"][0]
+    if key == DOES_NOT_EXIST:
+        return "dne"
+    if key == "Infinity":
+        return "infinity"
+    return "minusInfinity" if key == ["Negate", "Infinity"] else "number"
+
+
+def run_limits(questions: list[dict[str, Any]]) -> int:
+    # Different seeds can give the same question; each one is checked once.
+    distinct: dict[str, dict[str, Any]] = {}
+    identities = []
+    for question in questions:
+        identity = json.dumps(
+            [question["source"], question["answers"], question.get("answerKind"), question.get("limit"), question["domain"]],
+            sort_keys=True,
+        )
+        identities.append(identity)
+        distinct.setdefault(identity, question)
+    with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+        results = dict(zip(distinct, pool.map(limit_result, distinct.values(), chunksize=8)))
+    failures = [
+        f"FAIL {question['templateKey']} ({question['id']}): {results[identity][0]}"
+        for question, identity in zip(questions, identities)
+        if results[identity][0] is not None
+    ]
+    for line in failures[:20]:
+        print(line, file=sys.stderr)
+    if len(failures) > 20:
+        print(f"... and {len(failures) - 20} more failures", file=sys.stderr)
+    by_numbers = Counter(
+        distinct[identity]["templateKey"] for identity, (_, numeric) in results.items() if numeric
+    )
+    for template_key, count in sorted(by_numbers.items()):
+        print(f"decided by numbers, not by SymPy: {template_key} ({count})")
+    counts = Counter(map(limit_kind, questions))
+    kinds = " ".join(
+        f"{kind}={counts[kind]}" for kind in ("number", "infinity", "minusInfinity", "dne", "constant")
+    )
+    print(
+        f"limits: checked={len(questions)} failures={len(failures)} "
+        f"numericFallbacks={sum(by_numbers.values())} {kinds}"
+    )
+    return 1 if failures else 0
+
+
 def check_header(part: Any, seeds: int, label: str) -> None:
     if not isinstance(part, dict):
         raise AssertionError(f"corpus has no {label} part")
@@ -1030,6 +1378,7 @@ def load_corpus(path: Path) -> dict[str, Any]:
         raise AssertionError(f"unsupported corpus schema: {corpus.get('schemaVersion')!r}")
     check_header(corpus, 100, "derivatives")
     check_header(corpus.get("integrals"), 20, "integrals")
+    check_header(corpus.get("limits"), 20, "limits")
     return corpus
 
 
@@ -1192,21 +1541,192 @@ def integral_self_test() -> int:
     return 1 if failures else 0
 
 
+def limit_self_test() -> int:
+    """Hand-made limits, each with a key to accept and a key to refuse."""
+
+    minus_infinity = ["Negate", "Infinity"]
+    half_pi, x_squared = ["Divide", "Pi", 2], ["Power", "x", 2]
+    exp_x = ["Exp", "x"]
+
+    def plus(*terms: Any) -> list[Any]:
+        return ["Add", *terms]
+
+    def times(*factors: Any) -> list[Any]:
+        return ["Multiply", *factors]
+
+    def over(top: Any, bottom: Any) -> list[Any]:
+        return ["Divide", top, bottom]
+
+    def one(point: Any, side: str | None = None) -> dict[str, Any]:
+        return {"point": point, "form": "one", **({"side": side} if side else {})}
+
+    bars = over(["Abs", plus("x", -3)], plus("x", -3))
+    root = ["Sqrt", plus(times(4, x_squared), 9)]
+    line, parabola = plus(times(4, "x"), -4), x_squared
+    # label, formulas, limit, right key, wrong key. Some keys are fractions, because
+    # an f-string cannot format a SymPy fraction without !s.
+    cases: list[tuple[str, list[Any], dict[str, Any], Any, Any]] = [
+        ("(x+1)/(x^2-2) at 3", [over(plus("x", 1), plus(x_squared, -2))], one(3), over(4, 7), over(4, 9)),
+        ("(x^2-4)/(sqrt x-sqrt 2) at 2",
+         [over(plus(x_squared, -4), plus(["Sqrt", "x"], ["Negate", ["Sqrt", 2]]))], one(2), times(8, ["Sqrt", 2]), 8),
+        ("(4cos^2 x-3)/(1-2sin x) at pi/6",
+         [over(plus(times(4, ["Power", ["Cos", "x"], 2]), -3), plus(1, ["Negate", times(2, ["Sin", "x"])]))],
+         one(over("Pi", 6)), 2, -2),
+        ("sin 3x/(6x) at 0", [over(["Sin", times(3, "x")], times(6, "x"))], one(0), over(1, 2), 2),
+        ("x^2 sin(1/x) at 0", [times(x_squared, ["Sin", over(1, "x")])], one(0), 0, "DNE"),
+        ("(x+cos x)/x at pi/2", [over(plus("x", ["Cos", "x"]), "x")], one(half_pi), 1, 0),
+        # A number for a limit that does not exist.
+        ("|x-3|/(x-3) at 3", [bars], one(3), "DNE", 1),
+        ("sin(2/x) at 0", [["Sin", over(2, "x")]], one(0), "DNE", 0),
+        ("1/(1+e^(1/x)) at 0", [over(1, plus(1, ["Exp", over(1, "x")]))], one(0), "DNE", 1),
+        # An infinity for a limit that does not exist, and the other way round.
+        ("1/x at 0", [over(1, "x")], one(0), "DNE", "Infinity"),
+        ("1/x^2 at 0", [over(1, x_squared)], one(0), "Infinity", "DNE"),
+        # The wrong infinity.
+        ("-2/(x+1)^2 at -1", [over(-2, ["Power", plus("x", 1), 2])], one(-1), minus_infinity, "Infinity"),
+        ("3/(x-2) at 2-", [over(3, plus("x", -2))], one(2, "left"), minus_infinity, "Infinity"),
+        ("cot x at pi-", [["Cot", "x"]], one("Pi", "left"), minus_infinity, "Infinity"),
+        ("(x-2)ln(x+1) at -1+", [times(plus("x", -2), ["Ln", plus("x", 1)])], one(-1, "right"),
+         "Infinity", minus_infinity),
+        # The value of the other side.
+        ("|x-3|/(x-3) at 3-", [bars], one(3, "left"), -1, 1),
+        ("e^(1/x) at 0-", [["Exp", over(1, "x")]], one(0, "left"), 0, "Infinity"),
+        ("pieces at 2-", [plus(times(5, "x"), -3), plus(x_squared, 4)],
+         {"point": 2, "side": "left", "form": "pieces"}, 7, 8),
+        ("equal pieces at 1", [plus("x", 3), plus(5, ["Negate", "x"])], {"point": 1, "form": "pieces"}, 4, "DNE"),
+        ("different pieces at 2", [plus(times(5, "x"), -3), plus(times(4, "x"), 3)],
+         {"point": 2, "form": "pieces", "closed": "left"}, "DNE", 7),
+        ("x^2-1 with a dot at 2", [plus(x_squared, -1)], {"point": 2, "form": "one", "value": 9}, 3, 9),
+        ("two bounds at 2", [line, parabola], {"point": 2, "form": "bounds"}, 4, 2),
+        # Infinite points.
+        ("(5x^2-1)/(2x^2+3x) at oo",
+         [over(plus(times(5, x_squared), -1), plus(times(2, x_squared), times(3, "x")))], one("Infinity"),
+         over(5, 2), 0),
+        ("(-2x^5+3)/(x^2+4) at -oo",
+         [over(plus(times(-2, ["Power", "x", 5]), 3), plus(x_squared, 4))], one(minus_infinity),
+         "Infinity", minus_infinity),
+        ("sqrt(4x^2+9)/(3x) at -oo", [over(root, times(3, "x"))], one(minus_infinity), over(-2, 3), over(2, 3)),
+        ("x^5/e^x at oo", [over(["Power", "x", 5], exp_x)], one("Infinity"), 0, "Infinity"),
+        ("sqrt x/ln x at oo", [over(["Sqrt", "x"], ["Ln", "x"])], one("Infinity"), "Infinity", 0),
+        ("(4+3^x)/(7-2^x) at -oo",
+         [over(plus(4, ["Power", 3, "x"]), plus(7, ["Negate", ["Power", 2, "x"]]))], one(minus_infinity),
+         over(4, 7), -1),
+        ("(3x^2+cos x)/(2x^2+1) at -oo",
+         [over(plus(times(3, x_squared), ["Cos", "x"]), plus(times(2, x_squared), 1))], one(minus_infinity),
+         over(3, 2), "DNE"),
+        ("cos x at oo", [["Cos", "x"]], one("Infinity"), "DNE", 0),
+        ("bounds at oo", [over(-1, "x"), over(1, "x")], {"point": "Infinity", "form": "bounds"}, 0, 1),
+        # The variable h.
+        ("((2+h)^3-8)/h at 0", [over(plus(["Power", plus(2, "h"), 3], -8), "h")], one(0), 12, 8),
+        ("(e^(2+h)-e^2)/h at 0", [over(plus(["Exp", plus(2, "h")], ["Negate", ["Exp", 2]]), "h")], one(0),
+         ["Exp", 2], "ExponentialE"),
+        ("(ln(e+h)-1)/h at 0", [over(plus(["Ln", plus("ExponentialE", "h")], -1), "h")], one(0),
+         over(1, "ExponentialE"), 1),
+    ]
+    # The same for the k that makes f continuous.
+    constants: list[tuple[str, list[Any], dict[str, Any], Any, Any]] = [
+        ("kx+1 beside x^2+3 at 2", [plus(times("k", "x"), 1), plus(x_squared, 3)],
+         {"point": 2, "form": "pieces", "closed": "right"}, 3, 4),
+        ("k^2+x^2 beside kx+2k at 2", [plus(x_squared, ["Power", "k", 2]), plus(times("k", "x"), times(2, "k"))],
+         {"point": 2, "form": "pieces", "closed": "left"}, 2, -2),
+        ("k sqrt(x+1) beside x+5 at 3", [times("k", ["Sqrt", plus("x", 1)]), plus("x", 5)],
+         {"point": 3, "form": "pieces", "closed": "left"}, 4, 2),
+        # f(2) = 6. With k = -3 only the right side goes to 6; the left one goes to -6.
+        ("one side fits", [times("k", "x"), plus(["Power", "k", 2], "x", -5)],
+         {"point": 2, "form": "pieces", "value": 6}, 3, -3),
+        ("(x^2-9)/(x-3) and f(3)=k", [over(plus(x_squared, -9), plus("x", -3))],
+         {"point": 3, "form": "one", "value": "k"}, 6, 0),
+    ]
+    # Questions that are wrong with every key; the key here is what a careless check accepts.
+    broken: list[tuple[str, str, list[Any], dict[str, Any], Any]] = [
+        ("bounds in the wrong order", "limit", [parabola, line], {"point": 2, "form": "bounds"}, 4),
+        # In order at 0.05 and farther out, but the upper bound is negative closer to 0.
+        ("bounds that change their order near 0", "limit",
+         [0, times(x_squared, plus(x_squared, over(-1, 100000)))], {"point": 0, "form": "bounds"}, 0),
+        ("bounds with different limits", "limit", ["x", plus(x_squared, 1)], {"point": 2, "form": "bounds"}, 5),
+        ("sqrt x at 0 has no left side", "limit", [["Sqrt", "x"]], one(0), 0),
+        ("k = 2 and k = -2", "constant", [times(["Power", "k", 2], "x"), plus("x", 6)],
+         {"point": 2, "form": "pieces", "closed": "left"}, 2),
+        ("no value at the point", "constant", [times("k", "x"), plus("x", 4)], {"point": 2, "form": "pieces"}, 3),
+    ]
+
+    def question(kind: str, source: list[Any], limit: dict[str, Any], key: Any) -> dict[str, Any]:
+        variable = "h" if "h" in names_in(["Add", *source]) else "x"
+        return {
+            "answerKind": kind,
+            "source": source,
+            "limit": limit,
+            "answers": [key],
+            "domain": {"variable": variable, "intervals": [], "guards": []},
+        }
+
+    def by_numbers(q: dict[str, Any]) -> str | None:
+        try:
+            judge_limit(q, numeric_limit, CLOSE)
+        except AssertionError as error:
+            return str(error)
+        except Undecided as error:
+            return f"cannot be decided: {error}"
+        return None
+
+    judged, failures = 0, 0
+
+    def expect(label: str, accepted: bool, message: str | None) -> None:
+        nonlocal judged, failures
+        judged += 1
+        if accepted and message is not None:
+            failures += 1
+            print(f"SELF-TEST FAIL {label}: the right key is refused: {message}", file=sys.stderr)
+        elif not accepted and (message is None or message.startswith("cannot be decided")):
+            failures += 1
+            print(f"SELF-TEST FAIL {label}: the wrong key is not refused ({message})", file=sys.stderr)
+
+    for kind, group in (("limit", cases), ("constant", constants)):
+        for label, source, limit, right, wrong in group:
+            for key, accepted in ((right, True), (wrong, False)):
+                q = question(kind, source, limit, key)
+                expect(label, accepted, limit_result(q)[0])
+                # The numbers must judge each formula without k like SymPy.
+                if "k" not in names_in(["Add", *source]):
+                    expect(f"{label}, by numbers", accepted, by_numbers(q))
+    for label, kind, source, limit, key in broken:
+        expect(label, False, limit_result(question(kind, source, limit, key))[0])
+    # The numbers must also refuse a key that is only close to the limit.
+    less = over(plus(1, ["Negate", ["Cos", "x"]]), times(3, "x"))
+    for key, accepted in ((0, True), (over(1, 10**7), False)):
+        q = question("limit", [less], one(0), key)
+        expect("(1-cos x)/(3x) at 0, by numbers", accepted, by_numbers(q))
+
+    stopped = False
+    try:
+        with time_limit(0.05):
+            while True:
+                pass
+    except Undecided:
+        stopped = True
+    expect("a case without an end is stopped", True, None if stopped else "it was not stopped")
+    print(f"self-test: {judged - failures}/{judged} limit keys judged correctly")
+    return 1 if failures else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
     parser.add_argument("--limit", type=int, default=None, help="questions per family; omit for the full corpus")
     parser.add_argument(
-        "--strand", choices=("derivatives", "integrals"), default=None, help="check one part; omit for both"
+        "--strand",
+        choices=("derivatives", "integrals", "limits"),
+        default=None,
+        help="check one part; omit for all three",
     )
     parser.add_argument(
-        "--self-test", action="store_true", help="run the built-in abstract-function and integral cases"
+        "--self-test", action="store_true", help="run the built-in abstract-function, integral and limit cases"
     )
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
     if args.self_test:
-        return max(abstract_self_test(), integral_self_test())
+        return max(abstract_self_test(), integral_self_test(), limit_self_test())
 
     try:
         corpus = load_corpus(args.corpus)
@@ -1215,12 +1735,15 @@ def main() -> int:
         return 2
 
     status = 0
-    if args.strand != "integrals":
+    if args.strand in (None, "derivatives"):
         questions = selected_questions(corpus["questions"], args.limit)
         status = run_derivatives(questions, show_progress=args.limit is None)
-    if args.strand != "derivatives":
+    if args.strand in (None, "integrals"):
         integrals = selected_questions(corpus["integrals"]["questions"], args.limit)
         status = max(status, run_integrals(integrals))
+    if args.strand in (None, "limits"):
+        limits = selected_questions(corpus["limits"]["questions"], args.limit)
+        status = max(status, run_limits(limits))
     return status
 
 

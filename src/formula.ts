@@ -29,14 +29,29 @@ const nameLimits = (latex: string): string =>
     "\\right]\\text{ from }$1\\text{ to }$2",
   );
 
-const CASES = /\\begin\{cases\}([\s\S]*?)\\end\{cases\}/;
+// What stands below \lim, with up to two pairs of braces inside: x\to \left(\frac{\pi}{2}\right)^{-}
+const LIM = /\\lim_\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g;
+/**
+ * MathLive speaks \lim_{x\to 2^{-}} as an index with a power. This gives "the limit as x goes to 2 from the
+ * left, of". An arrow outside \lim reads the same way, and the colon after it is no "such that".
+ */
+const nameApproach = (latex: string): string =>
+  latex
+    .replace(LIM, "\\text{ the limit as }$1\\text{, of }")
+    .replace(/\\to(?![a-z])/gi, "\\text{ goes to }")
+    // The speech of MathLive leaves this sign out.
+    .replace(/\\neq?(?![a-z])/g, "\\text{ is not equal to }")
+    .replace(/\^\{([+-])\}/g, (_, sign: string) => `\\text{ from the ${sign === "-" ? "left" : "right"}}`)
+    .replace(/:\\quad/g, "\\text{: }");
+
+const CASES =/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/;
 
 /**
- * Spoken text of a formula. Bars and the limits of a bracket are named. MathLive drops a `cases` block from its spoken text, so each piece of
+ * Spoken text of a formula. Bars, the limits of a bracket and a limit are named. MathLive drops a `cases` block from its spoken text, so each piece of
  * a piecewise function is spoken on its own: "piecewise: x squared when x < 2; ...; end piecewise".
  */
 export function speakable(latex: string, speak: (tex: string) => string = convertLatexToSpeakableText): string {
-  latex = nameLimits(nameBars(latex));
+  latex = nameApproach(nameLimits(nameBars(latex)));
   const match = CASES.exec(latex);
   if (!match) return speak(latex);
   const pieces = match[1]
@@ -56,7 +71,8 @@ export function speakable(latex: string, speak: (tex: string) => string = conver
     .join(" ");
 }
 
-// Cuts a formula at each of the tokens outside every bracket. A sign directly after another
+// Cuts a formula at each of the tokens outside every bracket and every environment, and not
+// between "=" and an environment: f(x)= stays beside its pieces. A sign directly after another
 // operator belongs to its number, so it is no place to cut.
 function cut(latex: string, tokens: readonly string[]): string[] {
   const parts: string[] = [];
@@ -64,14 +80,15 @@ function cut(latex: string, tokens: readonly string[]): string[] {
   let start = 0;
   let after = "";
   for (const { 0: token, index } of latex.matchAll(
-    /\\left(?![a-z])|\\right(?![a-z])|\\[a-z]+|\\.|,\\quad|[^\s\\]/gi,
+    /\\left(?![a-z])|\\right(?![a-z])|\\[a-z]+|\\.|[,:]\\quad|[^\s\\]/gi,
   )) {
-    if (token === "\\left" || token === "{") depth++;
-    else if (token === "\\right" || token === "}") depth--;
-    else if (depth === 0 && index > start && tokens.includes(token) && !["", "=", "+", "-", "\\cdot", "\\to", "\\quad", ":", ","].includes(after)) {
-      const comma = token.startsWith(",");
-      parts.push(latex.slice(start, comma ? index + 1 : index));
-      start = comma ? index + token.length : index;
+    if (["\\left", "\\begin", "{"].includes(token)) depth++;
+    else if (["\\right", "\\end", "}"].includes(token)) depth--;
+    else if (depth === 0 && index > start && tokens.includes(token) && !(token === "=" && /^\s*\\begin\s*\{/.test(latex.slice(index + 1))) && !["", "=", "+", "-", "\\cdot", "\\to", "\\quad", ":\\quad", ":", ","].includes(after)) {
+      // The mark stays at the end of its part.
+      const mark = /^[,:]/.test(token);
+      parts.push(latex.slice(start, mark ? index + 1 : index));
+      start = mark ? index + token.length : index;
     }
     after = token;
   }
@@ -79,10 +96,10 @@ function cut(latex: string, tokens: readonly string[]): string[] {
 }
 /**
  * The places where a formula can go on the next line of a narrow screen: after a comma between two
- * formulas, or else before each equals sign outside every bracket.
+ * formulas and after the colon of "x → 2⁻:", or else before each equals sign outside every bracket.
  */
 export function formulaParts(latex: string): string[] {
-  const list = cut(latex, [",\\quad"]);
+  const list = cut(latex, [",\\quad", ":\\quad"]);
   return list.length > 1 ? list : cut(latex, ["="]);
 }
 /** Where one of those parts can break when it is wider than the screen itself. */

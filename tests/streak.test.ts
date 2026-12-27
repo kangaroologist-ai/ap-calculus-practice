@@ -213,3 +213,57 @@ describe("Keep practicing", () => {
     expect([due.question.primarySkill, due.extra]).toEqual(["chain", undefined]);
   });
 });
+
+describe("in Limits as in the other topics", () => {
+  beforeEach(() => void vi.useFakeTimers({ now: NOW }));
+  afterEach(() => void vi.useRealTimers());
+  const limits = SKILLS.filter(({ strand }) => strand === "limits");
+  const next = (p: Progress, now: number, keep = false): Current =>
+    ({ ...chooseNext(p, config, "limits", now, keep), draft: [""], hintsUsed: 0, recorded: false, closed: false });
+
+  it("the solved questions of two topics make one day and one week", () => {
+    const p = freshProgress(config, NOW);
+    for (let i = 0; i < 3; i++) recordOutcome(p, next(p, NOW + i), config, good, NOW + i);
+    expect(p.checkIns!.run).toBe(0);
+    for (let i = 3; i < 5; i++) recordOutcome(p, open(p, NOW + i), config, good, NOW + i);
+    expect(p.checkIns).toMatchObject({ run: 1, total: 1 });
+    expect(totalsOf(p, NOW + 5)).toMatchObject({ today: 5, solved: 5, days: 1 });
+    expect(p.streak).toBe(5);
+  });
+  it("a limit that is not learned counts 10 times a day for the week", () => {
+    const p = freshProgress(config, NOW);
+    for (let i = 0; i < 12; i++) {
+      const c = next(p, NOW + 2 * i);
+      // Wrong first, so the skill is never learned; right then, so the question is solved.
+      recordOutcome(p, c, config, wrong, NOW + 2 * i);
+      recordOutcome(p, c, config, good, NOW + 2 * i + 1);
+    }
+    expect(Object.keys(p.week!.unlearned).every((id) => id.startsWith("lim."))).toBe(true);
+    expect(p.week!.solved).toBe(Object.values(p.week!.unlearned).reduce((a, b) => a + b, 0));
+    expect(Math.max(...Object.values(p.week!.unlearned))).toBeLessThanOrEqual(10);
+  });
+  it("Keep practicing goes on with every learned skill of Limits, and leaves the review dates", () => {
+    const p = freshProgress(config, NOW);
+    p.unlocked.limits = 6;
+    for (const { id } of limits) {
+      const state = stateFor(p, id, NOW);
+      state.basic.passed = state.mix.passed = true;
+      state.mastery = 0.95;
+      state.lastSeen = ++p.sequence;
+      state.card.due = NOW + 10 * 86_400_000;
+    }
+    expect(() => next(p, NOW)).toThrow("PRACTICE_PAUSE");
+    const seen = new Set<string>();
+    for (let i = 0; i < limits.length; i++) {
+      const c = next(p, NOW + i, true), { primarySkill, answerKind } = c.question;
+      expect(c.extra).toBe(true);
+      expect(["limit", "constant"]).toContain(answerKind);
+      const due = p.skills[primarySkill].card.due;
+      recordOutcome(p, c, config, good, NOW + i);
+      expect(p.skills[primarySkill].card.due).toBe(due);
+      seen.add(primarySkill);
+    }
+    expect([...seen].sort()).toEqual(limits.map(({ id }) => id).sort());
+    expect(p.week!.solved).toBe(limits.length);
+  });
+});

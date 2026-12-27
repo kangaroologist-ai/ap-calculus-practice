@@ -40,7 +40,7 @@ async function open(page: Page, site: Site, account = ADA) {
   await page.goto("/");
   await page.locator(".site-header").getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.locator("#account-status")).toHaveText("Saved online");
-  await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).first().click();
+  await page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect(page.locator("#submit")).toBeVisible();
   // MathLive takes the focus a moment later.
   if ((page.viewportSize()?.width ?? 1280) > 700) await expect(page.locator("math-field").first()).toBeFocused();
@@ -120,7 +120,7 @@ test("the fifth right answer of the day is the check-in, once", async ({ page, s
 
 test("without an account there is a check-in, but no leaderboard and no reminder", async ({ page, site }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start practicing" }).first().click();
+  await page.getByRole("button", { name: /Derivatives: start practicing/ }).click();
   await expect(page.locator("#trophy")).toBeHidden();
   await expect(page.locator("#days")).toBeHidden();
   for (let i = 1; i <= 5; i++) {
@@ -259,7 +259,7 @@ test("when nothing is new or due, Keep practicing goes on with learned skills", 
   await page.goto("/");
   await page.locator(".site-header").getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.locator("#account-status")).toHaveText("Saved online");
-  await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).first().click();
+  await page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ }).click();
   await expect(page.locator(".card-top")).toContainText("ALL CAUGHT UP");
   await page.getByRole("button", { name: "Keep practicing" }).click();
   const skill = async () => (await stored(page)).session?.current?.question.primarySkill;
