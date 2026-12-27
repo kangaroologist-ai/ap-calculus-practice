@@ -1158,7 +1158,8 @@ describe.each(['1.6.0', '1.6.1', '1.10.0'])('the records of version %s', (versio
 
   it('leave nothing after a sign-out on its open page', async () => {
     fakeIdb.records.clear();
-    set({ ...left(at(0), at(-9)), 'latest-backup': at(-5), ...signedIn(A) });
+    const saved = { ...A, mark: { revision: 6, updatedAt: at(0).progress.updatedAt } };
+    set({ ...left(at(0), at(-9)), 'latest-backup': at(-5), ...signedIn(saved) });
     await start();
     signOut();
     expect(await start()).toBeUndefined();
@@ -1218,7 +1219,7 @@ describe.each(['1.6.0', '1.6.1', '1.10.0'])('the records of version %s', (versio
 
   it('give the backup the practice of this version when the site went back and that version went on', async () => {
     fakeIdb.records.clear();
-    set({ ...left(at(0), format3()), ...signedIn(A) });
+    set(left(at(0), format3()));
     await start();
     const used = atThisVersion(9_000);
     await storage.saveState(used);
@@ -1236,6 +1237,38 @@ describe.each(['1.6.0', '1.6.1', '1.10.0'])('the records of version %s', (versio
     expect(await storage.loadAccount()).toEqual(taken(B));
     // A login code says nothing here. The site cannot go back to a version with login codes any more: the service refuses them.
     if (taken(B)) expect(get('backup-f4-s64')).toBeUndefined();
+  });
+
+  it('keep the practice of an account for that account only when the site went back and somebody else went on', async () => {
+    // Nobody, or another student. Without an answer that is not online, nothing is kept.
+    for (const [next, unsaved] of [[{}, true], [signedIn(B), true], [{}, false]] as const) {
+      fakeIdb.records.clear();
+      set(left(at(0), format3()));
+      await start();
+      const used = atThisVersion(9_000), mark = { revision: 6, updatedAt: used.progress.updatedAt - (unsaved ? 1 : 0) };
+      await storage.saveState(used);
+      await storage.saveAccount({ ...A, mark }, true);
+      startThere();
+      fakeIdb.records.delete('user');
+      set({ ...left(at(20_000), format3()), ...next });
+      expect(await start()).toEqual(atThisVersion(20_000));
+      expect(get('backup-f4-s64')).toBeUndefined();
+      expect((await storage.readAside(ADA))?.progress).toEqual(unsaved ? used.progress : undefined);
+      expect(await storage.readAside(BEN)).toBeUndefined();
+    }
+  });
+
+  it('give the backup practice without a change since the update when that version began again', async () => {
+    fakeIdb.records.clear();
+    set(left(at(0), at(0)));
+    const used = (await start())!;
+    startThere();
+    const again = at(20_000);
+    const [first] = Object.keys(again.progress.skills);
+    again.progress = { ...again.progress, sequence: 1, skills: { [first]: { ...again.progress.skills[first], lastSeen: 1 } } };
+    set(left(again, at(0)));
+    expect((await start())?.progress.sequence).toBe(1);
+    expect(get('backup-f4-s64')).toEqual(used);
   });
 
   it('leave the newer progress alone when the site went back and an open page only saved its old state', async () => {
