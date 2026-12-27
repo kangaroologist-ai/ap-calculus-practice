@@ -2,9 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MATH_KEYS } from '../src/math-keyboard';
-import { freshProgress, type AppState } from '../src/progress';
-import type { AnswerKind, Config, Expr, Question, Strand } from '../src/types';
-import { WHATS_NEW } from '../src/whats-new';
+import type { AnswerKind, Expr } from '../src/types';
+import { openSavedQuestion as openSaved } from './helpers/saved-question';
 
 const repoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mathLiveScript = path.join(repoDir, 'node_modules/mathlive/mathlive.js');
@@ -219,65 +218,17 @@ async function openLimitQuestion(
     signature: `keyboard-e2e:${primarySkill}`,
   });
 }
-const openMinusInfinityQuestion = (page: Page) =>
-  openLimitQuestion(page, 'lim.pole', '\\lim_{h\\to 0} \\frac{-1}{h^2}', ['Divide', -1, ['Power', 'h', 2]], ['Negate', 'Infinity']);
-const openDneQuestion = (page: Page) =>
-  openLimitQuestion(page, 'lim.abs', '\\lim_{h\\to 0} \\frac{|h|}{h}', ['Divide', ['Abs', 'h'], 'h'], 'DNE');
-
-async function openSavedQuestion(page: Page, strand: Strand, question: Question): Promise<void> {
-  const config: Config = {
-    schemaVersion: 1,
-    revision: 'keyboard-e2e',
-    initialUnlockedLevel: 1,
-    disabledFamilies: [],
-    sessionLength: 1,
-  };
-  const state: AppState = {
-    version: 1,
-    progress: freshProgress(config),
-    session: {
-      strand,
-      config,
-      completed: 0,
-      independent: 0,
-      assisted: 0,
-      skipped: 0,
-      finished: false,
-      current: { question, draft: [''], hintsUsed: 0, recorded: false, closed: false, reason: 'New skill' },
-    },
-  };
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.route('**/practice-config.json', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify(config),
-  }));
-  await page.goto('/practice-config.json');
-  await page.evaluate((version) => localStorage.setItem('apcalc.whatsNewSeen', version), WHATS_NEW[0].version);
-  await page.evaluate((saved) => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open('derivative-studio', 1);
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains('state')) request.result.createObjectStore('state');
-    };
-    request.onerror = () => reject(request.error ?? new Error('Could not seed IndexedDB.'));
-    request.onsuccess = () => {
-      const database = request.result;
-      const transaction = database.transaction('state', 'readwrite');
-      transaction.objectStore('state').put(saved, 'current');
-      transaction.oncomplete = () => {
-        database.close();
-        resolve();
-      };
-      transaction.onerror = () => reject(transaction.error ?? new Error('Could not seed IndexedDB.'));
-    };
-    // Playwright's argument type cannot unfold the recursive Expr type.
-  }), state as unknown);
-  await page.goto('/');
-  const field = page.locator('math-field');
+async function openSavedQuestion(...args: Parameters<typeof openSaved>): Promise<void> {
+  await openSaved(...args);
+  const field = args[0].locator('math-field');
   await expect(field).toBeVisible();
   await field.focus();
   await expect(field).toBeFocused();
 }
+const openMinusInfinityQuestion = (page: Page) =>
+  openLimitQuestion(page, 'lim.pole', '\\lim_{h\\to 0} \\frac{-1}{h^2}', ['Divide', -1, ['Power', 'h', 2]], ['Negate', 'Infinity']);
+const openDneQuestion = (page: Page) =>
+  openLimitQuestion(page, 'lim.abs', '\\lim_{h\\to 0} \\frac{|h|}{h}', ['Divide', ['Abs', 'h'], 'h'], 'DNE');
 
 async function showKeyboard(page: Page): Promise<void> {
   await page.evaluate(() => window.mathVirtualKeyboard.show());
@@ -286,22 +237,77 @@ async function showKeyboard(page: Page): Promise<void> {
   await page.waitForTimeout(300);
 }
 
-test('an antiderivative question is answered with the C key', async ({ page }) => {
+test('an antiderivative question is answered with the +C key', async ({ page }) => {
   await openIntegralQuestion(page, 'antiderivative', 'int.power', ['Ln', ['Abs', 'x']]);
   await showKeyboard(page);
   await expect(appKeyboardKey(page, 'decimal')).toHaveCount(0);
-  await expect(appKeyboardKey(page, 'constant')).toHaveAttribute('aria-label', 'constant C');
+  await expect(appKeyboardKey(page, 'constant')).toHaveAttribute('aria-label', 'plus C at the end');
 
-  await pointerPressKey(page, 'constant', 600);
-  expect(await valueOf(page)).toBe('\\pi');
+  // The decimal point is its second function.
+  for (const [id, hold] of [['2', 60], ['constant', 600], ['5', 60]] as const) await pointerPressKey(page, id, hold);
+  expect(await valueOf(page)).toBe('2.5');
   await setValue(page, '');
 
-  await pointerPressKey(page, 'ln');
-  await pointerPressKey(page, 'open', 600);
-  for (const id of ['x', 'right', 'plus', 'constant']) await pointerPressKey(page, id);
+  // ln|▫| is the second function of ln. +C goes to the end, also from inside the bars.
+  await pointerPressKey(page, 'ln', 600);
+  await pointerPressKey(page, 'x');
+  await pointerPressKey(page, 'constant');
+  expect(await valueOf(page)).toBe('\\ln\\left|x\\right|+C');
+  // A second press adds nothing.
+  await pointerPressKey(page, 'constant');
   expect(await valueOf(page)).toBe('\\ln\\left|x\\right|+C');
   await pointerPressKey(page, 'check');
   await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
+});
+
+test('a function key opens its brackets, and one delete takes the empty ones away', async ({ page }) => {
+  await openPracticeKeyboard(page);
+  await page.waitForTimeout(300);
+  await setValue(page, '');
+  // The habit of pressing ( after sin does no harm.
+  for (const id of ['sin', 'open', '3', 'x', 'close', 'multiply', '2']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('\\sin\\left(3x\\right)\\cdot2');
+
+  await setValue(page, '5+');
+  await pointerPressKey(page, 'cos');
+  expect(await valueOf(page)).toBe('5+\\cos\\left(\\placeholder{}\\right)');
+  await pointerPressKey(page, 'backspace');
+  expect(await valueOf(page)).toBe('5+');
+
+  // The arrow leaves the brackets, and at the end of the answer the caret stays in the field.
+  await setValue(page, '');
+  for (const id of ['ln', 'x', 'right', 'right', 'right', 'plus', '1']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('\\ln\\left(x\\right)+1');
+  await expect(page.locator('math-field').first()).toBeFocused();
+});
+
+test('holding the power key squares, and e keeps every digit in its exponent', async ({ page }) => {
+  await openPracticeKeyboard(page);
+  await page.waitForTimeout(300);
+  await setValue(page, '');
+  await pointerPressKey(page, 'x');
+  await pointerPressKey(page, 'power', 600);
+  await pointerPressKey(page, 'plus');
+  await pointerPressKey(page, '1');
+  expect(await valueOf(page)).toBe('x^2+1');
+  await setValue(page, '');
+  for (const id of ['exponential', '3', 'x', 'right', 'plus', '1']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('e^{3x}+1');
+  await setValue(page, '');
+  for (const id of ['x', 'power', '3', 'plus', '1']) await pointerPressKey(page, id);
+  expect(await valueOf(page)).toBe('x^3+1');
+});
+
+test('a key works after a tap elsewhere has taken the caret away', async ({ page }) => {
+  await openPracticeKeyboard(page);
+  await page.waitForTimeout(300);
+  await setValue(page, '');
+  await pointerPressKey(page, '4');
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.evaluate(() => window.mathVirtualKeyboard.show());
+  await pointerPressKey(page, 'x');
+  expect(await valueOf(page)).toBe('4x');
+  await expect(page.locator('math-field').first()).toBeFocused();
 });
 
 test('the diverges key replaces the whole answer and is graded as the word', async ({ page }) => {
@@ -427,7 +433,11 @@ test('custom math keys match physical input in every editing context',async ({ p
   const initials = ['', 'x', 'x+1', '(x+1)', '\\sin(x)'];
   // f, fprime, g and gprime insert a template with a selected placeholder, which typing cannot reproduce.
   // diverges and dne replace the whole answer with a text run; typing the word adds plain letters.
-  const untypedKeyIds = new Set(['f', 'fprime', 'g', 'gprime', 'diverges', 'dne']);
+  // The function keys and e^▫ open their brackets or box, and +C goes to the end of the answer.
+  const untypedKeyIds = new Set([
+    'f', 'fprime', 'g', 'gprime', 'diverges', 'dne', 'constant',
+    'exponential', 'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'ln', 'arcsin', 'arccos', 'arctan',
+  ]);
 
   for (const key of MATH_KEYS) {
     if (untypedKeyIds.has(key.id)) continue;
@@ -551,7 +561,7 @@ test('long press inserts alts, cancels after moving away, and exposes its bubble
 
   await setValue(page, '');
   await pointerPressKey(page, 'sin', 600);
-  expect(await valueOf(page)).toBe('\\arcsin');
+  expect(await valueOf(page)).toBe('\\arcsin\\left(\\placeholder{}\\right)');
   expect(await shiftPressCount(page)).toBe(0);
 
   await setValue(page, '');
@@ -581,7 +591,7 @@ test('long press inserts alts, cancels after moving away, and exposes its bubble
     await page.mouse.up();
   }
   await expect(page.locator('.practice-alt-bubble')).toHaveCount(0);
-  expect(await valueOf(page)).toBe('\\arcsin');
+  expect(await valueOf(page)).toBe('\\arcsin\\left(\\placeholder{}\\right)');
   expect(await shiftPressCount(page)).toBe(0);
 });
 
