@@ -1,4 +1,5 @@
 import "./style.css";
+import "./no-install-offer";
 import { esc } from "./formula";
 import { renderChart, wireChart, type WiredChart } from "./roadmap/chart";
 import { CHARTS } from "./roadmap/data";

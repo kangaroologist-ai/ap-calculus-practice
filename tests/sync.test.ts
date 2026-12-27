@@ -26,6 +26,7 @@ const config: Config = {
 function practised(at = NOW, answers = 3): Progress {
   const p = freshProgress(config, at - 60_000);
   stateFor(p, 'power', at - 60_000).basic.streak = 1;
+  stateFor(p, 'power', at - 60_000).lastSeen = answers;
   p.sequence = answers;
   p.updatedAt = at;
   return p;
@@ -115,6 +116,13 @@ describe('decideSync after an earlier sync (first table)', () => {
     expect(local.updatedAt).toBe(mark.updatedAt);
     expect(decideSync(mark, local, online(practised(NOW + 30_000, 6), 5))).toBe(
       'download',
+    );
+  });
+
+  it('newer revision, changed, nothing learned on either side: no choice to make', () => {
+    const untouched = freshProgress(config, NOW + 20_000);
+    expect(decideSync(mark, untouched, online(freshProgress(config, NOW), 5))).toBe(
+      'adopt',
     );
   });
 

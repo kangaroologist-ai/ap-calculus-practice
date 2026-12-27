@@ -1,7 +1,12 @@
 name: Verify
-on: [push, pull_request]
+# A branch is tested through its pull request, main at each push (the release looks for that run).
+on:
+  push:
+    branches: [main]
+  pull_request:
+# The same tests as in one job, side by side: one job took almost half an hour.
 jobs:
-  verify:
+  unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,5 +22,34 @@ jobs:
       - run: npm test
       - run: npm run test:math
       - run: npm run build
-      - run: npx playwright install --with-deps chromium webkit firefox
-      - run: npm run test:e2e
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:e2e -- --project=${{ matrix.browser }} --fully-parallel --shard=${{ matrix.part }}/4
+  accounts:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:e2e:accounts -- --project=${{ matrix.browser }}

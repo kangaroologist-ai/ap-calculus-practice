@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 import { SKILLS } from "../src/catalog";
+import { checkInsFrom } from "../src/streak";
 import {
   LATEST_PROFILE,
   LATEST_PROFILE_SKILLS,
@@ -92,7 +93,7 @@ describe("full compact progress transfer fixture", () => {
   });
 
   it("keeps the latest profile skill table in curriculum order", () => {
-    expect(LATEST_PROFILE).toBe(5);
+    expect(LATEST_PROFILE).toBe(6);
     expect(LATEST_PROFILE_SKILLS).toEqual(SKILLS.map((skill) => skill.id));
   });
 
@@ -118,9 +119,31 @@ describe("full compact progress transfer fixture", () => {
     expect(direct).toEqual(expectedFromFixture);
   });
 
-  it("round-trips profile 5 and rejects newer or malformed profile data", () => {
+  it("reads a profile 5 code of version 1.9, with the check-ins of the days that it has", () => {
+    const old = decodeProgress(fixture("dsp2-profile5.txt"));
+    expect(old.practiceDays).toEqual({ "2026-09-14": 6, "2026-09-15": 5, "2026-09-17": 4, "2026-09-18": 9, "2026-09-19": 5 });
+    expect(old.checkIns).toEqual({ run: 4, last: "2026-09-19", missed: 2, longest: 4, total: 4 });
+    expect(old.week).toBeUndefined();
+    expect(decodeProgress(encodeProgress(old))).toEqual(old);
+  });
+
+  it("round-trips the check-ins and the week", () => {
+    const p = {
+      ...snapshot,
+      checkIns: { run: 11, last: "2026-09-19", missed: 1, longest: 23, total: 41 },
+      week: { day: "2026-09-19", solved: 88, at: 1_789_800_000_123, unlearned: { constant: 10, polar: 3 } },
+    };
+    expect(decodeProgress(encodeProgress(p))).toEqual(p);
+    for (const [at, value] of [[12, [1, null, 0, 1, 1]], [12, [2, 20000, 3, 2, 2]], [12, [3, 20000, 0, 2, 3]], [12, null], [13, [20000, 5, 1, 0]], [13, [20000, 5, 1, 999, 1]], [13, [20000, 5, 1, 0, 11]], [13, [20000, -5, 1]]] as const) {
+      const tuple = packProgress(p);
+      tuple[at] = value;
+      expect(() => migrateProgress(unpackProgress(tuple)), JSON.stringify(value)).toThrow(/Invalid/);
+    }
+  });
+
+  it("round-trips profile 6 and rejects newer or malformed profile data", () => {
     const tuple = packProgress(snapshot);
-    expect(tuple[0]).toBe(5);
+    expect(tuple[0]).toBe(6);
     expect(decodeProgress(encodeProgress(snapshot))).toEqual(snapshot);
 
     expect(() => unpackProgress([99])).toThrow(NewerProgressError);
@@ -295,6 +318,7 @@ describe("full compact progress transfer fixture", () => {
       ...progress,
       skillCount: 64,
       unlocked: { ...progress.unlocked, limits: 1 },
+      checkIns: checkInsFrom(progress.practiceDays),
       exportedAt: read.exportedAt,
     });
   });
@@ -306,7 +330,7 @@ describe("full compact progress transfer fixture", () => {
     ["a level that does not exist", (t: unknown[]) => { t[3] = [7, 1]; }],
     ["no list length", (t: unknown[]) => { t.length = 11; }],
     ["a text as list length", (t: unknown[]) => { t[11] = "48"; }],
-  ])("refuses a profile 5 code with %s", (_name, corrupt) => {
+  ])("refuses a profile 6 code with %s", (_name, corrupt) => {
     const tuple = packProgress(snapshot);
     corrupt(tuple);
     expect(() => decodeProgress(wrap(tuple))).toThrow(/can’t be read/);

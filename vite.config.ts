@@ -20,7 +20,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:8788" },
   },
-  build: { target: "es2022", rollupOptions: { input: { main: resolve("index.html"), help: resolve("help.html"), roadmap: resolve("roadmap.html"), teacher: resolve("teacher.html") } } },
+  build: { target: "es2022", rollupOptions: { input: { main: resolve("index.html"), help: resolve("help.html"), roadmap: resolve("roadmap.html"), teacher: resolve("teacher.html"), sw: resolve("src/sw.ts") },
+    // A service worker keeps its address, or browsers would stay with the old one.
+    output: { entryFileNames: ({ name }) => (name === "sw" ? "sw.js" : "assets/[name]-[hash].js") } } },
 });

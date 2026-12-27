@@ -29,6 +29,17 @@ import {
   staysInRepair,
   updateMasteries,
 } from "./mastery";
+import {
+  checkIn,
+  checkInsFrom,
+  countSolved,
+  GOAL,
+  noCheckIns,
+  totals,
+  type CheckIns,
+  type Totals,
+  type Week,
+} from "./streak";
 import type {
   Question,
   Config,
@@ -87,7 +98,12 @@ export interface Progress {
   // The highest open level of each strand.
   unlocked: Record<Strand, number>;
   streak?: number;
+  // Solved questions of a day; until 1.9 it was every answered one.
   practiceDays?: Record<string, number>;
+  // Absent on a copy from before the check-ins, also when a page of 1.9 in another
+  // tab has just started anew: read it with checkInsOf().
+  checkIns?: CheckIns;
+  week?: Week;
   skills: Record<string, SkillState>;
   pendingDiagnostics: string[];
   recentQuestionSignatures: string[];
@@ -103,6 +119,10 @@ export interface Current {
   closed: boolean;
   reason: string;
   firstOutcome?: "good" | "again";
+  // It counts for the day and the week, once.
+  solved?: true;
+  // Practice of a learned skill that is not due: its review dates stay.
+  extra?: true;
 }
 export interface Session {
   strand: Strand;
@@ -113,6 +133,8 @@ export interface Session {
   skipped: number;
   current?: Current;
   finished: boolean;
+  // Goes on with learned skills when nothing is new or due.
+  keep?: true;
 }
 export interface AppState {
   version: 1;
@@ -156,6 +178,7 @@ export function bringQuestion(newest: AppState, own: Session): boolean {
     c.hintsUsed = Math.max(c.hintsUsed, open.hintsUsed);
     c.recorded ||= open.recorded;
     c.firstOutcome ??= open.firstOutcome;
+    c.solved ??= open.solved;
   } else if (c.recorded) return false;
   session.current = c;
   showSession(newest, session);
@@ -211,6 +234,7 @@ export function freshProgress(config: Config, now = Date.now()): Progress {
     ) as Record<Strand, number>,
     streak: 0,
     practiceDays: {},
+    checkIns: noCheckIns(),
     skills: {},
     pendingDiagnostics: [],
     recentQuestionSignatures: [],
@@ -326,6 +350,32 @@ export function localPracticeDay(now = Date.now()): string {
 export function todayCount(p: Progress, now = Date.now()): number {
   return p.practiceDays?.[localPracticeDay(now)] ?? 0;
 }
+export const checkInsOf = (p: Progress): CheckIns =>
+  (p.checkIns ??= checkInsFrom(p.practiceDays));
+export const totalsOf = (p: Progress, now = Date.now()): Totals =>
+  totals(checkInsOf(p), p.practiceDays, p.week, localPracticeDay(now), now);
+/**
+ * A right answer counts for the day and the week: also a corrected one and one after a hint, not one after the worked
+ * solution. It comes before recordOutcome(), which can make the skill a learned one.
+ */
+function recordSolved(p: Progress, current: Current, verdict: Verdict, now: number) {
+  if (current.solved || verdict.status !== "correct" || current.hintsUsed >= 3) return;
+  current.solved = true;
+  const day = localPracticeDay(now),
+    solved = Math.min(todayCount(p, now) + 1, 1e9),
+    checkIns = checkInsOf(p),
+    skill = current.question.primarySkill;
+  p.practiceDays = Object.fromEntries([
+    ...Object.entries(p.practiceDays ?? {})
+      .filter(([key]) => key !== day)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-30),
+    [day, solved],
+  ]);
+  if (solved >= GOAL) p.checkIns = checkIn(checkIns, day);
+  p.week = countSolved(p.week, skill, !!p.skills[skill]?.basic.passed, now);
+  p.updatedAt = now;
+}
 export function recordOutcome(
   p: Progress,
   current: Current,
@@ -333,6 +383,7 @@ export function recordOutcome(
   verdict: Verdict,
   now = Date.now(),
 ): boolean {
+  recordSolved(p, current, verdict, now);
   if (current.recorded || !["correct", "incorrect"].includes(verdict.status))
     return false;
   const q = current.question,
@@ -340,20 +391,8 @@ export function recordOutcome(
     good = verdict.status === "correct" && current.hintsUsed === 0;
   current.recorded = true;
   p.streak = good ? Math.min((p.streak ?? 0) + 1, 1e9) : 0;
-  const day = localPracticeDay(now);
-  const days = {
-    ...p.practiceDays,
-    [day]: Math.min(todayCount(p, now) + 1, 1e9),
-  };
-  p.practiceDays = Object.fromEntries([
-    ...Object.entries(days)
-      .filter(([key]) => key !== day)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .slice(-30),
-    [day, days[day]],
-  ]);
   // A question contributes at most one event, including when help precedes submission.
-  if (now >= s.card.due) {
+  if (!current.extra && now >= s.card.due) {
     s.card = storeCard(
       fsrs(p.fsrsParameters).next(
         reviveCard(s.card),
@@ -388,7 +427,7 @@ export function recordOutcome(
       !!t.basic.passed && staysInRepair(next[i], t.basic.repair);
   });
   // A correct combined question also reviews each component card that is due.
-  if (good)
+  if (good && !current.extra)
     skills.forEach((id, i) => {
       const t = states[i];
       if (id === q.primarySkill || now < t.card.due) return;
@@ -449,7 +488,9 @@ export function chooseNext(
   c: Config,
   strand: Strand,
   now = Date.now(),
-): { question: Question; reason: string } {
+  // The student keeps practicing when nothing is new or due.
+  keep = false,
+): Pick<Current, "question" | "reason" | "extra"> {
   unlock(p, c);
   const disabled = disabledSkills(c);
   const available = skillsOf(strand).filter(
@@ -574,6 +615,18 @@ export function chooseNext(
       if (picked) return picked;
     }
   }
+  // 7. Learned skills in turn, the one that was not seen the longest first.
+  if (keep)
+    for (const s of sorted) {
+      const t = p.skills[s.id];
+      if (!t?.basic.passed) continue;
+      const picked = slot(
+        s.id,
+        !t.basic.repair && mixOpen(p, c, s) ? "mix" : "basic",
+        "Keep practicing",
+      );
+      if (picked) return { ...picked, extra: true };
+    }
   throw Error("PRACTICE_PAUSE");
 }
 export function finishQuestion(state: AppState, skip = false) {

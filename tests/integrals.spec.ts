@@ -161,7 +161,7 @@ test('changing the topic keeps the open question of each strand and records noth
   await check(page, latex(derivative.answers[0]));
   await expect(page.locator('#feedback')).toContainText('Correct');
   await expect(page.locator('#streak')).toContainText('2 in a row');
-  await expect(page.locator('#today-count')).toContainText('2 practiced today');
+  await expect(page.locator('#segments .full')).toHaveCount(2);
   await field(page).focus();
   await expect(page.locator('#auto-next')).toBeHidden();
 
@@ -198,10 +198,10 @@ test('two starts in quick succession open one session', async ({ page }) => {
   expect((await readStoredState(page)).parked).toBeUndefined();
 });
 
-test('"All caught up" names the strand, and another session stays in it', async ({ page }) => {
+test('"All caught up" names the strand, and Keep practicing stays in it', async ({ page }) => {
   await openApp(page, integralsSession({ completed: 2, independent: 2, finished: true }));
   await expect(page.getByRole('heading', { name: 'All caught up in Integrals' })).toBeVisible();
-  await page.getByRole('button', { name: 'Start another session' }).click();
+  await page.getByRole('button', { name: 'Keep practicing' }).click();
   await questionOf(page, 'integrals');
 });
 
@@ -212,7 +212,7 @@ test('a correct answer without bars shows the reminder and starts no countdown',
   const question = await questionOf(page, 'integrals');
   await check(page, `${latex(withoutBars(question.answers[0]))}+C`);
 
-  await expect(page.locator('.answer-verdict')).toHaveText('✓ Correct');
+  await expect(page.locator('.answer-verdict')).toHaveText('Correct');
   await expect(page.locator('#feedback')).toContainText('✓ Correct.');
   await expect(page.locator('#feedback')).toContainText('can be negative here.');
   await expect(message(page)).toBeVisible();

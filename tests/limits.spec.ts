@@ -214,7 +214,7 @@ test('a constant question shows its function above the question and asks for k',
   await expect(page.getByText(CONSTANT_LINE)).toHaveCount(1);
   await expect(page.getByText(LIMIT_LINE)).toHaveCount(0);
   await check(page, keyTex(question.answers[0]));
-  await expect(page.locator('.answer-verdict')).toHaveText('✓ Correct');
+  await expect(page.locator('.answer-verdict')).toHaveText('Correct');
 });
 
 test('the solution gives the reason of a step whose formula is already there', async ({ page }) => {
@@ -262,7 +262,7 @@ test('DNE for an infinite limit shows its message under the answer box', async (
   await expect(message(page)).toBeVisible();
   await expect(message(page)).toHaveText('DNE is not enough here: the function goes to ∞ or to −∞. Say which.');
   await check(page, keyTex(question.answers[0]));
-  await expect(page.locator('.answer-verdict')).toHaveText('✓ Correct');
+  await expect(page.locator('.answer-verdict')).toHaveText('Correct');
 });
 
 test('an answer that is not graded records nothing', async ({ page }) => {
@@ -270,7 +270,7 @@ test('an answer that is not graded records nothing', async ({ page }) => {
   await check(page, '\\infty+1');
   await expect(page.locator('.answer-verdict')).toHaveText('Check your input');
   await expect(message(page)).toHaveText('Write one answer: a number, ∞, −∞ or DNE.');
-  await expect(page.locator('#today-count')).toContainText('0 practiced today');
+  await expect(page.locator('#segments .full')).toHaveCount(0);
   await expect.poll(async () => (await readStoredState(page)).session?.current?.verdict?.status).toBe('invalid');
   const saved = await readStoredState(page);
   expect(saved.session?.current?.recorded).toBe(false);

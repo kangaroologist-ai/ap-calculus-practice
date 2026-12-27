@@ -151,7 +151,7 @@ test.describe('session transition flows', () => {
     await expect.poll(() => currentPrimarySkill(page)).toBe('constant');
     const firstQuestion = await currentSignature(page);
     await expect(page.locator('#streak')).toContainText('0 in a row');
-    await expect(page.locator('#today-count')).toContainText('practiced today');
+    await expect(page.locator('#segments .full')).toHaveCount(0);
     await expect(page.locator('.answer-equation')).toBeVisible();
 
     const field = page.locator('math-field').first();
@@ -159,7 +159,7 @@ test.describe('session transition flows', () => {
     await field.press('Enter');
     await expect(page.locator('#feedback')).toContainText('Correct');
     await expect(page.locator('#streak')).toContainText('1 in a row');
-    await expect(page.locator('#today-count')).toContainText('1 practiced today');
+    await expect(page.locator('#segments .full')).toHaveCount(1);
     await page.screenshot({
       path: path.join(screenshotDir, `${browserName}-flow-streak-desktop.png`),
       fullPage: true,
@@ -239,19 +239,18 @@ test.describe('session transition flows', () => {
     await expect(feedback).toContainText('Not quite');
     await expect(feedback).not.toContainText('Correct');
     await expect(page.locator('#streak')).toContainText('0 in a row');
-    await expect(page.locator('#today-count')).toContainText('1 practiced today');
+    await expect(page.locator('#segments .full')).toHaveCount(0);
     await expect(field).toBeFocused();
     await expect(page.locator('#auto-next')).toBeHidden();
     await expect.poll(() => sessionCompleted(page)).toBe(0);
 
-    // A retry may update the visible verdict, but the same question is only
-    // counted once in the daily total and cannot turn the failed streak back
-    // into a correct streak.
+    // The corrected answer counts for the day, but it cannot turn the failed
+    // streak back into a correct streak.
     await setMathfield(field, await currentAnswer(page));
     await page.getByRole('button', { name: 'Check answer' }).click();
     await expect(page.locator('#feedback')).toContainText('Correct');
     await expect(page.locator('#streak')).toContainText('0 in a row');
-    await expect(page.locator('#today-count')).toContainText('1 practiced today');
+    await expect(page.locator('#segments .full')).toHaveCount(1);
   });
 
   test('every success celebrates from five, with full-screen celebration from ten', async ({ page }) => {
@@ -269,6 +268,8 @@ test.describe('session transition flows', () => {
       const progress = freshProgress(config, FIXED_NOW) as Progress;
       progress.streak = item.before;
       progress.practiceDays = { [localPracticeDay(FIXED_NOW)]: item.before };
+      // Read from the days: from five questions on, today has its check-in already, and its screen does not come again.
+      delete progress.checkIns;
       await openApp(page, config, undefined, progress);
       await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
       await expect.poll(() => currentPrimarySkill(page)).toBe('constant');
@@ -283,8 +284,127 @@ test.describe('session transition flows', () => {
         await page.screenshot({path:'artifacts/ux-refresh/verified-celebration.png'});
         await expect(page.locator('.full-celebration')).toHaveCSS('pointer-events','none');
       }
-      await expect(page.locator('#today-count')).toContainText(`${item.before + 1} practiced today`);
+      await expect(page.locator('#segments .full')).toHaveCount(5);
     }
+  });
+
+  test('each correct answer sounds one step higher, a wrong one is silent, and ten in a row sounds twice', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'The other browsers have no sound device in the checks.');
+    await page.addInitScript(() => {
+      // Every play as the number of its sound, in the order in which the sounds came.
+      const played: number[] = [];
+      const known: (AudioBuffer | null)[] = [];
+      Object.assign(window, { played });
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        if (!known.includes(this.buffer)) known.push(this.buffer);
+        played.push(known.indexOf(this.buffer) + 1);
+        return start.apply(this, args);
+      };
+    });
+    const played = () => page.evaluate(() => (window as unknown as { played: number[] }).played);
+    const config = { ...flowConfig(), disabledFamilies: [] };
+    const progress = freshProgress(config, FIXED_NOW);
+    progress.streak = 7;
+    await openApp(page, config, undefined, progress);
+    const loaded = Promise.all([1, 2, 3, 4, 5].map((n) => page.waitForResponse(new RegExp(`rise-${n}`))));
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
+    await loaded;
+    const answer = async (value: string) => {
+      await setMathfield(page.locator('math-field').first(), value);
+      await page.getByRole('button', { name: 'Check answer' }).click();
+    };
+    const next = async () => {
+      const before = await currentSignature(page);
+      await page.locator('#next').click();
+      await expect.poll(() => currentSignature(page)).not.toBe(before);
+    };
+
+    await answer(await currentAnswer(page));
+    await expect.poll(played).toEqual([1]);
+    await next();
+    await answer(await currentAnswer(page));
+    await expect.poll(played).toEqual([1, 2]);
+    await next();
+    await answer(await currentAnswer(page));
+    await expect(page.locator('#streak')).toContainText('10 in a row');
+    await expect.poll(played).toEqual([1, 2, 3, 3]);
+    await next();
+
+    // Wrong: no sound. The corrected answer goes on from the last step.
+    await answer('987654');
+    await expect(page.locator('.answer-verdict')).toHaveText('! Not quite');
+    await answer(await currentAnswer(page));
+    await expect.poll(played).toEqual([1, 2, 3, 3, 4]);
+    await next();
+
+    // Off: silent, also after a reload. The scale starts again with the page.
+    const field = page.locator('math-field').first();
+    await field.focus();
+    await page.getByRole('button', { name: 'Mute sound' }).click();
+    await expect(page.getByRole('button', { name: 'Turn sound on' })).toBeVisible();
+    await expect(field).toBeFocused();
+    await answer(await currentAnswer(page));
+    await expect(page.locator('.answer-verdict')).toHaveText('Correct');
+    await page.reload();
+    await page.getByRole('button', { name: 'Turn sound on' }).click();
+    await expect(page.getByRole('button', { name: 'Mute sound' })).toBeVisible();
+    expect(await played()).toEqual([]);
+  });
+
+  test('a correct answer moves the box, its check mark and the count once, and the button goes down', async ({ page }) => {
+    const config = flowConfig();
+    await page.clock.install({ time: FIXED_NOW });
+    await openApp(page, config);
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
+    const submit = page.locator('#submit');
+    await submit.scrollIntoViewIfNeeded();
+    const box = (await submit.boundingBox())!;
+    const edge = () => submit.evaluate((b) => getComputedStyle(b).boxShadow);
+    expect(await edge()).toContain('0px 4px 0px 0px');
+    await setMathfield(page.locator('math-field').first(), '987654');
+    await page.mouse.move(box.x + box.width / 2, box.y + 2);
+    await page.mouse.down();
+    await expect.poll(() => submit.evaluate((b) => new DOMMatrix(getComputedStyle(b).transform).f)).toBe(4);
+    await expect.poll(edge).toContain('0px 0px 0px 0px');
+    // Sliding off lets the button come up again, and nothing is checked.
+    await page.mouse.move(box.x + box.width / 2, box.y - 60);
+    await expect(submit).not.toHaveClass(/is-down/);
+    await page.mouse.up();
+    await expect(page.locator('.answer-box')).not.toHaveAttribute('data-verdict');
+    await page.mouse.move(box.x + box.width / 2, box.y + 2);
+    await page.mouse.down();
+    await expect(submit).toHaveClass(/is-down/);
+    await page.mouse.up();
+    // The finger was on the top edge: the button still took the press.
+    const answerBox = page.locator('.answer-box');
+    await expect(answerBox).toHaveAttribute('data-verdict', 'incorrect');
+    await expect(answerBox).toHaveCSS('animation-name', 'none');
+    await expect(submit).not.toHaveClass(/is-down/);
+
+    await setMathfield(page.locator('math-field').first(), await currentAnswer(page));
+    await submit.click();
+    await expect(answerBox).toHaveAttribute('data-verdict', 'correct');
+    await expect(answerBox).toHaveCSS('animation-name', 'answer-pop');
+    await expect(answerBox.locator('.answer-verdict path')).toHaveCSS('animation-name', 'check-draw');
+    // A retry does not add to the count, so the count stands still.
+    await expect(page.locator('#streak strong')).toHaveCSS('animation-name', 'none');
+  });
+
+  test('the speaker stays in the card at 200% text size', async ({ page }) => {
+    const config = flowConfig();
+    await page.clock.install({ time: FIXED_NOW });
+    const progress = freshProgress(config, FIXED_NOW);
+    progress.streak = 125;
+    progress.practiceDays = { [localPracticeDay(FIXED_NOW)]: 140 };
+    await openApp(page, config, { width: 390, height: 844 }, progress);
+    await page.getByRole('button', { name: /Derivatives: (start|continue) practicing/ }).click();
+    await expect(page.getByRole('button', { name: 'Mute sound' })).toBeVisible();
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    const card = (await page.locator('.practice-card').boundingBox())!;
+    const speaker = (await page.getByRole('button', { name: 'Mute sound' }).boundingBox())!;
+    expect(speaker.width).toBeGreaterThanOrEqual(44);
+    expect(speaker.x + speaker.width).toBeLessThanOrEqual(card.x + card.width);
   });
 
   test('reduced motion keeps the streak without full-screen animation', async ({page}) => {
@@ -299,6 +419,9 @@ test.describe('session transition flows', () => {
     await expect(page.locator('#streak')).toContainText('10 in a row');
     await expect(page.locator('.full-celebration')).toHaveCount(0);
     await expect(page.locator('#streak')).toHaveCSS('animation-name','none');
+    await expect(page.locator('#streak strong')).toHaveCSS('animation-name','none');
+    await expect(page.locator('.answer-box')).toHaveCSS('animation-name','none');
+    await expect(page.locator('.answer-verdict path')).toHaveCSS('animation-name','none');
   });
 
   test('opening a modal cancels an armed automatic advance', async ({ page }) => {

@@ -2,17 +2,9 @@ name = "ap-calculus-practice"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-09-18"
 
-# Created 2026-10-22 with `wrangler d1 create` (region APAC).
-[[d1_databases]]
-binding = "DB"
-database_name = "ap-calculus-practice"
-database_id = "5aee60b4-a70c-40a5-866f-2219e6ca809c"
-migrations_dir = "migrations"
-
-# Preview deployments (every branch except main) use a database of their own with
-# the test class only. Created 2026-12-24; `npm run db:preview` fills it.
-[[env.preview.d1_databases]]
-binding = "DB"
-database_name = "ap-calculus-practice-preview"
-database_id = "e628ea6f-cfb6-40de-a143-0c331060a157"
-migrations_dir = "migrations"
+# Accounts live in another Worker; this site hands every /api/* request to it (functions/api/[[path]].ts).
+# Production only: previews and local runs have no binding, and /api answers 503 there.
+[[env.production.services]]
+binding = "HOME"
+service = "learn"
+entrypoint = "PracticeDoor"

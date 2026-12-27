@@ -120,7 +120,7 @@ describe('a level for each strand', () => {
     expect(state.progress.unlocked.derivatives).toBe(before.unlocked.derivatives);
     expect(state.progress.skills['int.power'].observations).toBe(6);
     expect(state.progress.streak).toBe(5);
-    expect(Object.values(state.progress.practiceDays!)).toEqual([10]);
+    expect(Object.values(state.progress.practiceDays!)).toEqual([8]);
   });
 
   it('counts "two other questions" before a repair inside the strand', () => {

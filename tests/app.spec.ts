@@ -1207,7 +1207,7 @@ test('phone keyboard shows in-field verdicts and clears them when the answer cha
     await page.locator('.MLK__layer.is-visible .practice-enter:visible').tap();
     const correctVerdict = page.locator('.answer-box[data-verdict="correct"] .answer-verdict');
     const meter = page.locator('.answer-box .answer-meter');
-    await expect(correctVerdict).toHaveText('✓ Correct');
+    await expect(correctVerdict).toHaveText('Correct');
     await expect(meter).toBeVisible();
     await expect(page.locator('#next')).toBeFocused();
 
@@ -1350,7 +1350,7 @@ test('phone keyboard enter key grades and advances in two taps', async ({ browse
     const enterKey = page.locator('.MLK__layer.is-visible .practice-enter:visible');
     await expect(enterKey).toHaveText('Check');
     await enterKey.tap();
-    await expect(page.locator('.answer-box[data-verdict="correct"] .answer-verdict')).toHaveText('✓ Correct');
+    await expect(page.locator('.answer-box[data-verdict="correct"] .answer-verdict')).toHaveText('Correct');
     await expect(enterKey).toHaveText('Next');
     await expect(page.locator('#next')).toBeFocused();
     await expect.poll(() => page.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(true);
@@ -1431,7 +1431,7 @@ test('abstract questions replace tan, sec, csc, cot with f and g keys', async ({
   // h(x)=f(5x) has derivative 5f'(5x): build it from the function key and digits.
   for (const id of ['5', 'multiply', 'fprime', '5', 'x']) await pressMathKey(page, id);
   await pressMathKey(page, 'check');
-  await expect(page.locator('.answer-box[data-verdict="correct"] .answer-verdict')).toHaveText('✓ Correct');
+  await expect(page.locator('.answer-box[data-verdict="correct"] .answer-verdict')).toHaveText('Correct');
   await expect(page.locator('#feedback')).toContainText('Correct');
   await screenshot(page, 'mobile-abstract-function-keyboard');
 });
@@ -1458,7 +1458,7 @@ test('a slow checker download does not use up the calculation time', async ({ pa
   await pressMathKey(page, 'check');
   // The checker needs about 4 s to arrive; that time must not count as calculation.
   await expect(page.locator('.answer-box[data-verdict="correct"] .answer-verdict'))
-    .toHaveText('✓ Correct', { timeout: 15_000 });
+    .toHaveText('Correct', { timeout: 15_000 });
   expect(workerRequests).toBeGreaterThan(0);
 });
 
@@ -1651,7 +1651,7 @@ for (const view of [
       await restoreKeyboardState();
       await submit();
       await expect(page.locator('.answer-box')).toHaveAttribute('data-verdict', 'correct');
-      await expect(verdict).toHaveText('✓ Correct');
+      await expect(verdict).toHaveText('Correct');
       await expect(page.locator('.answer-meter')).toBeVisible();
       await expect(feedback).toContainText('Correct');
       await expectVisuallyHidden(page, '#feedback');

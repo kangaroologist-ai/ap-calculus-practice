@@ -7,8 +7,8 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
-    version: "1.7.0",
-    date: "2026-12-25",
+    version: "1.11.0",
+    date: "2026-12-27",
     title: "Limits",
     items: [
       "<strong>Limits</strong> is open for practice: 16 skills in 6 levels, from substituting to infinite limits, 0/0, squeeze, continuity, x → ±∞ and L’Hôpital’s rule. Your progress in the other topics stays as it is.",
@@ -16,6 +16,48 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       "When a limit is ∞ or −∞, DNE is not enough: say which one it is.",
       "In Limits and Integrals, the second hint now also says in one sentence what to look at in your question.",
       "A tab that was open before this update can say that you signed out. You did not: reload it, and your progress is there.",
+    ],
+  },
+  {
+    version: "1.10.0",
+    date: "2026-12-27",
+    title: "Days in a row, and a leaderboard",
+    items: [
+      "<strong>5 questions right</strong> make a day. Five segments above the question fill as you go, then you see your <strong>days in a row</strong>. You can take two days off each week. Days on which you did 5 or more questions in the last month count already.",
+      "Signed in, the trophy opens the <strong>leaderboard</strong> of this week. If you are in the top 3 of your class or the top 5 of all classes, other signed-in students see a short form of your name and how many questions you got right this week. To hide yourself, select your name in Practice.",
+      "When you are all caught up, <strong>Keep practicing</strong> goes on with the skills you have learned.",
+      "The daily reminder stays away on a day when you already got 5 questions right.",
+    ],
+  },
+  {
+    version: "1.9.0",
+    date: "2026-12-26",
+    title: "A sound for each correct answer",
+    items: [
+      "Each correct answer now has a <strong>sound</strong>, one step higher than the last one. At 10 in a row it plays twice, at 20 three times. A wrong answer makes no sound.",
+      "To turn the sound off, select the speaker at the top right of the question. This device remembers your choice. An iPhone in silent mode plays no sound.",
+      "The answer box turns green when you are right, and Check answer goes down when you press it.",
+    ],
+  },
+  {
+    version: "1.8.0",
+    date: "2026-12-26",
+    title: "A daily reminder on your phone",
+    items: [
+      "Signed in, you can turn on a <strong>Daily reminder</strong>: select your name at the top of the page, then the switch. It comes once a day, at the time you choose.",
+      "On an iPhone or iPad, first add practice to your Home Screen, open it from the icon and sign in there.",
+    ],
+  },
+  {
+    version: "1.7.0",
+    date: "2026-12-26",
+    title: "Sign in with your account",
+    items: [
+      "Sign in with a <strong>username and password</strong>. Login codes no longer work: ask your teacher for a new slip to make your account.",
+      "If this device already has practice when you sign in, you are asked <strong>Is this practice yours?</strong> before anything is saved online.",
+      "If your sign-in ends by itself, practice that was not saved online yet is kept on this device and comes back when you sign in again.",
+      "<strong>Sign out</strong> saves your progress first and signs out only this device.",
+      "In practice opened from an iPhone Home Screen icon, you sign in inside the page.",
     ],
   },
   {

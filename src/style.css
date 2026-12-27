@@ -12,6 +12,9 @@
   --label-2: #6c6c70;
   --separator: #d2d2d7;
   --control-border: #86868b;
+  /* The icon on the Home Screen, which is the same in light and dark. */
+  --icon-tile: #1d1d1f;
+  --icon-mark: #f5f5f7;
   --fill: #f0f0f3;
   --bg: #f5f5f7;
   --surface: #ffffff;
@@ -22,6 +25,9 @@
   --danger: #c4001a;
   --piece-u: #7a35c0;
   --piece-v: #a8480a;
+  /* The days in a row, and the own place on the leaderboard. */
+  --streak: #e4570a;
+  --streak-text: #c24700;
   --t-large-title: clamp(2.125rem, 4.6vw, 3.5rem);
   --t-help-title: clamp(1.875rem, 5vw, 2.75rem);
   --t-title1: 1.75rem;
@@ -39,6 +45,7 @@
   --t-subhead: 0.9375rem;
   --t-footnote: 0.8125rem;
   --t-caption: 0.75rem;
+  --t-days: 6rem;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -80,6 +87,8 @@
     --danger: #ff6961;
     --piece-u: #c9a2ff;
     --piece-v: #ffab66;
+    --streak: #ff8a3d;
+    --streak-text: #ff8a3d;
     --shadow-card: 0 4px 24px color-mix(in srgb, var(--bg) 20%, transparent);
     --shadow-dialog: 0 24px 90px color-mix(in srgb, var(--bg) 75%, transparent);
   }
@@ -195,7 +204,8 @@ body {
 .status-dot[data-status="saving"] {
   background: var(--tint);
 }
-.status-dot[data-status="offline"] {
+.status-dot[data-status="offline"],
+.status-dot[data-status="waiting"] {
   background: var(--warning);
 }
 .status-dot[data-status="stopped"] {
@@ -644,7 +654,114 @@ dialog.roadmap-dialog[open] {
   flex-shrink: 0;
 }
 .practice-status {
+  flex-wrap: wrap;
   gap: var(--space-4);
+}
+/* 44 px to tap, without a taller row; the last icon ends where the row ends. */
+.status-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: calc(-1 * var(--space-2)) -11px calc(-1 * var(--space-2)) auto;
+}
+.sound-button,
+.trophy {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--radius-md);
+}
+.days {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--label);
+  font-size: var(--t-subhead);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.days:active {
+  background: var(--fill);
+}
+.days svg {
+  overflow: visible;
+}
+.days path {
+  fill: none;
+  stroke: var(--streak);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.days circle {
+  fill: var(--surface);
+  stroke: var(--streak);
+  stroke-width: 1.5;
+}
+.days circle.full {
+  fill: var(--streak);
+}
+/* The place fits into the 44 px, so the row does not move when it comes. */
+.trophy {
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 2px;
+}
+.rank {
+  color: var(--streak-text);
+  font-size: var(--t-footnote);
+  font-variant-numeric: tabular-nums;
+}
+.days[hidden],
+.trophy[hidden] {
+  display: none;
+}
+/* Today's five questions. After the check-in it is the line under the row; the height stays. */
+.practice-status {
+  border-bottom: 0;
+}
+.segments {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+  height: 4px;
+  margin: 0 var(--space-7);
+}
+.segments i {
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--separator);
+}
+.segments b {
+  display: block;
+  height: 100%;
+  background: var(--streak);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.segments .full b {
+  transform: none;
+}
+.segments.plain {
+  margin: 0;
+  border-top: 1px solid var(--separator);
+}
+.segments.plain i {
+  display: none;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Components — button */
@@ -713,6 +830,24 @@ footer .text-button {
 .text-button:active:not(:disabled) {
   transform: scale(0.97);
 }
+/* Check and Next stand on an edge and go down onto it. A finger on the top stays on the button,
+   also while it comes up again: the area above it always takes the press. */
+.actions .button.primary {
+  --edge: color-mix(in srgb, var(--tint) 68%, black);
+  position: relative;
+  box-shadow: 0 var(--space-1) 0 var(--edge);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+}
+.actions .button.primary:not(:disabled):is(:active, .is-down) {
+  transform: translateY(var(--space-1));
+  box-shadow: 0 0 0 var(--edge);
+}
+.actions .button.primary::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-1)) 0 auto;
+  height: var(--space-1);
+}
 .icon-button:active:not(:disabled) {
   background: var(--fill);
 }
@@ -780,6 +915,8 @@ math-field::part(menu-toggle) {
   gap: var(--space-3);
   align-items: center;
   margin-top: var(--space-4);
+  /* The edge of the main button. */
+  padding-bottom: var(--space-1);
   flex-wrap: wrap;
 }
 .actions .next {
@@ -812,6 +949,7 @@ math-field::part(menu-toggle) {
 }
 /* Wraps each answer field so an in-field result can sit over its right end. */
 .answer-box {
+  --box: var(--surface);
   display: block;
   position: relative;
   margin-top: var(--space-2);
@@ -829,7 +967,7 @@ math-field::part(menu-toggle) {
   padding: 0 var(--space-4) 0 var(--space-10);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   /* Solid behind the words, fading out to the left so a long answer shows through. */
-  background: linear-gradient(to right, transparent, var(--surface) var(--space-8));
+  background: linear-gradient(to right, transparent, var(--box) var(--space-8));
   font-size: var(--t-subhead);
   font-weight: 600;
   line-height: 1;
@@ -871,8 +1009,20 @@ math-field::part(menu-toggle) {
 .answer-box[data-note] .answer-meter {
   display: none;
 }
+.answer-box[data-verdict="correct"] {
+  --box: color-mix(in srgb, var(--success) 10%, var(--surface));
+}
 .answer-box[data-verdict="correct"] math-field {
   border-color: var(--success);
+  background: var(--box);
+}
+.answer-verdict svg {
+  margin-right: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .answer-box[data-verdict="incorrect"] math-field {
   border-color: var(--warning);
@@ -1259,6 +1409,9 @@ div.path-level > .level {
   line-height: 1.7;
   font-size: var(--t-footnote);
 }
+.modal-body:empty {
+  display: none;
+}
 .modal-body > p:first-child {
   margin-top: 0;
 }
@@ -1306,11 +1459,48 @@ div.path-level > .level {
 }
 .login-error {
   min-height: 1.6em;
-  margin: 0;
+  margin: var(--space-2) 0 0;
   color: var(--danger);
 }
 .signin-sheet .button.primary {
   margin-top: var(--space-2);
+  min-height: 44px;
+}
+.signin-sheet .login-label {
+  display: block;
+  margin: var(--space-3) 0 0;
+}
+.signin-sheet .login-input {
+  min-height: 44px;
+  letter-spacing: normal;
+}
+.password-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.password-row .login-input {
+  flex: 1;
+  min-width: 0;
+}
+.password-row .text-button {
+  min-width: 3.5rem;
+  min-height: 44px;
+}
+.account-who {
+  overflow-wrap: anywhere;
+}
+#account-dialog .conflict-actions .button {
+  min-height: 44px;
+}
+/* Shown only when the answer takes a while. */
+.arriving {
+  animation: appear 0s 0.3s both;
+}
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
 }
 .account-facts {
   display: grid;
@@ -1336,6 +1526,213 @@ div.path-level > .level {
 }
 .account-sheet .button {
   margin-top: var(--space-2);
+}
+/* The daily reminder: its controls are 44 px high, so the row takes the gaps of the list into them. */
+.account-facts > .reminder {
+  align-items: center;
+  margin: calc(-1 * var(--space-2)) 0;
+}
+.reminder-set {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.reminder-time {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.reminder-time select {
+  height: 44px;
+  padding: 0 var(--space-5) 0 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  field-sizing: content;
+}
+.reminder-time select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* A smaller one makes an iPhone zoom in. */
+@media (pointer: coarse) {
+  .reminder-time select {
+    font-size: 1rem;
+  }
+}
+.reminder-time option {
+  background: var(--surface);
+}
+.reminder-time svg {
+  position: absolute;
+  right: 2px;
+  color: var(--label-2);
+  pointer-events: none;
+}
+/* Three lines on a phone: the row keeps the gaps then. */
+.account-facts > .reminder[data-state="denied"] {
+  align-items: start;
+  margin: 0;
+}
+.reminder[data-state="denied"] .reminder-set {
+  align-items: start;
+}
+.reminder[data-state="denied"] .switch {
+  margin-top: calc(-1 * var(--space-2));
+}
+.reminder-denied {
+  flex: 1;
+  margin-right: var(--space-3);
+}
+/* The smallest phones: a wider second column, and the sentence stands above the switch. */
+@media (max-width: 360px) {
+  .account-facts > div {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+  .account-facts > .reminder[data-state="ready"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .reminder-set {
+    flex-wrap: wrap;
+  }
+  .reminder[data-state="ready"] .reminder-time {
+    margin-left: auto;
+  }
+  .reminder[data-state="ready"] .switch {
+    margin-left: 0;
+  }
+  .reminder-denied {
+    flex: 1 0 100%;
+  }
+  .reminder[data-state="denied"] .switch {
+    margin-top: 0;
+  }
+}
+.reminder:not([data-state="denied"]) .reminder-denied,
+.reminder:not([data-state="ready"]) .reminder-time {
+  display: none;
+}
+/* Without an answer of the service nothing claims to be on or off. */
+.reminder[data-state="waiting"] .switch {
+  visibility: hidden;
+}
+.reminder[data-state="unknown"] .switch,
+.reminder:not([data-state="unknown"]) #reminder-again {
+  display: none;
+}
+#reminder-again {
+  margin-left: calc(-1 * var(--space-1));
+  font-size: inherit;
+}
+#reminder-error,
+#show-name-error {
+  margin: 0 0 var(--space-5);
+}
+/* A long name: it takes the width that the switch leaves. */
+.account-facts > .show-name {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.switch {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+}
+.switch span {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-full);
+}
+.switch i {
+  position: absolute;
+  top: 3.5px;
+  left: 3.5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--control-border);
+}
+/* Only after a tap: when the window opens the switch stands where it is. */
+[data-touched] > * > .switch span {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+[data-touched] > * > .switch i {
+  transition:
+    transform var(--dur-fast) var(--ease-in-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.switch:active:not([aria-disabled="true"]) span {
+  opacity: 0.7;
+}
+.switch[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.switch[aria-checked="true"] span {
+  border-color: var(--tint);
+  background: var(--tint);
+}
+.switch[aria-checked="true"] i {
+  background: var(--bg);
+  transform: translateX(20px);
+}
+.install-steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.modal-body .install-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  counter-increment: step;
+}
+.install-steps li::before {
+  content: counter(step);
+  width: 12px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+.install-steps small {
+  display: block;
+  color: var(--label-2);
+  font-size: var(--t-footnote);
+}
+.step-icon,
+.install-steps .brand-mark {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+}
+.install-steps .brand-mark {
+  color: var(--icon-mark);
+  background: var(--icon-tile);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.step-icon {
+  background: var(--fill);
 }
 .conflict-copies {
   display: grid;
@@ -1625,10 +2022,14 @@ body > .ML__keyboard {
   color: var(--bg);
   font-size: var(--t-callout);
   font-weight: 600;
+  /* The same edge as the button in the card, as deep as the gap between the keys allows. */
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tint) 68%, black);
 }
 /* MathLive does not see taps on our controls, so we draw their pressed state. */
 .ML__keyboard .MLK__rows > .MLK__row > div.practice-enter.is-pressed {
   background: color-mix(in srgb, var(--tint) 80%, var(--label));
+  box-shadow: none;
+  transform: translateY(3px);
 }
 .ML__keyboard .kb-tool.is-pressed {
   opacity: 0.55;
@@ -1747,6 +2148,9 @@ body > .ML__keyboard {
   .card-top {
     padding: var(--space-5) var(--space-6);
   }
+  .segments:not(.plain) {
+    margin: 0 var(--space-6);
+  }
 }
 
 @media (max-width: 700px) {
@@ -1812,6 +2216,9 @@ body > .ML__keyboard {
   }
   .card-top {
     padding: var(--space-5);
+  }
+  .segments:not(.plain) {
+    margin: 0 var(--space-5);
   }
   .welcome {
     padding: var(--space-7) var(--space-6);
@@ -1895,6 +2302,7 @@ body > .ML__keyboard {
     position: absolute;
     width: 1px;
     height: 1px;
+    padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
@@ -1948,9 +2356,6 @@ body > .ML__keyboard {
     padding: var(--space-4) var(--space-5);
     gap: var(--space-3);
   }
-  #today-count {
-    font-size: var(--t-caption);
-  }
   /* The pieces of a function cannot go on the next line, so they are smaller than their question. */
   .with-given .formula-wrap:first-child .formula {
     font-size: var(--t-brand);
@@ -1980,6 +2385,9 @@ body > .ML__keyboard {
     flex-wrap: wrap;
     padding: var(--space-4) var(--space-3);
   }
+  .segments:not(.plain) {
+    margin: 0 var(--space-3);
+  }
   /* Check, hint and Skip stay on one row in a wide font too: small side padding, then they grow. */
   .actions .button {
     flex: 1 1 auto;
@@ -1998,7 +2406,7 @@ body > .ML__keyboard {
   /* A narrower fade, so that the end of an answer such as "+ C" stays readable. */
   .answer-verdict {
     padding-left: var(--space-5);
-    background: linear-gradient(to right, transparent, var(--surface) var(--space-4));
+    background: linear-gradient(to right, transparent, var(--box) var(--space-4));
   }
   .progress-summary {
     flex-wrap: wrap;
@@ -2031,6 +2439,20 @@ body > .ML__keyboard {
 .streak strong {
   font-size: var(--t-title-large);
   font-variant-numeric: tabular-nums;
+}
+/* The moment of a correct answer: the box, its check mark and the count, once. */
+.answer-box.just-correct {
+  animation: answer-pop 220ms var(--ease-out);
+}
+.answer-box.just-correct .answer-verdict path {
+  stroke-dasharray: 22;
+  animation: check-draw 180ms var(--ease-out);
+}
+.streak strong {
+  display: inline-block;
+}
+.streak .bounce {
+  animation: count-bounce 320ms var(--ease-out);
 }
 .streak.milestone {
   animation: streak-pulse 650ms var(--ease-out);
@@ -2065,6 +2487,27 @@ body > .ML__keyboard {
   z-index: 1100;
 }
 
+@keyframes answer-pop {
+  45% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 22;
+  }
+}
+
+@keyframes count-bounce {
+  40% {
+    transform: translateY(-5px) scale(1.18);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+
 @keyframes streak-pulse {
   40% {
     transform: scale(1.12);
@@ -2083,9 +2526,643 @@ body > .ML__keyboard {
   }
 }
 
+/* Components — what lies over the practice card: the check-in and the leaderboard */
+.practice-card {
+  position: relative;
+}
+.practice-card.covered {
+  height: 30rem;
+  height: clamp(343px, 100dvh - 32px, 30rem);
+  overflow: hidden;
+  scroll-margin: var(--space-4);
+}
+.covered > :not(.cover) {
+  visibility: hidden;
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.cover p {
+  margin: 0;
+}
+.cover .actions {
+  flex-shrink: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-5) var(--space-6);
+}
+.cover .actions .button {
+  flex: 1;
+  font-size: var(--t-body);
+}
+.graph {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--separator);
+}
+.wipe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.wipe-in {
+  width: 100%;
+  height: 100%;
+}
+.plot {
+  display: block;
+}
+.plot .area {
+  fill: color-mix(in srgb, var(--streak) 11%, var(--surface));
+}
+.plot .curve {
+  fill: none;
+  stroke: var(--streak);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plot .dot {
+  fill: var(--streak);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.plot .tangent {
+  stroke: var(--label-2);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+.rest {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--t-footnote);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.rest[hidden] {
+  display: none;
+}
+.today-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--streak);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.today-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--streak);
+  border-radius: 50%;
+}
+.today-dot.hollow {
+  border: 3px solid var(--streak);
+  background: var(--surface);
+}
+.today-dot.hollow::after {
+  display: none;
+}
+.graph .sparks i {
+  background: var(--streak);
+}
+.tally {
+  position: absolute;
+  top: var(--space-4);
+  left: 18px;
+}
+.tally .count {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  color: var(--label);
+}
+.count strong {
+  position: relative;
+  overflow: hidden;
+  padding-right: 3px;
+  font-size: var(--t-days);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.92;
+}
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.roll span {
+  display: block;
+}
+.roll .old {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+.count > span {
+  padding-bottom: 7px;
+  font-size: var(--t-title2);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.tally .since {
+  margin-top: var(--space-1);
+  color: var(--label-2);
+  font-size: var(--t-subhead);
+}
+.tally .count + .since {
+  margin-top: var(--space-2);
+}
+.dates {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) 0;
+  color: var(--label-2);
+  font-size: var(--t-caption);
+  line-height: 1.4;
+}
+.with-bell {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: var(--space-1) var(--space-5) 0;
+}
+.with-bell > svg {
+  flex-shrink: 0;
+  color: var(--label-2);
+}
+.with-bell .reminder-set {
+  flex: 1;
+}
+.with-bell .reminder-denied {
+  flex: 1;
+  font-size: var(--t-subhead);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+/* "Try again" alone would not say what. */
+.with-bell[data-state="unknown"] .unseen {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: var(--t-subhead);
+}
+.with-bell[data-state="unknown"] .reminder-set {
+  justify-content: flex-end;
+}
+.with-bell[data-state="denied"] .reminder-set {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.with-bell[data-state="denied"] .switch {
+  margin-top: 0;
+}
+.with-bell .reminder-time select {
+  font-weight: 600;
+}
+.check-in #reminder-error {
+  margin: 0 var(--space-5) var(--space-2);
+}
+
+/* The leaderboard */
+.board-head {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  padding: 18px var(--space-5) var(--space-3);
+}
+.board-head h2 {
+  margin: 0;
+  font-size: var(--t-title3);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.board-head p,
+.board-name {
+  color: var(--label-2);
+  font-size: var(--t-subhead);
+}
+.board-body,
+.board-chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.board-name,
+.board .seg,
+.board-select {
+  flex-shrink: 0;
+  margin: 0 var(--space-5);
+}
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--label) 7%, var(--surface));
+}
+.seg label {
+  position: relative;
+  display: grid;
+}
+.seg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.seg span {
+  display: grid;
+  place-content: center;
+  min-height: 44px;
+  padding: 2px var(--space-2);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--label-2);
+  font-size: var(--t-subhead);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.seg input:checked + span {
+  border-color: var(--control-border);
+  background: var(--surface);
+  color: var(--label);
+  font-weight: 600;
+}
+.seg input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.board-select {
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--t-callout);
+}
+.board-empty {
+  margin: auto !important;
+  padding: 0 var(--space-6);
+  color: var(--label-2);
+  text-align: center;
+  text-wrap: balance;
+}
+.board-empty .button {
+  margin-top: var(--space-4);
+}
+/* --you is the column that stays free for the student's own count. */
+.chart {
+  --you: 0px;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: var(--space-4) var(--space-5) var(--space-1);
+}
+.chart.behind {
+  --you: 60px;
+}
+.togo {
+  flex-shrink: 0;
+  font-size: var(--t-subhead);
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: right;
+}
+.togo:empty {
+  display: none;
+}
+.podium {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /* For the count of the highest bar. */
+  margin-top: 1.5rem;
+  border-bottom: 1px solid var(--separator);
+}
+.bars,
+.names {
+  display: grid;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  column-gap: var(--space-2);
+  margin-right: var(--you);
+}
+.bars {
+  height: 100%;
+}
+.col {
+  --bar: color-mix(in srgb, var(--label) 11%, var(--surface));
+  /* The place needs its room in a low bar, too. */
+  --high: max(36px, var(--h));
+  position: relative;
+}
+.col.own {
+  --bar: var(--streak);
+}
+.bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--high);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--bar);
+  transform-origin: bottom;
+}
+.tip {
+  position: absolute;
+  inset: 0;
+}
+.tip span {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--high) + 2px);
+  left: 0;
+  font-size: var(--t-subhead);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: center;
+}
+/* The count of a bar that the student's own line passes over. */
+.behind .tip {
+  z-index: 2;
+}
+.behind .tip span {
+  justify-self: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0 3px;
+  background: var(--surface);
+}
+/* The bar's colour behind the place, so the dashed line never strikes it through. */
+.pos {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  z-index: 2;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background: var(--bar);
+  color: var(--label-2);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+  transform: translateX(-50%);
+}
+.own .pos {
+  color: var(--surface);
+}
+.you-line {
+  position: absolute;
+  right: calc(var(--you) - 4px);
+  bottom: calc(var(--h) - 1px);
+  left: 0;
+  z-index: 1;
+  height: 2px;
+  overflow: hidden;
+}
+.you-line i {
+  display: block;
+  border-top: 2px dashed var(--streak);
+}
+.you-label {
+  position: absolute;
+  right: 0;
+  bottom: var(--h);
+  background: var(--surface);
+  color: var(--streak-text);
+  font-size: var(--t-footnote);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  white-space: nowrap;
+  transform: translateY(50%);
+}
+.names {
+  flex-shrink: 0;
+  margin-top: 6px;
+  color: var(--label-2);
+  font-size: var(--t-caption);
+  line-height: 16px;
+  text-align: center;
+}
+.names span {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.names .own {
+  color: var(--label);
+  font-weight: 700;
+}
+
+/* The status row on phones: the curve shrinks, and goes where the numbers are long or the phone is small. */
+@media (max-width: 429.98px) {
+  .practice-status {
+    gap: var(--space-1);
+  }
+  .status-tools {
+    gap: 0;
+  }
+  .days {
+    gap: 6px;
+    padding: 0 var(--space-1);
+  }
+  .days svg {
+    width: 32px;
+  }
+}
+@media (max-width: 429.98px) {
+  .days.long svg {
+    display: none;
+  }
+}
+@media (max-width: 374.98px) {
+  .days svg {
+    display: none;
+  }
+}
+@media (max-width: 320px) {
+  .cover .actions {
+    padding-inline: var(--space-3);
+  }
+  .with-bell,
+  .chart,
+  .board-name,
+  .board .seg,
+  .board-select {
+    margin-inline: var(--space-3);
+  }
+  .board-head {
+    padding-inline: var(--space-3);
+  }
+  .chart.behind {
+    --you: 48px;
+  }
+  .bars,
+  .names {
+    column-gap: var(--space-1);
+  }
+  .you-label {
+    font-size: var(--t-caption);
+  }
+}
+
+/* Only for somebody who has not asked for less motion. The curve comes from a window and its content that slide in
+   opposite directions, so nothing but transforms moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .segments .fresh b {
+    animation: grow-right 180ms var(--ease-out);
+  }
+  .rank.pop {
+    animation: count-bounce 320ms var(--ease-out);
+  }
+  .party .wipe {
+    animation: from-left 660ms linear backwards;
+  }
+  .party .wipe-in {
+    animation: from-right 660ms linear backwards;
+  }
+  .party .rest {
+    animation: fade-in 160ms var(--delay, 330ms) backwards;
+  }
+  .party .today-dot {
+    animation: land 360ms 660ms var(--ease-out) backwards;
+  }
+  .party .today-dot::after {
+    animation: ring 560ms 660ms var(--ease-out) backwards;
+  }
+  .party .roll .old {
+    animation: roll-old 320ms 660ms var(--ease-out) both;
+  }
+  .party .roll .new {
+    animation: from-below 320ms 660ms var(--ease-out) backwards;
+  }
+  .party .with-bell,
+  .party .actions {
+    animation: fade-in 200ms 860ms backwards;
+  }
+  .graph .sparks i {
+    animation: streak-spark 800ms 660ms var(--ease-out) both;
+  }
+  .bar {
+    animation: grow-up 420ms calc(var(--i) * 60ms) var(--ease-out) backwards;
+  }
+  .tip {
+    animation: ride 420ms calc(var(--i) * 60ms) var(--ease-out) backwards;
+  }
+  .pos {
+    animation: fade-in 160ms calc(var(--i) * 60ms + 260ms) backwards;
+  }
+  .you-line i {
+    animation: from-left 300ms var(--after) var(--ease-out) backwards;
+  }
+  .you-label {
+    animation: fade-in 160ms calc(var(--after) + 200ms) backwards;
+  }
+}
+@keyframes grow-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes from-below {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes roll-old {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+}
+@keyframes ride {
+  from {
+    opacity: 0;
+    transform: translateY(var(--h));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
+  }
+  .answer-box.just-correct,
+  .answer-box.just-correct .answer-verdict path,
+  .streak .bounce {
+    animation: none;
   }
   .streak.milestone {
     animation: none;
@@ -2109,6 +3186,20 @@ body > .ML__keyboard {
   .button:active:not(:disabled),
   .text-button:active:not(:disabled) {
     transform: none;
+  }
+  .ML__keyboard .MLK__rows > .MLK__row > div.practice-enter.is-pressed {
+    transform: none;
+  }
+  .actions .button.primary {
+    transition: none;
+  }
+  .actions .button.primary:not(:disabled):is(:active, .is-down) {
+    transform: none;
+    box-shadow: 0 var(--space-1) 0 var(--edge);
+    background: color-mix(in srgb, var(--tint) 80%, var(--label));
+  }
+  .switch i {
+    transition: none;
   }
   dialog {
     transform: none;

@@ -10,16 +10,16 @@
 
 - **用户**：备考 AP Calculus AB/BC 的高中生。主要设备是 iPhone Safari，其次是笔记本电脑。
 - **场景**：课间、通勤、写作业间隙的短时练习；常常单手操作。每题要在数学键盘上点十几到几十次。
-- **约束**：离线优先，本机浏览器是进度的主存储。账号可选（1.4.0 起）：学生用老师发的登录码登录后，进度另存一份在线上；不登录时一切照旧，没有任何上传。界面文字只用英文。
+- **约束**：离线优先，本机浏览器是进度的主存储。账号可选（1.4.0 起；1.7.0 起是首页站的用户名和密码账号）：登录后进度另存一份在线上；不登录时一切照旧，没有任何上传。界面文字只用英文。
 - **第二类用户**：老师，在电脑或手机上用 `/teacher` 查看全班掌握度（只读）。
-- **设计取向**：安静、清楚、像 Apple 系统应用。品牌感只体现在细节（公式排版、f′ 图标），不靠装饰。
+- **设计取向**：做题时安静、清楚、像 Apple 系统应用；答对的那一下可以热闹（负责人 2026-12-26，任务 `2026-12-26-practice-motivation`）。品牌感只体现在细节（公式排版、f′ 图标），不靠装饰。
 
 ## 2. 设计原则
 
 | # | 原则 | 含义 | 落实位置 |
 |---|---|---|---|
 | P1 | 每个状态只有一个主操作 | 任何时刻最多一个 `.button.primary`；禁用的控件不保留主按钮样式 | `src/main.ts` 的 `updateControls()`；`tests/app.spec.ts` 答对状态用例 |
-| P2 | 高频操作不做动画 | 按键、输入、提交这类每次练习重复成百上千次的操作，反馈必须即时，不加过渡 | 第 7 节 |
+| P2 | 高频操作不做动画 | 按键、输入、提交这类每次练习重复成百上千次的操作，反馈必须即时，不加过渡。例外：答对的那一下（第 7 节“答对”），画面先是最终状态，动画不挡下一步操作 | 第 7 节 |
 | P3 | 位置稳定 | 同一个功能在不同页面、不同状态下出现在同一位置（例如键盘的导航键在两页位置相同） | 第 6 节；`tests/math-keyboard-layout.test.ts` |
 | P4 | 触屏不依赖悬停 | 悬停只能增强，不能承载信息；触屏上不出现悬停气泡或残留的高亮 | 第 6、7 节 |
 | P5 | 先数据后布局 | 键盘等高频组件的取舍依据题库统计，而不是感觉 | `scripts/key-usage.ts` |
@@ -45,6 +45,8 @@
 | `--success` | `#1f7a35` | `#30d158` | 答对 |
 | `--warning` | `#a15c00` | `#ffb340` | 答错、提醒 |
 | `--danger` | `#c4001a` | `#ff6961` | 重置等破坏性操作 |
+| `--streak` | `#e4570a` | `#ff8a3d` | 打卡和排行榜里自己的那一份：5 格、曲线、自己的柱子和线（图形，≥ 3:1） |
+| `--streak-text` | `#c24700` | `#ff8a3d` | 同一处的文字（≥ 4.5:1） |
 | `--piece-u` | `#7a35c0` | `#c9a2ff` | 路线图：法则里的第一块（u、A），以及例题里对应的部分 |
 | `--piece-v` | `#a8480a` | `#ffab66` | 路线图：法则里的第二块（v、B），以及例题里对应的部分 |
 
@@ -56,6 +58,7 @@ rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts`
 
 | 令牌 | 值 | 用于 |
 |---|---|---|
+| `--t-days` | 6rem | 打卡画面的天数 |
 | `--t-large-title` | `clamp(2.125rem, 4.6vw, 3.5rem)` | 帮助页以外的大标题 |
 | `--t-help-title` | `clamp(1.875rem, 5vw, 2.75rem)` | 帮助页标题 |
 | `--t-error-title` | 2.1875rem | 启动错误页 |
@@ -165,6 +168,7 @@ rem 刻度，最小 12 px（`--t-caption`），由 `tests/visual-tokens.spec.ts`
 | 默认 | 最小高度 44 px；圆角 `--radius-md` | `src/style.css` 的 `.button` |
 | 悬停 | 只在 `@media (hover: hover) and (pointer: fine)` 下生效 | `src/style.css` 的 `/* Components — button */` 一节；`tests/motion.spec.ts` |
 | 按下 | `transform: scale(0.97)`，`--dur-press`；图标按钮只变背景 | `src/style.css` 的 `.button:active`、`.icon-button:active`；`tests/motion.spec.ts` |
+| 答题卡的主按钮（Check answer、Next question） | 下面有 4 px 的深色边（`--tint` 加 32% 黑），按下去沉 4 px，`--dur-press`；减少动态时不沉，只变色。iOS 的 `:active` 来得晚，所以按下时加 `.is-down`。数学键盘的 Check / Next 键同样，深 3 px，没有过渡 | `src/style.css` 的 `.actions .button.primary`、`.practice-enter`；`tests/flow.spec.ts` |
 | 焦点 | 3 px `--focus` 描边，偏移 4 px，只在 `:focus-visible` | `src/style.css` 的 `/* Base */` 一节 |
 | 禁用 | 透明度 0.5；**不保留主按钮样式**（P1） | 透明度见 `src/style.css` 的 `button:disabled`；答对后 Check answer 直接隐藏、Next 成为主按钮（`src/main.ts` 的 `updateControls()`） |
 
@@ -178,20 +182,20 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 | 判定 | 框内右侧文字 | 边框 | 框下小字 | 计入答错 |
 |---|---|---|---|---|
-| correct | “✓ Correct”，`--success` | `--success`；框底 3 px 倒计时线 | — | — |
+| correct | 对勾图标加 “Correct”，`--success` | `--success`，框内底色是 10% `--success`；框底 3 px 倒计时线 | — | — |
 | incorrect | “! Not quite”，`--warning` | `--warning` | —（说明句只给读屏）；积分题漏写 + C、极限题或积分题给了小数、极限是 ±∞ 却答 DNE 时写原因，`--warning` | 是 |
 | correct 加提醒（积分题漏写绝对值） | 同 correct | `--success`，没有倒计时线 | 提醒句，`--label`，公式排版 | — |
 | invalid | “Check your input”，`--label-2` | 不变 | 具体原因，`--warning`、`--t-footnote`，不加符号 | 否 |
 | inconclusive | 同 invalid | 不变 | 同 invalid | 否 |
 
 - 颜色之外的区分（WCAG 1.4.1）：答对、答错靠 ✓ / ! 符号，无法判分的两种情况靠文字本身（“Check your input” 加框下原因）。
-- 框内文字下垫一层 `--surface` 底色，向左约 32 px 渐变为透明，长答案的末尾淡出但仍可见。修改答案后，答错类标签和框下小字随即清除，换板块再回来也不会再出现。
+- 框内文字下垫一层和框一样的底色，向左约 32 px 渐变为透明，长答案的末尾淡出但仍可见。修改答案后，答错类标签和框下小字随即清除，换板块再回来也不会再出现。
 - 有提醒时不自动前进（1.5 秒读不完）：Next question → 获得焦点，学生按 Enter 继续（1.6.0，S15）。框下小字里放不下的公式在行内左右滚动，不撑宽卡片。
-- 积分题和极限题的题目和解答公式在窄屏上自动换行（1.6.0，极限 1.7.0）：先在括号外的等号前断开，仍放不下时在括号外的 +、−、· 前断开，列在一起的几个公式在逗号后断开；宽屏上仍是一行。求导题的公式不换行，放不下时左右滚动。
-- 答题框下方的小字：能写成多种形式的题写 “Equivalent forms are welcome.”，要精确值的积分题写 “Exact value, not a decimal.”。极限题在答题框下方不写提示：每道题在公式下面都有同一行 “Give the exact value, ∞, −∞ or DNE.”（求 k 的题是 “Give the exact value of k.”），所以这一行不透露答案的种类，数学键盘打开时也看得到（1.7.0，S11）。
+- 积分题和极限题的题目和解答公式在窄屏上自动换行（1.6.0，极限 1.11.0）：先在括号外的等号前断开，仍放不下时在括号外的 +、−、· 前断开，列在一起的几个公式在逗号后断开；宽屏上仍是一行。求导题的公式不换行，放不下时左右滚动。
+- 答题框下方的小字：能写成多种形式的题写 “Equivalent forms are welcome.”，要精确值的积分题写 “Exact value, not a decimal.”。极限题在答题框下方不写提示：每道题在公式下面都有同一行 “Give the exact value, ∞, −∞ or DNE.”（求 k 的题是 “Give the exact value of k.”），所以这一行不透露答案的种类，数学键盘打开时也看得到（1.11.0，S11）。
 - 积分题答题框前只写 “=”；标题已经说明要求（Integrate / Evaluate the integral），答题框的读屏名称是 Antiderivative 或 Value。极限题的读屏名称是 Limit，求 k 的题是 k。
-- 公式的读屏文字保留每个关系符号：≠、<、≤、→ 都读出来，不能省略或读成减号（1.7.0，T11；`tests/formula-speech.test.ts`）。
-- 第二步提示：极限题和积分题先写一句话，下面是要处理的式子（1.7.0，S24）；求导题只写式子，因为那句话每题相同。
+- 公式的读屏文字保留每个关系符号：≠、<、≤、→ 都读出来，不能省略或读成减号（1.11.0，T11；`tests/formula-speech.test.ts`）。
+- 第二步提示：极限题和积分题先写一句话，下面是要处理的式子（1.11.0，S24）；求导题只写式子，因为那句话每题相同。
 - 页面下方的反馈框 `#feedback` 与倒计时条 `#auto-next` 在所有情况下**视觉隐藏**：元素仍在页面中，`#feedback` 是 `aria-live` 区域，读屏软件照常读出结果和答错说明句。不能用 `display: none`。
 - 键盘收起时（包括桌面），答题框下方是操作区：答对后 `Check answer` 与 `Need a hint?` 隐藏，`Next question →` 显示为主按钮并获得焦点；1.5 秒自动前进（2026-09-27 起，此前 3 秒）与 Enter 继续保持不变（`updateControls()`；`tests/app.spec.ts`）。
 - **手机上键盘打开时**（宽度 ≤ 700 px）：操作区也视觉隐藏（答对后焦点要移到 Next 按钮，MathLive 才会释放旧答题框，所以同样不能用 `display: none`）；主操作在键盘里：确认键判分前显示 Check、答对后显示 Next；Hint?、Skip 在键盘顶栏左侧，收起键盘在右侧（见 6.1）。页面为键盘留出底部空间（键盘高度加 16 px）；答题框和框下小字保持在键盘上方；新出现的提示面板至少露出开头。
@@ -212,7 +216,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 技能状态文字（2026-10-21 起，掌握度模型）：Locked、Not started、Learning · NN%、Basic ✓ · NN%、Ready、Rebuilding；NN 为掌握度估计的百分比。教师设置关闭的等级显示 “Not included”（当前第 6 级），这一行不可展开、没有箭头（审核 F4）。“1 skill ready” 用单数。
 
-面板一次显示一个板块（1.6.0，S18；1.7.0，S15）：当前练习的板块，没有练习时是最近练过的，还没有练过时是 Limits。面板顶部一直有一个三段开关 Limits | Derivatives | Integrals：`role="group"`，按钮用 `aria-pressed`，底色 `--fill`，选中的一段用 `--surface` 底加 `--tint` 描边，按下时底色 `--separator`，高 44 px，320 px 宽时仍在一行。学生可以先看一个板块的路径再练。开关只换面板，不影响练习；开始练习或进入下一题后，面板回到当前板块。面板收起时，那一行写板块名（“Integrals · Level 3 · …”）；展开时开关已经写了板块名，那一行不再重复。
+面板一次显示一个板块（1.6.0，S18；1.11.0，S15）：当前练习的板块，没有练习时是最近练过的，还没有练过时是 Limits。面板顶部一直有一个三段开关 Limits | Derivatives | Integrals：`role="group"`，按钮用 `aria-pressed`，底色 `--fill`，选中的一段用 `--surface` 底加 `--tint` 描边，按下时底色 `--separator`，高 44 px，320 px 宽时仍在一行。学生可以先看一个板块的路径再练。开关只换面板，不影响练习；开始练习或进入下一题后，面板回到当前板块。面板收起时，那一行写板块名（“Integrals · Level 3 · …”）；展开时开关已经写了板块名，那一行不再重复。
 
 ### 5.5a 板块行（首页，1.5.0）
 
@@ -251,34 +255,50 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 ### 5.6 图标
 
-一律使用内联 SVG，与文字同色（`currentColor`），不用 emoji 充当图标。“Math keyboard” 按钮使用内联 SVG 键盘图标（`src/main.ts` 的 `questionView()`）。
+一律使用内联 SVG，与文字同色（`currentColor`），不用 emoji 充当图标。答题卡右上角的喇叭（`#sound`）是图标按钮，44 × 44 px，不加高那一行；提示和读屏名称写点了以后会怎样：Mute sound / Turn sound on。按它不抢走答题框的焦点。“Math keyboard” 按钮使用内联 SVG 键盘图标（`src/main.ts` 的 `questionView()`）。
 
 ### 5.7 账号（登录、保存状态、两份副本）
 
 - **页眉，未登录**：保留 “On your device” 标签（≤ 700 px 时隐藏），在 Move progress 前加次要按钮 **Sign in**。≤ 430 px 时品牌名先让出空间（f′ 图标不缩），Move progress 缩成 Move（读屏名不变），这样 200% 页面缩放时一行也放得下（媒体查询看不到页面缩放，WCAG 1.4.10；`tests/app.spec.ts` 的 200% zoom 检查）。
-- **页眉，已登录**：状态标签（状态点加文字：Saved online／Saving…／Offline: saved on this device／同步停止时的说明）和账号按钮 “Signed in as <姓名>”（次要按钮）。状态点颜色：已保存 `--success`，保存中 `--tint`，离线 `--warning`，停止 `--danger`；文字始终可见，颜色只是辅助。状态变化用 `role="status"` 礼貌播报。
+- **页眉，已登录**：状态标签（状态点加文字：Saved online／Saving…／Offline: saved on this device／Not saved online yet（服务器还没有页面上的进度，也没有正在进行的保存：第一次登录的问题还没回答，两份副本还没选，或上一次保存没被收下；有网但服务器拒收时也是这一句，不写 Offline）／同步停止时的说明。“Saved online” 只在服务器收下了页面上的进度时显示）和账号按钮 “Signed in as <姓名>”（次要按钮）。状态点颜色：已保存 `--success`，保存中 `--tint`，离线和未回答 `--warning`，停止 `--danger`；文字始终可见，颜色只是辅助。状态变化用 `role="status"` 礼貌播报。
 - **窄屏（≤ 700 px）已登录**：页面不横向滚动。保存状态是必须读到的文字：最多折成两行，**从不截断**（2026-10-22 设计审核 R6）。让出空间的是品牌名（只在已登录时隐藏，只留 f′ 图标；未登录照常显示）、Move progress（缩成 Move，读屏名仍是 Move progress）和账号按钮的 “Signed in as” 前缀（只显示姓名，最宽 8.5rem 截断；读屏名仍是完整的 “Signed in as <姓名>”）。按钮在页眉里用 caption 字号；≤ 430 px 时页眉左右边距与正文一致（16 px）。
 - **页脚**：未登录 “No account. No uploaded answers.”；已登录 “Signed in as <姓名>”。页脚不写保存状态，保存状态只在页眉（R6：页脚只在 `render()` 时写入，会和离线状态矛盾）。
 - **登录后的文案**：欢迎卡片写 “Your work is saved on this device and online.”；Move progress 窗口去掉 “No account needed.”。未登录时保持原文。
-- **登录窗口**（`modal("Sign in")`）：标签 “Login code” 的单行输入框（等宽感的大写输入，`autocomplete="off"`、`autocapitalize="characters"`、`spellcheck="false"`、`enterkeyhint="go"`），批准过的隐私短句，主按钮 **Sign in**，下方一行 “You can also practice without signing in.”。错误紧贴输入框下方（预留一行高度，窗口不跳动；输入框 `aria-describedby` 指向它，出错时 `aria-invalid="true"`），这样 iPhone 键盘弹起时也看得到。请求进行中按钮显示 “Signing in…” 并禁用。
-- **账号窗口**（`modal("Your account")`）：定义列表列出姓名、班级、状态、最后一次在线保存时间（还没保存过时写 “Nothing to save yet”）；说明句 “Signing out saves your progress online, then removes it from this device.” 和次要按钮 **Sign out**（不用危险按钮：退出先保存，不丢数据）。退出过程中按钮禁用，练习也暂停（`replacing`），直到保存并清除完成。老师换码后有未保存的进度时，按钮变成危险按钮 **Remove progress and sign out**：这是会删数据的确认步骤，符合 5.1。
-- **两份副本窗口**（“Two copies of your progress”）：两块并排（窄屏上下排）的摘要，“This device” 与 “Online copy”，各列最后练习时间、每个练过的板块的已解锁等级（1.6.0）、已开始的技能数；主按钮 **Use the online copy**，次要按钮 **Keep this device's copy**；底部小字 “The other copy is kept as a local backup. Restore backup brings it back.”。标题与按钮都用学生的话，不出现 revision 等术语。
-- 落实位置：`src/main.ts` 的 `headerTools`、`openSignIn`、`openAccountSheet`、`openConflict`；`src/account.ts`（状态文字、错误文字）；`src/style.css` 的 `.header-tools`、`.account-status`、`.account-button`、`.login-input`、`.account-facts`、`.conflict-copies`；`tests/accounts/account.spec.ts`（含 390 px 页眉）。
+- **登录**：Sign in 转到首页站（`/api/start?to=practice`），回来时还在问是谁的那一刻页眉显示 “Signing in…”（0.3 s 后才出现）。只有从 iPhone 主屏幕图标打开的页面在页内开表单窗口（`signInDialog`）：Username、Password（带 Show／Hide 文字按钮）两个 16 px 以上、至少 44 px 高的输入框，`autocomplete="username"`／`"current-password"`、`autocapitalize="none"`、`spellcheck="false"`；隐私短句；主按钮 **Sign in**；下方 “You can also practice without signing in.”。错误在输入框下方（`role="alert"`，输入框 `aria-invalid`、`aria-describedby`）。请求中按钮显示 “Signing in…” 并禁用，回车等于按钮。
+- **账号的提示窗口**（`choiceDialog`）：放在页面根节点之外的独立 `<dialog id="account-dialog">`，页面重画不影响它。标题是一句话，正文最多一两句。没有 ×、Escape 关不掉、只能用按钮离开的窗口：“Is this practice yours?”（主按钮和次要按钮，下面小字 “With No, it is kept as a backup on this device until you sign out.”，浏览器存不下时改为 “This browser cannot store anything, so with No it is not kept as a backup.”）、“Signing out…”（没有按钮）、退出确认（“Sign out?”／“Still signed in”／“You are still signed in.”，主按钮 Sign out、次要按钮 Stay signed in）、“You were signed out.” 和 “Sign-in did not finish.”（主按钮登录、次要按钮 Practice without an account；后者在登录后的步骤失败时正文写原因，同一原因只说一次）、“You are signed out.”（本机清不掉时；一个按钮 Continue 或 OK）。只有当浏览器存不下没上传的练习时，“You were signed out.” 多一个按钮 **Export that practice**（打开导出窗口，盖在提示之上），它排在最前、作主按钮，登录按钮降为次要按钮（点它会离开页面，这份练习就没了），小字写明这份练习只在打开着的页面里。有 × 且 Escape 可关的：登录表单和两份副本的选择（关掉等于以后再选）。标题以外的正文段落由 `aria-describedby` 读出。窗口关上后焦点回到原来的地方；那里已经重画时，焦点落在页眉的账号按钮（没登录时是 Sign in）。
+- **登录时那份副本的选择被推后**（1.7.0）：登录已经有效，所以页眉按已登录的样子显示：“Not saved online yet” 和次要按钮 **Choose a copy**，页脚 “Signed in as <姓名>”，不显示 Sign in。窗口不会自己再弹出来，只在点这个按钮或重新打开页面时出现；窗口第一句写明是谁的账号。点按钮时没网或服务器不答，页面上方写原因，选择继续等着。
+- **账号窗口**（`modal("Your account")`）：定义列表列出姓名、班级、状态、最后一次在线保存时间（还没保存过时写 “Nothing to save yet”）；说明句 “Signing out saves your progress online, then removes it from this device.” 和次要按钮 **Sign out**（不用危险按钮：退出先保存，不丢数据）。退出过程中按钮写 “Signing out…” 并禁用，练习也暂停（`replacing`），直到保存、结束登录、清除三步完成。没网时窗口里写 “You are still signed in. Connect to the internet, then sign out.”，429 和服务故障写各自的原因（同样以 “You are still signed in.” 开头），什么都不删。
+- **每日提醒**（1.8.0；1.10.0 起打卡画面里也有同一行）：左边是 “Daily reminder”，右边是时间下拉框和开关。下拉框没有边框，箭头用 `--label-2`；开关宽 52 px，点击区高 44 px，关着时描边和圆点用 `--control-border`，打开时底色 `--tint`、圆点 `--bg`，所以不只靠颜色区分（圆点换边）。圆点移动用 `--dur-fast`，只在点过以后才动，窗口打开时直接到位；减少动态效果时直接到位。点了马上变，存不上就显示服务器上的状态，原因写在这张表下面。没读到服务器的回答时不显示开关，免得显示成关着；读不到时换成 “Try again” 文字按钮。触控设备上时间的字号是 16 px，再小 iPhone 会放大页面。忙的时候两个控件都不禁用，焦点留在原处，最后选的时间算数。手机不允许通知时，下拉框换成一句 “Allow notifications in your phone’s settings”（iPad 上写 iPad’s，电脑上写 browser’s），开关用 `aria-disabled` 变淡，读屏会连这句一起读。在 iPhone 和 iPad 的浏览器里没有下拉框，点开关打开 “Add the icon first” 窗口：一句原因、三步（编号、44 px 图标、一句话）、次要按钮 **Not now**。收不到通知的浏览器没有这一行。
+- **主屏幕图标**（1.8.0）：白色 f′ 在 `#1d1d1f` 上，铺满方形，圆角由系统裁；名字是 “AP Calculus”。从图标打开时没有浏览器的工具栏（`display: standalone`）。
+- **两份副本窗口**（“Two copies of your progress”）：两块并排（窄屏上下排）的摘要，“This device” 与 “Online copy”，各列最后练习时间、每个练过的板块的已解锁等级（1.6.0）、已开始的技能数；主按钮 **Use the online copy**，次要按钮 **Keep this device's copy**；底部小字 “The other copy is kept as a local backup until you sign out. Restore backup brings it back.”（浏览器存不下时改为 “This browser cannot store anything, so the other copy is not kept.”）。登录还没走完时选掉的那份，在 Restore backup 窗口里是单独的按钮 **Restore the copy you did not choose**，只给这个账号。标题与按钮都用学生的话，不出现 revision 等术语。
+- 落实位置：`src/main.ts` 的 `headerTools`、`openSignInForm`、`openAccountSheet`、`openConflict`；`src/account-ui.ts`；`src/reminder.ts`、`src/reminder-ui.ts`（提醒）；`src/account.ts`（状态文字、错误文字）；`src/style.css` 的 `.header-tools`、`.account-status`、`.account-button`、`.login-input`、`.account-facts`、`.reminder`、`.switch`、`.install-steps`、`.conflict-copies`；`tests/accounts/account.spec.ts`（含 390 px 页眉）、`tests/accounts/reminder.spec.ts`。
 
 ### 5.8 教师页面（`/teacher`）
 
-独立页面 `teacher.html`，沿用帮助页的头部和令牌；样式在 `src/teacher.css`，网格 HTML 由纯函数 `src/teacher-grid.ts` 生成（教师脚本的离线报告也用它）。
+独立页面 `teacher.html`，沿用帮助页的头部和令牌；样式在 `src/teacher.css`，网格 HTML 由纯函数 `src/teacher-grid.ts` 生成。
 
-- **入口**：一个卡片，标签 “Teacher code” 的输入框和主按钮 **Open**。错误信息显示在卡片里：401 “This teacher code doesn't work.”，429 “Too many attempts. Wait 10 minutes, then try again.”，其他 “Class progress is unavailable. Try again later.”。
-- **工具栏**：班级筛选、**Topic**（Limits／Derivatives／Integrals，第一次打开时是 Derivatives；1.6.0，Limits 1.7.0：一次看一个板块，等级列和技能列随之改变，换板块后网格回到最左边）、排序（姓名／最后练习）、学生人数和加载时间、次要按钮 **Refresh** 与 **Close**。
-- **网格**：`<table>` 放在横向滚动容器里，页面本身不横向滚动。两行表头：等级分组（Level 1 …）在上，技能名在下；表头行在纵向滚动时固定在顶部，姓名列在横向滚动时固定在左侧。前三列是姓名、最后练习、等级。全部班级时每个班一个 `<tbody>`，班名行用 `scope="rowgroup"`。
+- **入口**：用首页站的老师账号；没登录直接转过去。学生账号看到一张卡片 “This page is for teachers.” 和 **Sign out**。读取失败时在页面上方显示原因（`role="alert"`）和 **Try again**，已读到的内容不清掉；离开页面时清空班级和网格，从浏览器的前进后退缓存回来时重新读取；加载超过 0.3 s 才显示占位文字。
+- **工具栏**：班级筛选、**Topic**（Limits／Derivatives／Integrals，第一次打开时是 Derivatives；1.6.0，Limits 1.11.0：一次看一个板块，等级列和技能列随之改变，换板块后网格回到最左边）、排序（姓名／最后练习）、学生人数和加载时间、次要按钮 **Refresh** 与 **Sign out**（转到练习页退出）。
+- **网格**：`<table>` 放在横向滚动容器里，页面本身不横向滚动。两行表头：等级分组（Level 1 …）在上，技能名在下；表头行在纵向滚动时固定在顶部，姓名列在横向滚动时固定在左侧。前四列是姓名、最后练习、This week（`N solved`，下面一行小字 `N check-ins`；这周没做写 —）、等级。全部班级时每个班一个 `<tbody>`，班名行用 `scope="rowgroup"`。
 - **单元格**：百分比文字（`--label` 色），背景按掌握度分四档，用 `color-mix` 把语义色混入 `--surface`：低于 60% `--danger` 12%；低于 80% `--warning` 13%；低于 85% `--tint` 10%；85% 及以上 `--success` 16%。颜色只是辅助，数字始终可读（WCAG 1.4.1）。没开始的技能留空。
-- **行状态**：没有在线副本的学生只显示姓名；副本来自更新版本时整行显示 “Reload the page to update”；读不出时显示 “Can't read”，只影响该行。
+- **行状态**：没有在线副本的学生只显示姓名；副本来自更新版本时整行显示 “Reload the page to update”；读不出时显示 “Can't read”，只影响该行。可以给新纸条的学生，姓名下有 **New code** 链接（读屏名带姓名，点击区 44 px）。两个班的学生两个班里都有，人数只算一次。
 - **层级与手机**：姓名表头在左上角，横向和纵向滚动时都盖在其他表头之上（选择器优先级要高于 `thead th` 的 `z-index`，R6）。≤ 430 px 时姓名列约 7rem，长名字换行。
 - **下拉框**：`appearance: none` 加 `--label-2` 的箭头，高度 44 px（WebKit 默认的原生下拉框只有 23 px 高，R6）。
-- **离线报告的打印**（1.6.0）：A4 横向，全部技能列都在页宽内：列变窄，技能名竖排，从下往上读；每个板块另起一页，板块名是标题。此前打印只印得出前 13 列。
 - **无障碍**：`<caption>`（视觉隐藏）、列头 `scope="col"`、姓名 `scope="row"`；尊重减少动态效果。
 - 落实位置：`src/teacher.ts`、`src/teacher-grid.ts`、`src/teacher.css`；`tests/teacher-grid.test.ts`、`tests/accounts/teacher.spec.ts`。
+
+### 5.9 打卡和排行榜（1.10.0）
+
+橙色 `--streak` 只表示「你自己攒下的」：今天的格子、连续天数、排行榜上自己的那一份。别人的柱子是中性色。
+
+- **题头**：左边 `N in a row`，右边依次是 `Day N`（44 × 17 px 的小曲线加文字，0 天时不出现）、奖杯（登录后才有，进了班级前 3 旁边有名次）、喇叭。每个点击区高 44 px。手机上总在一行：430 px 以下间距和小曲线变小，两个数字加起来超过 4 位或窄于 375 px 时不画小曲线。
+- **5 格**：题头下面一整行。每答对一题满一格，新的一格从左往右填满；满 5 格后变成一条细线，不再占注意力。
+- **盖在答题卡上的画面**（`.cover`）：打卡画面和排行榜都盖住整张答题卡，题目留在下面，只有一个主按钮 **Keep going**，按下后焦点回到答题框。它们不是对话框，不加遮罩。盖上时答题卡固定为 30rem 高，窗口更矮时跟着变矮（最少 343 px），并滚进画面，所以主按钮一直看得见；Escape 等于 Keep going。账号窗口打开时它们先收起。
+- **打卡画面**：左上角大数字（`--t-days`）和 “day streak”，下面一行小字；曲线从左下往右上长，今天是最后一个实心点，不到 5 题时是空心点。没做题的那天曲线是平的，旁边写 “rest day” 和 f′ = 0，放不下就不写。每日提醒那一行排在曲线下面。
+- **排行榜**：标题 “Solved this week”，右边 “Ends Sunday”。选班用分段控件，多于 3 个改用下拉框。柱子从高到低，第 1 名最左；自己没上榜时用一条橙色横线表示自己的题数，柱子上方写还差几题。不写后面有多少人，也不写自己的名次。
+- **藏起自己的开关**在账号窗口里、每日提醒的下一行，样子和它一样。
+- **文案**：从头数时不出现 “lost”“broken” 一类的词；榜上没有人时写 “1 question puts you on the board”。
+- 落实位置：`src/check-in-ui.ts`、`src/board-ui.ts`、`src/curve.ts`；`src/main.ts` 的 `lay`、`openCheckIn`、`openBoard`、`mountActivity`；`src/style.css` 的 `.segments`、`.days`、`.cover`、`.check-in`、`.board`；`tests/accounts/motivation.spec.ts`。
 
 ## 6. 数学键盘
 
@@ -298,8 +318,8 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 - sin⁻¹、cos⁻¹、tan⁻¹ 只是键帽，输入的是 `\arcsin` 等：判分器接受 arcsin，不接受 `\sin^{-1}`。
 - **抽象函数题**（题目的 `domain.functions` 非空，2026-10-21 起）：行 1 第 3 列 tan 换成 `g(▫)`，行 2 第 1–3 列 sec、csc、cot 换成 `f(▫)`、`f′(▫)`、`g′(▫)`；这四个键没有 alt，其他键与位置不变。这类题用不到 tan、sec、csc、cot；f 与 f′ 左右相邻，g 在 g′ 正上方（`layoutsFor(vars, functions)`，任务文档 `2026-10-21-practice-quality` S6）。键帽画空框，单按插入 `f\left(▫\right)` 等并选中空框；打字等价检查（`tests/math-keyboard.spec.ts`）跳过这四个模板键。四个键帽用同一个缩小字号（类 `practice-key-template`），390 px 与 320 px 下键面宽度不超过键宽减 4 px（2026-10-22 设计审核 F1，`tests/math-keyboard.spec.ts` 实测）。首次提示 “Hold a key or tap ⇧ for more” 在这类题里照常显示，这四个键按住或点 ⇧ 都不变（审核 F2，接受）。
 - **积分题**（1.6.0，S17）：键盘随题目的答案类型换键，其他键的位置、alt 和读屏名称不变。不定积分：行 4 的小数点键换成 C，alt 仍是 π。反常积分：行 2 的 sec、csc 合成一个两格宽的 diverges 键，没有 alt；它替换答题框里的全部内容，按一次 ⌫ 就整个删掉。收敛和发散的题键盘相同，不泄露答案。定积分用原来的键盘。
-- **极限题**（1.7.0，S14）：行 2 的 sec 换成 ∞，csc 换成 DNE，两个键都没有 alt；其他键的位置、alt 和读屏名称不变。−∞ 是先按 − 再按 ∞。全部极限题（包括求 k 的题）用同一个键盘，所以键盘不透露答案。
-- **整个答案是一个词的键**（diverges、DNE）：按下后替换答题框里的全部内容，按一次 ⌫ 整个删掉；答题框里已经是这样一个词时，下一个键替换它，不接在后面（DNE 之后按 ∞ 得到 ∞，不是 DNE∞）。实体键盘的规则相同（1.7.0，T11；`tests/limits.spec.ts`）。
+- **极限题**（1.11.0，S14）：行 2 的 sec 换成 ∞，csc 换成 DNE，两个键都没有 alt；其他键的位置、alt 和读屏名称不变。−∞ 是先按 − 再按 ∞。全部极限题（包括求 k 的题）用同一个键盘，所以键盘不透露答案。
+- **整个答案是一个词的键**（diverges、DNE）：按下后替换答题框里的全部内容，按一次 ⌫ 整个删掉；答题框里已经是这样一个词时，下一个键替换它，不接在后面（DNE 之后按 ∞ 得到 ∞，不是 DNE∞）。实体键盘的规则相同（1.11.0，T11；`tests/limits.spec.ts`）。
 - **取得 alt 的两种方式**：① 按住有 alt 的键 450 ms，键上方弹出气泡显示将输入的内容，松手输入；手指移动超过约 8 px 或移出键外则取消。② 点 ⇧：点一次只对下一个键生效，然后自动恢复；连点两次锁定，再点一次解除。⇧ 打开时，有 alt 的键换成 alt 并变为 `--tint` 色，没有 alt 的键保持原样（不变淡：它们仍然可以按，变淡会低于 4.5:1）。
 - **手机上键上不印 alt**（负责人试过角标小字后否决：太挤）；**宽度 ≥ 700 px 时在键的右上角印淡蓝小字**（11 px、`--tint`、60% 不透明；← → ⌫ 与确认键不印），此时键宽约 60 px 以上，放得下（2026-09-27 第 14 轮）。发现方式：键盘第一次打开时，顶栏中间显示一行 “Hold a key or tap ⇧ for more”，第一次用过长按或 ⇧ 后不再显示（本机记录 `apcalc.keyboardAltTipSeen`）；帮助页与 What's new 说明。
 - **顶栏**（原页签行）：左侧 **Hint?**、**Skip**，右侧收起键盘图标按钮，触控高度 44 px。提示用完时隐藏 Hint?；答对后隐藏 Hint? 与 Skip。MathLive 每次重建键盘都会清空这一行，由 `src/main.ts` 用 `MutationObserver` 自动补回。
@@ -393,15 +413,18 @@ MathLive 把键帽的 `tooltip` 优先用作 `aria-label`，所以 `tooltip` 只
 | 每次练习数百次 | 键盘按键、输入、光标移动 | 不做动画 |
 | 每题一次 | 框内结果出现、按钮状态变化、⇧ 打开时键帽变色 | 只做颜色 / 背景过渡，`--dur-fast` |
 | 按需 | 长按气泡 | 出现 `--dur-fast`（透明度加 0.95→1 缩放），输入时立即消失，取消时 `--dur-press` 淡出；见 6.3 |
+| 答对时，每题最多一次 | 答题框、对勾、连对数字 | 答题框放大到 1.02 再回来（220 ms），对勾画出来（180 ms），连对数字跳一下（320 ms，只在第一次就答对时），都用 `--ease-out`；和声音同时开始，重画页面时不重播 |
+| 每天一次 | 打卡画面 | 曲线从左往右画出来（约 0.7 s），天数的个位滚到新的一位，今天的点弹一下；答对后 0.7 s 出现，头 1.1 s 点 Keep going 无效，免得误触 |
+| 偶尔 | 排行榜 | 柱子依次长高，每根晚 60 ms；自己的线最后画出 |
 | 偶尔 | 对话框 | `@starting-style` 从 `scale(0.95)` 加透明度进入，`--dur-base`；退出不慢于进入 |
 | 少见 | 连对庆祝 | 见下文 |
 | 讲解 | 路线图例题走一步 | 正在问的那一块沿线移动（按路程 380–1300 ms），身后的线变成强调色；式子里同名的部分从旧位置移到新位置（620 ms），底色滑到新的一块（420 ms），都用 `--ease-in-out`。页面立即是新的状态，动效只解释它；新的操作立即结束动效；减少动态时不移动 |
 
 - 进入和按下一律 `--ease-out`；不用 ease-in；不从 `scale(0)` 开始。
-- 只对 `transform`、`opacity`、颜色类属性做动画，写明属性名，不用 `transition: all`。例外：路线图里跟在后面的线用 `stroke-dashoffset`。
-- 不做动画：连对数字本身（不做滚动计数）、学习路径的展开收起、自动前进进度条（已经是每 50 ms 线性更新）。
+- 只对 `transform`、`opacity`、颜色类属性做动画，写明属性名，不用 `transition: all`。例外：路线图里跟在后面的线和答对的对勾用 `stroke-dashoffset`，主按钮的边用 `box-shadow`。
+- 不做动画：答错（连声音也没有）、下一题出现、连对数字的滚动计数（打卡画面的天数会滚，那是一天一次）、学习路径的展开收起、自动前进进度条（已经是每 50 ms 线性更新）。
 - 连对庆祝：连对达到 10 以后，每答对一题放一次满屏彩纸（1.6 秒）；连对数字跳动加火花。这是用户明确保留的设计（2026-09-26）。
-- **减少动态**（`prefers-reduced-motion: reduce`）：去掉位移、缩放和彩纸（包括长按气泡的缩放），保留颜色和透明度过渡；不再使用“所有 transition 一律关闭”的通配规则。MathLive 不检查这项设置，所以另有一条规则关闭键盘的滑入动画（同一个媒体查询里的 `.ML__keyboard`）。
+- **减少动态**（`prefers-reduced-motion: reduce`）：去掉位移、缩放、画对勾、画曲线、柱子长高和彩纸（包括长按气泡的缩放和主按钮的下沉），保留颜色和透明度过渡；不再使用“所有 transition 一律关闭”的通配规则。MathLive 不检查这项设置，所以另有一条规则关闭键盘的滑入动画（同一个媒体查询里的 `.ML__keyboard`）。
 
 ## 8. 无障碍底线
 

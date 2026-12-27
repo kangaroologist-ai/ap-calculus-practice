@@ -15,6 +15,7 @@ const requiredPairs = [
   ["piece-u", "fill"],
   ["piece-v", "surface"],
   ["piece-v", "fill"],
+  ["streak-text", "surface"],
 ] as const;
 const requiredTokens = [
   "label",
@@ -30,6 +31,7 @@ const requiredTokens = [
   "danger",
   "piece-u",
   "piece-v",
+  "streak-text",
 ] as const;
 
 function tokenSet(block: string) {
@@ -70,6 +72,14 @@ describe("theme token contrast", () => {
       const tokens = tokenSet(block);
       for (const piece of ["piece-u", "piece-v", "label"])
         expect(contrast(tokens[piece], mix(tokens.tint, tokens.surface, 0.14)), piece).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test("Correct stays readable on the green answer box", () => {
+    for (const block of [lightBlock!, darkBlock!]) {
+      const tokens = tokenSet(block);
+      for (const text of ["success", "label"])
+        expect(contrast(tokens[text], mix(tokens.success, tokens.surface, 0.1)), text).toBeGreaterThanOrEqual(4.5);
     }
   });
 

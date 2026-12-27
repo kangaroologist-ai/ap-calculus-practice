@@ -6,17 +6,14 @@
 <header class="site-header teacher-header"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g transform="translate(16 16) scale(0.86) translate(-16.55 -16.5)" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 7.4C19.7 6 17.3 6 16.5 7.9L13.3 24.1C12.7 26.6 10.5 27.3 9 26.2"/><path d="M11.4 13.6H19.2"/><path d="M24.2 6.6 22.8 11.6"/></g></svg></span><span>AP Calculus<span class="brand-light"> Practice</span></span></a><a class="button subtle" href="/">Back to practice</a></header>
 <main class="teacher-page">
 <div class="teacher-heading"><p class="eyebrow">TEACHER</p><h1>Class progress</h1><p>See each student's mastery by skill. This page shows saved progress and does not change it.</p></div>
-<p id="teacher-error" class="teacher-message" role="alert" hidden></p>
+<div id="teacher-error" class="teacher-message" hidden>
+<p id="teacher-error-text" role="alert"></p>
+<button id="teacher-retry" class="button subtle" type="button">Try again</button>
+</div>
 <p id="teacher-loading" class="teacher-loading" role="status" hidden>Opening class progress…</p>
-<section id="teacher-gate" class="teacher-gate" aria-labelledby="teacher-gate-title">
-<h2 id="teacher-gate-title">Open class progress</h2>
-<p id="teacher-gate-copy" class="teacher-gate-copy">Enter your teacher code. The code stays in this tab until you close it.</p>
-<form id="teacher-form" method="post">
-<label class="teacher-field" for="teacher-code">Teacher code
-<input id="teacher-code" name="code" class="teacher-input" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="teacher-gate-copy" required>
-</label>
-<button class="button primary teacher-open" type="submit">Open</button>
-</form>
+<section id="teacher-forbidden" class="teacher-gate" aria-labelledby="teacher-forbidden-title" hidden>
+<h2 id="teacher-forbidden-title" tabindex="-1">This page is for teachers.</h2>
+<button class="button subtle" type="button" data-signout>Sign out</button>
 </section>
 <section id="teacher-view" class="teacher-view" aria-labelledby="teacher-view-title" hidden>
 <h2 id="teacher-view-title" class="visually-hidden">Students</h2>
@@ -36,7 +33,7 @@
 <p class="teacher-summary" aria-live="polite"><span id="teacher-count"></span><span aria-hidden="true">·</span><span id="teacher-loaded"></span></p>
 <div class="teacher-actions">
 <button id="teacher-refresh" class="button subtle" type="button">Refresh</button>
-<button id="teacher-close" class="button subtle" type="button">Close</button>
+<button class="button subtle" type="button" data-signout>Sign out</button>
 </div>
 </div>
 </div>

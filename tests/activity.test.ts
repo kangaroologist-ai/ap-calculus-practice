@@ -34,7 +34,7 @@ const current = (seed: string): Current => ({
 });
 const good = { status: "correct", evidence: "symbolic" } as const;
 describe("continuous activity counters", () => {
-  it("counts first answers once, never retries, invalid input, or inconclusive results", () => {
+  it("counts a solved question once, never a wrong answer, invalid input, or inconclusive results", () => {
     const p = freshProgress(config, now),
       c = current("first");
     recordOutcome(p, c, config, { status: "invalid", message: "invalid" }, now);
@@ -58,7 +58,7 @@ describe("continuous activity counters", () => {
       now,
     );
     expect(p.streak).toBe(0);
-    expect(todayCount(p, now)).toBe(2);
+    expect(todayCount(p, now)).toBe(1);
   });
   it("counts a first unassisted mixed-line answer as independent practice", () => {
     const p = freshProgress(config, now);
@@ -85,14 +85,21 @@ describe("continuous activity counters", () => {
     expect(p.skills.constant.basic.streak).toBe(2);
     expect(p.skills.constant.mix.streak).toBe(1);
   });
-  it("teaching hints count a practiced question once and break the independent streak", () => {
+  it("a right answer after two hints counts for the day once and breaks the independent streak", () => {
     const p = freshProgress(config, now);
     p.streak = 9;
     const c = current("help");
     recordHint(p, c, config, now);
     recordHint(p, c, config, now);
+    expect(todayCount(p, now)).toBe(0);
+    recordOutcome(p, c, config, good, now);
     recordOutcome(p, c, config, good, now);
     expect(p.streak).toBe(0);
+    expect(todayCount(p, now)).toBe(1);
+    // The third hint is the worked solution.
+    const solution = current("solution");
+    for (let i = 0; i < 3; i++) recordHint(p, solution, config, now);
+    recordOutcome(p, solution, config, good, now);
     expect(todayCount(p, now)).toBe(1);
   });
   it("skipping breaks streak without counting an answer and no session limit terminates practice", () => {
