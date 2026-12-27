@@ -809,7 +809,12 @@ function lay(kind: "check-in" | "board", html: string) {
   cover = kind;
   card.classList.add("covered");
   card.insertAdjacentHTML("beforeend", html);
+  card.scrollIntoView({ behavior: "instant", block: "nearest" });
 }
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !cover || document.querySelector("dialog[open]") || event.target instanceof HTMLSelectElement) return;
+  document.getElementById("keep-going")?.click();
+});
 /** Takes it away and nothing else. */
 function uncover() {
   cover = undefined;
@@ -853,7 +858,7 @@ async function loadBoard() {
     slow = setTimeout(() => showBoardMessage("Loading…"), 300);
   try {
     // First what waits to go online, so that the last answer counts.
-    await sync?.saveNow(true);
+    if (syncStatus !== "stopped") await sync?.saveNow(true);
     const boards = await getBoard();
     if (board.isConnected) showBoards(boards);
   } catch (error) {
@@ -864,7 +869,7 @@ async function loadBoard() {
       return checkAccount();
     }
     showBoardMessage(
-      kind === "offline" ? NO_CONNECTION_MESSAGE : "The leaderboard is not available right now.",
+      kind === "offline" ? "No connection." : "The leaderboard is not available right now.",
       () => {
         document.getElementById("keep-going")?.focus();
         void loadBoard();

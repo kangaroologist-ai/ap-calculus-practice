@@ -82,7 +82,7 @@ Slices 3 and 4 are released together (version 1.10.0), after one more question t
 ### Server: `class-live`, contract in its `docs/board.md`
 
 - **The totals travel beside the progress code**, in the same request and the same transaction. A save that is refused (another device was faster) writes no totals; one that comes twice changes nothing. The server does not read the code.
-- **The page judges the answers, so a student who writes programs can send any count.** The server refuses only what nobody can do: more than one question in 2 seconds from save to save. A stricter check needs the grading on the server; for a class game that is out of proportion.
+- **The page judges the answers, so a student who writes programs can send any count.** The server refuses only what nobody can do: more than one question in 2 seconds since the week began. A stricter check needs the grading on the server; for a class game that is out of proportion.
 - One indexed table per week (`weeks`) serves the boards and the teacher column. Rows stay until the account is deleted.
 - **A board never says what it does not show**: no rank of the caller below the places, no number of the others.
 - The reminder reads `streaks`: no reminder on a day with a check-in; the day in the text; a pause after 5 without practice. A trigger keeps the day of the last reminder when a sign-in ends, so a new sign-in brings no second one.
@@ -123,7 +123,7 @@ Slices 3 and 4 are released together (version 1.10.0), after one more question t
 - [x] **T8** `class-live`: `docs/board.md`, migration `0006` (`0005` belongs to another task), `src/practice/board.ts`, totals beside the progress, teacher numbers, reminder rules, sign-up sentence. *Verify:* `test/board.test.ts`, `test/reminders.test.ts`. *Owner:* lead.
 - [x] **T9** Counting, profile 6, `Keep practicing`. *Verify:* `tests/streak.test.ts`, `tests/compact-progress.test.ts`, `tests/legacy-fixtures.test.ts`. *Owner:* lead.
 - [x] **T10** Page: segments, days, check-in, trophy, board, switch, teacher column. *Verify:* `tests/accounts/motivation.spec.ts`, `tests/motivation.test.ts`, `tests/curve.test.ts`. *Owner:* lead.
-- [ ] **T11** Review of permissions and data (Opus `high`), screen check and full design review (Sonnet `high`). *After* T8 to T10.
+- [x] **T11** Review of permissions and data (Opus `high`), screen check and full design review (Sonnet `high`). *After* T8 to T10.
 - [ ] **T12** Pull requests, the question to the owner, the release (`learn` with migration `0006` first, then the practice site), the owner's trial with invented accounts, then delete those. *After* T11.
 
 Project obligations (ticked for slice 1; slice 2 repeats P3 to P6 in T7, slices 3 and 4 in T11):
@@ -165,12 +165,31 @@ The before/after set of `npm run design:capture` was not made: it needs WebKit, 
 
 Not verified: a real iPhone (mute switch, return from the background, the press), a real Android phone (vibration), the sound by ear in the site. `npm run design:capture` needs WebKit, which this machine does not have.
 
+**Slices 3 and 4, permissions and data**, Opus `high`, 2026-12-27: no P0, no P1, three P2, three P3.
+
+| Fixed | Not changed, and why |
+|---|---|
+| P2: choosing the copy of another device could leave the count of the other copy on the board: the bound on the speed now looks at the week, not at the last save | P2: a name in Chinese characters is shown whole, on the board of all classes, too. The rule (`shortName`) is that of the class board, and the owner can set a short name for each student. Told to the owner before the release; there are no real students yet |
+| P2: a page of 1.9 that is still open could wipe the days and the week: its save gets a conflict once the account has totals, and it asks for a reload | P3: one question can count twice when two tabs show it and the second answers before it has seen the first one's save. A tab looks when it comes to the front, so only a race of milliseconds reaches it |
+| P3: two saves in the same millisecond; "Saving…" stayed after the leaderboard with a copy to choose | |
+
+**Slices 3 and 4, screens and design**, Sonnet `high`, full review, 2026-12-27, Chromium (320, 390, 820, 1280 px, phones held sideways, 200 % text; light and dark): no P0, one P1, four P2, four P3.
+
+| Fixed | Not changed, and why |
+|---|---|
+| P1: over a card with open hints, and on a phone held sideways, Keep going was below the window: the screens have their own height now and scroll into view, with a test | P3: "in a row" for questions beside "Day N": the words of the mock that the owner approved |
+| P2: the check-in is read out with the button; the reminder row names itself when the service does not answer; long class names take two lines; 200 % text | |
+| P3: "No connection." once; a hidden student's own line; Escape goes back | |
+
+Not verified: a real iPhone and a real Android phone; WebKit and Firefox (not on this machine); the CPU time of a live save and board.
+
 ## Acceptance
 
 | Item | Evidence | Result |
 |---|---|---|
 | One reminder on the owner's iPhone | released 2026-12-26 22:10; came on 2026-12-27 at 7:00, 「通知正常弹出」 | passed |
 | Ten correct answers: the sound rises, the tenth plays twice; a wrong one is silent, the next goes on | `tests/flow.spec.ts` "each correct answer sounds one step higher, …" | passed in Chromium; on the owner's iPhone: 「没问题了」 |
+| Check-in, days in a row, Keep practicing, leaderboard, teacher column | `tests/accounts/motivation.spec.ts` (14 tests), `tests/streak.test.ts`, the tests of `class-live` | passed in Chromium; the owner's trial with invented accounts: open |
 | No movement, scaling or confetti with reduced motion | `tests/flow.spec.ts`, `tests/motion.spec.ts` | passed in Chromium |
 
 Not known before the release: the CPU time of a live run. In `workerd` on this machine one message takes 0.18 ms (300 and 3,000 in a row, 2026-12-26), so 20 messages stay under the 10 ms of the free plan; the live number is read after the first runs.

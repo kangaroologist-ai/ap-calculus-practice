@@ -43,7 +43,8 @@ function chartHtml(board: Board, own: Pick<Boards, "hidden" | "solved">): string
     line = ownLine(board, own);
   if (!size) return `<p class="board-empty">This board starts with 2 students.</p>`;
   if (!places.length) return `<p class="board-empty">${line?.note || "No questions solved yet this week."}</p>`;
-  const top = places[0].solved,
+  // A student with a hidden name can have more than the first one.
+  const top = Math.max(places[0].solved, line?.solved ?? 0),
     height = (solved: number) => `${Math.min(100, (solved / top) * 100)}%`,
     name = (place: Board["places"][number]) => (place.own ? "You" : place.name),
     spoken = places.map((place, i) => `${i + 1}. ${name(place)} ${place.solved}`).join(", ");

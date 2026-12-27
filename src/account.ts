@@ -583,7 +583,10 @@ export function createSyncController({
       return signOutFailure(error);
     }
     if (result.status === "conflict") {
-      if (quiet) return "blocked";
+      if (quiet) {
+        publish("waiting");
+        return "blocked";
+      }
       try {
         const outcome = await conflict(record, result);
         if (outcome === "prompt") return "prompt";

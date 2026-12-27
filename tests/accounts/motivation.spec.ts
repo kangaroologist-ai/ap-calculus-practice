@@ -202,7 +202,7 @@ test("the leaderboard without a connection offers to try again; an empty one say
   await open(page, site);
   site.service.offline = true;
   await page.locator("#trophy").click();
-  await expect(page.locator("#board-body")).toContainText("No connection. Try again.");
+  await expect(page.locator("#board-body")).toHaveText("No connection.Try again");
   site.service.offline = false;
   await page.locator("#board-again").click();
   await expect(page.locator("#board-chart")).toHaveText("1 question puts you on the board");
@@ -299,7 +299,7 @@ test("the row of the reminder is in the check-in, too", async ({ page, site, bro
   await expect(page.locator("#dialog").getByRole("switch", { name: "Daily reminder" })).toBeVisible();
 });
 
-for (const [width, height] of [[320, 640], [390, 844], [1280, 900]])
+for (const [width, height] of [[320, 640], [390, 844], [667, 375], [1280, 900]])
   test(`at ${width} px the row, the check-in and the leaderboard fit`, async ({ page, site }) => {
     await page.setViewportSize({ width, height });
     const p = practiced([40, 9, 5, 0, 5, 5], 4);
@@ -318,14 +318,21 @@ for (const [width, height] of [[320, 640], [390, 844], [1280, 900]])
         return r.width && getComputedStyle(e).visibility !== "hidden" && !e.closest(".visually-hidden, .unseen, .sparks, .roll, .katex, .ML__latex") && (r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1);
       }).map((e) => e.className || e.textContent);
     });
+    // A long card: all the hints are open.
     await page.evaluate(() => window.mathVirtualKeyboard.hide());
+    for (const name of ["Need a hint?", "Show next hint", "Show solution"]) await page.getByRole("button", { name }).evaluate((button: HTMLElement) => button.click());
+    await expect(page.locator("#hint")).toHaveText("Solution shown");
     await page.locator("#days").click();
     expect(await spill("#check-in")).toEqual([]);
-    await keepGoing(page).click();
+    await expect(keepGoing(page)).toBeInViewport({ ratio: 1 });
+    // Escape goes back, too.
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#check-in")).toHaveCount(0);
     await page.evaluate(() => window.mathVirtualKeyboard.hide());
     await page.locator("#trophy").click();
     await expect(page.locator("#board .bar")).toHaveCount(3);
     await page.waitForTimeout(700);
     expect(await spill("#board")).toEqual([]);
+    await expect(keepGoing(page)).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
