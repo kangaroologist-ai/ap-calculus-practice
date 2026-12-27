@@ -4,7 +4,7 @@ phase: implement
 scope: ap-calculus-practice (page, icon, service worker), class-live (reminder routes, sending, weekly counts, leaderboard)
 branch: claude/project-thread-78xzie in both repositories
 version: 1.8.0 (slice 1), 1.9.0 (sounds), 1.10.0 (slices 3 and 4)
-commits: [fdd68b6 (slice 1, PR 5; class-live d830ae5, PR 9 and 10), slice 2: PR 6 and 7]
+commits: [fdd68b6 (slice 1, PR 5; class-live d830ae5, PR 9 and 10), slice 2: PR 6 and 7, slices 3 and 4: 680a7a7 (PR 8; class-live 9536286, PR 13)]
 ---
 
 # Motivation: check-in, sounds, leaderboard, daily reminder
@@ -21,7 +21,7 @@ commits: [fdd68b6 (slice 1, PR 5; class-live d830ae5, PR 9 and 10), slice 2: PR 
 | G4 | Release the sounds and the animation of a correct answer | 「上线，我来试」, for this one time. Released at 23:04. After the trial: 「没问题了。排行榜没上啊？怎么没一次弄完」 | 2026-12-26 22:46, 23:27 |
 | G5 | What next | 「先停了，明早看完提醒一口气做完吧」: slices 3 and 4 in one go and one release, after the reminder of the morning | 2026-12-26 23:28 |
 | G6 | The reminder on the owner's iPhone | 「通知正常弹出」 | 2026-12-27 07:39 |
-| G7 | Release slices 3 and 4 | open: asked when they are ready. The question shows the two new sentences and says that classmates see names and counts | |
+| G7 | Release slices 3 and 4 | 「上线，我来试」, for this release only. The question showed the two new sentences and said that classmates see names and counts | 2026-12-27 08:20 |
 
 ## Slices
 
@@ -124,7 +124,7 @@ Slices 3 and 4 are released together (version 1.10.0), after one more question t
 - [x] **T9** Counting, profile 6, `Keep practicing`. *Verify:* `tests/streak.test.ts`, `tests/compact-progress.test.ts`, `tests/legacy-fixtures.test.ts`. *Owner:* lead.
 - [x] **T10** Page: segments, days, check-in, trophy, board, switch, teacher column. *Verify:* `tests/accounts/motivation.spec.ts`, `tests/motivation.test.ts`, `tests/curve.test.ts`. *Owner:* lead.
 - [x] **T11** Review of permissions and data (Opus `high`), screen check and full design review (Sonnet `high`). *After* T8 to T10.
-- [ ] **T12** Pull requests, the question to the owner, the release (`learn` with migration `0006` first, then the practice site), the owner's trial with invented accounts, then delete those. *After* T11.
+- [ ] **T12** Pull requests, the question to the owner, the release (`learn` with migration `0006` first, then the practice site), the owner's trial with invented accounts, then delete those. *After* T11. Released 2026-12-27 08:47 (`learn` 08:39). Open: the trial, the CPU time, deleting the invented accounts.
 
 Project obligations (ticked for slice 1; slice 2 repeats P3 to P6 in T7, slices 3 and 4 in T11):
 - [x] **P1** Standing Spec `docs/spec.md`: add the reminder
