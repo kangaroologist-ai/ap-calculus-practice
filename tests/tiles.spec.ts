@@ -142,6 +142,10 @@ for (const width of [393, 320])
     }
   });
 
+// 60 ms after the answer gets the focus, MathLive takes it once more, also from a button that has it
+// by then. A timer set later in the same page runs after that one.
+const focusSettles = (page: Page) => page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 70)));
+
 test('a tap on a part of the question copies it into the answer', async ({ page }) => {
   const q = generateQuestion('chain', 'copy-e2e', { key: 'chain.mix.function_power_sum', ok: () => true });
   await openSavedQuestion(page, 'derivatives', q);
@@ -155,6 +159,7 @@ test('a tap on a part of the question copies it into the answer', async ({ page 
     await field.evaluate((el) => ((el as HTMLElement & { value: string }).value = ''));
     const button = page.getByRole('button', { name: `copy ${say(e)}`, exact: true });
     // The keyboard reaches the inner part that a bigger one covers.
+    await focusSettles(page);
     await button.focus();
     await page.keyboard.press('Enter');
     expect(await value(), String(i)).not.toBe('');
@@ -179,6 +184,7 @@ test('a copied sum or product keeps its brackets when it is multiplied or raised
   const value = () => field.evaluate((el) => (el as HTMLElement & { value: string }).value);
   const copy = async (part: Expr) => {
     await field.evaluate((el) => ((el as HTMLElement & { value: string }).value = ''));
+    await focusSettles(page);
     await page.getByRole('button', { name: `copy ${say(part)}`, exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(field).toBeFocused();
