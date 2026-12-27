@@ -20,6 +20,7 @@ export function makePortableProgress(
   const copy = structuredClone(p);
   for (const [id, skill] of Object.entries(copy.skills)) {
     delete skill.lastTemplate;
+    delete skill.tiles;
     // The code always carries both fields, so export them explicitly to keep
     // the decode result equal to the portable snapshot. Unknown ids are left
     // for validateSnapshot to reject.

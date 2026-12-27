@@ -6,6 +6,7 @@ import {
   GENERATOR_VERSION,
   generateQuestion,
 } from "../src/questions";
+import { grade } from "../src/grading";
 import { TEMPLATES } from "../src/templates";
 import {
   add as A,
@@ -196,7 +197,12 @@ function verifyQuestion(skill: Skill, q: Question, template: number): string[] {
   // The differentiation rules cannot recompute an integral.
   if (q.answerKind) return errors;
   const expected = answerExpressions(q);
-  if (skill.id !== "inverse" && !expressionsEqual(q.answers, expected))
+  // A template can give a shorter form of the answer: then the two must be equal in value.
+  if (
+    skill.id !== "inverse" &&
+    !expressionsEqual(q.answers, expected) &&
+    grade(q, expected.map((e) => L(e))).status !== "correct"
+  )
     errors.push(
       `answer tree mismatch: ${JSON.stringify(q.answers)} != ${JSON.stringify(expected)}`,
     );

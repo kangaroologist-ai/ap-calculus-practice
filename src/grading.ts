@@ -778,7 +778,46 @@ function gradeLimit(q: Question, raw: string): Verdict {
     return { status: "incorrect", feedbackCode: "different" };
   return compareNumbers(raw, answer, key);
 }
+// sin x · 2x is read as sin(x · 2x). A function without brackets, whose argument ends at
+// the first variable or its exponent, with more factors after it. A number alone is the
+// argument only before a written product: ln 5 · 5ˣ, but not sin 2x.
+const NAME_WITHOUT_BRACKETS =
+  /\\(arcsin|arccos|arctan|sin|cos|tan|sec|csc|cot|ln)(?![A-Za-z])((?:\^(?:\{[^{}]*\}|\d))?)\s*((?:\d+\s*)?(?:[a-zA-Z]|\\theta(?![A-Za-z]))(?:\^(?:\{[^{}]*\}|\d))?(?=\s*(?:\\(?!right|div|le(?!ft)|ge)|[*(\da-zA-Z]))|(?:\d+|\\pi)(?=\s*(?:\\cdot|\\left|\*)))/;
+/** The function whose brackets are missing, when the product after it changes the reading. */
+export function missingBrackets(
+  raw: string,
+  variables: string[],
+  functions: string[] = [],
+): string | undefined {
+  const found = NAME_WITHOUT_BRACKETS.exec(raw);
+  if (!found) return undefined;
+  const [whole, name, power, argument] = found;
+  const closed = `${raw.slice(0, found.index)}\\${name}${power}\\left(${argument}\\right)${raw.slice(found.index + whole.length)}`;
+  try {
+    const read = (x: string) => JSON.stringify(parseAnswer(x, variables, functions));
+    return read(raw) === read(closed)
+      ? missingBrackets(closed, variables, functions)
+      : name;
+  } catch {
+    return undefined;
+  }
+}
 export function grade(q: Question, raw: string[]): Verdict {
+  const verdict = gradeAsRead(q, raw);
+  if (verdict.status !== "incorrect") return verdict;
+  const variable = q.domain.variable;
+  const variables = q.domain.curve ? ["x", "y"] : q.answerKind ? [variable, "C"] : [variable];
+  for (const answer of raw) {
+    const name = missingBrackets(answer, variables, q.domain.functions);
+    if (name)
+      return {
+        status: "invalid",
+        message: `Put brackets after ${name}, for example ${name}(${variable === "theta" ? "θ" : variable})·2${variable === "theta" ? "θ" : variable}.`,
+      };
+  }
+  return verdict;
+}
+function gradeAsRead(q: Question, raw: string[]): Verdict {
   if (raw.length !== q.answers.length)
     return { status: "invalid", message: "Complete every answer field." };
   if (q.answerKind === "antiderivative") return gradeAntiderivative(q, raw[0]);

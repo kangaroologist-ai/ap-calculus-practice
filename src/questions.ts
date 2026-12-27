@@ -12,13 +12,32 @@ import {
 import { integralTex } from "./integral-templates";
 import { checkLimit, givenTex, limitPrompt } from "./limit-templates";
 import { inferSkills } from "./skill-inference";
+import { MOST_TAPS, tapsFor } from "./key-count";
+import { isTyped, tilesFor } from "./tiles";
 export const GENERATOR_VERSION = "3.0.0";
 export interface QuestionOptions {
   role?: Role;
   key?: string;
   // Which skills the student may combine now; closed templates are skipped.
   ok?: (skill: string) => boolean;
+  // The question is answered with tiles; `key` is one of TILE_KEYS.
+  tiles?: boolean;
 }
+// Their answers are long by nature and have no tiles. Their skills are off on the live site.
+export const LONG_TEMPLATES = new Set([
+  "parametric.basic.power_second",
+  "polar.basic.cosine_radius",
+  "polar.basic.sine_radius",
+  "polar.mix.cosine_frequency",
+  "polar.mix.sine_frequency",
+]);
+// A typed answer has a limit for its taps. A template that comes only as tiles has none,
+// and Limits keep their numbers.
+const shortEnough = (q: Question): boolean =>
+  !isTyped(q.templateKey) ||
+  LONG_TEMPLATES.has(q.templateKey) ||
+  skillById(q.primarySkill).strand === "limits" ||
+  tapsFor(q) <= MOST_TAPS;
 // A number picks a template by index (scripts and golden fixtures); options
 // pick at random among the matching open templates.
 export function generateQuestion(
@@ -26,14 +45,22 @@ export function generateQuestion(
   seed: string,
   opts: number | QuestionOptions = {},
 ): Question {
+  const withTiles = typeof opts === "object" && !!opts.tiles;
   for (let attempt = 0; attempt < 20; attempt++) {
     const q = instantiate(id, attempt ? `${seed}:${attempt}` : seed, opts);
     if (
-      q.source.every((e) => complexity(e) <= 40) &&
-      q.answers.every((e) => complexity(e) <= 180)
+      !q.source.every((e) => complexity(e) <= 40) ||
+      !q.answers.every((e) => complexity(e) <= 180)
     )
-      return q;
+      continue;
+    if (!withTiles) {
+      if (shortEnough(q)) return q;
+      continue;
+    }
+    const tiles = tilesFor(q);
+    if (tiles) return { ...q, tiles };
   }
+  if (withTiles) throw Error(`No tiles for ${id} with the seed ${seed}.`);
   const plain = typeof opts === "object" && !opts.role && !opts.key && !opts.ok;
   return instantiate(id, "verified-fallback", plain ? 0 : opts);
 }

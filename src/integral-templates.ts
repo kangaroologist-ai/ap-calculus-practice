@@ -1437,6 +1437,76 @@ function extraX(
   return { anti, build };
 }
 
+// k·x·uᵖ for u = ax+b and k = m·a², so that a² cancels: both terms of the answer
+// have a whole number in front. p is 2, -1 or -2.
+function extraXWhole({ a, b, u }: Inside, m: number, p: 2 | -1 | -2): Built {
+  const over = p < 0;
+  const coreOf = (inside: Expr): Expr => P(inside, Math.abs(p));
+  const k = m * a * a;
+  const source = over ? Q(M(k, "x"), coreOf(u)) : M(k, "x", coreOf(u));
+  const solved = A("u", -b);
+  const x = Q(solved, a);
+  const inU = over ? Q(solved, coreOf("u")) : M(solved, coreOf("u"));
+  const table = (n: number, inside: Expr): Entry =>
+    n === -1 ? reciprocal(inside) : power(n, 1, inside);
+  const both = (inside: Expr, front: number): Term[] => [
+    term(table(p + 1, inside), front),
+    term(table(p, inside), -b * front),
+  ];
+  // 1 is integrated to u, which gives ax and a constant that goes into C.
+  const anti =
+    p === -1
+      ? A(M(m * a, "x"), both(u, m)[1].F)
+      : keyOf(both(u, m));
+  const terms = both("u", 1),
+    sum = integrandOf(terms),
+    du = `${DIFF}u`,
+    front = before(m, 1);
+  const withU = (e: Expr): string => integralTex(e, "x", undefined, du);
+  const pieces = over
+    ? Q(M(k, x), coreOf("u"))
+    : M(k, x, coreOf("u"));
+  const multiply = m === 1 ? "" : " Multiply by the constant in front.";
+  const { last, ...result } = ending(
+    source,
+    anti,
+    `Put ${latex(u)} back in the place of u.${multiply}${p === -1 ? ` The constant ${m * b} goes into C.` : ""}`,
+    undefined,
+    { hasC: true },
+  );
+  return {
+    source: [source],
+    intervals: over ? besideZero({ a, b, u }, false) : intervalsFor(["any"]),
+    rule: over
+      ? "When an x is left after the substitution, write it with u. Then divide each term of the top by the bottom."
+      : undefined,
+    hint: {
+      text: "Name the inside u. One x is left over, so solve for x.",
+      math: `u=${latex(u)},\\quad x=${latex(x)},\\quad ${du}=${beforeD(a, 1)}${DIFF}x`,
+    },
+    steps: [
+      {
+        text: "Name the inside u. Write x and dx with u.",
+        math: `u=${latex(u)},\\quad x=${latex(x)},\\quad ${DIFF}x=${beforeD(1, a)}${du}`,
+      },
+      {
+        text: "Write every part of the integral with u. Constant factors go in front.",
+        math: `${integralTex(source)}=${a === 1 ? "" : `${withU(M(pieces, Q(1, a)))}=`}${front}${withU(inU)}`,
+      },
+      {
+        text: over ? "Divide each term of the top by the bottom." : "Expand the product.",
+        math: `${latex(inU)}=${latex(sum)}`,
+      },
+      {
+        text: "Integrate each term. Add C.",
+        math: `${front}${withU(sum)}=${m === 1 ? latex(keyOf(terms)) : `${m}\\left(${latex(keyOf(terms))}\\right)`}+C`,
+      },
+      ...last,
+    ],
+    ...result,
+  };
+}
+
 const pairsOf = (values: readonly Expr[]): Limits[] =>
   values.flatMap((a, i) => values.slice(i + 1).map((b): Limits => [a, b]));
 const WHOLE_LIMITS = pairsOf([-2, -1, 0, 1, 2, 3, 4]);
@@ -2401,7 +2471,7 @@ function insideBuilt(c: Ctx, shifted: boolean): Built {
   });
 }
 
-export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
+const ALL_TEMPLATES: Record<string, readonly Template[]> = {
   "int.power": [
     {
       key: "int.power.basic.positive",
@@ -3246,7 +3316,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
           b = plusMinus(c);
         return logSubstitution(
           polynomialInside(m, b),
-          notMultipleOf(c, m),
+          c.pick(SIZES.filter((n) => n !== m)),
           m === 3 || b < 0,
           besidePoles(m, b),
         ).build();
@@ -3306,6 +3376,18 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       },
     },
     {
+      key: "int.sub-back.basic.square",
+      role: "basic",
+      requires: ["int.power"],
+      build: (c) => extraXWhole(linear(1, plusMinus(c)), 12, 2),
+    },
+    {
+      key: "int.sub-back.basic.over_square",
+      role: "basic",
+      requires: ["int.power", "int.log"],
+      build: (c) => extraXWhole(linear(1, plusMinus(c)), whole(c, 1, 5), -2),
+    },
+    {
       key: "int.sub-back.mix.linear_power",
       role: "mix",
       requires: ["int.power", "int.linear"],
@@ -3334,6 +3416,32 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
         const a = whole(c, 2, 4);
         const inside = linear(a, either(c) * offset(c, a));
         return extraX(inside, "under", besideZero(inside, true)).build();
+      },
+    },
+    {
+      key: "int.sub-back.mix.over_linear",
+      role: "mix",
+      requires: ["int.log", "int.linear"],
+      build: (c) => {
+        const [a, m] = c.pick([
+          [2, 1],
+          [2, 2],
+          [3, 1],
+        ]);
+        return extraXWhole(linear(a, either(c) * offset(c, a)), m, -1);
+      },
+    },
+    {
+      key: "int.sub-back.mix.over_square",
+      role: "mix",
+      requires: ["int.power", "int.log", "int.linear"],
+      build: (c) => {
+        const [a, m] = c.pick([
+          [2, 1],
+          [2, 2],
+          [3, 1],
+        ]);
+        return extraXWhole(linear(a, either(c) * offset(c, a)), m, -2);
       },
     },
   ],
@@ -3688,7 +3796,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       key: "int.parts-ln.mix.root",
       role: "mix",
       requires: ["int.power"],
-      build: (c) => powerTimesLog(coefficient(c), either(c), 2).build(),
+      build: (c) => powerTimesLog(coefficient(c), c.pick([1, -1, -3] as const), 2).build(),
     },
     {
       key: "int.parts-ln.mix.definite",
@@ -3727,17 +3835,19 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       role: "basic",
       requires: ["int.power", "int.log", "int.linear"],
       build: (c) => {
-        const m = either(c) * whole(c, 1, 4),
-          h = either(c) * whole(c, 1, 4);
+        // From 2x² the first term is x², without a fraction.
+        const a = c.pick([1, 2] as const),
+          m = either(c) * whole(c, 1, 4),
+          h = either(c) * whole(c, 1, a === 1 ? 4 : 2);
         const r = remainder(c, m * h);
         const inside = linear(1, h);
-        const top = A(P("x", 2), piece(m + h, 1, "x"), m * h + r),
-          first = M("x", inside.u);
+        const top = A(M(a, P("x", 2)), piece(m + a * h, 1, "x"), m * h + r),
+          first = M(a, "x", inside.u);
         return dividedBuilt(
           top,
           inside.u,
-          latex(A(M(A("x", m), inside.u), r)),
-          [term(power(1)), term(power(0), m)],
+          latex(A(M(A(M(a, "x"), m), inside.u), r)),
+          [term(power(1), a), term(power(0), m)],
           term(reciprocal(inside.u), r, 1, inside),
           [
             {
@@ -4243,3 +4353,40 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     },
   ],
 };
+
+// A number below a fraction bar: 7x³/3, or 3/(2x²). A fraction in an exponent is
+// another thing: it comes from a root.
+const hasNumberBelow = (e: Expr): boolean => {
+  if (!Array.isArray(e) || e[0] === "Power" || e[0] === "Exp") return false;
+  if (e[0] === "Divide") {
+    const below = e[2];
+    if (
+      typeof below === "number" ||
+      (Array.isArray(below) && below[0] === "Multiply" && typeof below[1] === "number")
+    )
+      return true;
+  }
+  return (e.slice(1) as Expr[]).some(hasNumberBelow);
+};
+// Most questions get numbers that cancel. The others keep their fraction, so a whole
+// number is no sign of a right answer.
+const WHOLE_SHARE = 0.8,
+  DRAWS = 12;
+const mostlyWhole = (template: Template): Template => ({
+  ...template,
+  build: (c) => {
+    const whole = c.r() < WHOLE_SHARE;
+    const first = template.build(c);
+    if (!whole || !first.answers?.some(hasNumberBelow)) return first;
+    for (let i = 1; i < DRAWS; i++) {
+      const next = template.build(c);
+      // "Diverges" has no fraction either, but it is another kind of question.
+      if (!next.answers?.includes("Diverges") && !next.answers?.some(hasNumberBelow)) return next;
+    }
+    return first;
+  },
+});
+export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> =
+  Object.fromEntries(
+    Object.entries(ALL_TEMPLATES).map(([id, list]) => [id, list.map(mostlyWhole)]),
+  );

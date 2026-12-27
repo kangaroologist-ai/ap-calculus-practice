@@ -64,7 +64,28 @@ export type AnswerKind =
   | "improper"
   | "limit"
   | "constant";
+// A question answered with tiles. The shape is one line of an answer with its bars and
+// brackets in place: "E" is a blank for an expression, "o" a blank for + or -. Two
+// expressions side by side are a product. A fill has one entry for each blank, in
+// reading order: the place of a tile in `bank`, a sign, or null.
+export type TileSign = "+" | "-";
+export type TilePart =
+  | "E"
+  | "o"
+  | "("
+  | ")"
+  | { top: TilePart[]; bottom: TilePart[] };
+export type TileFill = (number | TileSign | null)[];
+export interface TileSheet {
+  shape: TilePart[];
+  bank: Expr[];
+  key: TileFill;
+  // Known mistakes, each with the sentence that points at it.
+  slips: { fill: TileFill; text: string }[];
+}
 export interface Question {
+  // Present on a question that is answered with tiles; `answers` is still the key.
+  tiles?: TileSheet;
   // Absent means a derivative question.
   answerKind?: AnswerKind;
   // Where a "limit" question takes its limit; "Infinity" and
