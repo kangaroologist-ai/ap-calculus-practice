@@ -26,7 +26,7 @@ export async function openSavedQuestion(page: Page, strand: Strand, question: Qu
       current: { question, draft: [''], hintsUsed: 0, recorded: false, closed: false, reason: 'New skill' },
     },
   };
-  await page.setViewportSize({ width, height: 844 });
+  await page.setViewportSize({ width, height: page.viewportSize()?.height ?? 844 });
   await page.route('**/practice-config.json', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',

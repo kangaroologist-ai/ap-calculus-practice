@@ -83,6 +83,19 @@ describe("theme token contrast", () => {
     }
   });
 
+  test("formulas stay readable on tiles, blanks and the parts to copy", () => {
+    for (const block of [lightBlock!, darkBlock!]) {
+      const tokens = tokenSet(block);
+      for (const under of ["blank", "blank-on", "tile"])
+        expect(contrast(tokens.label, tokens[under]), under).toBeGreaterThanOrEqual(4.5);
+      // Two parts can lie on each other.
+      const [, r, g, b, share] = block.match(/--copy-on:\s*rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/)!;
+      const blue = `#${[r, g, b].map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+      const once = mix(blue, tokens.surface, Number(share));
+      expect(contrast(tokens.label, mix(blue, once, Number(share))), "copy").toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   test("the required text and status pairs meet WCAG AA in both themes", () => {
     expect(lightBlock).toBeDefined();
     expect(darkBlock).toBeDefined();

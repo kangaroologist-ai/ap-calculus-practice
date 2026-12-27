@@ -1242,7 +1242,7 @@ math-field::part(menu-toggle) {
     top: 3px;
     left: 5px;
     color: var(--label-2);
-    font: 0.6875rem / 1 ui-sans-serif, sans-serif;
+    font: var(--t-caption) / 1 ui-sans-serif, sans-serif;
   }
   .tile-bank:not(.tile-signs) .tile {
     padding: 0 var(--space-4);

@@ -3,7 +3,7 @@
 Real generated examples for every basic and mixed template in `src/catalog.ts`.
 The student-facing prompts are in English; each skill has a Chinese type note for teacher review.
 
-Generated from `generateQuestion` version `3.0.0`; 64 skills, 306 total basic/mix templates and 306 questions.
+Generated from `generateQuestion` version `3.0.0`; 64 skills, 315 total basic/mix templates and 315 questions.
 
 > The answers preserve the production generator's expression tree, so an unsimplified form may appear. Equivalent expressions are accepted by the app's grader.
 
@@ -3930,12 +3930,12 @@ Every question below was generated with a fixed seed and an explicit stable temp
 | `sin` | 2 | 2 | 2 | verified |
 | `cos` | 2 | 2 | 2 | verified |
 | `product` | 3 | 2 | 2 | verified |
-| `quotient` | 3 | 2 | 2 | verified |
+| `quotient` | 3 | 2 | 3 | verified |
 | `tan` | 3 | 2 | 2 | verified |
 | `cot` | 3 | 2 | 2 | verified |
 | `sec` | 3 | 2 | 2 | verified |
 | `csc` | 3 | 2 | 2 | verified |
-| `combine` | 3 | 2 | 2 | verified |
+| `combine` | 3 | 4 | 3 | verified |
 | `chain` | 4 | 2 | 2 | verified |
 | `mixed` | 4 | 2 | 2 | verified |
 | `implicit` | 5 | 2 | 2 | verified |
@@ -3943,7 +3943,7 @@ Every question below was generated with a fixed seed and an explicit stable temp
 | `asin` | 5 | 2 | 2 | verified |
 | `acos` | 5 | 2 | 2 | verified |
 | `atan` | 5 | 2 | 2 | verified |
-| `higher` | 5 | 2 | 2 | verified |
+| `higher` | 5 | 2 | 3 | verified |
 | `nested` | 5 | 2 | 4 | verified |
 | `abstract` | 5 | 2 | 3 | verified |
 | `parametric` | 6 | 2 | 2 | verified |
@@ -4268,12 +4268,12 @@ f'(x)=4\cdot 2x+5
 
 #### Mixed
 
-##### 9. `sum.mix.square_root`
+##### 9. `sum.mix.constant_term`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=2\sqrt{x}+6x^{3}
+f(x)=2x^{5}+3x+\sqrt{4}
 \]
 
 **Definition / validity conditions.** Work over the real domain of the displayed function and at points where the requested derivative exists.
@@ -4284,31 +4284,31 @@ f(x)=2\sqrt{x}+6x^{3}
 **Answer.**
 
 \[
-f'(x)=2\cdot \frac{1}{2\sqrt{x}}+6\cdot 3x^{2}
+f'(x)=2\cdot 5x^{4}+3
 \]
 
 **Production metadata.**
 
-- Generator ID: `sum:1:skill-examples-2026-09-19:sum:sum.mix.square_root`
-- Seed: `skill-examples-2026-09-19:sum:sum.mix.square_root`
+- Generator ID: `sum:1:skill-examples-2026-09-19:sum:sum.mix.constant_term`
+- Seed: `skill-examples-2026-09-19:sum:sum.mix.constant_term`
 - Template: 1 (mix)
-- Template key: `sum.mix.square_root`
+- Template key: `sum.mix.constant_term`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
-- Validation intervals sampled by the app: [0.2, 1], [1.2, 3]
+- Validation intervals sampled by the app: [-2.5, -0.2], [0.2, 2.5]
 - Guard used by the app: none
 
 **Verified.** The answer was recomputed from the source expression using the production differentiation rules; this item passed the structural check.
 
 </details>
 
-##### 10. `sum.mix.fractional_root`
+##### 10. `sum.mix.negative_power`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=x^{-4}+8x^{\frac{5}{3}}
+f(x)=2x^{6}-2x^{-2}
 \]
 
 **Definition / validity conditions.** Work over the real domain of the displayed function and at points where the requested derivative exists.
@@ -4319,15 +4319,15 @@ f(x)=x^{-4}+8x^{\frac{5}{3}}
 **Answer.**
 
 \[
-f'(x)=-4x^{-5}+8\cdot \frac{5}{3}\cdot x^{\frac{2}{3}}
+f'(x)=2\cdot 6x^{5}-2\cdot -2x^{-3}
 \]
 
 **Production metadata.**
 
-- Generator ID: `sum:2:skill-examples-2026-09-19:sum:sum.mix.fractional_root`
-- Seed: `skill-examples-2026-09-19:sum:sum.mix.fractional_root`
+- Generator ID: `sum:2:skill-examples-2026-09-19:sum:sum.mix.negative_power`
+- Seed: `skill-examples-2026-09-19:sum:sum.mix.negative_power`
 - Template: 2 (mix)
-- Template key: `sum.mix.fractional_root`
+- Template key: `sum.mix.negative_power`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -4572,12 +4572,12 @@ f'(x)=6e^{x}+3\cdot 2x
 
 </details>
 
-##### 17. `exp.mix.square_root`
+##### 17. `exp.mix.two_bases`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=4e^{x}+3\sqrt{x}
+f(x)=8e^{x}+2\cdot 5^{x}
 \]
 
 **Definition / validity conditions.** The displayed exponential is real and differentiable for every real x. Angles, when present, are measured in radians.
@@ -4588,19 +4588,19 @@ f(x)=4e^{x}+3\sqrt{x}
 **Answer.**
 
 \[
-f'(x)=4e^{x}+3\cdot \frac{1}{2\sqrt{x}}
+f'(x)=8e^{x}+2\cdot 5^{x}\cdot \ln\left(5\right)
 \]
 
 **Production metadata.**
 
-- Generator ID: `exp:3:skill-examples-2026-09-19:exp:exp.mix.square_root`
-- Seed: `skill-examples-2026-09-19:exp:exp.mix.square_root`
+- Generator ID: `exp:3:skill-examples-2026-09-19:exp:exp.mix.two_bases`
+- Seed: `skill-examples-2026-09-19:exp:exp.mix.two_bases`
 - Template: 3 (mix)
-- Template key: `exp.mix.square_root`
+- Template key: `exp.mix.two_bases`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
-- Validation intervals sampled by the app: [0.2, 1], [1.2, 3]
+- Validation intervals sampled by the app: [-2.5, -0.2], [0.2, 2.5]
 - Guard used by the app: none
 
 **Verified.** The answer was recomputed from the source expression using the production differentiation rules; this item passed the structural check.
@@ -4804,12 +4804,12 @@ f'(x)=4\cos\left(x\right)
 
 </details>
 
-##### 23. `sin.basic.divided`
+##### 23. `sin.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=4\sin\left(x\right)
+f(x)=4+5\sin\left(x\right)
 \]
 
 **Definition / validity conditions.** Sine and cosine are real and differentiable for every real input; use radians.
@@ -4820,15 +4820,15 @@ f(x)=4\sin\left(x\right)
 **Answer.**
 
 \[
-f'(x)=4\cos\left(x\right)
+f'(x)=5\cos\left(x\right)
 \]
 
 **Production metadata.**
 
-- Generator ID: `sin:1:skill-examples-2026-09-19:sin:sin.basic.divided`
-- Seed: `skill-examples-2026-09-19:sin:sin.basic.divided`
+- Generator ID: `sin:1:skill-examples-2026-09-19:sin:sin.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:sin:sin.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `sin.basic.divided`
+- Template key: `sin.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -4956,12 +4956,12 @@ f'(x)=2\left(-\sin\left(x\right)\right)
 
 </details>
 
-##### 27. `cos.basic.divided`
+##### 27. `cos.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=5\cos\left(x\right)
+f(x)=5-3\cos\left(x\right)
 \]
 
 **Definition / validity conditions.** Sine and cosine are real and differentiable for every real input; use radians.
@@ -4972,15 +4972,15 @@ f(x)=5\cos\left(x\right)
 **Answer.**
 
 \[
-f'(x)=5\left(-\sin\left(x\right)\right)
+f'(x)=-3\left(-\sin\left(x\right)\right)
 \]
 
 **Production metadata.**
 
-- Generator ID: `cos:1:skill-examples-2026-09-19:cos:cos.basic.divided`
-- Seed: `skill-examples-2026-09-19:cos:cos.basic.divided`
+- Generator ID: `cos:1:skill-examples-2026-09-19:cos:cos.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:cos:cos.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `cos.basic.divided`
+- Template key: `cos.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -5367,6 +5367,41 @@ f'(x)=\frac{\left(3x^{2}\cdot \cos\left(x\right)+x^{3}\cdot \left(-\sin\left(x\r
 
 </details>
 
+##### 38. `quotient.mix.function_power`
+
+**Student question (English).** Differentiate the function shown below.
+
+\[
+f(x)=\frac{e^{x}}{x^{3}}
+\]
+
+**Definition / validity conditions.** The denominator of the displayed quotient must be nonzero; the derivative is valid wherever both numerator and denominator are differentiable.
+
+<details>
+<summary>Answer and generator verification</summary>
+
+**Answer.**
+
+\[
+f'(x)=\frac{x\cdot e^{x}-3e^{x}}{x^{4}}
+\]
+
+**Production metadata.**
+
+- Generator ID: `quotient:4:skill-examples-2026-09-19:quotient:quotient.mix.function_power`
+- Seed: `skill-examples-2026-09-19:quotient:quotient.mix.function_power`
+- Template: 4 (mix)
+- Template key: `quotient.mix.function_power`
+- Generator version: `3.0.0`
+- Differentiation variable: `x`
+- Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
+- Validation intervals sampled by the app: [0.2, 1], [1.2, 3]
+- Guard used by the app: none
+
+**Verified.** The answer was recomputed from the source expression using the production differentiation rules; this item passed the structural check.
+
+</details>
+
 ### tan — Tangent
 
 **题型说明（中文）:** 正切函数：使用 sec²(u) 的基本导数，并乘以内层导数。
@@ -5377,7 +5412,7 @@ f'(x)=\frac{\left(3x^{2}\cdot \cos\left(x\right)+x^{3}\cdot \left(-\sin\left(x\r
 
 #### Basic
 
-##### 38. `tan.basic.scaled`
+##### 39. `tan.basic.scaled`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5412,12 +5447,12 @@ f'(x)=-4\left(\sec\left(x\right)\right)^{2}
 
 </details>
 
-##### 39. `tan.basic.divided`
+##### 40. `tan.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=\frac{5\tan\left(x\right)}{2}
+f(x)=1-3\tan\left(x\right)
 \]
 
 **Definition / validity conditions.** The derivative is valid where cos(u) ≠ 0, so the displayed tangent/secant expression is defined. Use radians.
@@ -5428,15 +5463,15 @@ f(x)=\frac{5\tan\left(x\right)}{2}
 **Answer.**
 
 \[
-f'(x)=\frac{5\left(\sec\left(x\right)\right)^{2}\cdot 2}{2^{2}}
+f'(x)=-3\left(\sec\left(x\right)\right)^{2}
 \]
 
 **Production metadata.**
 
-- Generator ID: `tan:1:skill-examples-2026-09-19:tan:tan.basic.divided`
-- Seed: `skill-examples-2026-09-19:tan:tan.basic.divided`
+- Generator ID: `tan:1:skill-examples-2026-09-19:tan:tan.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:tan:tan.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `tan.basic.divided`
+- Template key: `tan.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -5449,7 +5484,7 @@ f'(x)=\frac{5\left(\sec\left(x\right)\right)^{2}\cdot 2}{2^{2}}
 
 #### Mixed
 
-##### 40. `tan.mix.power_sum`
+##### 41. `tan.mix.power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5484,7 +5519,7 @@ f'(x)=5\left(\sec\left(x\right)\right)^{2}+9\cdot 3x^{2}
 
 </details>
 
-##### 41. `tan.mix.function_sum`
+##### 42. `tan.mix.function_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5529,7 +5564,7 @@ f'(x)=7\left(\sec\left(x\right)\right)^{2}+e^{x}
 
 #### Basic
 
-##### 42. `cot.basic.scaled`
+##### 43. `cot.basic.scaled`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5564,12 +5599,12 @@ f'(x)=2\left(-\left(\csc\left(x\right)\right)^{2}\right)
 
 </details>
 
-##### 43. `cot.basic.divided`
+##### 44. `cot.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=\frac{-\cot\left(x\right)}{5}
+f(x)=3-2\cot\left(x\right)
 \]
 
 **Definition / validity conditions.** The derivative is valid where sin(u) ≠ 0, so the displayed cotangent/cosecant expression is defined. Use radians.
@@ -5580,15 +5615,15 @@ f(x)=\frac{-\cot\left(x\right)}{5}
 **Answer.**
 
 \[
-f'(x)=\frac{-\left(-\left(\csc\left(x\right)\right)^{2}\right)\cdot 5}{5^{2}}
+f'(x)=-2\left(-\left(\csc\left(x\right)\right)^{2}\right)
 \]
 
 **Production metadata.**
 
-- Generator ID: `cot:1:skill-examples-2026-09-19:cot:cot.basic.divided`
-- Seed: `skill-examples-2026-09-19:cot:cot.basic.divided`
+- Generator ID: `cot:1:skill-examples-2026-09-19:cot:cot.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:cot:cot.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `cot.basic.divided`
+- Template key: `cot.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -5601,7 +5636,7 @@ f'(x)=\frac{-\left(-\left(\csc\left(x\right)\right)^{2}\right)\cdot 5}{5^{2}}
 
 #### Mixed
 
-##### 44. `cot.mix.power_sum`
+##### 45. `cot.mix.power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5636,7 +5671,7 @@ f'(x)=5\left(-\left(\csc\left(x\right)\right)^{2}\right)+5\cdot 3x^{2}
 
 </details>
 
-##### 45. `cot.mix.function_sum`
+##### 46. `cot.mix.function_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5681,7 +5716,7 @@ f'(x)=3\left(-\left(\csc\left(x\right)\right)^{2}\right)+3e^{x}
 
 #### Basic
 
-##### 46. `sec.basic.scaled`
+##### 47. `sec.basic.scaled`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5716,12 +5751,12 @@ f'(x)=5\sec\left(x\right)\cdot \tan\left(x\right)
 
 </details>
 
-##### 47. `sec.basic.divided`
+##### 48. `sec.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=\frac{-5\sec\left(x\right)}{5}
+f(x)=1+2\sec\left(x\right)
 \]
 
 **Definition / validity conditions.** The derivative is valid where cos(u) ≠ 0, so the displayed tangent/secant expression is defined. Use radians.
@@ -5732,15 +5767,15 @@ f(x)=\frac{-5\sec\left(x\right)}{5}
 **Answer.**
 
 \[
-f'(x)=\frac{-5\sec\left(x\right)\cdot \tan\left(x\right)\cdot 5}{5^{2}}
+f'(x)=2\sec\left(x\right)\cdot \tan\left(x\right)
 \]
 
 **Production metadata.**
 
-- Generator ID: `sec:1:skill-examples-2026-09-19:sec:sec.basic.divided`
-- Seed: `skill-examples-2026-09-19:sec:sec.basic.divided`
+- Generator ID: `sec:1:skill-examples-2026-09-19:sec:sec.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:sec:sec.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `sec.basic.divided`
+- Template key: `sec.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -5753,7 +5788,7 @@ f'(x)=\frac{-5\sec\left(x\right)\cdot \tan\left(x\right)\cdot 5}{5^{2}}
 
 #### Mixed
 
-##### 48. `sec.mix.power_sum`
+##### 49. `sec.mix.power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5788,7 +5823,7 @@ f'(x)=3\sec\left(x\right)\cdot \tan\left(x\right)+8\cdot 6x^{5}
 
 </details>
 
-##### 49. `sec.mix.function_sum`
+##### 50. `sec.mix.function_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5833,7 +5868,7 @@ f'(x)=8\sec\left(x\right)\cdot \tan\left(x\right)+8e^{x}
 
 #### Basic
 
-##### 50. `csc.basic.scaled`
+##### 51. `csc.basic.scaled`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5868,12 +5903,12 @@ f'(x)=3\left(-\csc\left(x\right)\cdot \cot\left(x\right)\right)
 
 </details>
 
-##### 51. `csc.basic.divided`
+##### 52. `csc.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=\frac{2\csc\left(x\right)}{2}
+f(x)=2-4\csc\left(x\right)
 \]
 
 **Definition / validity conditions.** The derivative is valid where sin(u) ≠ 0, so the displayed cotangent/cosecant expression is defined. Use radians.
@@ -5884,15 +5919,15 @@ f(x)=\frac{2\csc\left(x\right)}{2}
 **Answer.**
 
 \[
-f'(x)=\frac{2\left(-\csc\left(x\right)\cdot \cot\left(x\right)\right)\cdot 2}{2^{2}}
+f'(x)=-4\left(-\csc\left(x\right)\cdot \cot\left(x\right)\right)
 \]
 
 **Production metadata.**
 
-- Generator ID: `csc:1:skill-examples-2026-09-19:csc:csc.basic.divided`
-- Seed: `skill-examples-2026-09-19:csc:csc.basic.divided`
+- Generator ID: `csc:1:skill-examples-2026-09-19:csc:csc.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:csc:csc.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `csc.basic.divided`
+- Template key: `csc.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -5905,7 +5940,7 @@ f'(x)=\frac{2\left(-\csc\left(x\right)\cdot \cot\left(x\right)\right)\cdot 2}{2^
 
 #### Mixed
 
-##### 52. `csc.mix.power_sum`
+##### 53. `csc.mix.power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5940,7 +5975,7 @@ f'(x)=2\left(-\csc\left(x\right)\cdot \cot\left(x\right)\right)+5\cdot 5x^{4}
 
 </details>
 
-##### 53. `csc.mix.function_sum`
+##### 54. `csc.mix.function_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -5985,7 +6020,7 @@ f'(x)=-\csc\left(x\right)\cdot \cot\left(x\right)+9\left(-\sin\left(x\right)\rig
 
 #### Basic
 
-##### 54. `combine.basic.product_quotient`
+##### 55. `combine.basic.product_quotient`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6020,7 +6055,7 @@ f'(x)=\frac{\left(2x\cdot e^{x}+x^{2}\cdot e^{x}\right)\cdot \left(x^{2}+2\right
 
 </details>
 
-##### 55. `combine.basic.sum_of_rules`
+##### 56. `combine.basic.sum_of_rules`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6055,9 +6090,79 @@ f'(x)=4\cdot 2x\cdot \cos\left(x\right)+4x^{2}\cdot \left(-\sin\left(x\right)\ri
 
 </details>
 
+##### 57. `combine.basic.product_plus_fraction`
+
+**Student question (English).** Differentiate the function shown below.
+
+\[
+f(x)=4x\cdot \ln\left(x\right)+\frac{x}{x+1}
+\]
+
+**Definition / validity conditions.** Use radians. Give an expression valid wherever the derivative exists.
+
+<details>
+<summary>Answer and generator verification</summary>
+
+**Answer.**
+
+\[
+f'(x)=4\ln\left(x\right)+4+\frac{1}{\left(x+1\right)^{2}}
+\]
+
+**Production metadata.**
+
+- Generator ID: `combine:2:skill-examples-2026-09-19:combine:combine.basic.product_plus_fraction`
+- Seed: `skill-examples-2026-09-19:combine:combine.basic.product_plus_fraction`
+- Template: 2 (basic)
+- Template key: `combine.basic.product_plus_fraction`
+- Generator version: `3.0.0`
+- Differentiation variable: `x`
+- Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
+- Validation intervals sampled by the app: [0.2, 1], [1.2, 3]
+- Guard used by the app: none
+
+**Verified.** The answer was recomputed from the source expression using the production differentiation rules; this item passed the structural check.
+
+</details>
+
+##### 58. `combine.basic.product_plus_quotient`
+
+**Student question (English).** Differentiate the function shown below.
+
+\[
+f(x)=x\cdot \sin\left(x\right)+\frac{\ln\left(x\right)}{x}
+\]
+
+**Definition / validity conditions.** Use radians. Give an expression valid wherever the derivative exists.
+
+<details>
+<summary>Answer and generator verification</summary>
+
+**Answer.**
+
+\[
+f'(x)=\sin\left(x\right)+x\cdot \cos\left(x\right)+\frac{1-\ln\left(x\right)}{x^{2}}
+\]
+
+**Production metadata.**
+
+- Generator ID: `combine:3:skill-examples-2026-09-19:combine:combine.basic.product_plus_quotient`
+- Seed: `skill-examples-2026-09-19:combine:combine.basic.product_plus_quotient`
+- Template: 3 (basic)
+- Template key: `combine.basic.product_plus_quotient`
+- Generator version: `3.0.0`
+- Differentiation variable: `x`
+- Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
+- Validation intervals sampled by the app: [0.2, 1], [1.2, 3]
+- Guard used by the app: none
+
+**Verified.** The answer was recomputed from the source expression using the production differentiation rules; this item passed the structural check.
+
+</details>
+
 #### Mixed
 
-##### 56. `combine.mix.trig_product`
+##### 59. `combine.mix.trig_product`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6078,9 +6183,9 @@ f'(x)=4x^{3}\cdot \sec\left(x\right)+x^{4}\cdot \sec\left(x\right)\cdot \tan\lef
 
 **Production metadata.**
 
-- Generator ID: `combine:2:skill-examples-2026-09-19:combine:combine.mix.trig_product`
+- Generator ID: `combine:4:skill-examples-2026-09-19:combine:combine.mix.trig_product`
 - Seed: `skill-examples-2026-09-19:combine:combine.mix.trig_product`
-- Template: 2 (mix)
+- Template: 4 (mix)
 - Template key: `combine.mix.trig_product`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
@@ -6092,12 +6197,12 @@ f'(x)=4x^{3}\cdot \sec\left(x\right)+x^{4}\cdot \sec\left(x\right)\cdot \tan\lef
 
 </details>
 
-##### 57. `combine.mix.trig_quotient`
+##### 60. `combine.mix.trig_quotient`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=\frac{x^{4}\cdot e^{x}}{\tan\left(x\right)}
+f(x)=\frac{\csc\left(x\right)}{x^{2}+3}
 \]
 
 **Definition / validity conditions.** Use radians. Give an expression valid wherever the derivative exists.
@@ -6108,15 +6213,50 @@ f(x)=\frac{x^{4}\cdot e^{x}}{\tan\left(x\right)}
 **Answer.**
 
 \[
-f'(x)=\frac{\left(4x^{3}\cdot e^{x}+x^{4}\cdot e^{x}\right)\cdot \tan\left(x\right)-x^{4}\cdot e^{x}\cdot \left(\sec\left(x\right)\right)^{2}}{\left(\tan\left(x\right)\right)^{2}}
+f'(x)=\frac{\left(-\csc\left(x\right)\cdot \cot\left(x\right)\right)\cdot \left(x^{2}+3\right)-\csc\left(x\right)\cdot 2x}{\left(x^{2}+3\right)^{2}}
 \]
 
 **Production metadata.**
 
-- Generator ID: `combine:3:skill-examples-2026-09-19:combine:combine.mix.trig_quotient`
-- Seed: `skill-examples-2026-09-19:combine:combine.mix.trig_quotient`
-- Template: 3 (mix)
+- Generator ID: `combine:5:skill-examples-2026-09-19:combine:combine.mix.trig_quotient:1`
+- Seed: `skill-examples-2026-09-19:combine:combine.mix.trig_quotient:1`
+- Template: 5 (mix)
 - Template key: `combine.mix.trig_quotient`
+- Generator version: `3.0.0`
+- Differentiation variable: `x`
+- Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
+- Validation intervals sampled by the app: [0.2, 0.6], [0.7, 0.9]
+- Guard used by the app: none
+
+**Verified.** The answer was recomputed from the source expression using the production differentiation rules; this item passed the structural check.
+
+</details>
+
+##### 61. `combine.mix.trig_plus_fraction`
+
+**Student question (English).** Differentiate the function shown below.
+
+\[
+f(x)=2x\cdot \csc\left(x\right)+\frac{x}{x+1}
+\]
+
+**Definition / validity conditions.** Use radians. Give an expression valid wherever the derivative exists.
+
+<details>
+<summary>Answer and generator verification</summary>
+
+**Answer.**
+
+\[
+f'(x)=2\csc\left(x\right)-2x\cdot \csc\left(x\right)\cdot \cot\left(x\right)+\frac{1}{\left(x+1\right)^{2}}
+\]
+
+**Production metadata.**
+
+- Generator ID: `combine:6:skill-examples-2026-09-19:combine:combine.mix.trig_plus_fraction`
+- Seed: `skill-examples-2026-09-19:combine:combine.mix.trig_plus_fraction`
+- Template: 6 (mix)
+- Template key: `combine.mix.trig_plus_fraction`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -6137,7 +6277,7 @@ f'(x)=\frac{\left(4x^{3}\cdot e^{x}+x^{4}\cdot e^{x}\right)\cdot \tan\left(x\rig
 
 #### Basic
 
-##### 58. `chain.basic.power_linear`
+##### 62. `chain.basic.power_linear`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6172,7 +6312,7 @@ f'(x)=2\left(5x+2\right)\cdot 5
 
 </details>
 
-##### 59. `chain.basic.function_linear`
+##### 63. `chain.basic.function_linear`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6209,7 +6349,7 @@ f'(x)=\cos\left(2x+1\right)\cdot 2
 
 #### Mixed
 
-##### 60. `chain.mix.function_power_sum`
+##### 64. `chain.mix.function_power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6244,7 +6384,7 @@ f'(x)=-\sin\left(x^{3}+5\right)\cdot 3x^{2}
 
 </details>
 
-##### 61. `chain.mix.square_root_quadratic`
+##### 65. `chain.mix.square_root_quadratic`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6289,7 +6429,7 @@ f'(x)=\frac{5\cdot 2x}{2\sqrt{5x^{2}+4}}
 
 #### Basic
 
-##### 62. `mixed.basic.product_chain`
+##### 66. `mixed.basic.product_chain`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6324,7 +6464,7 @@ f'(x)=2x\cdot \cos\left(5x\right)+\left(x^{2}+3\right)\cdot \left(-\sin\left(5x\
 
 </details>
 
-##### 63. `mixed.basic.power_times_composite`
+##### 67. `mixed.basic.power_times_composite`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6361,7 +6501,7 @@ f'(x)=5x^{4}\cdot \cos\left(2x+3\right)+x^{5}\cdot \left(-\sin\left(2x+3\right)\
 
 #### Mixed
 
-##### 64. `mixed.mix.log_product`
+##### 68. `mixed.mix.log_product`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6396,7 +6536,7 @@ f'(x)=\frac{2x}{x^{2}+8}\cdot \sin\left(x\right)+\ln\left(x^{2}+8\right)\cdot \c
 
 </details>
 
-##### 65. `mixed.mix.sum_with_composite`
+##### 69. `mixed.mix.sum_with_composite`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6441,7 +6581,7 @@ f'(x)=7\cdot 4x^{3}+\cos\left(2x+2\right)\cdot 2
 
 #### Basic
 
-##### 66. `implicit.basic.ellipse`
+##### 70. `implicit.basic.ellipse`
 
 **Student question (English).** For the curve shown below, find dy/dx by implicit differentiation.
 
@@ -6476,7 +6616,7 @@ f'(x)=7\cdot 4x^{3}+\cos\left(2x+2\right)\cdot 2
 
 </details>
 
-##### 67. `implicit.basic.hyperbola`
+##### 71. `implicit.basic.hyperbola`
 
 **Student question (English).** For the curve shown below, find dy/dx by implicit differentiation.
 
@@ -6513,7 +6653,7 @@ f'(x)=7\cdot 4x^{3}+\cos\left(2x+2\right)\cdot 2
 
 #### Mixed
 
-##### 68. `implicit.mix.sine_curve`
+##### 72. `implicit.mix.sine_curve`
 
 **Student question (English).** For the curve shown below, find dy/dx by implicit differentiation.
 
@@ -6548,7 +6688,7 @@ x^{2}+7\sin\left(y\right)-8=0
 
 </details>
 
-##### 69. `implicit.mix.exponential_curve`
+##### 73. `implicit.mix.exponential_curve`
 
 **Student question (English).** For the curve shown below, find dy/dx by implicit differentiation.
 
@@ -6593,7 +6733,7 @@ e^{y}+x^{2}-21=0
 
 #### Basic
 
-##### 70. `inverse.basic.linear`
+##### 74. `inverse.basic.linear`
 
 **Student question (English).** Use the inverse-function derivative theorem to find the requested value.
 
@@ -6628,7 +6768,7 @@ f(x)=x+4,\quad f(1)=5.\quad (f^{-1})'(5)=?
 
 </details>
 
-##### 71. `inverse.basic.cubic`
+##### 75. `inverse.basic.cubic`
 
 **Student question (English).** Use the inverse-function derivative theorem to find the requested value.
 
@@ -6665,7 +6805,7 @@ f(x)=x^{3}+3x+2,\quad f(1)=6.\quad (f^{-1})'(6)=?
 
 #### Mixed
 
-##### 72. `inverse.mix.linear_exponential`
+##### 76. `inverse.mix.linear_exponential`
 
 **Student question (English).** Use the inverse-function derivative theorem to find the requested value.
 
@@ -6700,7 +6840,7 @@ f(x)=8x+9e^{x},\quad f(0)=9.\quad (f^{-1})'(9)=?
 
 </details>
 
-##### 73. `inverse.mix.cubic_sine`
+##### 77. `inverse.mix.cubic_sine`
 
 **Student question (English).** Use the inverse-function derivative theorem to find the requested value.
 
@@ -6745,7 +6885,7 @@ f(x)=x^{3}+6x+3\sin\left(x\right),\quad f(0)=0.\quad (f^{-1})'(0)=?
 
 #### Basic
 
-##### 74. `asin.basic.scaled`
+##### 78. `asin.basic.scaled`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6780,12 +6920,12 @@ f'(x)=2\cdot \frac{1}{\sqrt{1-x^{2}}}
 
 </details>
 
-##### 75. `asin.basic.divided_value`
+##### 79. `asin.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=\arcsin\left(x\right)
+f(x)=4-3\arcsin\left(x\right)
 \]
 
 **Definition / validity conditions.** For a real derivative, the inner argument must satisfy |u| < 1; the endpoints ±1 are function-domain endpoints where the derivative formula is undefined.
@@ -6796,15 +6936,15 @@ f(x)=\arcsin\left(x\right)
 **Answer.**
 
 \[
-f'(x)=\frac{1}{\sqrt{1-x^{2}}}
+f'(x)=-3\cdot \frac{1}{\sqrt{1-x^{2}}}
 \]
 
 **Production metadata.**
 
-- Generator ID: `asin:1:skill-examples-2026-09-19:asin:asin.basic.divided_value`
-- Seed: `skill-examples-2026-09-19:asin:asin.basic.divided_value`
+- Generator ID: `asin:1:skill-examples-2026-09-19:asin:asin.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:asin:asin.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `asin.basic.divided_value`
+- Template key: `asin.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -6817,7 +6957,7 @@ f'(x)=\frac{1}{\sqrt{1-x^{2}}}
 
 #### Mixed
 
-##### 76. `asin.mix.power_sum`
+##### 80. `asin.mix.power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6852,12 +6992,12 @@ f'(x)=7\cdot \frac{1}{\sqrt{1-x^{2}}}+3\cdot 5x^{4}
 
 </details>
 
-##### 77. `asin.mix.square_root`
+##### 81. `asin.mix.function_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=3\arcsin\left(x\right)+7\sqrt{x}
+f(x)=7\arcsin\left(x\right)+2e^{x}
 \]
 
 **Definition / validity conditions.** For a real derivative, the inner argument must satisfy |u| < 1; the endpoints ±1 are function-domain endpoints where the derivative formula is undefined.
@@ -6868,15 +7008,15 @@ f(x)=3\arcsin\left(x\right)+7\sqrt{x}
 **Answer.**
 
 \[
-f'(x)=3\cdot \frac{1}{\sqrt{1-x^{2}}}+7\cdot \frac{1}{2\sqrt{x}}
+f'(x)=7\cdot \frac{1}{\sqrt{1-x^{2}}}+2e^{x}
 \]
 
 **Production metadata.**
 
-- Generator ID: `asin:3:skill-examples-2026-09-19:asin:asin.mix.square_root`
-- Seed: `skill-examples-2026-09-19:asin:asin.mix.square_root`
+- Generator ID: `asin:3:skill-examples-2026-09-19:asin:asin.mix.function_sum`
+- Seed: `skill-examples-2026-09-19:asin:asin.mix.function_sum`
 - Template: 3 (mix)
-- Template key: `asin.mix.square_root`
+- Template key: `asin.mix.function_sum`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -6897,7 +7037,7 @@ f'(x)=3\cdot \frac{1}{\sqrt{1-x^{2}}}+7\cdot \frac{1}{2\sqrt{x}}
 
 #### Basic
 
-##### 78. `acos.basic.scaled`
+##### 82. `acos.basic.scaled`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -6932,12 +7072,12 @@ f'(x)=-\left(-\frac{1}{\sqrt{1-x^{2}}}\right)
 
 </details>
 
-##### 79. `acos.basic.divided_value`
+##### 83. `acos.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=-\arccos\left(x\right)
+f(x)=5-2\arccos\left(x\right)
 \]
 
 **Definition / validity conditions.** For a real derivative, the inner argument must satisfy |u| < 1; the endpoints ±1 are function-domain endpoints where the derivative formula is undefined.
@@ -6948,15 +7088,15 @@ f(x)=-\arccos\left(x\right)
 **Answer.**
 
 \[
-f'(x)=-\left(-\frac{1}{\sqrt{1-x^{2}}}\right)
+f'(x)=-2\left(-\frac{1}{\sqrt{1-x^{2}}}\right)
 \]
 
 **Production metadata.**
 
-- Generator ID: `acos:1:skill-examples-2026-09-19:acos:acos.basic.divided_value`
-- Seed: `skill-examples-2026-09-19:acos:acos.basic.divided_value`
+- Generator ID: `acos:1:skill-examples-2026-09-19:acos:acos.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:acos:acos.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `acos.basic.divided_value`
+- Template key: `acos.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -6969,7 +7109,7 @@ f'(x)=-\left(-\frac{1}{\sqrt{1-x^{2}}}\right)
 
 #### Mixed
 
-##### 80. `acos.mix.power_sum`
+##### 84. `acos.mix.power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7004,12 +7144,12 @@ f'(x)=2\left(-\frac{1}{\sqrt{1-x^{2}}}\right)+3\cdot 5x^{4}
 
 </details>
 
-##### 81. `acos.mix.square_root`
+##### 85. `acos.mix.function_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=7\arccos\left(x\right)+2\sqrt{x}
+f(x)=5\arccos\left(x\right)-8e^{x}
 \]
 
 **Definition / validity conditions.** For a real derivative, the inner argument must satisfy |u| < 1; the endpoints ±1 are function-domain endpoints where the derivative formula is undefined.
@@ -7020,15 +7160,15 @@ f(x)=7\arccos\left(x\right)+2\sqrt{x}
 **Answer.**
 
 \[
-f'(x)=7\left(-\frac{1}{\sqrt{1-x^{2}}}\right)+2\cdot \frac{1}{2\sqrt{x}}
+f'(x)=5\left(-\frac{1}{\sqrt{1-x^{2}}}\right)-8e^{x}
 \]
 
 **Production metadata.**
 
-- Generator ID: `acos:3:skill-examples-2026-09-19:acos:acos.mix.square_root`
-- Seed: `skill-examples-2026-09-19:acos:acos.mix.square_root`
+- Generator ID: `acos:3:skill-examples-2026-09-19:acos:acos.mix.function_sum`
+- Seed: `skill-examples-2026-09-19:acos:acos.mix.function_sum`
 - Template: 3 (mix)
-- Template key: `acos.mix.square_root`
+- Template key: `acos.mix.function_sum`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -7049,7 +7189,7 @@ f'(x)=7\left(-\frac{1}{\sqrt{1-x^{2}}}\right)+2\cdot \frac{1}{2\sqrt{x}}
 
 #### Basic
 
-##### 82. `atan.basic.scaled`
+##### 86. `atan.basic.scaled`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7084,12 +7224,12 @@ f'(x)=-\frac{1}{1+x^{2}}
 
 </details>
 
-##### 83. `atan.basic.divided_value`
+##### 87. `atan.basic.with_constant`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=\frac{-4\arctan\left(x\right)}{3}
+f(x)=3+3\arctan\left(x\right)
 \]
 
 **Definition / validity conditions.** The inverse tangent is real and differentiable for every real input.
@@ -7100,15 +7240,15 @@ f(x)=\frac{-4\arctan\left(x\right)}{3}
 **Answer.**
 
 \[
-f'(x)=\frac{-4\cdot \frac{1}{1+x^{2}}\cdot 3}{3^{2}}
+f'(x)=3\cdot \frac{1}{1+x^{2}}
 \]
 
 **Production metadata.**
 
-- Generator ID: `atan:1:skill-examples-2026-09-19:atan:atan.basic.divided_value`
-- Seed: `skill-examples-2026-09-19:atan:atan.basic.divided_value`
+- Generator ID: `atan:1:skill-examples-2026-09-19:atan:atan.basic.with_constant`
+- Seed: `skill-examples-2026-09-19:atan:atan.basic.with_constant`
 - Template: 1 (basic)
-- Template key: `atan.basic.divided_value`
+- Template key: `atan.basic.with_constant`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -7121,7 +7261,7 @@ f'(x)=\frac{-4\cdot \frac{1}{1+x^{2}}\cdot 3}{3^{2}}
 
 #### Mixed
 
-##### 84. `atan.mix.power_sum`
+##### 88. `atan.mix.power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7156,12 +7296,12 @@ f'(x)=8\cdot \frac{1}{1+x^{2}}+4\cdot 6x^{5}
 
 </details>
 
-##### 85. `atan.mix.square_root`
+##### 89. `atan.mix.function_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
 \[
-f(x)=4\arctan\left(x\right)+7\sqrt{x}
+f(x)=5\arctan\left(x\right)-7e^{x}
 \]
 
 **Definition / validity conditions.** The inverse tangent is real and differentiable for every real input.
@@ -7172,15 +7312,15 @@ f(x)=4\arctan\left(x\right)+7\sqrt{x}
 **Answer.**
 
 \[
-f'(x)=4\cdot \frac{1}{1+x^{2}}+7\cdot \frac{1}{2\sqrt{x}}
+f'(x)=5\cdot \frac{1}{1+x^{2}}-7e^{x}
 \]
 
 **Production metadata.**
 
-- Generator ID: `atan:3:skill-examples-2026-09-19:atan:atan.mix.square_root`
-- Seed: `skill-examples-2026-09-19:atan:atan.mix.square_root`
+- Generator ID: `atan:3:skill-examples-2026-09-19:atan:atan.mix.function_sum`
+- Seed: `skill-examples-2026-09-19:atan:atan.mix.function_sum`
 - Template: 3 (mix)
-- Template key: `atan.mix.square_root`
+- Template key: `atan.mix.function_sum`
 - Generator version: `3.0.0`
 - Differentiation variable: `x`
 - Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
@@ -7201,7 +7341,7 @@ f'(x)=4\cdot \frac{1}{1+x^{2}}+7\cdot \frac{1}{2\sqrt{x}}
 
 #### Basic
 
-##### 86. `higher.basic.second_polynomial`
+##### 90. `higher.basic.second_polynomial`
 
 **Student question (English).** For the function shown below, find the second derivative.
 
@@ -7236,7 +7376,7 @@ f''(x)=3\cdot 2x+4\cdot 2
 
 </details>
 
-##### 87. `higher.basic.third_power`
+##### 91. `higher.basic.third_power`
 
 **Student question (English).** For the function shown below, find the third derivative.
 
@@ -7273,7 +7413,7 @@ f'''(x)=4\cdot 4\cdot 3\cdot 2x
 
 #### Mixed
 
-##### 88. `higher.mix.third_chain`
+##### 92. `higher.mix.third_chain`
 
 **Student question (English).** For the function shown below, find the third derivative.
 
@@ -7308,7 +7448,7 @@ f'''(x)=9\left(-\left(-\sin\left(x\right)\right)\right)
 
 </details>
 
-##### 89. `higher.mix.second_product`
+##### 93. `higher.mix.second_product`
 
 **Student question (English).** For the function shown below, find the second derivative.
 
@@ -7343,6 +7483,41 @@ f''(x)=5\cdot 4x^{3}\cdot \cos\left(x\right)+5x^{4}\cdot \left(-\sin\left(x\righ
 
 </details>
 
+##### 94. `higher.mix.second_sum`
+
+**Student question (English).** For the function shown below, find the second derivative.
+
+\[
+f(x)=2x^{2}+e^{5x}
+\]
+
+**Definition / validity conditions.** Work over the real domain of the displayed function and at points where the requested derivative exists.
+
+<details>
+<summary>Answer and generator verification</summary>
+
+**Answer.**
+
+\[
+f''(x)=2\cdot 2+e^{5x}\cdot 5\cdot 5
+\]
+
+**Production metadata.**
+
+- Generator ID: `higher:4:skill-examples-2026-09-19:higher:higher.mix.second_sum`
+- Seed: `skill-examples-2026-09-19:higher:higher.mix.second_sum`
+- Template: 4 (mix)
+- Template key: `higher.mix.second_sum`
+- Generator version: `3.0.0`
+- Differentiation variable: `x`
+- Generator domain text: Use radians. Give an expression valid wherever the derivative exists.
+- Validation intervals sampled by the app: [-2.5, -0.2], [0.2, 2.5]
+- Guard used by the app: none
+
+**Verified.** The answer was recomputed from the source expression using the production differentiation rules; this item passed the structural check.
+
+</details>
+
 ### nested — Combinations III
 
 **题型说明（中文）:** 组合 III：商法则加链式、链式加链式或三条法则；由外向内逐层求导，并乘上每一层的导数。
@@ -7353,7 +7528,7 @@ f''(x)=5\cdot 4x^{3}\cdot \cos\left(x\right)+5x^{4}\cdot \left(-\sin\left(x\righ
 
 #### Basic
 
-##### 90. `nested.basic.function_quadratic`
+##### 95. `nested.basic.function_quadratic`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7388,7 +7563,7 @@ f'(x)=-\sin\left(\left(2x+5\right)^{2}\right)\cdot 2\left(2x+5\right)\cdot 2
 
 </details>
 
-##### 91. `nested.basic.quotient_chain`
+##### 96. `nested.basic.quotient_chain`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7425,7 +7600,7 @@ f'(x)=\frac{\left(-\sin\left(2x+1\right)\cdot 2\right)\cdot \left(x^{2}+3\right)
 
 #### Mixed
 
-##### 92. `nested.basic.function_pair`
+##### 97. `nested.basic.function_pair`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7460,7 +7635,7 @@ f'(x)=-\sin\left(\sin\left(2x+4\right)\right)\cdot \cos\left(2x+4\right)\cdot 2
 
 </details>
 
-##### 93. `nested.mix.function_power_sum`
+##### 98. `nested.mix.function_power_sum`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7495,7 +7670,7 @@ f'(x)=\cos\left(e^{x^{2}+7}\right)\cdot e^{x^{2}+7}\cdot 2x
 
 </details>
 
-##### 94. `nested.mix.quotient_power`
+##### 99. `nested.mix.quotient_power`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7530,7 +7705,7 @@ f'(x)=\frac{\left(6x^{5}\cdot \cos\left(x+3\right)+x^{6}\cdot \left(-\sin\left(x
 
 </details>
 
-##### 95. `nested.mix.inverse_trig_chain`
+##### 100. `nested.mix.inverse_trig_chain`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7575,7 +7750,7 @@ f'(x)=-\frac{2\cdot 4x^{3}}{\sqrt{1-\left(2x^{4}\right)^{2}}}
 
 #### Basic
 
-##### 96. `abstract.basic.inner`
+##### 101. `abstract.basic.inner`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7610,7 +7785,7 @@ h'(x)=f'(x^{4})\cdot 4x^{3}
 
 </details>
 
-##### 97. `abstract.basic.outer`
+##### 102. `abstract.basic.outer`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7647,7 +7822,7 @@ h'(x)=e^{f(x)}\cdot f'(x)
 
 #### Mixed
 
-##### 98. `abstract.mix.product`
+##### 103. `abstract.mix.product`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7682,7 +7857,7 @@ h'(x)=e^{x}\cdot f(x)+e^{x}\cdot f'(x)
 
 </details>
 
-##### 99. `abstract.mix.quotient`
+##### 104. `abstract.mix.quotient`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7717,7 +7892,7 @@ h'(x)=\frac{f'(x)\cdot x^{4}-f(x)\cdot 4x^{3}}{\left(x^{4}\right)^{2}}
 
 </details>
 
-##### 100. `abstract.mix.composition`
+##### 105. `abstract.mix.composition`
 
 **Student question (English).** Differentiate the function shown below.
 
@@ -7762,7 +7937,7 @@ h'(x)=f'(5g(x))\cdot 5g'(x)
 
 #### Basic
 
-##### 101. `parametric.basic.linear_slope`
+##### 106. `parametric.basic.linear_slope`
 
 **Student question (English).** For the parametric equations below, find dy/dx in terms of t.
 
@@ -7797,7 +7972,7 @@ x(t)=5t+4,\quad y(t)=t^{2}
 
 </details>
 
-##### 102. `parametric.basic.power_second`
+##### 107. `parametric.basic.power_second`
 
 **Student question (English).** For the parametric equations below, find d²y/dx² in terms of t.
 
@@ -7834,7 +8009,7 @@ x(t)=3t^{2},\quad y(t)=t^{4}
 
 #### Mixed
 
-##### 103. `parametric.mix.exponential_product`
+##### 108. `parametric.mix.exponential_product`
 
 **Student question (English).** For the parametric equations below, find dy/dx in terms of t.
 
@@ -7869,7 +8044,7 @@ x(t)=e^{t},\quad y(t)=4t\cdot e^{t}
 
 </details>
 
-##### 104. `parametric.mix.linear_chain`
+##### 109. `parametric.mix.linear_chain`
 
 **Student question (English).** For the parametric equations below, find dy/dx in terms of t.
 
@@ -7914,7 +8089,7 @@ x(t)=9t+1,\quad y(t)=\sin\left(5t\right)
 
 #### Basic
 
-##### 105. `vector.basic.power_function`
+##### 110. `vector.basic.power_function`
 
 **Student question (English).** Differentiate the vector function component by component to find r′(t).
 
@@ -7949,7 +8124,7 @@ x(t)=9t+1,\quad y(t)=\sin\left(5t\right)
 
 </details>
 
-##### 106. `vector.basic.polynomial_exponential`
+##### 111. `vector.basic.polynomial_exponential`
 
 **Student question (English).** Differentiate the vector function component by component to find r′(t).
 
@@ -7986,7 +8161,7 @@ x(t)=9t+1,\quad y(t)=\sin\left(5t\right)
 
 #### Mixed
 
-##### 107. `vector.mix.product_chain`
+##### 112. `vector.mix.product_chain`
 
 **Student question (English).** Differentiate the vector function component by component to find r′(t).
 
@@ -8021,7 +8196,7 @@ x(t)=9t+1,\quad y(t)=\sin\left(5t\right)
 
 </details>
 
-##### 108. `vector.mix.log_product`
+##### 113. `vector.mix.log_product`
 
 **Student question (English).** Differentiate the vector function component by component to find r′(t).
 
@@ -8066,7 +8241,7 @@ x(t)=9t+1,\quad y(t)=\sin\left(5t\right)
 
 #### Basic
 
-##### 109. `polar.basic.sine_radius`
+##### 114. `polar.basic.sine_radius`
 
 **Student question (English).** For the polar curve below, find the slope dy/dx in terms of θ.
 
@@ -8101,7 +8276,7 @@ r(\theta)=4+5\sin\left(\theta\right)
 
 </details>
 
-##### 110. `polar.basic.cosine_radius`
+##### 115. `polar.basic.cosine_radius`
 
 **Student question (English).** For the polar curve below, find the slope dy/dx in terms of θ.
 
@@ -8138,7 +8313,7 @@ r(\theta)=1+3\cos\left(\theta\right)
 
 #### Mixed
 
-##### 111. `polar.mix.sine_frequency`
+##### 116. `polar.mix.sine_frequency`
 
 **Student question (English).** For the polar curve below, find the slope dy/dx in terms of θ.
 
@@ -8173,7 +8348,7 @@ r(\theta)=2+\sin\left(2\theta\right)
 
 </details>
 
-##### 112. `polar.mix.cosine_frequency`
+##### 117. `polar.mix.cosine_frequency`
 
 **Student question (English).** For the polar curve below, find the slope dy/dx in terms of θ.
 
@@ -8216,18 +8391,18 @@ One generated example for each Integrals template, with its key and its three hi
 
 Level 1
 
-#### 113. `int.power.basic.positive`
+#### 118. `int.power.basic.positive`
 
 **Integrate.**
 
 \[
-\int 7x^{2}\,\mathrm{d}x
+\int 8x^{3}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 7x^{2}\,\mathrm{d}x=\frac{7x^{3}}{3}+C
+\int 8x^{3}\,\mathrm{d}x=2x^{4}+C
 \]
 
 **Hint 1.** Add one to the exponent, then divide by the new exponent. This works for every exponent except −1.
@@ -8235,7 +8410,7 @@ Level 1
 **Hint 2.**
 
 \[
-n=2,\quad n+1=3
+n=3,\quad n+1=4
 \]
 
 **Hint 3 (worked solution).**
@@ -8243,27 +8418,27 @@ n=2,\quad n+1=3
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int 7x^{2}\,\mathrm{d}x=7\int \mathrm{d}\left(\frac{x^{3}}{3}\right)
+\int 8x^{3}\,\mathrm{d}x=8\int \mathrm{d}\left(\frac{x^{4}}{4}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int 7x^{2}\,\mathrm{d}x=\frac{7x^{3}}{3}+C
+\int 8x^{3}\,\mathrm{d}x=2x^{4}+C
 \]
 
-#### 114. `int.power.basic.negative`
+#### 119. `int.power.basic.negative`
 
 **Integrate.**
 
 \[
-\int 7x^{-3}\,\mathrm{d}x
+\int \frac{4}{x^{3}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 7x^{-3}\,\mathrm{d}x=-\frac{7}{2x^{2}}+C
+\int \frac{4}{x^{3}}\,\mathrm{d}x=-\frac{2}{x^{2}}+C
 \]
 
 **Hint 1.** Add one to the exponent, then divide by the new exponent. This works for every exponent except −1.
@@ -8271,10 +8446,16 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-n=-3,\quad n+1=-2
+\frac{1}{x^{3}}=x^{-3},\quad n=-3,\quad n+1=-2
 \]
 
 **Hint 3 (worked solution).**
+
+Write the integrand as a power of x.
+
+\[
+\frac{4}{x^{3}}=4x^{-3}
+\]
 
 Add one to the exponent, then divide by the new exponent.
 
@@ -8285,27 +8466,27 @@ Add one to the exponent, then divide by the new exponent.
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int 7x^{-3}\,\mathrm{d}x=7\int \mathrm{d}\left(-\frac{1}{2x^{2}}\right)
+\int \frac{4}{x^{3}}\,\mathrm{d}x=4\int \mathrm{d}\left(-\frac{1}{2x^{2}}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int 7x^{-3}\,\mathrm{d}x=-\frac{7}{2x^{2}}+C
+\int \frac{4}{x^{3}}\,\mathrm{d}x=-\frac{2}{x^{2}}+C
 \]
 
-#### 115. `int.power.basic.fractional`
+#### 120. `int.power.basic.fractional`
 
 **Integrate.**
 
 \[
-\int 8x^{\frac{1}{3}}\,\mathrm{d}x
+\int 5x^{\frac{3}{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 8x^{\frac{1}{3}}\,\mathrm{d}x=6x^{\frac{4}{3}}+C
+\int 5x^{\frac{3}{2}}\,\mathrm{d}x=2x^{\frac{5}{2}}+C
 \]
 
 **Hint 1.** Add one to the exponent, then divide by the new exponent. This works for every exponent except −1.
@@ -8313,7 +8494,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-n=\frac{1}{3},\quad n+1=\frac{4}{3}
+n=\frac{3}{2},\quad n+1=\frac{5}{2}
 \]
 
 **Hint 3 (worked solution).**
@@ -8321,35 +8502,35 @@ n=\frac{1}{3},\quad n+1=\frac{4}{3}
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int 8x^{\frac{1}{3}}\,\mathrm{d}x=8\int \mathrm{d}\left(\frac{3x^{\frac{4}{3}}}{4}\right)
+\int 5x^{\frac{3}{2}}\,\mathrm{d}x=5\int \mathrm{d}\left(\frac{2x^{\frac{5}{2}}}{5}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int 8x^{\frac{1}{3}}\,\mathrm{d}x=6x^{\frac{4}{3}}+C
+\int 5x^{\frac{3}{2}}\,\mathrm{d}x=2x^{\frac{5}{2}}+C
 \]
 
-#### 116. `int.power.mix.with_function`
+#### 121. `int.power.mix.with_function`
 
 **Integrate.**
 
 \[
-\int \left(8x^{5}+\cos\left(x\right)\right)\,\mathrm{d}x
+\int \left(9x^{2}-9\cdot 2^{x}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(8x^{5}+\cos\left(x\right)\right)\,\mathrm{d}x=\frac{4x^{6}}{3}+\sin\left(x\right)+C
+\int \left(9x^{2}-9\cdot 2^{x}\right)\,\mathrm{d}x=3x^{3}-\frac{9\cdot 2^{x}}{\ln\left(2\right)}+C
 \]
 
-**Hint 1.** Integrate each term separately. For xⁿ, add one to the exponent, then divide by the new exponent. For a trig term, read the derivative table backwards.
+**Hint 1.** Integrate each term separately. For xⁿ, add one to the exponent, then divide by the new exponent. The integral of aˣ is aˣ/ln a.
 
 **Hint 2.**
 
 \[
-x^{5}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+x^{2}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad 2^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8357,27 +8538,27 @@ x^{5}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \cos\left(x\right)\,\mat
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(8x^{5}+\cos\left(x\right)\right)\,\mathrm{d}x=8\int \mathrm{d}\left(\frac{x^{6}}{6}\right)+\int \mathrm{d}\left(\sin\left(x\right)\right)
+\int \left(9x^{2}-9\cdot 2^{x}\right)\,\mathrm{d}x=9\int \mathrm{d}\left(\frac{x^{3}}{3}\right)-9\int \mathrm{d}\left(\frac{2^{x}}{\ln\left(2\right)}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(8x^{5}+\cos\left(x\right)\right)\,\mathrm{d}x=\frac{4x^{6}}{3}+\sin\left(x\right)+C
+\int \left(9x^{2}-9\cdot 2^{x}\right)\,\mathrm{d}x=3x^{3}-\frac{9\cdot 2^{x}}{\ln\left(2\right)}+C
 \]
 
-#### 117. `int.power.mix.negative_and_log`
+#### 122. `int.power.mix.negative_and_log`
 
 **Integrate.**
 
 \[
-\int \left(\frac{8}{x^{3}}+\frac{4}{x}\right)\,\mathrm{d}x
+\int \left(\frac{2}{x^{2}}+\frac{7}{x}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(\frac{8}{x^{3}}+\frac{4}{x}\right)\,\mathrm{d}x=-\frac{4}{x^{2}}+4\ln\left|x\right|+C
+\int \left(\frac{2}{x^{2}}+\frac{7}{x}\right)\,\mathrm{d}x=-\frac{2}{x}+7\ln\left|x\right|+C
 \]
 
 **Hint 1.** Integrate each term separately. For xⁿ, add one to the exponent, then divide by the new exponent. The integral of 1/x is ln|x|.
@@ -8385,7 +8566,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-x^{-3}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \frac{1}{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+x^{-2}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \frac{1}{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8393,43 +8574,43 @@ x^{-3}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \frac{1}{x}\,\mathrm{d}
 Write 1/xⁿ as x⁻ⁿ.
 
 \[
-\frac{8}{x^{3}}+\frac{4}{x}=8x^{-3}+\frac{4}{x}
+\frac{2}{x^{2}}+\frac{7}{x}=2x^{-2}+\frac{7}{x}
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{x^{-2}}{-2}=-\frac{1}{2x^{2}}
+\frac{x^{-1}}{-1}=-\frac{1}{x}
 \]
 
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(\frac{8}{x^{3}}+\frac{4}{x}\right)\,\mathrm{d}x=8\int \mathrm{d}\left(-\frac{1}{2x^{2}}\right)+4\int \mathrm{d}\left(\ln\left|x\right|\right)
+\int \left(\frac{2}{x^{2}}+\frac{7}{x}\right)\,\mathrm{d}x=2\int \mathrm{d}\left(-\frac{1}{x}\right)+7\int \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(\frac{8}{x^{3}}+\frac{4}{x}\right)\,\mathrm{d}x=-\frac{4}{x^{2}}+4\ln\left|x\right|+C
+\int \left(\frac{2}{x^{2}}+\frac{7}{x}\right)\,\mathrm{d}x=-\frac{2}{x}+7\ln\left|x\right|+C
 \]
 
 ### int.exp — Exponentials
 
 Level 1
 
-#### 118. `int.exp.basic.natural`
+#### 123. `int.exp.basic.natural`
 
 **Integrate.**
 
 \[
-\int 8e^{x}\,\mathrm{d}x
+\int 2e^{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 8e^{x}\,\mathrm{d}x=8e^{x}+C
+\int 2e^{x}\,\mathrm{d}x=2e^{x}+C
 \]
 
 **Hint 1.** The integral of eˣ is eˣ. The integral of aˣ is aˣ/ln a.
@@ -8445,27 +8626,27 @@ e^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int 8e^{x}\,\mathrm{d}x=8\int \mathrm{d}\left(e^{x}\right)
+\int 2e^{x}\,\mathrm{d}x=2\int \mathrm{d}\left(e^{x}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int 8e^{x}\,\mathrm{d}x=8e^{x}+C
+\int 2e^{x}\,\mathrm{d}x=2e^{x}+C
 \]
 
-#### 119. `int.exp.basic.base`
+#### 124. `int.exp.basic.base`
 
 **Integrate.**
 
 \[
-\int 7\cdot 3^{x}\,\mathrm{d}x
+\int 9\cdot 5^{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 7\cdot 3^{x}\,\mathrm{d}x=\frac{7\cdot 3^{x}}{\ln\left(3\right)}+C
+\int 9\cdot 5^{x}\,\mathrm{d}x=\frac{9\cdot 5^{x}}{\ln\left(5\right)}+C
 \]
 
 **Hint 1.** The integral of eˣ is eˣ. The integral of aˣ is aˣ/ln a.
@@ -8473,7 +8654,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-3^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+5^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8481,27 +8662,27 @@ The integral of d( ) is the function inside. Add C.
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int 7\cdot 3^{x}\,\mathrm{d}x=7\int \mathrm{d}\left(\frac{3^{x}}{\ln\left(3\right)}\right)
+\int 9\cdot 5^{x}\,\mathrm{d}x=9\int \mathrm{d}\left(\frac{5^{x}}{\ln\left(5\right)}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int 7\cdot 3^{x}\,\mathrm{d}x=\frac{7\cdot 3^{x}}{\ln\left(3\right)}+C
+\int 9\cdot 5^{x}\,\mathrm{d}x=\frac{9\cdot 5^{x}}{\ln\left(5\right)}+C
 \]
 
-#### 120. `int.exp.mix.with_power`
+#### 125. `int.exp.mix.with_power`
 
 **Integrate.**
 
 \[
-\int \left(2e^{x}+9x^{5}\right)\,\mathrm{d}x
+\int \left(8e^{x}-6x^{2}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(2e^{x}+9x^{5}\right)\,\mathrm{d}x=2e^{x}+\frac{3x^{6}}{2}+C
+\int \left(8e^{x}-6x^{2}\right)\,\mathrm{d}x=8e^{x}-2x^{3}+C
 \]
 
 **Hint 1.** Integrate each term separately. The integral of eˣ is eˣ. For xⁿ, add one to the exponent, then divide by the new exponent.
@@ -8509,7 +8690,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-e^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad x^{5}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+e^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad x^{2}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8517,27 +8698,27 @@ e^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad x^{5}\,\mathrm{d}x=\math
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(2e^{x}+9x^{5}\right)\,\mathrm{d}x=2\int \mathrm{d}\left(e^{x}\right)+9\int \mathrm{d}\left(\frac{x^{6}}{6}\right)
+\int \left(8e^{x}-6x^{2}\right)\,\mathrm{d}x=8\int \mathrm{d}\left(e^{x}\right)-6\int \mathrm{d}\left(\frac{x^{3}}{3}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(2e^{x}+9x^{5}\right)\,\mathrm{d}x=2e^{x}+\frac{3x^{6}}{2}+C
+\int \left(8e^{x}-6x^{2}\right)\,\mathrm{d}x=8e^{x}-2x^{3}+C
 \]
 
-#### 121. `int.exp.mix.base_and_log`
+#### 126. `int.exp.mix.base_and_log`
 
 **Integrate.**
 
 \[
-\int \left(2\cdot 5^{x}+\frac{6}{x}\right)\,\mathrm{d}x
+\int \left(4\cdot 2^{x}-\frac{7}{x}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(2\cdot 5^{x}+\frac{6}{x}\right)\,\mathrm{d}x=\frac{2\cdot 5^{x}}{\ln\left(5\right)}+6\ln\left|x\right|+C
+\int \left(4\cdot 2^{x}-\frac{7}{x}\right)\,\mathrm{d}x=\frac{4\cdot 2^{x}}{\ln\left(2\right)}-7\ln\left|x\right|+C
 \]
 
 **Hint 1.** Integrate each term separately. The integral of aˣ is aˣ/ln a. The integral of 1/x is ln|x|.
@@ -8545,7 +8726,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-5^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \frac{1}{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+2^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \frac{1}{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8553,67 +8734,31 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(2\cdot 5^{x}+\frac{6}{x}\right)\,\mathrm{d}x=2\int \mathrm{d}\left(\frac{5^{x}}{\ln\left(5\right)}\right)+6\int \mathrm{d}\left(\ln\left|x\right|\right)
+\int \left(4\cdot 2^{x}-\frac{7}{x}\right)\,\mathrm{d}x=4\int \mathrm{d}\left(\frac{2^{x}}{\ln\left(2\right)}\right)-7\int \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(2\cdot 5^{x}+\frac{6}{x}\right)\,\mathrm{d}x=\frac{2\cdot 5^{x}}{\ln\left(5\right)}+6\ln\left|x\right|+C
+\int \left(4\cdot 2^{x}-\frac{7}{x}\right)\,\mathrm{d}x=\frac{4\cdot 2^{x}}{\ln\left(2\right)}-7\ln\left|x\right|+C
 \]
 
 ### int.log — 1/x
 
 Level 1
 
-#### 122. `int.log.basic.scaled`
+#### 127. `int.log.basic.scaled`
 
 **Integrate.**
 
 \[
-\int 6x^{-1}\,\mathrm{d}x
+\int \frac{6}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 6x^{-1}\,\mathrm{d}x=6\ln\left|x\right|+C
-\]
-
-**Hint 1.** The integral of 1/x is ln|x|. The bars are needed because x can be negative.
-
-**Hint 2.**
-
-\[
-x^{-1}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
-\]
-
-**Hint 3 (worked solution).**
-
-Find the function with this derivative and write it in d( ). A constant factor stays in front.
-
-\[
-\int 6x^{-1}\,\mathrm{d}x=6\int \mathrm{d}\left(\ln\left|x\right|\right)
-\]
-
-The integral of d( ) is the function inside. Add C.
-
-\[
-\int 6x^{-1}\,\mathrm{d}x=6\ln\left|x\right|+C
-\]
-
-#### 123. `int.log.basic.divided`
-
-**Integrate.**
-
-\[
-\int \frac{5}{9x}\,\mathrm{d}x
-\]
-
-**Key.**
-
-\[
-\int \frac{5}{9x}\,\mathrm{d}x=\frac{5\ln\left|x\right|}{9}+C
+\int \frac{6}{x}\,\mathrm{d}x=6\ln\left|x\right|+C
 \]
 
 **Hint 1.** The integral of 1/x is ln|x|. The bars are needed because x can be negative.
@@ -8629,35 +8774,71 @@ The integral of d( ) is the function inside. Add C.
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int \frac{5}{9x}\,\mathrm{d}x=\frac{5}{9}\int \mathrm{d}\left(\ln\left|x\right|\right)
+\int \frac{6}{x}\,\mathrm{d}x=6\int \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \frac{5}{9x}\,\mathrm{d}x=\frac{5\ln\left|x\right|}{9}+C
+\int \frac{6}{x}\,\mathrm{d}x=6\ln\left|x\right|+C
 \]
 
-#### 124. `int.log.mix.with_function`
+#### 128. `int.log.basic.divided`
 
 **Integrate.**
 
 \[
-\int \left(\frac{9}{x}+6e^{x}\right)\,\mathrm{d}x
+\int \frac{5}{8x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(\frac{9}{x}+6e^{x}\right)\,\mathrm{d}x=9\ln\left|x\right|+6e^{x}+C
+\int \frac{5}{8x}\,\mathrm{d}x=\frac{5\ln\left|x\right|}{8}+C
 \]
 
-**Hint 1.** Integrate each term separately. The integral of 1/x is ln|x|. The integral of eˣ is eˣ.
+**Hint 1.** The integral of 1/x is ln|x|. The bars are needed because x can be negative.
 
 **Hint 2.**
 
 \[
-\frac{1}{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad e^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+\frac{1}{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+\]
+
+**Hint 3 (worked solution).**
+
+Find the function with this derivative and write it in d( ). A constant factor stays in front.
+
+\[
+\int \frac{5}{8x}\,\mathrm{d}x=\frac{5}{8}\int \mathrm{d}\left(\ln\left|x\right|\right)
+\]
+
+The integral of d( ) is the function inside. Add C.
+
+\[
+\int \frac{5}{8x}\,\mathrm{d}x=\frac{5\ln\left|x\right|}{8}+C
+\]
+
+#### 129. `int.log.mix.with_function`
+
+**Integrate.**
+
+\[
+\int \left(\frac{2}{x}-4\sin\left(x\right)\right)\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int \left(\frac{2}{x}-4\sin\left(x\right)\right)\,\mathrm{d}x=2\ln\left|x\right|+4\cos\left(x\right)+C
+\]
+
+**Hint 1.** Integrate each term separately. The integral of 1/x is ln|x|. For a trig term, read the derivative table backwards.
+
+**Hint 2.**
+
+\[
+\frac{1}{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \sin\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8665,27 +8846,27 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(\frac{9}{x}+6e^{x}\right)\,\mathrm{d}x=9\int \mathrm{d}\left(\ln\left|x\right|\right)+6\int \mathrm{d}\left(e^{x}\right)
+\int \left(\frac{2}{x}-4\sin\left(x\right)\right)\,\mathrm{d}x=2\int \mathrm{d}\left(\ln\left|x\right|\right)-4\int \mathrm{d}\left(-\cos\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(\frac{9}{x}+6e^{x}\right)\,\mathrm{d}x=9\ln\left|x\right|+6e^{x}+C
+\int \left(\frac{2}{x}-4\sin\left(x\right)\right)\,\mathrm{d}x=2\ln\left|x\right|+4\cos\left(x\right)+C
 \]
 
-#### 125. `int.log.mix.with_arctan`
+#### 130. `int.log.mix.with_arctan`
 
 **Integrate.**
 
 \[
-\int \left(\frac{5}{x}-\frac{2}{1+x^{2}}\right)\,\mathrm{d}x
+\int \left(\frac{7}{x}+\frac{4}{1+x^{2}}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(\frac{5}{x}-\frac{2}{1+x^{2}}\right)\,\mathrm{d}x=5\ln\left|x\right|-2\arctan\left(x\right)+C
+\int \left(\frac{7}{x}+\frac{4}{1+x^{2}}\right)\,\mathrm{d}x=7\ln\left|x\right|+4\arctan\left(x\right)+C
 \]
 
 **Hint 1.** Integrate each term separately. The integral of 1/x is ln|x|. 1/(1+x²) is the derivative of arctan x.
@@ -8701,31 +8882,31 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(\frac{5}{x}-\frac{2}{1+x^{2}}\right)\,\mathrm{d}x=5\int \mathrm{d}\left(\ln\left|x\right|\right)-2\int \mathrm{d}\left(\arctan\left(x\right)\right)
+\int \left(\frac{7}{x}+\frac{4}{1+x^{2}}\right)\,\mathrm{d}x=7\int \mathrm{d}\left(\ln\left|x\right|\right)+4\int \mathrm{d}\left(\arctan\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(\frac{5}{x}-\frac{2}{1+x^{2}}\right)\,\mathrm{d}x=5\ln\left|x\right|-2\arctan\left(x\right)+C
+\int \left(\frac{7}{x}+\frac{4}{1+x^{2}}\right)\,\mathrm{d}x=7\ln\left|x\right|+4\arctan\left(x\right)+C
 \]
 
 ### int.trig — Trig pairs
 
 Level 1
 
-#### 126. `int.trig.basic.sine_cosine`
+#### 131. `int.trig.basic.sine_cosine`
 
 **Integrate.**
 
 \[
-\int 3\cos\left(x\right)\,\mathrm{d}x
+\int 2\sin\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 3\cos\left(x\right)\,\mathrm{d}x=3\sin\left(x\right)+C
+\int 2\sin\left(x\right)\,\mathrm{d}x=-2\cos\left(x\right)+C
 \]
 
 **Hint 1.** Read the derivative table backwards: which trig function has this derivative?
@@ -8733,7 +8914,7 @@ Level 1
 **Hint 2.**
 
 \[
-\cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+\sin\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8741,27 +8922,27 @@ Level 1
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int 3\cos\left(x\right)\,\mathrm{d}x=3\int \mathrm{d}\left(\sin\left(x\right)\right)
+\int 2\sin\left(x\right)\,\mathrm{d}x=2\int \mathrm{d}\left(-\cos\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int 3\cos\left(x\right)\,\mathrm{d}x=3\sin\left(x\right)+C
+\int 2\sin\left(x\right)\,\mathrm{d}x=-2\cos\left(x\right)+C
 \]
 
-#### 127. `int.trig.basic.squares`
+#### 132. `int.trig.basic.squares`
 
 **Integrate.**
 
 \[
-\int 3\left(\csc\left(x\right)\right)^{2}\,\mathrm{d}x
+\int \left(\sec\left(x\right)\right)^{2}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 3\left(\csc\left(x\right)\right)^{2}\,\mathrm{d}x=-3\cot\left(x\right)+C
+\int \left(\sec\left(x\right)\right)^{2}\,\mathrm{d}x=\tan\left(x\right)+C
 \]
 
 **Hint 1.** Read the derivative table backwards: which trig function has this derivative?
@@ -8769,35 +8950,35 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\left(\csc\left(x\right)\right)^{2}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+\left(\sec\left(x\right)\right)^{2}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
 
-Find the function with this derivative and write it in d( ). A constant factor stays in front.
+Find the function with this derivative and write it in d( ).
 
 \[
-\int 3\left(\csc\left(x\right)\right)^{2}\,\mathrm{d}x=3\int \mathrm{d}\left(-\cot\left(x\right)\right)
+\int \left(\sec\left(x\right)\right)^{2}\,\mathrm{d}x=\int \mathrm{d}\left(\tan\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int 3\left(\csc\left(x\right)\right)^{2}\,\mathrm{d}x=-3\cot\left(x\right)+C
+\int \left(\sec\left(x\right)\right)^{2}\,\mathrm{d}x=\tan\left(x\right)+C
 \]
 
-#### 128. `int.trig.basic.products`
+#### 133. `int.trig.basic.products`
 
 **Integrate.**
 
 \[
-\int 6\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x
+\int 4\csc\left(x\right)\cdot \cot\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 6\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=6\sec\left(x\right)+C
+\int 4\csc\left(x\right)\cdot \cot\left(x\right)\,\mathrm{d}x=-4\csc\left(x\right)+C
 \]
 
 **Hint 1.** Read the derivative table backwards: which trig function has this derivative?
@@ -8805,7 +8986,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+\csc\left(x\right)\cdot \cot\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8813,27 +8994,27 @@ The integral of d( ) is the function inside. Add C.
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int 6\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=6\int \mathrm{d}\left(\sec\left(x\right)\right)
+\int 4\csc\left(x\right)\cdot \cot\left(x\right)\,\mathrm{d}x=4\int \mathrm{d}\left(-\csc\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int 6\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=6\sec\left(x\right)+C
+\int 4\csc\left(x\right)\cdot \cot\left(x\right)\,\mathrm{d}x=-4\csc\left(x\right)+C
 \]
 
-#### 129. `int.trig.mix.with_power`
+#### 134. `int.trig.mix.with_power`
 
 **Integrate.**
 
 \[
-\int \left(3\left(\sec\left(x\right)\right)^{2}+7x^{3}\right)\,\mathrm{d}x
+\int \left(3\cos\left(x\right)-8x^{3}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(3\left(\sec\left(x\right)\right)^{2}+7x^{3}\right)\,\mathrm{d}x=3\tan\left(x\right)+\frac{7x^{4}}{4}+C
+\int \left(3\cos\left(x\right)-8x^{3}\right)\,\mathrm{d}x=3\sin\left(x\right)-2x^{4}+C
 \]
 
 **Hint 1.** Integrate each term separately. For a trig term, read the derivative table backwards. For xⁿ, add one to the exponent, then divide by the new exponent.
@@ -8841,7 +9022,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\left(\sec\left(x\right)\right)^{2}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad x^{3}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+\cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad x^{3}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8849,27 +9030,27 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(3\left(\sec\left(x\right)\right)^{2}+7x^{3}\right)\,\mathrm{d}x=3\int \mathrm{d}\left(\tan\left(x\right)\right)+7\int \mathrm{d}\left(\frac{x^{4}}{4}\right)
+\int \left(3\cos\left(x\right)-8x^{3}\right)\,\mathrm{d}x=3\int \mathrm{d}\left(\sin\left(x\right)\right)-8\int \mathrm{d}\left(\frac{x^{4}}{4}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(3\left(\sec\left(x\right)\right)^{2}+7x^{3}\right)\,\mathrm{d}x=3\tan\left(x\right)+\frac{7x^{4}}{4}+C
+\int \left(3\cos\left(x\right)-8x^{3}\right)\,\mathrm{d}x=3\sin\left(x\right)-2x^{4}+C
 \]
 
-#### 130. `int.trig.mix.with_exponential`
+#### 135. `int.trig.mix.with_exponential`
 
 **Integrate.**
 
 \[
-\int \left(e^{x}-6\sin\left(x\right)\right)\,\mathrm{d}x
+\int \left(2e^{x}-3\sec\left(x\right)\cdot \tan\left(x\right)\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(e^{x}-6\sin\left(x\right)\right)\,\mathrm{d}x=e^{x}+6\cos\left(x\right)+C
+\int \left(2e^{x}-3\sec\left(x\right)\cdot \tan\left(x\right)\right)\,\mathrm{d}x=2e^{x}-3\sec\left(x\right)+C
 \]
 
 **Hint 1.** Integrate each term separately. The integral of eˣ is eˣ. For a trig term, read the derivative table backwards.
@@ -8877,7 +9058,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-e^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \sin\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+e^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8885,31 +9066,31 @@ e^{x}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad \sin\left(x\right)\,\mat
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(e^{x}-6\sin\left(x\right)\right)\,\mathrm{d}x=\int \mathrm{d}\left(e^{x}\right)-6\int \mathrm{d}\left(-\cos\left(x\right)\right)
+\int \left(2e^{x}-3\sec\left(x\right)\cdot \tan\left(x\right)\right)\,\mathrm{d}x=2\int \mathrm{d}\left(e^{x}\right)-3\int \mathrm{d}\left(\sec\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(e^{x}-6\sin\left(x\right)\right)\,\mathrm{d}x=e^{x}+6\cos\left(x\right)+C
+\int \left(2e^{x}-3\sec\left(x\right)\cdot \tan\left(x\right)\right)\,\mathrm{d}x=2e^{x}-3\sec\left(x\right)+C
 \]
 
 ### int.arc — arctan and arcsin forms
 
 Level 1
 
-#### 131. `int.arc.basic.arctan`
+#### 136. `int.arc.basic.arctan`
 
 **Integrate.**
 
 \[
-\int \frac{1}{9\left(1+x^{2}\right)}\,\mathrm{d}x
+\int \frac{1}{2\left(1+x^{2}\right)}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{1}{9\left(1+x^{2}\right)}\,\mathrm{d}x=\frac{\arctan\left(x\right)}{9}+C
+\int \frac{1}{2\left(1+x^{2}\right)}\,\mathrm{d}x=\frac{\arctan\left(x\right)}{2}+C
 \]
 
 **Hint 1.** 1/(1+x²) is the derivative of arctan x, and 1/√(1−x²) is the derivative of arcsin x.
@@ -8925,27 +9106,27 @@ Level 1
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int \frac{1}{9\left(1+x^{2}\right)}\,\mathrm{d}x=\frac{1}{9}\int \mathrm{d}\left(\arctan\left(x\right)\right)
+\int \frac{1}{2\left(1+x^{2}\right)}\,\mathrm{d}x=\frac{1}{2}\int \mathrm{d}\left(\arctan\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \frac{1}{9\left(1+x^{2}\right)}\,\mathrm{d}x=\frac{\arctan\left(x\right)}{9}+C
+\int \frac{1}{2\left(1+x^{2}\right)}\,\mathrm{d}x=\frac{\arctan\left(x\right)}{2}+C
 \]
 
-#### 132. `int.arc.basic.arcsin`
+#### 137. `int.arc.basic.arcsin`
 
 **Integrate.**
 
 \[
-\int \frac{1}{2\sqrt{1-x^{2}}}\,\mathrm{d}x
+\int \frac{8}{\sqrt{1-x^{2}}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{1}{2\sqrt{1-x^{2}}}\,\mathrm{d}x=\frac{\arcsin\left(x\right)}{2}+C
+\int \frac{8}{\sqrt{1-x^{2}}}\,\mathrm{d}x=8\arcsin\left(x\right)+C
 \]
 
 **Hint 1.** 1/(1+x²) is the derivative of arctan x, and 1/√(1−x²) is the derivative of arcsin x.
@@ -8961,27 +9142,27 @@ The integral of d( ) is the function inside. Add C.
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int \frac{1}{2\sqrt{1-x^{2}}}\,\mathrm{d}x=\frac{1}{2}\int \mathrm{d}\left(\arcsin\left(x\right)\right)
+\int \frac{8}{\sqrt{1-x^{2}}}\,\mathrm{d}x=8\int \mathrm{d}\left(\arcsin\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \frac{1}{2\sqrt{1-x^{2}}}\,\mathrm{d}x=\frac{\arcsin\left(x\right)}{2}+C
+\int \frac{8}{\sqrt{1-x^{2}}}\,\mathrm{d}x=8\arcsin\left(x\right)+C
 \]
 
-#### 133. `int.arc.mix.with_power`
+#### 138. `int.arc.mix.with_power`
 
 **Integrate.**
 
 \[
-\int \left(\frac{2}{1+x^{2}}+9x^{5}\right)\,\mathrm{d}x
+\int \left(\frac{3}{1+x^{2}}-9x^{2}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(\frac{2}{1+x^{2}}+9x^{5}\right)\,\mathrm{d}x=2\arctan\left(x\right)+\frac{3x^{6}}{2}+C
+\int \left(\frac{3}{1+x^{2}}-9x^{2}\right)\,\mathrm{d}x=3\arctan\left(x\right)-3x^{3}+C
 \]
 
 **Hint 1.** Integrate each term separately. 1/(1+x²) is the derivative of arctan x. For xⁿ, add one to the exponent, then divide by the new exponent.
@@ -8989,7 +9170,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\frac{1}{1+x^{2}}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad x^{5}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
+\frac{1}{1+x^{2}}\,\mathrm{d}x=\mathrm{d}\left(\square\right),\quad x^{2}\,\mathrm{d}x=\mathrm{d}\left(\square\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -8997,27 +9178,27 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(\frac{2}{1+x^{2}}+9x^{5}\right)\,\mathrm{d}x=2\int \mathrm{d}\left(\arctan\left(x\right)\right)+9\int \mathrm{d}\left(\frac{x^{6}}{6}\right)
+\int \left(\frac{3}{1+x^{2}}-9x^{2}\right)\,\mathrm{d}x=3\int \mathrm{d}\left(\arctan\left(x\right)\right)-9\int \mathrm{d}\left(\frac{x^{3}}{3}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(\frac{2}{1+x^{2}}+9x^{5}\right)\,\mathrm{d}x=2\arctan\left(x\right)+\frac{3x^{6}}{2}+C
+\int \left(\frac{3}{1+x^{2}}-9x^{2}\right)\,\mathrm{d}x=3\arctan\left(x\right)-3x^{3}+C
 \]
 
-#### 134. `int.arc.mix.with_function`
+#### 139. `int.arc.mix.with_function`
 
 **Integrate.**
 
 \[
-\int \left(\frac{3}{1+x^{2}}+3e^{x}\right)\,\mathrm{d}x
+\int \left(\frac{1}{1+x^{2}}+4e^{x}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(\frac{3}{1+x^{2}}+3e^{x}\right)\,\mathrm{d}x=3\arctan\left(x\right)+3e^{x}+C
+\int \left(\frac{1}{1+x^{2}}+4e^{x}\right)\,\mathrm{d}x=\arctan\left(x\right)+4e^{x}+C
 \]
 
 **Hint 1.** Integrate each term separately. 1/(1+x²) is the derivative of arctan x. The integral of eˣ is eˣ.
@@ -9033,31 +9214,31 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(\frac{3}{1+x^{2}}+3e^{x}\right)\,\mathrm{d}x=3\int \mathrm{d}\left(\arctan\left(x\right)\right)+3\int \mathrm{d}\left(e^{x}\right)
+\int \left(\frac{1}{1+x^{2}}+4e^{x}\right)\,\mathrm{d}x=\int \mathrm{d}\left(\arctan\left(x\right)\right)+4\int \mathrm{d}\left(e^{x}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(\frac{3}{1+x^{2}}+3e^{x}\right)\,\mathrm{d}x=3\arctan\left(x\right)+3e^{x}+C
+\int \left(\frac{1}{1+x^{2}}+4e^{x}\right)\,\mathrm{d}x=\arctan\left(x\right)+4e^{x}+C
 \]
 
 ### int.sum — Split, expand, divide
 
 Level 2
 
-#### 135. `int.sum.basic.polynomial`
+#### 140. `int.sum.basic.polynomial`
 
 **Integrate.**
 
 \[
-\int \left(2x^{5}+2x-8\right)\,\mathrm{d}x
+\int \left(8x^{3}-4x-3\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(2x^{5}+2x-8\right)\,\mathrm{d}x=\frac{x^{6}}{3}+x^{2}-8x+C
+\int \left(8x^{3}-4x-3\right)\,\mathrm{d}x=2x^{4}-2x^{2}-3x+C
 \]
 
 **Hint 1.** Integrate each term separately.
@@ -9065,7 +9246,7 @@ Level 2
 **Hint 2.**
 
 \[
-\int \left(2x^{5}+2x-8\right)\,\mathrm{d}x=2\int x^{5}\,\mathrm{d}x+2\int x\,\mathrm{d}x-8\int \mathrm{d}x
+\int \left(8x^{3}-4x-3\right)\,\mathrm{d}x=8\int x^{3}\,\mathrm{d}x-4\int x\,\mathrm{d}x-3\int \mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -9073,27 +9254,27 @@ Level 2
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(2x^{5}+2x-8\right)\,\mathrm{d}x=2\int \mathrm{d}\left(\frac{x^{6}}{6}\right)+2\int \mathrm{d}\left(\frac{x^{2}}{2}\right)-8\int \mathrm{d}\left(x\right)
+\int \left(8x^{3}-4x-3\right)\,\mathrm{d}x=8\int \mathrm{d}\left(\frac{x^{4}}{4}\right)-4\int \mathrm{d}\left(\frac{x^{2}}{2}\right)-3\int \mathrm{d}\left(x\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(2x^{5}+2x-8\right)\,\mathrm{d}x=\frac{x^{6}}{3}+x^{2}-8x+C
+\int \left(8x^{3}-4x-3\right)\,\mathrm{d}x=2x^{4}-2x^{2}-3x+C
 \]
 
-#### 136. `int.sum.basic.expand_root`
+#### 141. `int.sum.basic.expand_root`
 
 **Integrate.**
 
 \[
-\int \sqrt{x}\cdot \left(3x+7\right)\,\mathrm{d}x
+\int \sqrt{x}\cdot \left(5x-3\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \sqrt{x}\cdot \left(3x+7\right)\,\mathrm{d}x=\frac{6x^{\frac{5}{2}}}{5}+\frac{14x^{\frac{3}{2}}}{3}+C
+\int \sqrt{x}\cdot \left(5x-3\right)\,\mathrm{d}x=2x^{\frac{5}{2}}-2x^{\frac{3}{2}}+C
 \]
 
 **Hint 1.** There is no product rule for integrals. Expand the product first.
@@ -9101,7 +9282,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\sqrt{x}\cdot \left(3x+7\right)=3x^{\frac{3}{2}}+7x^{\frac{1}{2}}
+\sqrt{x}\cdot \left(5x-3\right)=5x^{\frac{3}{2}}-3x^{\frac{1}{2}}
 \]
 
 **Hint 3 (worked solution).**
@@ -9109,27 +9290,27 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \sqrt{x}\cdot \left(3x+7\right)\,\mathrm{d}x=3\int \mathrm{d}\left(\frac{2x^{\frac{5}{2}}}{5}\right)+7\int \mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)
+\int \sqrt{x}\cdot \left(5x-3\right)\,\mathrm{d}x=5\int \mathrm{d}\left(\frac{2x^{\frac{5}{2}}}{5}\right)-3\int \mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \sqrt{x}\cdot \left(3x+7\right)\,\mathrm{d}x=\frac{6x^{\frac{5}{2}}}{5}+\frac{14x^{\frac{3}{2}}}{3}+C
+\int \sqrt{x}\cdot \left(5x-3\right)\,\mathrm{d}x=2x^{\frac{5}{2}}-2x^{\frac{3}{2}}+C
 \]
 
-#### 137. `int.sum.basic.expand_product`
+#### 142. `int.sum.basic.expand_product`
 
 **Integrate.**
 
 \[
-\int \left(x-7\right)\cdot \left(x+2\right)\,\mathrm{d}x
+\int \left(x-9\right)\cdot \left(x+7\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(x-7\right)\cdot \left(x+2\right)\,\mathrm{d}x=\frac{x^{3}}{3}-\frac{5x^{2}}{2}-14x+C
+\int \left(x-9\right)\cdot \left(x+7\right)\,\mathrm{d}x=\frac{x^{3}}{3}-x^{2}-63x+C
 \]
 
 **Hint 1.** There is no product rule for integrals. Expand the product first.
@@ -9137,7 +9318,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\left(x-7\right)\cdot \left(x+2\right)=x^{2}-5x-14
+\left(x-9\right)\cdot \left(x+7\right)=x^{2}-2x-63
 \]
 
 **Hint 3 (worked solution).**
@@ -9145,27 +9326,27 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(x-7\right)\cdot \left(x+2\right)\,\mathrm{d}x=\int \mathrm{d}\left(\frac{x^{3}}{3}\right)-5\int \mathrm{d}\left(\frac{x^{2}}{2}\right)-14\int \mathrm{d}\left(x\right)
+\int \left(x-9\right)\cdot \left(x+7\right)\,\mathrm{d}x=\int \mathrm{d}\left(\frac{x^{3}}{3}\right)-2\int \mathrm{d}\left(\frac{x^{2}}{2}\right)-63\int \mathrm{d}\left(x\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(x-7\right)\cdot \left(x+2\right)\,\mathrm{d}x=\frac{x^{3}}{3}-\frac{5x^{2}}{2}-14x+C
+\int \left(x-9\right)\cdot \left(x+7\right)\,\mathrm{d}x=\frac{x^{3}}{3}-x^{2}-63x+C
 \]
 
-#### 138. `int.sum.basic.divide_power`
+#### 143. `int.sum.basic.divide_power`
 
 **Integrate.**
 
 \[
-\int \frac{3x^{3}-4x-2}{x^{2}}\,\mathrm{d}x
+\int \frac{2x^{2}+7x-6}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{3x^{3}-4x-2}{x^{2}}\,\mathrm{d}x=\frac{3x^{2}}{2}-4\ln\left|x\right|+\frac{2}{x}+C
+\int \frac{2x^{2}+7x-6}{x}\,\mathrm{d}x=x^{2}+7x-6\ln\left|x\right|+C
 \]
 
 **Hint 1.** The bottom is one term. Divide each term of the top by it first.
@@ -9173,41 +9354,35 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\frac{3x^{3}-4x-2}{x^{2}}=3x-\frac{4}{x}-2x^{-2}
+\frac{2x^{2}+7x-6}{x}=2x+7-\frac{6}{x}
 \]
 
 **Hint 3 (worked solution).**
 
-Add one to the exponent, then divide by the new exponent.
-
-\[
-\frac{x^{-1}}{-1}=-\frac{1}{x}
-\]
-
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \frac{3x^{3}-4x-2}{x^{2}}\,\mathrm{d}x=3\int \mathrm{d}\left(\frac{x^{2}}{2}\right)-4\int \mathrm{d}\left(\ln\left|x\right|\right)-2\int \mathrm{d}\left(-\frac{1}{x}\right)
+\int \frac{2x^{2}+7x-6}{x}\,\mathrm{d}x=2\int \mathrm{d}\left(\frac{x^{2}}{2}\right)+7\int \mathrm{d}\left(x\right)-6\int \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \frac{3x^{3}-4x-2}{x^{2}}\,\mathrm{d}x=\frac{3x^{2}}{2}-4\ln\left|x\right|+\frac{2}{x}+C
+\int \frac{2x^{2}+7x-6}{x}\,\mathrm{d}x=x^{2}+7x-6\ln\left|x\right|+C
 \]
 
-#### 139. `int.sum.basic.divide_root`
+#### 144. `int.sum.basic.divide_root`
 
 **Integrate.**
 
 \[
-\int \frac{5x-8}{\sqrt{x}}\,\mathrm{d}x
+\int \frac{6x-5}{\sqrt{x}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{5x-8}{\sqrt{x}}\,\mathrm{d}x=\frac{10x^{\frac{3}{2}}}{3}-16\sqrt{x}+C
+\int \frac{6x-5}{\sqrt{x}}\,\mathrm{d}x=4x^{\frac{3}{2}}-10\sqrt{x}+C
 \]
 
 **Hint 1.** The bottom is one term. Divide each term of the top by it first.
@@ -9215,7 +9390,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\frac{5x-8}{\sqrt{x}}=5x^{\frac{1}{2}}-8x^{-\frac{1}{2}}
+\frac{6x-5}{\sqrt{x}}=6x^{\frac{1}{2}}-5x^{-\frac{1}{2}}
 \]
 
 **Hint 3 (worked solution).**
@@ -9229,27 +9404,27 @@ Add one to the exponent, then divide by the new exponent.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \frac{5x-8}{\sqrt{x}}\,\mathrm{d}x=5\int \mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)-8\int \mathrm{d}\left(2\sqrt{x}\right)
+\int \frac{6x-5}{\sqrt{x}}\,\mathrm{d}x=6\int \mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)-5\int \mathrm{d}\left(2\sqrt{x}\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \frac{5x-8}{\sqrt{x}}\,\mathrm{d}x=\frac{10x^{\frac{3}{2}}}{3}-16\sqrt{x}+C
+\int \frac{6x-5}{\sqrt{x}}\,\mathrm{d}x=4x^{\frac{3}{2}}-10\sqrt{x}+C
 \]
 
-#### 140. `int.sum.mix.table_terms`
+#### 145. `int.sum.mix.table_terms`
 
 **Integrate.**
 
 \[
-\int \left(9\sqrt{x}-4e^{x}+\frac{8}{x}\right)\,\mathrm{d}x
+\int \left(\frac{6}{x^{2}}+8e^{x}-\frac{6}{x}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(9\sqrt{x}-4e^{x}+\frac{8}{x}\right)\,\mathrm{d}x=6x^{\frac{3}{2}}-4e^{x}+8\ln\left|x\right|+C
+\int \left(\frac{6}{x^{2}}+8e^{x}-\frac{6}{x}\right)\,\mathrm{d}x=-\frac{6}{x}+8e^{x}-6\ln\left|x\right|+C
 \]
 
 **Hint 1.** Integrate each term separately.
@@ -9257,41 +9432,47 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\int \left(9\sqrt{x}-4e^{x}+\frac{8}{x}\right)\,\mathrm{d}x=9\int x^{\frac{1}{2}}\,\mathrm{d}x-4\int e^{x}\,\mathrm{d}x+8\int \frac{1}{x}\,\mathrm{d}x
+\int \left(\frac{6}{x^{2}}+8e^{x}-\frac{6}{x}\right)\,\mathrm{d}x=6\int x^{-2}\,\mathrm{d}x+8\int e^{x}\,\mathrm{d}x-6\int \frac{1}{x}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
 
-Write √x as a power of x.
+Write 1/xⁿ as x⁻ⁿ.
 
 \[
-9\sqrt{x}-4e^{x}+\frac{8}{x}=9x^{\frac{1}{2}}-4e^{x}+\frac{8}{x}
+\frac{6}{x^{2}}+8e^{x}-\frac{6}{x}=6x^{-2}+8e^{x}-\frac{6}{x}
+\]
+
+Add one to the exponent, then divide by the new exponent.
+
+\[
+\frac{x^{-1}}{-1}=-\frac{1}{x}
 \]
 
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \left(9\sqrt{x}-4e^{x}+\frac{8}{x}\right)\,\mathrm{d}x=9\int \mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)-4\int \mathrm{d}\left(e^{x}\right)+8\int \mathrm{d}\left(\ln\left|x\right|\right)
+\int \left(\frac{6}{x^{2}}+8e^{x}-\frac{6}{x}\right)\,\mathrm{d}x=6\int \mathrm{d}\left(-\frac{1}{x}\right)+8\int \mathrm{d}\left(e^{x}\right)-6\int \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \left(9\sqrt{x}-4e^{x}+\frac{8}{x}\right)\,\mathrm{d}x=6x^{\frac{3}{2}}-4e^{x}+8\ln\left|x\right|+C
+\int \left(\frac{6}{x^{2}}+8e^{x}-\frac{6}{x}\right)\,\mathrm{d}x=-\frac{6}{x}+8e^{x}-6\ln\left|x\right|+C
 \]
 
-#### 141. `int.sum.mix.divide_exponential`
+#### 146. `int.sum.mix.divide_exponential`
 
 **Integrate.**
 
 \[
-\int \frac{4x\cdot e^{x}-4}{x}\,\mathrm{d}x
+\int \frac{9x\cdot e^{x}+2}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{4x\cdot e^{x}-4}{x}\,\mathrm{d}x=4e^{x}-4\ln\left|x\right|+C
+\int \frac{9x\cdot e^{x}+2}{x}\,\mathrm{d}x=9e^{x}+2\ln\left|x\right|+C
 \]
 
 **Hint 1.** The bottom is one term. Divide each term of the top by it first.
@@ -9299,7 +9480,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\frac{4x\cdot e^{x}-4}{x}=4e^{x}-\frac{4}{x}
+\frac{9x\cdot e^{x}+2}{x}=9e^{x}+\frac{2}{x}
 \]
 
 **Hint 3 (worked solution).**
@@ -9307,27 +9488,27 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \frac{4x\cdot e^{x}-4}{x}\,\mathrm{d}x=4\int \mathrm{d}\left(e^{x}\right)-4\int \mathrm{d}\left(\ln\left|x\right|\right)
+\int \frac{9x\cdot e^{x}+2}{x}\,\mathrm{d}x=9\int \mathrm{d}\left(e^{x}\right)+2\int \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \frac{4x\cdot e^{x}-4}{x}\,\mathrm{d}x=4e^{x}-4\ln\left|x\right|+C
+\int \frac{9x\cdot e^{x}+2}{x}\,\mathrm{d}x=9e^{x}+2\ln\left|x\right|+C
 \]
 
-#### 142. `int.sum.mix.expand_trig`
+#### 147. `int.sum.mix.expand_trig`
 
 **Integrate.**
 
 \[
-\int \sec\left(x\right)\cdot \left(3\sec\left(x\right)-7\tan\left(x\right)\right)\,\mathrm{d}x
+\int \csc\left(x\right)\cdot \left(7\csc\left(x\right)-\cot\left(x\right)\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \sec\left(x\right)\cdot \left(3\sec\left(x\right)-7\tan\left(x\right)\right)\,\mathrm{d}x=3\tan\left(x\right)-7\sec\left(x\right)+C
+\int \csc\left(x\right)\cdot \left(7\csc\left(x\right)-\cot\left(x\right)\right)\,\mathrm{d}x=-7\cot\left(x\right)+\csc\left(x\right)+C
 \]
 
 **Hint 1.** There is no product rule for integrals. Expand the product first.
@@ -9335,7 +9516,7 @@ The integral of d( ) is the function inside. Add C.
 **Hint 2.**
 
 \[
-\sec\left(x\right)\cdot \left(3\sec\left(x\right)-7\tan\left(x\right)\right)=3\left(\sec\left(x\right)\right)^{2}-7\sec\left(x\right)\cdot \tan\left(x\right)
+\csc\left(x\right)\cdot \left(7\csc\left(x\right)-\cot\left(x\right)\right)=7\left(\csc\left(x\right)\right)^{2}-\csc\left(x\right)\cdot \cot\left(x\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -9343,31 +9524,31 @@ The integral of d( ) is the function inside. Add C.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int \sec\left(x\right)\cdot \left(3\sec\left(x\right)-7\tan\left(x\right)\right)\,\mathrm{d}x=3\int \mathrm{d}\left(\tan\left(x\right)\right)-7\int \mathrm{d}\left(\sec\left(x\right)\right)
+\int \csc\left(x\right)\cdot \left(7\csc\left(x\right)-\cot\left(x\right)\right)\,\mathrm{d}x=7\int \mathrm{d}\left(-\cot\left(x\right)\right)-\int \mathrm{d}\left(-\csc\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Add C.
 
 \[
-\int \sec\left(x\right)\cdot \left(3\sec\left(x\right)-7\tan\left(x\right)\right)\,\mathrm{d}x=3\tan\left(x\right)-7\sec\left(x\right)+C
+\int \csc\left(x\right)\cdot \left(7\csc\left(x\right)-\cot\left(x\right)\right)\,\mathrm{d}x=-7\cot\left(x\right)+\csc\left(x\right)+C
 \]
 
 ### int.linear — Linear inside
 
 Level 2
 
-#### 143. `int.linear.basic.power`
+#### 148. `int.linear.basic.power`
 
 **Integrate.**
 
 \[
-\int \left(2x+7\right)^{6}\,\mathrm{d}x
+\int \left(3x-8\right)^{2}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(2x+7\right)^{6}\,\mathrm{d}x=\frac{\left(2x+7\right)^{7}}{14}+C
+\int \left(3x-8\right)^{2}\,\mathrm{d}x=\frac{\left(3x-8\right)^{3}}{9}+C
 \]
 
 **Hint 1.** When ax+b stands in the place of x, use the table and divide by a.
@@ -9375,7 +9556,7 @@ Level 2
 **Hint 2.**
 
 \[
-a=2,\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(2x+7\right)
+a=3,\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}\left(3x-8\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -9383,27 +9564,27 @@ a=2,\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(2x+7\right)
 The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
 
 \[
-\int \left(2x+7\right)^{6}\,\mathrm{d}x=\frac{1}{2}\int \left(2x+7\right)^{6}\,\mathrm{d}\left(2x+7\right)
+\int \left(3x-8\right)^{2}\,\mathrm{d}x=\frac{1}{3}\int \left(3x-8\right)^{2}\,\mathrm{d}\left(3x-8\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int \left(2x+7\right)^{6}\,\mathrm{d}x=\frac{\left(2x+7\right)^{7}}{14}+C
+\int \left(3x-8\right)^{2}\,\mathrm{d}x=\frac{\left(3x-8\right)^{3}}{9}+C
 \]
 
-#### 144. `int.linear.basic.root`
+#### 149. `int.linear.basic.root`
 
 **Integrate.**
 
 \[
-\int \sqrt{5x+7}\,\mathrm{d}x
+\int \sqrt{3x-2}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \sqrt{5x+7}\,\mathrm{d}x=\frac{2\left(5x+7\right)^{\frac{3}{2}}}{15}+C
+\int \sqrt{3x-2}\,\mathrm{d}x=\frac{2\left(3x-2\right)^{\frac{3}{2}}}{9}+C
 \]
 
 **Hint 1.** When ax+b stands in the place of x, use the table and divide by a.
@@ -9411,7 +9592,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-a=5,\quad \mathrm{d}x=\frac{1}{5}\,\mathrm{d}\left(5x+7\right)
+a=3,\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}\left(3x-2\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -9419,27 +9600,27 @@ a=5,\quad \mathrm{d}x=\frac{1}{5}\,\mathrm{d}\left(5x+7\right)
 The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
 
 \[
-\int \sqrt{5x+7}\,\mathrm{d}x=\frac{1}{5}\int \sqrt{5x+7}\,\mathrm{d}\left(5x+7\right)
+\int \sqrt{3x-2}\,\mathrm{d}x=\frac{1}{3}\int \sqrt{3x-2}\,\mathrm{d}\left(3x-2\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int \sqrt{5x+7}\,\mathrm{d}x=\frac{2\left(5x+7\right)^{\frac{3}{2}}}{15}+C
+\int \sqrt{3x-2}\,\mathrm{d}x=\frac{2\left(3x-2\right)^{\frac{3}{2}}}{9}+C
 \]
 
-#### 145. `int.linear.basic.exponential`
+#### 150. `int.linear.basic.exponential`
 
 **Integrate.**
 
 \[
-\int 9e^{2x}\,\mathrm{d}x
+\int 3e^{-3x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 9e^{2x}\,\mathrm{d}x=\frac{9e^{2x}}{2}+C
+\int 3e^{-3x}\,\mathrm{d}x=-e^{-3x}+C
 \]
 
 **Hint 1.** When ax+b stands in the place of x, use the table and divide by a.
@@ -9447,7 +9628,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-a=2,\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(2x\right)
+a=-3,\quad \mathrm{d}x=-\frac{1}{3}\,\mathrm{d}\left(-3x\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -9455,27 +9636,27 @@ a=2,\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(2x\right)
 The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
 
 \[
-\int 9e^{2x}\,\mathrm{d}x=\frac{9}{2}\int e^{2x}\,\mathrm{d}\left(2x\right)
+\int 3e^{-3x}\,\mathrm{d}x=-\int e^{-3x}\,\mathrm{d}\left(-3x\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int 9e^{2x}\,\mathrm{d}x=\frac{9e^{2x}}{2}+C
+\int 3e^{-3x}\,\mathrm{d}x=-e^{-3x}+C
 \]
 
-#### 146. `int.linear.basic.sine_cosine`
+#### 151. `int.linear.basic.sine_cosine`
 
 **Integrate.**
 
 \[
-\int 2\sin\left(2x+1\right)\,\mathrm{d}x
+\int 3\sin\left(3x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 2\sin\left(2x+1\right)\,\mathrm{d}x=-\cos\left(2x+1\right)+C
+\int 3\sin\left(3x\right)\,\mathrm{d}x=-\cos\left(3x\right)+C
 \]
 
 **Hint 1.** When ax+b stands in the place of x, use the table and divide by a.
@@ -9483,7 +9664,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-a=2,\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(2x+1\right)
+a=3,\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}\left(3x\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -9491,27 +9672,27 @@ a=2,\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(2x+1\right)
 The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
 
 \[
-\int 2\sin\left(2x+1\right)\,\mathrm{d}x=\int \sin\left(2x+1\right)\,\mathrm{d}\left(2x+1\right)
+\int 3\sin\left(3x\right)\,\mathrm{d}x=\int \sin\left(3x\right)\,\mathrm{d}\left(3x\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int 2\sin\left(2x+1\right)\,\mathrm{d}x=-\cos\left(2x+1\right)+C
+\int 3\sin\left(3x\right)\,\mathrm{d}x=-\cos\left(3x\right)+C
 \]
 
-#### 147. `int.linear.mix.log`
+#### 152. `int.linear.mix.log`
 
 **Integrate.**
 
 \[
-\int \frac{3}{7-2x}\,\mathrm{d}x
+\int \frac{8}{3-4x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{3}{7-2x}\,\mathrm{d}x=-\frac{3\ln\left|7-2x\right|}{2}+C
+\int \frac{8}{3-4x}\,\mathrm{d}x=-2\ln\left|3-4x\right|+C
 \]
 
 **Hint 1.** When ax+b stands in the place of x, use the table and divide by a.
@@ -9519,7 +9700,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-a=-2,\quad \mathrm{d}x=-\frac{1}{2}\,\mathrm{d}\left(7-2x\right)
+a=-4,\quad \mathrm{d}x=-\frac{1}{4}\,\mathrm{d}\left(3-4x\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -9527,27 +9708,27 @@ a=-2,\quad \mathrm{d}x=-\frac{1}{2}\,\mathrm{d}\left(7-2x\right)
 The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
 
 \[
-\int \frac{3}{7-2x}\,\mathrm{d}x=-\frac{3}{2}\int \frac{1}{7-2x}\,\mathrm{d}\left(7-2x\right)
+\int \frac{8}{3-4x}\,\mathrm{d}x=-2\int \frac{1}{3-4x}\,\mathrm{d}\left(3-4x\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int \frac{3}{7-2x}\,\mathrm{d}x=-\frac{3\ln\left|7-2x\right|}{2}+C
+\int \frac{8}{3-4x}\,\mathrm{d}x=-2\ln\left|3-4x\right|+C
 \]
 
-#### 148. `int.linear.mix.reciprocal_power`
+#### 153. `int.linear.mix.reciprocal_power`
 
 **Integrate.**
 
 \[
-\int \frac{6}{\left(2x-7\right)^{4}}\,\mathrm{d}x
+\int \frac{9}{\left(x-1\right)^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{6}{\left(2x-7\right)^{4}}\,\mathrm{d}x=-\frac{1}{\left(2x-7\right)^{3}}+C
+\int \frac{9}{\left(x-1\right)^{2}}\,\mathrm{d}x=-\frac{9}{x-1}+C
 \]
 
 **Hint 1.** When ax+b stands in the place of x, use the table and divide by a.
@@ -9555,7 +9736,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-\frac{1}{\left(2x-7\right)^{4}}=\left(2x-7\right)^{-4},\quad a=2,\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(2x-7\right)
+\frac{1}{\left(x-1\right)^{2}}=\left(x-1\right)^{-2},\quad \mathrm{d}x=\mathrm{d}\left(x-1\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -9563,39 +9744,39 @@ Use the table with the inside in the place of x. Add C.
 Write the fraction as a power.
 
 \[
-\frac{6}{\left(2x-7\right)^{4}}=6\left(2x-7\right)^{-4}
+\frac{9}{\left(x-1\right)^{2}}=9\left(x-1\right)^{-2}
 \]
 
 The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
 
 \[
-\int \frac{6}{\left(2x-7\right)^{4}}\,\mathrm{d}x=3\int \left(2x-7\right)^{-4}\,\mathrm{d}\left(2x-7\right)
+\int \frac{9}{\left(x-1\right)^{2}}\,\mathrm{d}x=9\int \left(x-1\right)^{-2}\,\mathrm{d}\left(x-1\right)
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{\left(2x-7\right)^{-3}}{-3}=-\frac{1}{3\left(2x-7\right)^{3}}
+\frac{\left(x-1\right)^{-1}}{-1}=-\frac{1}{x-1}
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int \frac{6}{\left(2x-7\right)^{4}}\,\mathrm{d}x=-\frac{1}{\left(2x-7\right)^{3}}+C
+\int \frac{9}{\left(x-1\right)^{2}}\,\mathrm{d}x=-\frac{9}{x-1}+C
 \]
 
-#### 149. `int.linear.mix.trig_pairs`
+#### 154. `int.linear.mix.trig_pairs`
 
 **Integrate.**
 
 \[
-\int 2\left(\csc\left(4x\right)\right)^{2}\,\mathrm{d}x
+\int 8\csc\left(4x\right)\cdot \cot\left(4x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 2\left(\csc\left(4x\right)\right)^{2}\,\mathrm{d}x=-\frac{\cot\left(4x\right)}{2}+C
+\int 8\csc\left(4x\right)\cdot \cot\left(4x\right)\,\mathrm{d}x=-2\csc\left(4x\right)+C
 \]
 
 **Hint 1.** When ax+b stands in the place of x, use the table and divide by a.
@@ -9611,27 +9792,27 @@ a=4,\quad \mathrm{d}x=\frac{1}{4}\,\mathrm{d}\left(4x\right)
 The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
 
 \[
-\int 2\left(\csc\left(4x\right)\right)^{2}\,\mathrm{d}x=\frac{1}{2}\int \left(\csc\left(4x\right)\right)^{2}\,\mathrm{d}\left(4x\right)
+\int 8\csc\left(4x\right)\cdot \cot\left(4x\right)\,\mathrm{d}x=2\int \csc\left(4x\right)\cdot \cot\left(4x\right)\,\mathrm{d}\left(4x\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int 2\left(\csc\left(4x\right)\right)^{2}\,\mathrm{d}x=-\frac{\cot\left(4x\right)}{2}+C
+\int 8\csc\left(4x\right)\cdot \cot\left(4x\right)\,\mathrm{d}x=-2\csc\left(4x\right)+C
 \]
 
-#### 150. `int.linear.mix.exponential_and_trig`
+#### 155. `int.linear.mix.exponential_and_trig`
 
 **Integrate.**
 
 \[
-\int \left(7e^{4x}+3\cos\left(4x\right)\right)\,\mathrm{d}x
+\int \left(4e^{-4x}+2\cos\left(5x\right)\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(7e^{4x}+3\cos\left(4x\right)\right)\,\mathrm{d}x=\frac{7e^{4x}}{4}+\frac{3\sin\left(4x\right)}{4}+C
+\int \left(4e^{-4x}+2\cos\left(5x\right)\right)\,\mathrm{d}x=-e^{-4x}+\frac{2\sin\left(5x\right)}{5}+C
 \]
 
 **Hint 1.** When ax+b stands in the place of x, use the table and divide by a.
@@ -9639,7 +9820,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-e^{4x}\,\mathrm{d}x=\frac{1}{4}e^{4x}\,\mathrm{d}\left(4x\right),\quad \cos\left(4x\right)\,\mathrm{d}x=\frac{1}{4}\cos\left(4x\right)\,\mathrm{d}\left(4x\right)
+e^{-4x}\,\mathrm{d}x=-\frac{1}{4}e^{-4x}\,\mathrm{d}\left(-4x\right),\quad \cos\left(5x\right)\,\mathrm{d}x=\frac{1}{5}\cos\left(5x\right)\,\mathrm{d}\left(5x\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -9647,31 +9828,31 @@ e^{4x}\,\mathrm{d}x=\frac{1}{4}e^{4x}\,\mathrm{d}\left(4x\right),\quad \cos\left
 Each inside is linear, so each d(inside) is a number times dx.
 
 \[
-\int \left(7e^{4x}+3\cos\left(4x\right)\right)\,\mathrm{d}x=\frac{7}{4}\int e^{4x}\,\mathrm{d}\left(4x\right)+\frac{3}{4}\int \cos\left(4x\right)\,\mathrm{d}\left(4x\right)
+\int \left(4e^{-4x}+2\cos\left(5x\right)\right)\,\mathrm{d}x=-\int e^{-4x}\,\mathrm{d}\left(-4x\right)+\frac{2}{5}\int \cos\left(5x\right)\,\mathrm{d}\left(5x\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int \left(7e^{4x}+3\cos\left(4x\right)\right)\,\mathrm{d}x=\frac{7e^{4x}}{4}+\frac{3\sin\left(4x\right)}{4}+C
+\int \left(4e^{-4x}+2\cos\left(5x\right)\right)\,\mathrm{d}x=-e^{-4x}+\frac{2\sin\left(5x\right)}{5}+C
 \]
 
 ### int.sub — Polynomial inside
 
 Level 3
 
-#### 151. `int.sub.basic.power`
+#### 156. `int.sub.basic.power`
 
 **Integrate.**
 
 \[
-\int \left(2x+3\right)\cdot \left(x^{2}+3x\right)^{5}\,\mathrm{d}x
+\int 2x\cdot \left(x^{2}+6\right)^{3}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(2x+3\right)\cdot \left(x^{2}+3x\right)^{5}\,\mathrm{d}x=\frac{\left(x^{2}+3x\right)^{6}}{6}+C
+\int 2x\cdot \left(x^{2}+6\right)^{3}\,\mathrm{d}x=\frac{\left(x^{2}+6\right)^{4}}{4}+C
 \]
 
 **Hint 1.** Let u be the inside function. The other factor is its derivative, or a constant times it.
@@ -9679,7 +9860,7 @@ Level 3
 **Hint 2.**
 
 \[
-u=x^{2}+3x,\quad \mathrm{d}u=\left(2x+3\right)\,\mathrm{d}x
+u=x^{2}+6,\quad \mathrm{d}u=2x\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -9687,33 +9868,33 @@ u=x^{2}+3x,\quad \mathrm{d}u=\left(2x+3\right)\,\mathrm{d}x
 One factor is the derivative of the inside. Write this part with d( ).
 
 \[
-\left(2x+3\right)\,\mathrm{d}x=\mathrm{d}\left(x^{2}+3x\right)
+2x\,\mathrm{d}x=\mathrm{d}\left(x^{2}+6\right)
 \]
 
 Write the integral with d( ).
 
 \[
-\int \left(2x+3\right)\cdot \left(x^{2}+3x\right)^{5}\,\mathrm{d}x=\int \left(x^{2}+3x\right)^{5}\,\mathrm{d}\left(x^{2}+3x\right)
+\int 2x\cdot \left(x^{2}+6\right)^{3}\,\mathrm{d}x=\int \left(x^{2}+6\right)^{3}\,\mathrm{d}\left(x^{2}+6\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int \left(2x+3\right)\cdot \left(x^{2}+3x\right)^{5}\,\mathrm{d}x=\frac{\left(x^{2}+3x\right)^{6}}{6}+C
+\int 2x\cdot \left(x^{2}+6\right)^{3}\,\mathrm{d}x=\frac{\left(x^{2}+6\right)^{4}}{4}+C
 \]
 
-#### 152. `int.sub.basic.function`
+#### 157. `int.sub.basic.function`
 
 **Integrate.**
 
 \[
-\int 3x^{2}\cdot e^{x^{3}-8}\,\mathrm{d}x
+\int 3x^{2}\cdot \sin\left(x^{3}-7\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 3x^{2}\cdot e^{x^{3}-8}\,\mathrm{d}x=e^{x^{3}-8}+C
+\int 3x^{2}\cdot \sin\left(x^{3}-7\right)\,\mathrm{d}x=-\cos\left(x^{3}-7\right)+C
 \]
 
 **Hint 1.** Let u be the inside function. The other factor is its derivative, or a constant times it.
@@ -9721,7 +9902,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-u=x^{3}-8,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x
+u=x^{3}-7,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -9729,33 +9910,33 @@ u=x^{3}-8,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x
 One factor is the derivative of the inside. Write this part with d( ).
 
 \[
-3x^{2}\,\mathrm{d}x=\mathrm{d}\left(x^{3}-8\right)
+3x^{2}\,\mathrm{d}x=\mathrm{d}\left(x^{3}-7\right)
 \]
 
 Write the integral with d( ).
 
 \[
-\int 3x^{2}\cdot e^{x^{3}-8}\,\mathrm{d}x=\int e^{x^{3}-8}\,\mathrm{d}\left(x^{3}-8\right)
+\int 3x^{2}\cdot \sin\left(x^{3}-7\right)\,\mathrm{d}x=\int \sin\left(x^{3}-7\right)\,\mathrm{d}\left(x^{3}-7\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int 3x^{2}\cdot e^{x^{3}-8}\,\mathrm{d}x=e^{x^{3}-8}+C
+\int 3x^{2}\cdot \sin\left(x^{3}-7\right)\,\mathrm{d}x=-\cos\left(x^{3}-7\right)+C
 \]
 
-#### 153. `int.sub.mix.power`
+#### 158. `int.sub.mix.power`
 
 **Integrate.**
 
 \[
-\int 7x^{2}\cdot \left(x^{3}-2\right)^{6}\,\mathrm{d}x
+\int 8x^{2}\cdot \left(x^{3}+9\right)^{6}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 7x^{2}\cdot \left(x^{3}-2\right)^{6}\,\mathrm{d}x=\frac{\left(x^{3}-2\right)^{7}}{3}+C
+\int 8x^{2}\cdot \left(x^{3}+9\right)^{6}\,\mathrm{d}x=\frac{8\left(x^{3}+9\right)^{7}}{21}+C
 \]
 
 **Hint 1.** Let u be the inside function. The other factor is its derivative, or a constant times it.
@@ -9763,7 +9944,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-u=x^{3}-2,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x,\quad x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
+u=x^{3}+9,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x,\quad x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
 \]
 
 **Hint 3 (worked solution).**
@@ -9771,39 +9952,39 @@ u=x^{3}-2,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x,\quad x^{2}\,\mathrm{d}x=\frac{1
 One factor is a constant times the derivative of the inside. Write this part with d( ).
 
 \[
-x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}\left(x^{3}-2\right)
+x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}\left(x^{3}+9\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int 7x^{2}\cdot \left(x^{3}-2\right)^{6}\,\mathrm{d}x=\frac{7}{3}\int \left(x^{3}-2\right)^{6}\,\mathrm{d}\left(x^{3}-2\right)
+\int 8x^{2}\cdot \left(x^{3}+9\right)^{6}\,\mathrm{d}x=\frac{8}{3}\int \left(x^{3}+9\right)^{6}\,\mathrm{d}\left(x^{3}+9\right)
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
-\frac{7}{3}\cdot \frac{\left(x^{3}-2\right)^{7}}{7}=\frac{\left(x^{3}-2\right)^{7}}{3}
+\frac{8}{3}\cdot \frac{\left(x^{3}+9\right)^{7}}{7}=\frac{8\left(x^{3}+9\right)^{7}}{21}
 \]
 
 This is the antiderivative. Add C.
 
 \[
-\int 7x^{2}\cdot \left(x^{3}-2\right)^{6}\,\mathrm{d}x=\frac{\left(x^{3}-2\right)^{7}}{3}+C
+\int 8x^{2}\cdot \left(x^{3}+9\right)^{6}\,\mathrm{d}x=\frac{8\left(x^{3}+9\right)^{7}}{21}+C
 \]
 
-#### 154. `int.sub.mix.root`
+#### 159. `int.sub.mix.root`
 
 **Integrate.**
 
 \[
-\int \frac{3x}{\sqrt{x^{2}+1}}\,\mathrm{d}x
+\int \frac{x}{\sqrt{x^{2}+2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{3x}{\sqrt{x^{2}+1}}\,\mathrm{d}x=3\sqrt{x^{2}+1}+C
+\int \frac{x}{\sqrt{x^{2}+2}}\,\mathrm{d}x=\sqrt{x^{2}+2}+C
 \]
 
 **Hint 1.** Let u be the inside function. The other factor is its derivative, or a constant times it.
@@ -9811,7 +9992,7 @@ This is the antiderivative. Add C.
 **Hint 2.**
 
 \[
-u=x^{2}+1,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
+u=x^{2}+2,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
 \]
 
 **Hint 3 (worked solution).**
@@ -9819,51 +10000,51 @@ u=x^{2}+1,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\m
 Write the root as a power.
 
 \[
-\frac{1}{\sqrt{x^{2}+1}}=\left(x^{2}+1\right)^{-\frac{1}{2}}
+\frac{1}{\sqrt{x^{2}+2}}=\left(x^{2}+2\right)^{-\frac{1}{2}}
 \]
 
 One factor is a constant times the derivative of the inside. Write this part with d( ).
 
 \[
-x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}+1\right)
+x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}+2\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{3x}{\sqrt{x^{2}+1}}\,\mathrm{d}x=\frac{3}{2}\int \left(x^{2}+1\right)^{-\frac{1}{2}}\,\mathrm{d}\left(x^{2}+1\right)
+\int \frac{x}{\sqrt{x^{2}+2}}\,\mathrm{d}x=\frac{1}{2}\int \left(x^{2}+2\right)^{-\frac{1}{2}}\,\mathrm{d}\left(x^{2}+2\right)
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{\left(x^{2}+1\right)^{\frac{1}{2}}}{\frac{1}{2}}=2\sqrt{x^{2}+1}
+\frac{\left(x^{2}+2\right)^{\frac{1}{2}}}{\frac{1}{2}}=2\sqrt{x^{2}+2}
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
-\frac{3}{2}\cdot 2\sqrt{x^{2}+1}=3\sqrt{x^{2}+1}
+\frac{1}{2}\cdot 2\sqrt{x^{2}+2}=\sqrt{x^{2}+2}
 \]
 
 This is the antiderivative. Add C.
 
 \[
-\int \frac{3x}{\sqrt{x^{2}+1}}\,\mathrm{d}x=3\sqrt{x^{2}+1}+C
+\int \frac{x}{\sqrt{x^{2}+2}}\,\mathrm{d}x=\sqrt{x^{2}+2}+C
 \]
 
-#### 155. `int.sub.mix.reciprocal_power`
+#### 160. `int.sub.mix.reciprocal_power`
 
 **Integrate.**
 
 \[
-\int \frac{9x}{\left(x^{2}+7\right)^{2}}\,\mathrm{d}x
+\int \frac{7x}{\left(x^{2}+5\right)^{4}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{9x}{\left(x^{2}+7\right)^{2}}\,\mathrm{d}x=-\frac{9}{2\left(x^{2}+7\right)}+C
+\int \frac{7x}{\left(x^{2}+5\right)^{4}}\,\mathrm{d}x=-\frac{7}{6\left(x^{2}+5\right)^{3}}+C
 \]
 
 **Hint 1.** Let u be the inside function. The other factor is its derivative, or a constant times it.
@@ -9871,7 +10052,7 @@ This is the antiderivative. Add C.
 **Hint 2.**
 
 \[
-u=x^{2}+7,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
+u=x^{2}+5,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
 \]
 
 **Hint 3 (worked solution).**
@@ -9879,51 +10060,51 @@ u=x^{2}+7,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\m
 Write the fraction as a power.
 
 \[
-\frac{1}{\left(x^{2}+7\right)^{2}}=\left(x^{2}+7\right)^{-2}
+\frac{1}{\left(x^{2}+5\right)^{4}}=\left(x^{2}+5\right)^{-4}
 \]
 
 One factor is a constant times the derivative of the inside. Write this part with d( ).
 
 \[
-x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}+7\right)
+x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}+5\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{9x}{\left(x^{2}+7\right)^{2}}\,\mathrm{d}x=\frac{9}{2}\int \left(x^{2}+7\right)^{-2}\,\mathrm{d}\left(x^{2}+7\right)
+\int \frac{7x}{\left(x^{2}+5\right)^{4}}\,\mathrm{d}x=\frac{7}{2}\int \left(x^{2}+5\right)^{-4}\,\mathrm{d}\left(x^{2}+5\right)
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{\left(x^{2}+7\right)^{-1}}{-1}=-\frac{1}{x^{2}+7}
+\frac{\left(x^{2}+5\right)^{-3}}{-3}=-\frac{1}{3\left(x^{2}+5\right)^{3}}
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
-\frac{9}{2}\cdot \left(-\frac{1}{x^{2}+7}\right)=-\frac{9}{2\left(x^{2}+7\right)}
+\frac{7}{2}\cdot \left(-\frac{1}{3\left(x^{2}+5\right)^{3}}\right)=-\frac{7}{6\left(x^{2}+5\right)^{3}}
 \]
 
 This is the antiderivative. Add C.
 
 \[
-\int \frac{9x}{\left(x^{2}+7\right)^{2}}\,\mathrm{d}x=-\frac{9}{2\left(x^{2}+7\right)}+C
+\int \frac{7x}{\left(x^{2}+5\right)^{4}}\,\mathrm{d}x=-\frac{7}{6\left(x^{2}+5\right)^{3}}+C
 \]
 
-#### 156. `int.sub.mix.function`
+#### 161. `int.sub.mix.function`
 
 **Integrate.**
 
 \[
-\int 7x^{2}\cdot \sin\left(x^{3}\right)\,\mathrm{d}x
+\int 2x^{2}\cdot \cos\left(x^{3}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 7x^{2}\cdot \sin\left(x^{3}\right)\,\mathrm{d}x=-\frac{7\cos\left(x^{3}\right)}{3}+C
+\int 2x^{2}\cdot \cos\left(x^{3}\right)\,\mathrm{d}x=\frac{2\sin\left(x^{3}\right)}{3}+C
 \]
 
 **Hint 1.** Let u be the inside function. The other factor is its derivative, or a constant times it.
@@ -9945,79 +10126,79 @@ x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}\left(x^{3}\right)
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int 7x^{2}\cdot \sin\left(x^{3}\right)\,\mathrm{d}x=\frac{7}{3}\int \sin\left(x^{3}\right)\,\mathrm{d}\left(x^{3}\right)
+\int 2x^{2}\cdot \cos\left(x^{3}\right)\,\mathrm{d}x=\frac{2}{3}\int \cos\left(x^{3}\right)\,\mathrm{d}\left(x^{3}\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int 7x^{2}\cdot \sin\left(x^{3}\right)\,\mathrm{d}x=-\frac{7\cos\left(x^{3}\right)}{3}+C
+\int 2x^{2}\cdot \cos\left(x^{3}\right)\,\mathrm{d}x=\frac{2\sin\left(x^{3}\right)}{3}+C
 \]
 
 ### int.sub-fn — eˣ, ln x, trig or √x inside
 
 Level 3
 
-#### 157. `int.sub-fn.basic.trig_power`
+#### 162. `int.sub-fn.basic.trig_power`
 
 **Integrate.**
 
 \[
-\int 3\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{4}\,\mathrm{d}x
+\int 6\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 3\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{4}\,\mathrm{d}x=\frac{3\left(\sin\left(x\right)\right)^{5}}{5}+C
+\int 6\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x=-\left(\cos\left(x\right)\right)^{6}+C
 \]
 
-**Hint 1.** Look for a function and its derivative: cos x is the derivative of sin x.
+**Hint 1.** Look for a function and its derivative: −sin x is the derivative of cos x.
 
 **Hint 2.**
 
 \[
-u=\sin\left(x\right),\quad \mathrm{d}u=\cos\left(x\right)\,\mathrm{d}x
+u=\cos\left(x\right),\quad \mathrm{d}u=-\sin\left(x\right)\,\mathrm{d}x,\quad \sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}u
 \]
 
 **Hint 3 (worked solution).**
 
-One factor is the derivative of the inside. Write this part with d( ).
+One factor is a constant times the derivative of the inside. Write this part with d( ).
 
 \[
-\cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\sin\left(x\right)\right)
+\sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}\left(\cos\left(x\right)\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int 3\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{4}\,\mathrm{d}x=3\int \left(\sin\left(x\right)\right)^{4}\,\mathrm{d}\left(\sin\left(x\right)\right)
+\int 6\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x=-6\int \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}\left(\cos\left(x\right)\right)
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
-3\cdot \frac{\left(\sin\left(x\right)\right)^{5}}{5}=\frac{3\left(\sin\left(x\right)\right)^{5}}{5}
+-6\cdot \frac{\left(\cos\left(x\right)\right)^{6}}{6}=-\left(\cos\left(x\right)\right)^{6}
 \]
 
 This is the antiderivative. Add C.
 
 \[
-\int 3\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{4}\,\mathrm{d}x=\frac{3\left(\sin\left(x\right)\right)^{5}}{5}+C
+\int 6\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x=-\left(\cos\left(x\right)\right)^{6}+C
 \]
 
-#### 158. `int.sub-fn.basic.log_power`
+#### 163. `int.sub-fn.basic.log_power`
 
 **Integrate.**
 
 \[
-\int \frac{4\left(\ln\left(x\right)\right)^{3}}{x}\,\mathrm{d}x
+\int \frac{5\left(\ln\left(x\right)\right)^{4}}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{4\left(\ln\left(x\right)\right)^{3}}{x}\,\mathrm{d}x=\left(\ln\left(x\right)\right)^{4}+C
+\int \frac{5\left(\ln\left(x\right)\right)^{4}}{x}\,\mathrm{d}x=\left(\ln\left(x\right)\right)^{5}+C
 \]
 
 **Hint 1.** Look for a function and its derivative: 1/x is the derivative of ln x.
@@ -10039,33 +10220,33 @@ One factor is the derivative of the inside. Write this part with d( ).
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{4\left(\ln\left(x\right)\right)^{3}}{x}\,\mathrm{d}x=4\int \left(\ln\left(x\right)\right)^{3}\,\mathrm{d}\left(\ln\left(x\right)\right)
+\int \frac{5\left(\ln\left(x\right)\right)^{4}}{x}\,\mathrm{d}x=5\int \left(\ln\left(x\right)\right)^{4}\,\mathrm{d}\left(\ln\left(x\right)\right)
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
-4\cdot \frac{\left(\ln\left(x\right)\right)^{4}}{4}=\left(\ln\left(x\right)\right)^{4}
+5\cdot \frac{\left(\ln\left(x\right)\right)^{5}}{5}=\left(\ln\left(x\right)\right)^{5}
 \]
 
 This is the antiderivative. Add C.
 
 \[
-\int \frac{4\left(\ln\left(x\right)\right)^{3}}{x}\,\mathrm{d}x=\left(\ln\left(x\right)\right)^{4}+C
+\int \frac{5\left(\ln\left(x\right)\right)^{4}}{x}\,\mathrm{d}x=\left(\ln\left(x\right)\right)^{5}+C
 \]
 
-#### 159. `int.sub-fn.basic.exponential_power`
+#### 164. `int.sub-fn.basic.exponential_power`
 
 **Integrate.**
 
 \[
-\int e^{x}\cdot \left(e^{x}+5\right)^{6}\,\mathrm{d}x
+\int e^{x}\cdot \left(e^{x}+8\right)^{5}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int e^{x}\cdot \left(e^{x}+5\right)^{6}\,\mathrm{d}x=\frac{\left(e^{x}+5\right)^{7}}{7}+C
+\int e^{x}\cdot \left(e^{x}+8\right)^{5}\,\mathrm{d}x=\frac{\left(e^{x}+8\right)^{6}}{6}+C
 \]
 
 **Hint 1.** Look for a function and its derivative: eˣ is its own derivative.
@@ -10073,7 +10254,7 @@ This is the antiderivative. Add C.
 **Hint 2.**
 
 \[
-u=e^{x}+5,\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
+u=e^{x}+8,\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10081,75 +10262,75 @@ u=e^{x}+5,\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
 One factor is the derivative of the inside. Write this part with d( ).
 
 \[
-e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}+5\right)
+e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}+8\right)
 \]
 
 Write the integral with d( ).
 
 \[
-\int e^{x}\cdot \left(e^{x}+5\right)^{6}\,\mathrm{d}x=\int \left(e^{x}+5\right)^{6}\,\mathrm{d}\left(e^{x}+5\right)
+\int e^{x}\cdot \left(e^{x}+8\right)^{5}\,\mathrm{d}x=\int \left(e^{x}+8\right)^{5}\,\mathrm{d}\left(e^{x}+8\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int e^{x}\cdot \left(e^{x}+5\right)^{6}\,\mathrm{d}x=\frac{\left(e^{x}+5\right)^{7}}{7}+C
+\int e^{x}\cdot \left(e^{x}+8\right)^{5}\,\mathrm{d}x=\frac{\left(e^{x}+8\right)^{6}}{6}+C
 \]
 
-#### 160. `int.sub-fn.mix.exponential_of_trig`
+#### 165. `int.sub-fn.mix.exponential_of_trig`
 
 **Integrate.**
 
 \[
-\int 5\cos\left(x\right)\cdot e^{\sin\left(x\right)}\,\mathrm{d}x
+\int 4\sin\left(x\right)\cdot e^{\cos\left(x\right)}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 5\cos\left(x\right)\cdot e^{\sin\left(x\right)}\,\mathrm{d}x=5e^{\sin\left(x\right)}+C
+\int 4\sin\left(x\right)\cdot e^{\cos\left(x\right)}\,\mathrm{d}x=-4e^{\cos\left(x\right)}+C
 \]
 
-**Hint 1.** Look for a function and its derivative: cos x is the derivative of sin x.
+**Hint 1.** Look for a function and its derivative: −sin x is the derivative of cos x.
 
 **Hint 2.**
 
 \[
-u=\sin\left(x\right),\quad \mathrm{d}u=\cos\left(x\right)\,\mathrm{d}x
+u=\cos\left(x\right),\quad \mathrm{d}u=-\sin\left(x\right)\,\mathrm{d}x,\quad \sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}u
 \]
 
 **Hint 3 (worked solution).**
 
-One factor is the derivative of the inside. Write this part with d( ).
+One factor is a constant times the derivative of the inside. Write this part with d( ).
 
 \[
-\cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\sin\left(x\right)\right)
+\sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}\left(\cos\left(x\right)\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int 5\cos\left(x\right)\cdot e^{\sin\left(x\right)}\,\mathrm{d}x=5\int e^{\sin\left(x\right)}\,\mathrm{d}\left(\sin\left(x\right)\right)
+\int 4\sin\left(x\right)\cdot e^{\cos\left(x\right)}\,\mathrm{d}x=-4\int e^{\cos\left(x\right)}\,\mathrm{d}\left(\cos\left(x\right)\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int 5\cos\left(x\right)\cdot e^{\sin\left(x\right)}\,\mathrm{d}x=5e^{\sin\left(x\right)}+C
+\int 4\sin\left(x\right)\cdot e^{\cos\left(x\right)}\,\mathrm{d}x=-4e^{\cos\left(x\right)}+C
 \]
 
-#### 161. `int.sub-fn.mix.root_inside`
+#### 166. `int.sub-fn.mix.root_inside`
 
 **Integrate.**
 
 \[
-\int \frac{3\sin\left(\sqrt{x}\right)}{\sqrt{x}}\,\mathrm{d}x
+\int \frac{4e^{\sqrt{x}}}{\sqrt{x}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{3\sin\left(\sqrt{x}\right)}{\sqrt{x}}\,\mathrm{d}x=-6\cos\left(\sqrt{x}\right)+C
+\int \frac{4e^{\sqrt{x}}}{\sqrt{x}}\,\mathrm{d}x=8e^{\sqrt{x}}+C
 \]
 
 **Hint 1.** Look for a function and its derivative: 1/(2√x) is the derivative of √x.
@@ -10171,27 +10352,27 @@ One factor is a constant times the derivative of the inside. Write this part wit
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{3\sin\left(\sqrt{x}\right)}{\sqrt{x}}\,\mathrm{d}x=6\int \sin\left(\sqrt{x}\right)\,\mathrm{d}\left(\sqrt{x}\right)
+\int \frac{4e^{\sqrt{x}}}{\sqrt{x}}\,\mathrm{d}x=8\int e^{\sqrt{x}}\,\mathrm{d}\left(\sqrt{x}\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int \frac{3\sin\left(\sqrt{x}\right)}{\sqrt{x}}\,\mathrm{d}x=-6\cos\left(\sqrt{x}\right)+C
+\int \frac{4e^{\sqrt{x}}}{\sqrt{x}}\,\mathrm{d}x=8e^{\sqrt{x}}+C
 \]
 
-#### 162. `int.sub-fn.mix.trig_of_exponential`
+#### 167. `int.sub-fn.mix.trig_of_exponential`
 
 **Integrate.**
 
 \[
-\int 5e^{x}\cdot \cos\left(e^{x}\right)\,\mathrm{d}x
+\int 4e^{x}\cdot \cos\left(e^{x}-4\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 5e^{x}\cdot \cos\left(e^{x}\right)\,\mathrm{d}x=5\sin\left(e^{x}\right)+C
+\int 4e^{x}\cdot \cos\left(e^{x}-4\right)\,\mathrm{d}x=4\sin\left(e^{x}-4\right)+C
 \]
 
 **Hint 1.** Look for a function and its derivative: eˣ is its own derivative.
@@ -10199,7 +10380,7 @@ Use the table with the inside in the place of x. Add C.
 **Hint 2.**
 
 \[
-u=e^{x},\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
+u=e^{x}-4,\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10207,33 +10388,33 @@ u=e^{x},\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
 One factor is the derivative of the inside. Write this part with d( ).
 
 \[
-e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}\right)
+e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}-4\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int 5e^{x}\cdot \cos\left(e^{x}\right)\,\mathrm{d}x=5\int \cos\left(e^{x}\right)\,\mathrm{d}\left(e^{x}\right)
+\int 4e^{x}\cdot \cos\left(e^{x}-4\right)\,\mathrm{d}x=4\int \cos\left(e^{x}-4\right)\,\mathrm{d}\left(e^{x}-4\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int 5e^{x}\cdot \cos\left(e^{x}\right)\,\mathrm{d}x=5\sin\left(e^{x}\right)+C
+\int 4e^{x}\cdot \cos\left(e^{x}-4\right)\,\mathrm{d}x=4\sin\left(e^{x}-4\right)+C
 \]
 
-#### 163. `int.sub-fn.mix.trig_of_log`
+#### 168. `int.sub-fn.mix.trig_of_log`
 
 **Integrate.**
 
 \[
-\int \frac{6\sin\left(\ln\left(x\right)\right)}{x}\,\mathrm{d}x
+\int \frac{2\cos\left(\ln\left(x\right)\right)}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{6\sin\left(\ln\left(x\right)\right)}{x}\,\mathrm{d}x=-6\cos\left(\ln\left(x\right)\right)+C
+\int \frac{2\cos\left(\ln\left(x\right)\right)}{x}\,\mathrm{d}x=2\sin\left(\ln\left(x\right)\right)+C
 \]
 
 **Hint 1.** Look for a function and its derivative: 1/x is the derivative of ln x.
@@ -10255,27 +10436,27 @@ One factor is the derivative of the inside. Write this part with d( ).
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{6\sin\left(\ln\left(x\right)\right)}{x}\,\mathrm{d}x=6\int \sin\left(\ln\left(x\right)\right)\,\mathrm{d}\left(\ln\left(x\right)\right)
+\int \frac{2\cos\left(\ln\left(x\right)\right)}{x}\,\mathrm{d}x=2\int \cos\left(\ln\left(x\right)\right)\,\mathrm{d}\left(\ln\left(x\right)\right)
 \]
 
 Use the table with the inside in the place of x. Add C.
 
 \[
-\int \frac{6\sin\left(\ln\left(x\right)\right)}{x}\,\mathrm{d}x=-6\cos\left(\ln\left(x\right)\right)+C
+\int \frac{2\cos\left(\ln\left(x\right)\right)}{x}\,\mathrm{d}x=2\sin\left(\ln\left(x\right)\right)+C
 \]
 
-#### 164. `int.sub-fn.mix.log_reciprocal`
+#### 169. `int.sub-fn.mix.log_reciprocal`
 
 **Integrate.**
 
 \[
-\int \frac{5}{x\cdot \left(\ln\left(x\right)\right)^{4}}\,\mathrm{d}x
+\int \frac{8}{x\cdot \left(\ln\left(x\right)\right)^{3}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{5}{x\cdot \left(\ln\left(x\right)\right)^{4}}\,\mathrm{d}x=-\frac{5}{3\left(\ln\left(x\right)\right)^{3}}+C
+\int \frac{8}{x\cdot \left(\ln\left(x\right)\right)^{3}}\,\mathrm{d}x=-\frac{4}{\left(\ln\left(x\right)\right)^{2}}+C
 \]
 
 **Hint 1.** Look for a function and its derivative: 1/x is the derivative of ln x.
@@ -10291,7 +10472,7 @@ u=\ln\left(x\right),\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x
 Write the fraction as a power.
 
 \[
-\frac{1}{\left(\ln\left(x\right)\right)^{4}}=\left(\ln\left(x\right)\right)^{-4}
+\frac{1}{\left(\ln\left(x\right)\right)^{3}}=\left(\ln\left(x\right)\right)^{-3}
 \]
 
 One factor is the derivative of the inside. Write this part with d( ).
@@ -10303,43 +10484,43 @@ One factor is the derivative of the inside. Write this part with d( ).
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{5}{x\cdot \left(\ln\left(x\right)\right)^{4}}\,\mathrm{d}x=5\int \left(\ln\left(x\right)\right)^{-4}\,\mathrm{d}\left(\ln\left(x\right)\right)
+\int \frac{8}{x\cdot \left(\ln\left(x\right)\right)^{3}}\,\mathrm{d}x=8\int \left(\ln\left(x\right)\right)^{-3}\,\mathrm{d}\left(\ln\left(x\right)\right)
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{\left(\ln\left(x\right)\right)^{-3}}{-3}=-\frac{1}{3\left(\ln\left(x\right)\right)^{3}}
+\frac{\left(\ln\left(x\right)\right)^{-2}}{-2}=-\frac{1}{2\left(\ln\left(x\right)\right)^{2}}
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
-5\left(-\frac{1}{3\left(\ln\left(x\right)\right)^{3}}\right)=-\frac{5}{3\left(\ln\left(x\right)\right)^{3}}
+8\left(-\frac{1}{2\left(\ln\left(x\right)\right)^{2}}\right)=-\frac{4}{\left(\ln\left(x\right)\right)^{2}}
 \]
 
 This is the antiderivative. Add C.
 
 \[
-\int \frac{5}{x\cdot \left(\ln\left(x\right)\right)^{4}}\,\mathrm{d}x=-\frac{5}{3\left(\ln\left(x\right)\right)^{3}}+C
+\int \frac{8}{x\cdot \left(\ln\left(x\right)\right)^{3}}\,\mathrm{d}x=-\frac{4}{\left(\ln\left(x\right)\right)^{2}}+C
 \]
 
 ### int.sub-log — Results with ln
 
 Level 3
 
-#### 165. `int.sub-log.basic.exact`
+#### 170. `int.sub-log.basic.exact`
 
 **Integrate.**
 
 \[
-\int \frac{2x+5}{x^{2}+5x+8}\,\mathrm{d}x
+\int \frac{2x+3}{x^{2}+3x+5}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{2x+5}{x^{2}+5x+8}\,\mathrm{d}x=\ln\left(x^{2}+5x+8\right)+C
+\int \frac{2x+3}{x^{2}+3x+5}\,\mathrm{d}x=\ln\left(x^{2}+3x+5\right)+C
 \]
 
 **Hint 1.** When the top is the derivative of the bottom, or a constant times it, the integral is a multiple of ln|bottom|.
@@ -10347,7 +10528,7 @@ Level 3
 **Hint 2.**
 
 \[
-u=x^{2}+5x+8,\quad \mathrm{d}u=\left(2x+5\right)\,\mathrm{d}x
+u=x^{2}+3x+5,\quad \mathrm{d}u=\left(2x+3\right)\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10355,33 +10536,33 @@ u=x^{2}+5x+8,\quad \mathrm{d}u=\left(2x+5\right)\,\mathrm{d}x
 The top is the derivative of the bottom. Write this part with d( ).
 
 \[
-\left(2x+5\right)\,\mathrm{d}x=\mathrm{d}\left(x^{2}+5x+8\right)
+\left(2x+3\right)\,\mathrm{d}x=\mathrm{d}\left(x^{2}+3x+5\right)
 \]
 
 Write the integral with d( ).
 
 \[
-\int \frac{2x+5}{x^{2}+5x+8}\,\mathrm{d}x=\int \frac{1}{x^{2}+5x+8}\,\mathrm{d}\left(x^{2}+5x+8\right)
+\int \frac{2x+3}{x^{2}+3x+5}\,\mathrm{d}x=\int \frac{1}{x^{2}+3x+5}\,\mathrm{d}\left(x^{2}+3x+5\right)
 \]
 
 Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. The bottom is always positive, so it needs no bars. Add C.
 
 \[
-\int \frac{2x+5}{x^{2}+5x+8}\,\mathrm{d}x=\ln\left(x^{2}+5x+8\right)+C
+\int \frac{2x+3}{x^{2}+3x+5}\,\mathrm{d}x=\ln\left(x^{2}+3x+5\right)+C
 \]
 
-#### 166. `int.sub-log.basic.tangent`
+#### 171. `int.sub-log.basic.tangent`
 
 **Integrate.**
 
 \[
-\int 3\tan\left(x\right)\,\mathrm{d}x
+\int \tan\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 3\tan\left(x\right)\,\mathrm{d}x=-3\ln\left|\cos\left(x\right)\right|+C
+\int \tan\left(x\right)\,\mathrm{d}x=-\ln\left|\cos\left(x\right)\right|+C
 \]
 
 **Hint 1.** Write tan x as sin x/cos x. The top is then a constant times the derivative of the bottom.
@@ -10406,30 +10587,30 @@ The top is a constant times the derivative of the bottom. Write this part with d
 \sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}\left(\cos\left(x\right)\right)
 \]
 
-Write the integral with d( ). Constant factors go in front.
+Write the integral with d( ). The minus sign goes in front.
 
 \[
-\int 3\tan\left(x\right)\,\mathrm{d}x=-3\int \frac{1}{\cos\left(x\right)}\,\mathrm{d}\left(\cos\left(x\right)\right)
+\int \tan\left(x\right)\,\mathrm{d}x=-\int \frac{1}{\cos\left(x\right)}\,\mathrm{d}\left(\cos\left(x\right)\right)
 \]
 
 Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. Add C.
 
 \[
-\int 3\tan\left(x\right)\,\mathrm{d}x=-3\ln\left|\cos\left(x\right)\right|+C
+\int \tan\left(x\right)\,\mathrm{d}x=-\ln\left|\cos\left(x\right)\right|+C
 \]
 
-#### 167. `int.sub-log.mix.missing_constant`
+#### 172. `int.sub-log.mix.missing_constant`
 
 **Integrate.**
 
 \[
-\int \frac{4x^{2}}{x^{3}-3}\,\mathrm{d}x
+\int \frac{6x^{2}}{x^{3}+4}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{4x^{2}}{x^{3}-3}\,\mathrm{d}x=\frac{4\ln\left|x^{3}-3\right|}{3}+C
+\int \frac{6x^{2}}{x^{3}+4}\,\mathrm{d}x=2\ln\left|x^{3}+4\right|+C
 \]
 
 **Hint 1.** When the top is the derivative of the bottom, or a constant times it, the integral is a multiple of ln|bottom|.
@@ -10437,7 +10618,7 @@ Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. Add C.
 **Hint 2.**
 
 \[
-u=x^{3}-3,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x,\quad x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
+u=x^{3}+4,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x,\quad x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
 \]
 
 **Hint 3 (worked solution).**
@@ -10445,33 +10626,33 @@ u=x^{3}-3,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x,\quad x^{2}\,\mathrm{d}x=\frac{1
 The top is a constant times the derivative of the bottom. Write this part with d( ).
 
 \[
-x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}\left(x^{3}-3\right)
+x^{2}\,\mathrm{d}x=\frac{1}{3}\,\mathrm{d}\left(x^{3}+4\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{4x^{2}}{x^{3}-3}\,\mathrm{d}x=\frac{4}{3}\int \frac{1}{x^{3}-3}\,\mathrm{d}\left(x^{3}-3\right)
+\int \frac{6x^{2}}{x^{3}+4}\,\mathrm{d}x=2\int \frac{1}{x^{3}+4}\,\mathrm{d}\left(x^{3}+4\right)
 \]
 
 Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. Add C.
 
 \[
-\int \frac{4x^{2}}{x^{3}-3}\,\mathrm{d}x=\frac{4\ln\left|x^{3}-3\right|}{3}+C
+\int \frac{6x^{2}}{x^{3}+4}\,\mathrm{d}x=2\ln\left|x^{3}+4\right|+C
 \]
 
-#### 168. `int.sub-log.mix.exponential`
+#### 173. `int.sub-log.mix.exponential`
 
 **Integrate.**
 
 \[
-\int \frac{6e^{x}}{e^{x}-4}\,\mathrm{d}x
+\int \frac{2e^{x}}{e^{x}+6}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{6e^{x}}{e^{x}-4}\,\mathrm{d}x=6\ln\left|e^{x}-4\right|+C
+\int \frac{2e^{x}}{e^{x}+6}\,\mathrm{d}x=2\ln\left(e^{x}+6\right)+C
 \]
 
 **Hint 1.** When the top is the derivative of the bottom, or a constant times it, the integral is a multiple of ln|bottom|.
@@ -10479,7 +10660,7 @@ Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. Add C.
 **Hint 2.**
 
 \[
-u=e^{x}-4,\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
+u=e^{x}+6,\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10487,79 +10668,79 @@ u=e^{x}-4,\quad \mathrm{d}u=e^{x}\,\mathrm{d}x
 The top is a constant times the derivative of the bottom. Write this part with d( ).
 
 \[
-e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}-4\right)
+e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}+6\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{6e^{x}}{e^{x}-4}\,\mathrm{d}x=6\int \frac{1}{e^{x}-4}\,\mathrm{d}\left(e^{x}-4\right)
-\]
-
-Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. Add C.
-
-\[
-\int \frac{6e^{x}}{e^{x}-4}\,\mathrm{d}x=6\ln\left|e^{x}-4\right|+C
-\]
-
-#### 169. `int.sub-log.mix.trig`
-
-**Integrate.**
-
-\[
-\int \frac{8\sin\left(x\right)}{4+\cos\left(x\right)}\,\mathrm{d}x
-\]
-
-**Key.**
-
-\[
-\int \frac{8\sin\left(x\right)}{4+\cos\left(x\right)}\,\mathrm{d}x=-8\ln\left(4+\cos\left(x\right)\right)+C
-\]
-
-**Hint 1.** When the top is the derivative of the bottom, or a constant times it, the integral is a multiple of ln|bottom|.
-
-**Hint 2.**
-
-\[
-u=4+\cos\left(x\right),\quad \mathrm{d}u=-\sin\left(x\right)\,\mathrm{d}x,\quad \sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}u
-\]
-
-**Hint 3 (worked solution).**
-
-The top is a constant times the derivative of the bottom. Write this part with d( ).
-
-\[
-\sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}\left(4+\cos\left(x\right)\right)
-\]
-
-Write the integral with d( ). Constant factors go in front.
-
-\[
-\int \frac{8\sin\left(x\right)}{4+\cos\left(x\right)}\,\mathrm{d}x=-8\int \frac{1}{4+\cos\left(x\right)}\,\mathrm{d}\left(4+\cos\left(x\right)\right)
+\int \frac{2e^{x}}{e^{x}+6}\,\mathrm{d}x=2\int \frac{1}{e^{x}+6}\,\mathrm{d}\left(e^{x}+6\right)
 \]
 
 Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. The bottom is always positive, so it needs no bars. Add C.
 
 \[
-\int \frac{8\sin\left(x\right)}{4+\cos\left(x\right)}\,\mathrm{d}x=-8\ln\left(4+\cos\left(x\right)\right)+C
+\int \frac{2e^{x}}{e^{x}+6}\,\mathrm{d}x=2\ln\left(e^{x}+6\right)+C
+\]
+
+#### 174. `int.sub-log.mix.trig`
+
+**Integrate.**
+
+\[
+\int \frac{2\cos\left(x\right)}{8+\sin\left(x\right)}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int \frac{2\cos\left(x\right)}{8+\sin\left(x\right)}\,\mathrm{d}x=2\ln\left(8+\sin\left(x\right)\right)+C
+\]
+
+**Hint 1.** When the top is the derivative of the bottom, or a constant times it, the integral is a multiple of ln|bottom|.
+
+**Hint 2.**
+
+\[
+u=8+\sin\left(x\right),\quad \mathrm{d}u=\cos\left(x\right)\,\mathrm{d}x
+\]
+
+**Hint 3 (worked solution).**
+
+The top is a constant times the derivative of the bottom. Write this part with d( ).
+
+\[
+\cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(8+\sin\left(x\right)\right)
+\]
+
+Write the integral with d( ). Constant factors go in front.
+
+\[
+\int \frac{2\cos\left(x\right)}{8+\sin\left(x\right)}\,\mathrm{d}x=2\int \frac{1}{8+\sin\left(x\right)}\,\mathrm{d}\left(8+\sin\left(x\right)\right)
+\]
+
+Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. The bottom is always positive, so it needs no bars. Add C.
+
+\[
+\int \frac{2\cos\left(x\right)}{8+\sin\left(x\right)}\,\mathrm{d}x=2\ln\left(8+\sin\left(x\right)\right)+C
 \]
 
 ### int.sub-back — An extra x
 
 Level 3
 
-#### 170. `int.sub-back.basic.power`
+#### 175. `int.sub-back.basic.power`
 
 **Integrate.**
 
 \[
-\int x\cdot \left(x-3\right)^{6}\,\mathrm{d}x
+\int x\cdot \left(x+9\right)^{6}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int x\cdot \left(x-3\right)^{6}\,\mathrm{d}x=\frac{\left(x-3\right)^{8}}{8}+\frac{3\left(x-3\right)^{7}}{7}+C
+\int x\cdot \left(x+9\right)^{6}\,\mathrm{d}x=\frac{\left(x+9\right)^{8}}{8}-\frac{9\left(x+9\right)^{7}}{7}+C
 \]
 
 **Hint 1.** When an x is left after the substitution, write it with u. Then expand.
@@ -10567,7 +10748,7 @@ Level 3
 **Hint 2.**
 
 \[
-u=x-3,\quad x=u+3,\quad \mathrm{d}u=\mathrm{d}x
+u=x+9,\quad x=u-9,\quad \mathrm{d}u=\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10575,45 +10756,45 @@ u=x-3,\quad x=u+3,\quad \mathrm{d}u=\mathrm{d}x
 Name the inside u. Write x and dx with u.
 
 \[
-u=x-3,\quad x=u+3,\quad \mathrm{d}x=\mathrm{d}u
+u=x+9,\quad x=u-9,\quad \mathrm{d}x=\mathrm{d}u
 \]
 
 Write every part of the integral with u.
 
 \[
-\int x\cdot \left(x-3\right)^{6}\,\mathrm{d}x=\int \left(u+3\right)\cdot u^{6}\,\mathrm{d}u
+\int x\cdot \left(x+9\right)^{6}\,\mathrm{d}x=\int \left(u-9\right)\cdot u^{6}\,\mathrm{d}u
 \]
 
 Expand the product.
 
 \[
-\left(u+3\right)\cdot u^{6}=u^{7}+3u^{6}
+\left(u-9\right)\cdot u^{6}=u^{7}-9u^{6}
 \]
 
 Integrate each term. Add C.
 
 \[
-\int \left(u^{7}+3u^{6}\right)\,\mathrm{d}u=\frac{u^{8}}{8}+\frac{3u^{7}}{7}+C
+\int \left(u^{7}-9u^{6}\right)\,\mathrm{d}u=\frac{u^{8}}{8}-\frac{9u^{7}}{7}+C
 \]
 
-Put x-3 back in the place of u.
+Put x+9 back in the place of u.
 
 \[
-\int x\cdot \left(x-3\right)^{6}\,\mathrm{d}x=\frac{\left(x-3\right)^{8}}{8}+\frac{3\left(x-3\right)^{7}}{7}+C
+\int x\cdot \left(x+9\right)^{6}\,\mathrm{d}x=\frac{\left(x+9\right)^{8}}{8}-\frac{9\left(x+9\right)^{7}}{7}+C
 \]
 
-#### 171. `int.sub-back.basic.root`
+#### 176. `int.sub-back.basic.root`
 
 **Integrate.**
 
 \[
-\int x\cdot \sqrt{x+4}\,\mathrm{d}x
+\int x\cdot \sqrt{x+9}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int x\cdot \sqrt{x+4}\,\mathrm{d}x=\frac{2\left(x+4\right)^{\frac{5}{2}}}{5}-\frac{8\left(x+4\right)^{\frac{3}{2}}}{3}+C
+\int x\cdot \sqrt{x+9}\,\mathrm{d}x=\frac{2\left(x+9\right)^{\frac{5}{2}}}{5}-6\left(x+9\right)^{\frac{3}{2}}+C
 \]
 
 **Hint 1.** When an x is left after the substitution, write it with u. Then expand.
@@ -10621,7 +10802,7 @@ Put x-3 back in the place of u.
 **Hint 2.**
 
 \[
-u=x+4,\quad x=u-4,\quad \mathrm{d}u=\mathrm{d}x
+u=x+9,\quad x=u-9,\quad \mathrm{d}u=\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10629,45 +10810,45 @@ u=x+4,\quad x=u-4,\quad \mathrm{d}u=\mathrm{d}x
 Name the inside u. Write x and dx with u.
 
 \[
-u=x+4,\quad x=u-4,\quad \mathrm{d}x=\mathrm{d}u
+u=x+9,\quad x=u-9,\quad \mathrm{d}x=\mathrm{d}u
 \]
 
 Write every part of the integral with u.
 
 \[
-\int x\cdot \sqrt{x+4}\,\mathrm{d}x=\int \left(u-4\right)\cdot \sqrt{u}\,\mathrm{d}u
+\int x\cdot \sqrt{x+9}\,\mathrm{d}x=\int \left(u-9\right)\cdot \sqrt{u}\,\mathrm{d}u
 \]
 
 Write √u as a power of u, then expand.
 
 \[
-\left(u-4\right)\cdot \sqrt{u}=u^{\frac{3}{2}}-4u^{\frac{1}{2}}
+\left(u-9\right)\cdot \sqrt{u}=u^{\frac{3}{2}}-9u^{\frac{1}{2}}
 \]
 
 Integrate each term. Add C.
 
 \[
-\int \left(u^{\frac{3}{2}}-4u^{\frac{1}{2}}\right)\,\mathrm{d}u=\frac{2u^{\frac{5}{2}}}{5}-\frac{8u^{\frac{3}{2}}}{3}+C
+\int \left(u^{\frac{3}{2}}-9u^{\frac{1}{2}}\right)\,\mathrm{d}u=\frac{2u^{\frac{5}{2}}}{5}-6u^{\frac{3}{2}}+C
 \]
 
-Put x+4 back in the place of u.
+Put x+9 back in the place of u.
 
 \[
-\int x\cdot \sqrt{x+4}\,\mathrm{d}x=\frac{2\left(x+4\right)^{\frac{5}{2}}}{5}-\frac{8\left(x+4\right)^{\frac{3}{2}}}{3}+C
+\int x\cdot \sqrt{x+9}\,\mathrm{d}x=\frac{2\left(x+9\right)^{\frac{5}{2}}}{5}-6\left(x+9\right)^{\frac{3}{2}}+C
 \]
 
-#### 172. `int.sub-back.mix.linear_power`
+#### 177. `int.sub-back.basic.square`
 
 **Integrate.**
 
 \[
-\int x\cdot \left(3x-2\right)^{3}\,\mathrm{d}x
+\int 12x\cdot \left(x-6\right)^{2}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int x\cdot \left(3x-2\right)^{3}\,\mathrm{d}x=\frac{\left(3x-2\right)^{5}}{45}+\frac{\left(3x-2\right)^{4}}{18}+C
+\int 12x\cdot \left(x-6\right)^{2}\,\mathrm{d}x=3\left(x-6\right)^{4}+24\left(x-6\right)^{3}+C
 \]
 
 **Hint 1.** When an x is left after the substitution, write it with u. Then expand.
@@ -10675,7 +10856,7 @@ Put x+4 back in the place of u.
 **Hint 2.**
 
 \[
-u=3x-2,\quad x=\frac{u+2}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
+u=x-6,\quad x=u+6,\quad \mathrm{d}u=\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10683,53 +10864,53 @@ u=3x-2,\quad x=\frac{u+2}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
 Name the inside u. Write x and dx with u.
 
 \[
-u=3x-2,\quad x=\frac{u+2}{3},\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
+u=x-6,\quad x=u+6,\quad \mathrm{d}x=\mathrm{d}u
 \]
 
 Write every part of the integral with u. Constant factors go in front.
 
 \[
-\int x\cdot \left(3x-2\right)^{3}\,\mathrm{d}x=\int \frac{u+2}{3}\cdot u^{3}\cdot \frac{1}{3}\,\mathrm{d}u=\frac{1}{9}\int \left(u+2\right)\cdot u^{3}\,\mathrm{d}u
+\int 12x\cdot \left(x-6\right)^{2}\,\mathrm{d}x=12\int \left(u+6\right)\cdot u^{2}\,\mathrm{d}u
 \]
 
 Expand the product.
 
 \[
-\left(u+2\right)\cdot u^{3}=u^{4}+2u^{3}
+\left(u+6\right)\cdot u^{2}=u^{3}+6u^{2}
 \]
 
 Integrate each term. Add C.
 
 \[
-\frac{1}{9}\int \left(u^{4}+2u^{3}\right)\,\mathrm{d}u=\frac{1}{9}\cdot \left(\frac{u^{5}}{5}+\frac{u^{4}}{2}\right)+C
+12\int \left(u^{3}+6u^{2}\right)\,\mathrm{d}u=12\left(\frac{u^{4}}{4}+2u^{3}\right)+C
 \]
 
-Put 3x-2 back in the place of u. Multiply by the constant in front.
+Put x-6 back in the place of u. Multiply by the constant in front.
 
 \[
-\int x\cdot \left(3x-2\right)^{3}\,\mathrm{d}x=\frac{\left(3x-2\right)^{5}}{45}+\frac{\left(3x-2\right)^{4}}{18}+C
+\int 12x\cdot \left(x-6\right)^{2}\,\mathrm{d}x=3\left(x-6\right)^{4}+24\left(x-6\right)^{3}+C
 \]
 
-#### 173. `int.sub-back.mix.linear_root`
+#### 178. `int.sub-back.basic.over_square`
 
 **Integrate.**
 
 \[
-\int x\cdot \sqrt{3x+4}\,\mathrm{d}x
+\int \frac{3x}{\left(x+9\right)^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int x\cdot \sqrt{3x+4}\,\mathrm{d}x=\frac{2\left(3x+4\right)^{\frac{5}{2}}}{45}-\frac{8\left(3x+4\right)^{\frac{3}{2}}}{27}+C
+\int \frac{3x}{\left(x+9\right)^{2}}\,\mathrm{d}x=3\ln\left|x+9\right|+\frac{27}{x+9}+C
 \]
 
-**Hint 1.** When an x is left after the substitution, write it with u. Then expand.
+**Hint 1.** When an x is left after the substitution, write it with u. Then divide each term of the top by the bottom.
 
 **Hint 2.**
 
 \[
-u=3x+4,\quad x=\frac{u-4}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
+u=x+9,\quad x=u-9,\quad \mathrm{d}u=\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10737,45 +10918,153 @@ u=3x+4,\quad x=\frac{u-4}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
 Name the inside u. Write x and dx with u.
 
 \[
-u=3x+4,\quad x=\frac{u-4}{3},\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
+u=x+9,\quad x=u-9,\quad \mathrm{d}x=\mathrm{d}u
 \]
 
 Write every part of the integral with u. Constant factors go in front.
 
 \[
-\int x\cdot \sqrt{3x+4}\,\mathrm{d}x=\int \frac{u-4}{3}\cdot \sqrt{u}\cdot \frac{1}{3}\,\mathrm{d}u=\frac{1}{9}\int \left(u-4\right)\cdot \sqrt{u}\,\mathrm{d}u
+\int \frac{3x}{\left(x+9\right)^{2}}\,\mathrm{d}x=3\int \frac{u-9}{u^{2}}\,\mathrm{d}u
 \]
 
-Write √u as a power of u, then expand.
+Divide each term of the top by the bottom.
 
 \[
-\left(u-4\right)\cdot \sqrt{u}=u^{\frac{3}{2}}-4u^{\frac{1}{2}}
+\frac{u-9}{u^{2}}=\frac{1}{u}-9u^{-2}
 \]
 
 Integrate each term. Add C.
 
 \[
-\frac{1}{9}\int \left(u^{\frac{3}{2}}-4u^{\frac{1}{2}}\right)\,\mathrm{d}u=\frac{1}{9}\cdot \left(\frac{2u^{\frac{5}{2}}}{5}-\frac{8u^{\frac{3}{2}}}{3}\right)+C
+3\int \left(\frac{1}{u}-9u^{-2}\right)\,\mathrm{d}u=3\left(\ln\left|u\right|+\frac{9}{u}\right)+C
 \]
 
-Put 3x+4 back in the place of u. Multiply by the constant in front.
+Put x+9 back in the place of u. Multiply by the constant in front.
 
 \[
-\int x\cdot \sqrt{3x+4}\,\mathrm{d}x=\frac{2\left(3x+4\right)^{\frac{5}{2}}}{45}-\frac{8\left(3x+4\right)^{\frac{3}{2}}}{27}+C
+\int \frac{3x}{\left(x+9\right)^{2}}\,\mathrm{d}x=3\ln\left|x+9\right|+\frac{27}{x+9}+C
 \]
 
-#### 174. `int.sub-back.mix.under_root`
+#### 179. `int.sub-back.mix.linear_power`
 
 **Integrate.**
 
 \[
-\int \frac{x}{\sqrt{3x-5}}\,\mathrm{d}x
+\int x\cdot \left(3x+1\right)^{4}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{x}{\sqrt{3x-5}}\,\mathrm{d}x=\frac{2\left(3x-5\right)^{\frac{3}{2}}}{27}+\frac{10\sqrt{3x-5}}{9}+C
+\int x\cdot \left(3x+1\right)^{4}\,\mathrm{d}x=\frac{\left(3x+1\right)^{6}}{54}-\frac{\left(3x+1\right)^{5}}{45}+C
+\]
+
+**Hint 1.** When an x is left after the substitution, write it with u. Then expand.
+
+**Hint 2.**
+
+\[
+u=3x+1,\quad x=\frac{u-1}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
+\]
+
+**Hint 3 (worked solution).**
+
+Name the inside u. Write x and dx with u.
+
+\[
+u=3x+1,\quad x=\frac{u-1}{3},\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
+\]
+
+Write every part of the integral with u. Constant factors go in front.
+
+\[
+\int x\cdot \left(3x+1\right)^{4}\,\mathrm{d}x=\int \frac{u-1}{3}\cdot u^{4}\cdot \frac{1}{3}\,\mathrm{d}u=\frac{1}{9}\int \left(u-1\right)\cdot u^{4}\,\mathrm{d}u
+\]
+
+Expand the product.
+
+\[
+\left(u-1\right)\cdot u^{4}=u^{5}-u^{4}
+\]
+
+Integrate each term. Add C.
+
+\[
+\frac{1}{9}\int \left(u^{5}-u^{4}\right)\,\mathrm{d}u=\frac{1}{9}\cdot \left(\frac{u^{6}}{6}-\frac{u^{5}}{5}\right)+C
+\]
+
+Put 3x+1 back in the place of u. Multiply by the constant in front.
+
+\[
+\int x\cdot \left(3x+1\right)^{4}\,\mathrm{d}x=\frac{\left(3x+1\right)^{6}}{54}-\frac{\left(3x+1\right)^{5}}{45}+C
+\]
+
+#### 180. `int.sub-back.mix.linear_root`
+
+**Integrate.**
+
+\[
+\int x\cdot \sqrt{2x+7}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int x\cdot \sqrt{2x+7}\,\mathrm{d}x=\frac{\left(2x+7\right)^{\frac{5}{2}}}{10}-\frac{7\left(2x+7\right)^{\frac{3}{2}}}{6}+C
+\]
+
+**Hint 1.** When an x is left after the substitution, write it with u. Then expand.
+
+**Hint 2.**
+
+\[
+u=2x+7,\quad x=\frac{u-7}{2},\quad \mathrm{d}u=2\,\mathrm{d}x
+\]
+
+**Hint 3 (worked solution).**
+
+Name the inside u. Write x and dx with u.
+
+\[
+u=2x+7,\quad x=\frac{u-7}{2},\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
+\]
+
+Write every part of the integral with u. Constant factors go in front.
+
+\[
+\int x\cdot \sqrt{2x+7}\,\mathrm{d}x=\int \frac{u-7}{2}\cdot \sqrt{u}\cdot \frac{1}{2}\,\mathrm{d}u=\frac{1}{4}\int \left(u-7\right)\cdot \sqrt{u}\,\mathrm{d}u
+\]
+
+Write √u as a power of u, then expand.
+
+\[
+\left(u-7\right)\cdot \sqrt{u}=u^{\frac{3}{2}}-7u^{\frac{1}{2}}
+\]
+
+Integrate each term. Add C.
+
+\[
+\frac{1}{4}\int \left(u^{\frac{3}{2}}-7u^{\frac{1}{2}}\right)\,\mathrm{d}u=\frac{1}{4}\cdot \left(\frac{2u^{\frac{5}{2}}}{5}-\frac{14u^{\frac{3}{2}}}{3}\right)+C
+\]
+
+Put 2x+7 back in the place of u. Multiply by the constant in front.
+
+\[
+\int x\cdot \sqrt{2x+7}\,\mathrm{d}x=\frac{\left(2x+7\right)^{\frac{5}{2}}}{10}-\frac{7\left(2x+7\right)^{\frac{3}{2}}}{6}+C
+\]
+
+#### 181. `int.sub-back.mix.under_root`
+
+**Integrate.**
+
+\[
+\int \frac{x}{\sqrt{3x-8}}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int \frac{x}{\sqrt{3x-8}}\,\mathrm{d}x=\frac{2\left(3x-8\right)^{\frac{3}{2}}}{27}+\frac{16\sqrt{3x-8}}{9}+C
 \]
 
 **Hint 1.** When an x is left after the substitution, write it with u. Then divide each term of the top by √u.
@@ -10783,7 +11072,7 @@ Put 3x+4 back in the place of u. Multiply by the constant in front.
 **Hint 2.**
 
 \[
-u=3x-5,\quad x=\frac{u+5}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
+u=3x-8,\quad x=\frac{u+8}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -10791,49 +11080,157 @@ u=3x-5,\quad x=\frac{u+5}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
 Name the inside u. Write x and dx with u.
 
 \[
-u=3x-5,\quad x=\frac{u+5}{3},\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
+u=3x-8,\quad x=\frac{u+8}{3},\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
 \]
 
 Write every part of the integral with u. Constant factors go in front.
 
 \[
-\int \frac{x}{\sqrt{3x-5}}\,\mathrm{d}x=\int \frac{u+5}{3}\cdot \frac{1}{\sqrt{u}}\cdot \frac{1}{3}\,\mathrm{d}u=\frac{1}{9}\int \frac{u+5}{\sqrt{u}}\,\mathrm{d}u
+\int \frac{x}{\sqrt{3x-8}}\,\mathrm{d}x=\int \frac{u+8}{3}\cdot \frac{1}{\sqrt{u}}\cdot \frac{1}{3}\,\mathrm{d}u=\frac{1}{9}\int \frac{u+8}{\sqrt{u}}\,\mathrm{d}u
 \]
 
 Divide each term of the top by √u.
 
 \[
-\frac{u+5}{\sqrt{u}}=u^{\frac{1}{2}}+5u^{-\frac{1}{2}}
+\frac{u+8}{\sqrt{u}}=u^{\frac{1}{2}}+8u^{-\frac{1}{2}}
 \]
 
 Integrate each term. Add C.
 
 \[
-\frac{1}{9}\int \left(u^{\frac{1}{2}}+5u^{-\frac{1}{2}}\right)\,\mathrm{d}u=\frac{1}{9}\cdot \left(\frac{2u^{\frac{3}{2}}}{3}+10\sqrt{u}\right)+C
+\frac{1}{9}\int \left(u^{\frac{1}{2}}+8u^{-\frac{1}{2}}\right)\,\mathrm{d}u=\frac{1}{9}\cdot \left(\frac{2u^{\frac{3}{2}}}{3}+16\sqrt{u}\right)+C
 \]
 
-Put 3x-5 back in the place of u. Multiply by the constant in front.
+Put 3x-8 back in the place of u. Multiply by the constant in front.
 
 \[
-\int \frac{x}{\sqrt{3x-5}}\,\mathrm{d}x=\frac{2\left(3x-5\right)^{\frac{3}{2}}}{27}+\frac{10\sqrt{3x-5}}{9}+C
+\int \frac{x}{\sqrt{3x-8}}\,\mathrm{d}x=\frac{2\left(3x-8\right)^{\frac{3}{2}}}{27}+\frac{16\sqrt{3x-8}}{9}+C
+\]
+
+#### 182. `int.sub-back.mix.over_linear`
+
+**Integrate.**
+
+\[
+\int \frac{8x}{2x-5}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int \frac{8x}{2x-5}\,\mathrm{d}x=4x+10\ln\left|2x-5\right|+C
+\]
+
+**Hint 1.** When an x is left after the substitution, write it with u. Then divide each term of the top by the bottom.
+
+**Hint 2.**
+
+\[
+u=2x-5,\quad x=\frac{u+5}{2},\quad \mathrm{d}u=2\,\mathrm{d}x
+\]
+
+**Hint 3 (worked solution).**
+
+Name the inside u. Write x and dx with u.
+
+\[
+u=2x-5,\quad x=\frac{u+5}{2},\quad \mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
+\]
+
+Write every part of the integral with u. Constant factors go in front.
+
+\[
+\int \frac{8x}{2x-5}\,\mathrm{d}x=\int \frac{8\cdot \frac{u+5}{2}}{u}\cdot \frac{1}{2}\,\mathrm{d}u=2\int \frac{u+5}{u}\,\mathrm{d}u
+\]
+
+Divide each term of the top by the bottom.
+
+\[
+\frac{u+5}{u}=1+\frac{5}{u}
+\]
+
+Integrate each term. Add C.
+
+\[
+2\int \left(1+\frac{5}{u}\right)\,\mathrm{d}u=2\left(u+5\ln\left|u\right|\right)+C
+\]
+
+Put 2x-5 back in the place of u. Multiply by the constant in front. The constant -10 goes into C.
+
+\[
+\int \frac{8x}{2x-5}\,\mathrm{d}x=4x+10\ln\left|2x-5\right|+C
+\]
+
+#### 183. `int.sub-back.mix.over_square`
+
+**Integrate.**
+
+\[
+\int \frac{9x}{\left(3x-8\right)^{2}}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int \frac{9x}{\left(3x-8\right)^{2}}\,\mathrm{d}x=\ln\left|3x-8\right|-\frac{8}{3x-8}+C
+\]
+
+**Hint 1.** When an x is left after the substitution, write it with u. Then divide each term of the top by the bottom.
+
+**Hint 2.**
+
+\[
+u=3x-8,\quad x=\frac{u+8}{3},\quad \mathrm{d}u=3\,\mathrm{d}x
+\]
+
+**Hint 3 (worked solution).**
+
+Name the inside u. Write x and dx with u.
+
+\[
+u=3x-8,\quad x=\frac{u+8}{3},\quad \mathrm{d}x=\frac{1}{3}\,\mathrm{d}u
+\]
+
+Write every part of the integral with u. Constant factors go in front.
+
+\[
+\int \frac{9x}{\left(3x-8\right)^{2}}\,\mathrm{d}x=\int \frac{9\cdot \frac{u+8}{3}}{u^{2}}\cdot \frac{1}{3}\,\mathrm{d}u=\int \frac{u+8}{u^{2}}\,\mathrm{d}u
+\]
+
+Divide each term of the top by the bottom.
+
+\[
+\frac{u+8}{u^{2}}=\frac{1}{u}+8u^{-2}
+\]
+
+Integrate each term. Add C.
+
+\[
+\int \left(\frac{1}{u}+8u^{-2}\right)\,\mathrm{d}u=\ln\left|u\right|-\frac{8}{u}+C
+\]
+
+Put 3x-8 back in the place of u.
+
+\[
+\int \frac{9x}{\left(3x-8\right)^{2}}\,\mathrm{d}x=\ln\left|3x-8\right|-\frac{8}{3x-8}+C
 \]
 
 ### int.def — From the table
 
 Level 4
 
-#### 175. `int.def.basic.polynomial`
+#### 184. `int.def.basic.polynomial`
 
 **Evaluate the integral.**
 
 \[
-\int_{-1}^{2} \left(7x^{2}+4\right)\,\mathrm{d}x
+\int_{-2}^{0} \left(x^{3}-5\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{-1}^{2} \left(7x^{2}+4\right)\,\mathrm{d}x=33
+\int_{-2}^{0} \left(x^{3}-5\right)\,\mathrm{d}x=-14
 \]
 
 **Hint 1.** Find an antiderivative F, then work out F(b) − F(a).
@@ -10841,7 +11238,7 @@ Level 4
 **Hint 2.**
 
 \[
-F(x)=\int \left(7x^{2}+4\right)\,\mathrm{d}x,\quad a=-1,\quad b=2
+F(x)=\int \left(x^{3}-5\right)\,\mathrm{d}x,\quad a=-2,\quad b=0
 \]
 
 **Hint 3 (worked solution).**
@@ -10849,45 +11246,45 @@ F(x)=\int \left(7x^{2}+4\right)\,\mathrm{d}x,\quad a=-1,\quad b=2
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int_{-1}^{2} \left(7x^{2}+4\right)\,\mathrm{d}x=7\int_{-1}^{2} \mathrm{d}\left(\frac{x^{3}}{3}\right)+4\int_{-1}^{2} \mathrm{d}\left(x\right)
+\int_{-2}^{0} \left(x^{3}-5\right)\,\mathrm{d}x=\int_{-2}^{0} \mathrm{d}\left(\frac{x^{4}}{4}\right)-5\int_{-2}^{0} \mathrm{d}\left(x\right)
 \]
 
 The integral of d( ) is the function inside. Call it F(x).
 
 \[
-\int_{-1}^{2} \left(7x^{2}+4\right)\,\mathrm{d}x=\left[\frac{7x^{3}}{3}+4x\right]_{-1}^{2}
+\int_{-2}^{0} \left(x^{3}-5\right)\,\mathrm{d}x=\left[\frac{x^{4}}{4}-5x\right]_{-2}^{0}
 \]
 
 Put in the top limit.
 
 \[
-F\left(2\right)=\frac{7\cdot 2^{3}}{3}+4\cdot 2=\frac{80}{3}
+F\left(0\right)=\frac{0^{4}}{4}-5\cdot 0=0
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(-1\right)=\frac{7\cdot \left(-1\right)^{3}}{3}+4\cdot \left(-1\right)=-\frac{19}{3}
+F\left(-2\right)=\frac{\left(-2\right)^{4}}{4}-5\cdot \left(-2\right)=14
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{-1}^{2} \left(7x^{2}+4\right)\,\mathrm{d}x=\frac{80}{3}-\left(-\frac{19}{3}\right)=33
+\int_{-2}^{0} \left(x^{3}-5\right)\,\mathrm{d}x=0-14=-14
 \]
 
-#### 176. `int.def.basic.exponential`
+#### 185. `int.def.basic.exponential`
 
 **Evaluate the integral.**
 
 \[
-\int_{3}^{4} e^{x}\,\mathrm{d}x
+\int_{-2}^{-1} 9e^{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{3}^{4} e^{x}\,\mathrm{d}x=e^{4}-e^{3}
+\int_{-2}^{-1} 9e^{x}\,\mathrm{d}x=9e^{-1}-9e^{-2}
 \]
 
 **Hint 1.** Find an antiderivative F, then work out F(b) − F(a).
@@ -10895,61 +11292,7 @@ Subtract: F(b) − F(a).
 **Hint 2.**
 
 \[
-F(x)=\int e^{x}\,\mathrm{d}x,\quad a=3,\quad b=4
-\]
-
-**Hint 3 (worked solution).**
-
-Find the function with this derivative and write it in d( ).
-
-\[
-\int_{3}^{4} e^{x}\,\mathrm{d}x=\int_{3}^{4} \mathrm{d}\left(e^{x}\right)
-\]
-
-The integral of d( ) is the function inside. Call it F(x).
-
-\[
-\int_{3}^{4} e^{x}\,\mathrm{d}x=\left[e^{x}\right]_{3}^{4}
-\]
-
-Put in the top limit.
-
-\[
-F\left(4\right)=e^{4}
-\]
-
-Put in the bottom limit.
-
-\[
-F\left(3\right)=e^{3}
-\]
-
-Subtract: F(b) − F(a).
-
-\[
-\int_{3}^{4} e^{x}\,\mathrm{d}x=e^{4}-e^{3}
-\]
-
-#### 177. `int.def.basic.log`
-
-**Evaluate the integral.**
-
-\[
-\int_{1}^{e} \frac{6}{x}\,\mathrm{d}x
-\]
-
-**Key.**
-
-\[
-\int_{1}^{e} \frac{6}{x}\,\mathrm{d}x=6
-\]
-
-**Hint 1.** Find an antiderivative F, then work out F(b) − F(a).
-
-**Hint 2.**
-
-\[
-F(x)=\int \frac{6}{x}\,\mathrm{d}x,\quad a=1,\quad b=e
+F(x)=\int 9e^{x}\,\mathrm{d}x,\quad a=-2,\quad b=-1
 \]
 
 **Hint 3 (worked solution).**
@@ -10957,45 +11300,45 @@ F(x)=\int \frac{6}{x}\,\mathrm{d}x,\quad a=1,\quad b=e
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int_{1}^{e} \frac{6}{x}\,\mathrm{d}x=6\int_{1}^{e} \mathrm{d}\left(\ln\left|x\right|\right)
+\int_{-2}^{-1} 9e^{x}\,\mathrm{d}x=9\int_{-2}^{-1} \mathrm{d}\left(e^{x}\right)
 \]
 
 The integral of d( ) is the function inside. Call it F(x).
 
 \[
-\int_{1}^{e} \frac{6}{x}\,\mathrm{d}x=\left[6\ln\left|x\right|\right]_{1}^{e}
+\int_{-2}^{-1} 9e^{x}\,\mathrm{d}x=\left[9e^{x}\right]_{-2}^{-1}
 \]
 
 Put in the top limit.
 
 \[
-F\left(e\right)=6\ln\left|e\right|=6
+F\left(-1\right)=9e^{-1}
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(1\right)=6\ln\left|1\right|=0
+F\left(-2\right)=9e^{-2}
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{1}^{e} \frac{6}{x}\,\mathrm{d}x=6-0=6
+\int_{-2}^{-1} 9e^{x}\,\mathrm{d}x=9e^{-1}-9e^{-2}
 \]
 
-#### 178. `int.def.basic.trig`
+#### 186. `int.def.basic.log`
 
 **Evaluate the integral.**
 
 \[
-\int_{\pi/6}^{\pi/4} \cos\left(x\right)\,\mathrm{d}x
+\int_{1}^{4} \frac{1}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{\pi/6}^{\pi/4} \cos\left(x\right)\,\mathrm{d}x=\frac{\sqrt{2}}{2}-\frac{1}{2}
+\int_{1}^{4} \frac{1}{x}\,\mathrm{d}x=\ln\left(4\right)
 \]
 
 **Hint 1.** Find an antiderivative F, then work out F(b) − F(a).
@@ -11003,7 +11346,7 @@ Subtract: F(b) − F(a).
 **Hint 2.**
 
 \[
-F(x)=\int \cos\left(x\right)\,\mathrm{d}x,\quad a=\frac{\pi}{6},\quad b=\frac{\pi}{4}
+F(x)=\int \frac{1}{x}\,\mathrm{d}x,\quad a=1,\quad b=4
 \]
 
 **Hint 3 (worked solution).**
@@ -11011,45 +11354,45 @@ F(x)=\int \cos\left(x\right)\,\mathrm{d}x,\quad a=\frac{\pi}{6},\quad b=\frac{\p
 Find the function with this derivative and write it in d( ).
 
 \[
-\int_{\pi/6}^{\pi/4} \cos\left(x\right)\,\mathrm{d}x=\int_{\pi/6}^{\pi/4} \mathrm{d}\left(\sin\left(x\right)\right)
+\int_{1}^{4} \frac{1}{x}\,\mathrm{d}x=\int_{1}^{4} \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
 The integral of d( ) is the function inside. Call it F(x).
 
 \[
-\int_{\pi/6}^{\pi/4} \cos\left(x\right)\,\mathrm{d}x=\left[\sin\left(x\right)\right]_{\pi/6}^{\pi/4}
+\int_{1}^{4} \frac{1}{x}\,\mathrm{d}x=\left[\ln\left|x\right|\right]_{1}^{4}
 \]
 
 Put in the top limit.
 
 \[
-F\left(\frac{\pi}{4}\right)=\sin\left(\frac{\pi}{4}\right)=\frac{\sqrt{2}}{2}
+F\left(4\right)=\ln\left|4\right|=\ln\left(4\right)
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(\frac{\pi}{6}\right)=\sin\left(\frac{\pi}{6}\right)=\frac{1}{2}
+F\left(1\right)=\ln\left|1\right|=0
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{\pi/6}^{\pi/4} \cos\left(x\right)\,\mathrm{d}x=\frac{\sqrt{2}}{2}-\frac{1}{2}
+\int_{1}^{4} \frac{1}{x}\,\mathrm{d}x=\ln\left(4\right)-0=\ln\left(4\right)
 \]
 
-#### 179. `int.def.mix.trig_and_constant`
+#### 187. `int.def.basic.trig`
 
 **Evaluate the integral.**
 
 \[
-\int_{\pi/6}^{\pi/3} \left(\left(\sec\left(x\right)\right)^{2}+1\right)\,\mathrm{d}x
+\int_{0}^{\pi/4} 4\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{\pi/6}^{\pi/3} \left(\left(\sec\left(x\right)\right)^{2}+1\right)\,\mathrm{d}x=\frac{2\sqrt{3}}{3}+\frac{\pi}{6}
+\int_{0}^{\pi/4} 4\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=4\sqrt{2}-4
 \]
 
 **Hint 1.** Find an antiderivative F, then work out F(b) − F(a).
@@ -11057,113 +11400,107 @@ Subtract: F(b) − F(a).
 **Hint 2.**
 
 \[
-F(x)=\int \left(\left(\sec\left(x\right)\right)^{2}+1\right)\,\mathrm{d}x,\quad a=\frac{\pi}{6},\quad b=\frac{\pi}{3}
+F(x)=\int 4\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x,\quad a=0,\quad b=\frac{\pi}{4}
 \]
 
 **Hint 3 (worked solution).**
 
-Integrate term by term. For each term, find the function with this derivative and write it in d( ).
+Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int_{\pi/6}^{\pi/3} \left(\left(\sec\left(x\right)\right)^{2}+1\right)\,\mathrm{d}x=\int_{\pi/6}^{\pi/3} \mathrm{d}\left(\tan\left(x\right)\right)+\int_{\pi/6}^{\pi/3} \mathrm{d}\left(x\right)
+\int_{0}^{\pi/4} 4\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=4\int_{0}^{\pi/4} \mathrm{d}\left(\sec\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. Call it F(x).
 
 \[
-\int_{\pi/6}^{\pi/3} \left(\left(\sec\left(x\right)\right)^{2}+1\right)\,\mathrm{d}x=\left[\tan\left(x\right)+x\right]_{\pi/6}^{\pi/3}
+\int_{0}^{\pi/4} 4\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=\left[4\sec\left(x\right)\right]_{0}^{\pi/4}
 \]
 
 Put in the top limit.
 
 \[
-F\left(\frac{\pi}{3}\right)=\tan\left(\frac{\pi}{3}\right)+\frac{\pi}{3}=\sqrt{3}+\frac{\pi}{3}
+F\left(\frac{\pi}{4}\right)=4\sec\left(\frac{\pi}{4}\right)=4\sqrt{2}
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(\frac{\pi}{6}\right)=\tan\left(\frac{\pi}{6}\right)+\frac{\pi}{6}=\frac{\sqrt{3}}{3}+\frac{\pi}{6}
+F\left(0\right)=4\sec\left(0\right)=4
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{\pi/6}^{\pi/3} \left(\left(\sec\left(x\right)\right)^{2}+1\right)\,\mathrm{d}x=\sqrt{3}+\frac{\pi}{3}-\left(\frac{\sqrt{3}}{3}+\frac{\pi}{6}\right)=\frac{2\sqrt{3}}{3}+\frac{\pi}{6}
+\int_{0}^{\pi/4} 4\sec\left(x\right)\cdot \tan\left(x\right)\,\mathrm{d}x=4\sqrt{2}-4
 \]
 
-#### 180. `int.def.mix.divide`
+#### 188. `int.def.mix.trig_and_constant`
 
 **Evaluate the integral.**
 
 \[
-\int_{2}^{3} \frac{5x^{2}-9}{x}\,\mathrm{d}x
+\int_{0}^{\pi/6} \left(2\cos\left(x\right)-6\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{2}^{3} \frac{5x^{2}-9}{x}\,\mathrm{d}x=\frac{25}{2}-9\ln\left(\frac{3}{2}\right)
+\int_{0}^{\pi/6} \left(2\cos\left(x\right)-6\right)\,\mathrm{d}x=1-\pi
 \]
 
-**Hint 1.** The bottom is one term. Divide each term of the top by it first. Then work out F(b) − F(a).
+**Hint 1.** Find an antiderivative F, then work out F(b) − F(a).
 
 **Hint 2.**
 
 \[
-\frac{5x^{2}-9}{x}=5x-\frac{9}{x},\quad a=2,\quad b=3
+F(x)=\int \left(2\cos\left(x\right)-6\right)\,\mathrm{d}x,\quad a=0,\quad b=\frac{\pi}{6}
 \]
 
 **Hint 3 (worked solution).**
 
-The bottom is one term, so divide each term of the top by it.
-
-\[
-\frac{5x^{2}-9}{x}=5x-\frac{9}{x}
-\]
-
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int_{2}^{3} \frac{5x^{2}-9}{x}\,\mathrm{d}x=5\int_{2}^{3} \mathrm{d}\left(\frac{x^{2}}{2}\right)-9\int_{2}^{3} \mathrm{d}\left(\ln\left|x\right|\right)
+\int_{0}^{\pi/6} \left(2\cos\left(x\right)-6\right)\,\mathrm{d}x=2\int_{0}^{\pi/6} \mathrm{d}\left(\sin\left(x\right)\right)-6\int_{0}^{\pi/6} \mathrm{d}\left(x\right)
 \]
 
 The integral of d( ) is the function inside. Call it F(x).
 
 \[
-\int_{2}^{3} \frac{5x^{2}-9}{x}\,\mathrm{d}x=\left[\frac{5x^{2}}{2}-9\ln\left|x\right|\right]_{2}^{3}
+\int_{0}^{\pi/6} \left(2\cos\left(x\right)-6\right)\,\mathrm{d}x=\left[2\sin\left(x\right)-6x\right]_{0}^{\pi/6}
 \]
 
 Put in the top limit.
 
 \[
-F\left(3\right)=\frac{5\cdot 3^{2}}{2}-9\ln\left|3\right|=\frac{45}{2}-9\ln\left(3\right)
+F\left(\frac{\pi}{6}\right)=2\sin\left(\frac{\pi}{6}\right)-6\cdot \frac{\pi}{6}=1-\pi
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(2\right)=\frac{5\cdot 2^{2}}{2}-9\ln\left|2\right|=10-9\ln\left(2\right)
+F\left(0\right)=2\sin\left(0\right)-6\cdot 0=0
 \]
 
-Subtract: F(b) − F(a). Use ln a − ln b = ln(a/b).
+Subtract: F(b) − F(a).
 
 \[
-\int_{2}^{3} \frac{5x^{2}-9}{x}\,\mathrm{d}x=\frac{45}{2}-9\ln\left(3\right)-\left(10-9\ln\left(2\right)\right)=\frac{25}{2}-9\ln\left(\frac{3}{2}\right)
+\int_{0}^{\pi/6} \left(2\cos\left(x\right)-6\right)\,\mathrm{d}x=1-\pi-0=1-\pi
 \]
 
-#### 181. `int.def.mix.root`
+#### 189. `int.def.mix.divide`
 
 **Evaluate the integral.**
 
 \[
-\int_{1}^{4} \frac{3x-9}{\sqrt{x}}\,\mathrm{d}x
+\int_{1}^{e} \frac{2x^{2}+1}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{1}^{4} \frac{3x-9}{\sqrt{x}}\,\mathrm{d}x=-4
+\int_{1}^{e} \frac{2x^{2}+1}{x}\,\mathrm{d}x=e^{2}
 \]
 
 **Hint 1.** The bottom is one term. Divide each term of the top by it first. Then work out F(b) − F(a).
@@ -11171,7 +11508,7 @@ Subtract: F(b) − F(a). Use ln a − ln b = ln(a/b).
 **Hint 2.**
 
 \[
-\frac{3x-9}{\sqrt{x}}=3x^{\frac{1}{2}}-9x^{-\frac{1}{2}},\quad a=1,\quad b=4
+\frac{2x^{2}+1}{x}=2x+\frac{1}{x},\quad a=1,\quad b=e
 \]
 
 **Hint 3 (worked solution).**
@@ -11179,7 +11516,67 @@ Subtract: F(b) − F(a). Use ln a − ln b = ln(a/b).
 The bottom is one term, so divide each term of the top by it.
 
 \[
-\frac{3x-9}{\sqrt{x}}=3x^{\frac{1}{2}}-9x^{-\frac{1}{2}}
+\frac{2x^{2}+1}{x}=2x+\frac{1}{x}
+\]
+
+Integrate term by term. For each term, find the function with this derivative and write it in d( ).
+
+\[
+\int_{1}^{e} \frac{2x^{2}+1}{x}\,\mathrm{d}x=2\int_{1}^{e} \mathrm{d}\left(\frac{x^{2}}{2}\right)+\int_{1}^{e} \mathrm{d}\left(\ln\left|x\right|\right)
+\]
+
+The integral of d( ) is the function inside. Call it F(x).
+
+\[
+\int_{1}^{e} \frac{2x^{2}+1}{x}\,\mathrm{d}x=\left[x^{2}+\ln\left|x\right|\right]_{1}^{e}
+\]
+
+Put in the top limit.
+
+\[
+F\left(e\right)=e^{2}+\ln\left|e\right|=e^{2}+1
+\]
+
+Put in the bottom limit.
+
+\[
+F\left(1\right)=1^{2}+\ln\left|1\right|=1
+\]
+
+Subtract: F(b) − F(a).
+
+\[
+\int_{1}^{e} \frac{2x^{2}+1}{x}\,\mathrm{d}x=e^{2}+1-1=e^{2}
+\]
+
+#### 190. `int.def.mix.root`
+
+**Evaluate the integral.**
+
+\[
+\int_{4}^{9} \frac{6x-9}{\sqrt{x}}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int_{4}^{9} \frac{6x-9}{\sqrt{x}}\,\mathrm{d}x=58
+\]
+
+**Hint 1.** The bottom is one term. Divide each term of the top by it first. Then work out F(b) − F(a).
+
+**Hint 2.**
+
+\[
+\frac{6x-9}{\sqrt{x}}=6x^{\frac{1}{2}}-9x^{-\frac{1}{2}},\quad a=4,\quad b=9
+\]
+
+**Hint 3 (worked solution).**
+
+The bottom is one term, so divide each term of the top by it.
+
+\[
+\frac{6x-9}{\sqrt{x}}=6x^{\frac{1}{2}}-9x^{-\frac{1}{2}}
 \]
 
 Add one to the exponent, then divide by the new exponent.
@@ -11191,45 +11588,45 @@ Add one to the exponent, then divide by the new exponent.
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int_{1}^{4} \frac{3x-9}{\sqrt{x}}\,\mathrm{d}x=3\int_{1}^{4} \mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)-9\int_{1}^{4} \mathrm{d}\left(2\sqrt{x}\right)
+\int_{4}^{9} \frac{6x-9}{\sqrt{x}}\,\mathrm{d}x=6\int_{4}^{9} \mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)-9\int_{4}^{9} \mathrm{d}\left(2\sqrt{x}\right)
 \]
 
 The integral of d( ) is the function inside. Call it F(x).
 
 \[
-\int_{1}^{4} \frac{3x-9}{\sqrt{x}}\,\mathrm{d}x=\left[2x^{\frac{3}{2}}-18\sqrt{x}\right]_{1}^{4}
+\int_{4}^{9} \frac{6x-9}{\sqrt{x}}\,\mathrm{d}x=\left[4x^{\frac{3}{2}}-18\sqrt{x}\right]_{4}^{9}
 \]
 
 Put in the top limit.
 
 \[
-F\left(4\right)=2\cdot 4^{\frac{3}{2}}-18\sqrt{4}=-20
+F\left(9\right)=4\cdot 9^{\frac{3}{2}}-18\sqrt{9}=54
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(1\right)=2\cdot 1^{\frac{3}{2}}-18\sqrt{1}=-16
+F\left(4\right)=4\cdot 4^{\frac{3}{2}}-18\sqrt{4}=-4
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{1}^{4} \frac{3x-9}{\sqrt{x}}\,\mathrm{d}x=-20-\left(-16\right)=-4
+\int_{4}^{9} \frac{6x-9}{\sqrt{x}}\,\mathrm{d}x=54-\left(-4\right)=58
 \]
 
-#### 182. `int.def.mix.arctan`
+#### 191. `int.def.mix.arctan`
 
 **Evaluate the integral.**
 
 \[
-\int_{-1}^{1} \left(\frac{4}{1+x^{2}}-x^{3}\right)\,\mathrm{d}x
+\int_{-1}^{1} \left(\frac{8}{1+x^{2}}+7x^{3}\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{-1}^{1} \left(\frac{4}{1+x^{2}}-x^{3}\right)\,\mathrm{d}x=2\pi
+\int_{-1}^{1} \left(\frac{8}{1+x^{2}}+7x^{3}\right)\,\mathrm{d}x=4\pi
 \]
 
 **Hint 1.** Find an antiderivative F, then work out F(b) − F(a).
@@ -11237,7 +11634,7 @@ Subtract: F(b) − F(a).
 **Hint 2.**
 
 \[
-F(x)=\int \left(\frac{4}{1+x^{2}}-x^{3}\right)\,\mathrm{d}x,\quad a=-1,\quad b=1
+F(x)=\int \left(\frac{8}{1+x^{2}}+7x^{3}\right)\,\mathrm{d}x,\quad a=-1,\quad b=1
 \]
 
 **Hint 3 (worked solution).**
@@ -11245,49 +11642,49 @@ F(x)=\int \left(\frac{4}{1+x^{2}}-x^{3}\right)\,\mathrm{d}x,\quad a=-1,\quad b=1
 Integrate term by term. For each term, find the function with this derivative and write it in d( ).
 
 \[
-\int_{-1}^{1} \left(\frac{4}{1+x^{2}}-x^{3}\right)\,\mathrm{d}x=4\int_{-1}^{1} \mathrm{d}\left(\arctan\left(x\right)\right)-\int_{-1}^{1} \mathrm{d}\left(\frac{x^{4}}{4}\right)
+\int_{-1}^{1} \left(\frac{8}{1+x^{2}}+7x^{3}\right)\,\mathrm{d}x=8\int_{-1}^{1} \mathrm{d}\left(\arctan\left(x\right)\right)+7\int_{-1}^{1} \mathrm{d}\left(\frac{x^{4}}{4}\right)
 \]
 
 The integral of d( ) is the function inside. Call it F(x).
 
 \[
-\int_{-1}^{1} \left(\frac{4}{1+x^{2}}-x^{3}\right)\,\mathrm{d}x=\left[4\arctan\left(x\right)-\frac{x^{4}}{4}\right]_{-1}^{1}
+\int_{-1}^{1} \left(\frac{8}{1+x^{2}}+7x^{3}\right)\,\mathrm{d}x=\left[8\arctan\left(x\right)+\frac{7x^{4}}{4}\right]_{-1}^{1}
 \]
 
 Put in the top limit.
 
 \[
-F\left(1\right)=4\arctan\left(1\right)-\frac{1^{4}}{4}=\pi-\frac{1}{4}
+F\left(1\right)=8\arctan\left(1\right)+\frac{7\cdot 1^{4}}{4}=2\pi+\frac{7}{4}
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(-1\right)=4\arctan\left(-1\right)-\frac{\left(-1\right)^{4}}{4}=-\pi-\frac{1}{4}
+F\left(-1\right)=8\arctan\left(-1\right)+\frac{7\cdot \left(-1\right)^{4}}{4}=\frac{7}{4}-2\pi
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{-1}^{1} \left(\frac{4}{1+x^{2}}-x^{3}\right)\,\mathrm{d}x=\pi-\frac{1}{4}-\left(-\pi-\frac{1}{4}\right)=2\pi
+\int_{-1}^{1} \left(\frac{8}{1+x^{2}}+7x^{3}\right)\,\mathrm{d}x=2\pi+\frac{7}{4}-\left(\frac{7}{4}-2\pi\right)=4\pi
 \]
 
 ### int.def-sub — With substitution
 
 Level 4
 
-#### 183. `int.def-sub.basic.power`
+#### 192. `int.def-sub.basic.power`
 
 **Evaluate the integral.**
 
 \[
-\int_{-1}^{0} 9x\cdot \left(x^{2}-2\right)^{2}\,\mathrm{d}x
+\int_{-1}^{1} 3x^{2}\cdot \left(x^{3}+1\right)^{3}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{-1}^{0} 9x\cdot \left(x^{2}-2\right)^{2}\,\mathrm{d}x=-\frac{21}{2}
+\int_{-1}^{1} 3x^{2}\cdot \left(x^{3}+1\right)^{3}\,\mathrm{d}x=4
 \]
 
 **Hint 1.** Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).
@@ -11295,133 +11692,7 @@ Level 4
 **Hint 2.**
 
 \[
-u=x^{2}-2,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
-\]
-
-**Hint 3 (worked solution).**
-
-One factor is a constant times the derivative of the inside. Write this part with d( ).
-
-\[
-x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}-2\right)
-\]
-
-Write the integral with d( ). Constant factors go in front. The limits stay the same, because they are values of x.
-
-\[
-\int_{-1}^{0} 9x\cdot \left(x^{2}-2\right)^{2}\,\mathrm{d}x=\frac{9}{2}\int_{-1}^{0} \left(x^{2}-2\right)^{2}\,\mathrm{d}\left(x^{2}-2\right)
-\]
-
-Multiply the result from the table by the constant in front.
-
-\[
-\frac{9}{2}\cdot \frac{\left(x^{2}-2\right)^{3}}{3}=\frac{3\left(x^{2}-2\right)^{3}}{2}
-\]
-
-Write the antiderivative with its limits. Call it F(x).
-
-\[
-\int_{-1}^{0} 9x\cdot \left(x^{2}-2\right)^{2}\,\mathrm{d}x=\left[\frac{3\left(x^{2}-2\right)^{3}}{2}\right]_{-1}^{0}
-\]
-
-Put in the top limit.
-
-\[
-F\left(0\right)=\frac{3\left(0^{2}-2\right)^{3}}{2}=-12
-\]
-
-Put in the bottom limit.
-
-\[
-F\left(-1\right)=\frac{3\left(\left(-1\right)^{2}-2\right)^{3}}{2}=-\frac{3}{2}
-\]
-
-Subtract: F(b) − F(a).
-
-\[
-\int_{-1}^{0} 9x\cdot \left(x^{2}-2\right)^{2}\,\mathrm{d}x=-12-\left(-\frac{3}{2}\right)=-\frac{21}{2}
-\]
-
-#### 184. `int.def-sub.basic.exponential`
-
-**Evaluate the integral.**
-
-\[
-\int_{-1}^{2} 4x\cdot e^{x^{2}}\,\mathrm{d}x
-\]
-
-**Key.**
-
-\[
-\int_{-1}^{2} 4x\cdot e^{x^{2}}\,\mathrm{d}x=2e^{4}-2e
-\]
-
-**Hint 1.** Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).
-
-**Hint 2.**
-
-\[
-u=x^{2},\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
-\]
-
-**Hint 3 (worked solution).**
-
-One factor is a constant times the derivative of the inside. Write this part with d( ).
-
-\[
-x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}\right)
-\]
-
-Write the integral with d( ). Constant factors go in front. The limits stay the same, because they are values of x.
-
-\[
-\int_{-1}^{2} 4x\cdot e^{x^{2}}\,\mathrm{d}x=2\int_{-1}^{2} e^{x^{2}}\,\mathrm{d}\left(x^{2}\right)
-\]
-
-Use the table with the inside in the place of x. Call the result F(x).
-
-\[
-\int_{-1}^{2} 4x\cdot e^{x^{2}}\,\mathrm{d}x=\left[2e^{x^{2}}\right]_{-1}^{2}
-\]
-
-Put in the top limit.
-
-\[
-F\left(2\right)=2e^{2^{2}}=2e^{4}
-\]
-
-Put in the bottom limit.
-
-\[
-F\left(-1\right)=2e^{\left(-1\right)^{2}}=2e
-\]
-
-Subtract: F(b) − F(a).
-
-\[
-\int_{-1}^{2} 4x\cdot e^{x^{2}}\,\mathrm{d}x=2e^{4}-2e
-\]
-
-#### 185. `int.def-sub.mix.trig_power`
-
-**Evaluate the integral.**
-
-\[
-\int_{\pi/3}^{\pi/2} 8\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{5}\,\mathrm{d}x
-\]
-
-**Key.**
-
-\[
-\int_{\pi/3}^{\pi/2} 8\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{5}\,\mathrm{d}x=\frac{37}{48}
-\]
-
-**Hint 1.** Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).
-
-**Hint 2.**
-
-\[
-u=\sin\left(x\right),\quad \mathrm{d}u=\cos\left(x\right)\,\mathrm{d}x
+u=x^{3}+1,\quad \mathrm{d}u=3x^{2}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -11429,57 +11700,51 @@ u=\sin\left(x\right),\quad \mathrm{d}u=\cos\left(x\right)\,\mathrm{d}x
 One factor is the derivative of the inside. Write this part with d( ).
 
 \[
-\cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\sin\left(x\right)\right)
+3x^{2}\,\mathrm{d}x=\mathrm{d}\left(x^{3}+1\right)
 \]
 
-Write the integral with d( ). Constant factors go in front. The limits stay the same, because they are values of x.
+Write the integral with d( ). The limits stay the same, because they are values of x.
 
 \[
-\int_{\pi/3}^{\pi/2} 8\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{5}\,\mathrm{d}x=8\int_{\pi/3}^{\pi/2} \left(\sin\left(x\right)\right)^{5}\,\mathrm{d}\left(\sin\left(x\right)\right)
+\int_{-1}^{1} 3x^{2}\cdot \left(x^{3}+1\right)^{3}\,\mathrm{d}x=\int_{-1}^{1} \left(x^{3}+1\right)^{3}\,\mathrm{d}\left(x^{3}+1\right)
 \]
 
-Multiply the result from the table by the constant in front.
+Use the table with the inside in the place of x. Call the result F(x).
 
 \[
-8\cdot \frac{\left(\sin\left(x\right)\right)^{6}}{6}=\frac{4\left(\sin\left(x\right)\right)^{6}}{3}
-\]
-
-Write the antiderivative with its limits. Call it F(x).
-
-\[
-\int_{\pi/3}^{\pi/2} 8\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{5}\,\mathrm{d}x=\left[\frac{4\left(\sin\left(x\right)\right)^{6}}{3}\right]_{\pi/3}^{\pi/2}
+\int_{-1}^{1} 3x^{2}\cdot \left(x^{3}+1\right)^{3}\,\mathrm{d}x=\left[\frac{\left(x^{3}+1\right)^{4}}{4}\right]_{-1}^{1}
 \]
 
 Put in the top limit.
 
 \[
-F\left(\frac{\pi}{2}\right)=\frac{4\left(\sin\left(\frac{\pi}{2}\right)\right)^{6}}{3}=\frac{4}{3}
+F\left(1\right)=\frac{\left(1^{3}+1\right)^{4}}{4}=4
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(\frac{\pi}{3}\right)=\frac{4\left(\sin\left(\frac{\pi}{3}\right)\right)^{6}}{3}=\frac{9}{16}
+F\left(-1\right)=\frac{\left(\left(-1\right)^{3}+1\right)^{4}}{4}=0
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{\pi/3}^{\pi/2} 8\cos\left(x\right)\cdot \left(\sin\left(x\right)\right)^{5}\,\mathrm{d}x=\frac{4}{3}-\frac{9}{16}=\frac{37}{48}
+\int_{-1}^{1} 3x^{2}\cdot \left(x^{3}+1\right)^{3}\,\mathrm{d}x=4-0=4
 \]
 
-#### 186. `int.def-sub.mix.root`
+#### 193. `int.def-sub.basic.exponential`
 
 **Evaluate the integral.**
 
 \[
-\int_{0}^{1} 6x\cdot \sqrt{1-x^{2}}\,\mathrm{d}x
+\int_{1}^{2} 6x\cdot e^{-x^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{0}^{1} 6x\cdot \sqrt{1-x^{2}}\,\mathrm{d}x=2
+\int_{1}^{2} 6x\cdot e^{-x^{2}}\,\mathrm{d}x=3e^{-1}-3e^{-4}
 \]
 
 **Hint 1.** Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).
@@ -11487,7 +11752,133 @@ Subtract: F(b) − F(a).
 **Hint 2.**
 
 \[
-u=1-x^{2},\quad \mathrm{d}u=-2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=-\frac{1}{2}\,\mathrm{d}u
+u=-x^{2},\quad \mathrm{d}u=-2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=-\frac{1}{2}\,\mathrm{d}u
+\]
+
+**Hint 3 (worked solution).**
+
+One factor is a constant times the derivative of the inside. Write this part with d( ).
+
+\[
+x\,\mathrm{d}x=-\frac{1}{2}\,\mathrm{d}\left(-x^{2}\right)
+\]
+
+Write the integral with d( ). Constant factors go in front. The limits stay the same, because they are values of x.
+
+\[
+\int_{1}^{2} 6x\cdot e^{-x^{2}}\,\mathrm{d}x=-3\int_{1}^{2} e^{-x^{2}}\,\mathrm{d}\left(-x^{2}\right)
+\]
+
+Use the table with the inside in the place of x. Call the result F(x).
+
+\[
+\int_{1}^{2} 6x\cdot e^{-x^{2}}\,\mathrm{d}x=\left[-3e^{-x^{2}}\right]_{1}^{2}
+\]
+
+Put in the top limit.
+
+\[
+F\left(2\right)=-3e^{-\left(2\right)^{2}}=-3e^{-4}
+\]
+
+Put in the bottom limit.
+
+\[
+F\left(1\right)=-3e^{-\left(1\right)^{2}}=-3e^{-1}
+\]
+
+Subtract: F(b) − F(a).
+
+\[
+\int_{1}^{2} 6x\cdot e^{-x^{2}}\,\mathrm{d}x=-3e^{-4}-\left(-3e^{-1}\right)=3e^{-1}-3e^{-4}
+\]
+
+#### 194. `int.def-sub.mix.trig_power`
+
+**Evaluate the integral.**
+
+\[
+\int_{0}^{\pi/2} 8\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int_{0}^{\pi/2} 8\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x=\frac{4}{3}
+\]
+
+**Hint 1.** Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).
+
+**Hint 2.**
+
+\[
+u=\cos\left(x\right),\quad \mathrm{d}u=-\sin\left(x\right)\,\mathrm{d}x,\quad \sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}u
+\]
+
+**Hint 3 (worked solution).**
+
+One factor is a constant times the derivative of the inside. Write this part with d( ).
+
+\[
+\sin\left(x\right)\,\mathrm{d}x=-\mathrm{d}\left(\cos\left(x\right)\right)
+\]
+
+Write the integral with d( ). Constant factors go in front. The limits stay the same, because they are values of x.
+
+\[
+\int_{0}^{\pi/2} 8\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x=-8\int_{0}^{\pi/2} \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}\left(\cos\left(x\right)\right)
+\]
+
+Multiply the result from the table by the constant in front.
+
+\[
+-8\cdot \frac{\left(\cos\left(x\right)\right)^{6}}{6}=-\frac{4\left(\cos\left(x\right)\right)^{6}}{3}
+\]
+
+Write the antiderivative with its limits. Call it F(x).
+
+\[
+\int_{0}^{\pi/2} 8\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x=\left[-\frac{4\left(\cos\left(x\right)\right)^{6}}{3}\right]_{0}^{\pi/2}
+\]
+
+Put in the top limit.
+
+\[
+F\left(\frac{\pi}{2}\right)=-\frac{4\left(\cos\left(\frac{\pi}{2}\right)\right)^{6}}{3}=0
+\]
+
+Put in the bottom limit.
+
+\[
+F\left(0\right)=-\frac{4\left(\cos\left(0\right)\right)^{6}}{3}=-\frac{4}{3}
+\]
+
+Subtract: F(b) − F(a).
+
+\[
+\int_{0}^{\pi/2} 8\sin\left(x\right)\cdot \left(\cos\left(x\right)\right)^{5}\,\mathrm{d}x=0-\left(-\frac{4}{3}\right)=\frac{4}{3}
+\]
+
+#### 195. `int.def-sub.mix.root`
+
+**Evaluate the integral.**
+
+\[
+\int_{0}^{1} 3x\cdot \sqrt{4-x^{2}}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int_{0}^{1} 3x\cdot \sqrt{4-x^{2}}\,\mathrm{d}x=8-3\sqrt{3}
+\]
+
+**Hint 1.** Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).
+
+**Hint 2.**
+
+\[
+u=4-x^{2},\quad \mathrm{d}u=-2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=-\frac{1}{2}\,\mathrm{d}u
 \]
 
 **Hint 3 (worked solution).**
@@ -11495,69 +11886,69 @@ u=1-x^{2},\quad \mathrm{d}u=-2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=-\frac{1}{2}\,
 Write the root as a power.
 
 \[
-\sqrt{1-x^{2}}=\left(1-x^{2}\right)^{\frac{1}{2}}
+\sqrt{4-x^{2}}=\left(4-x^{2}\right)^{\frac{1}{2}}
 \]
 
 One factor is a constant times the derivative of the inside. Write this part with d( ).
 
 \[
-x\,\mathrm{d}x=-\frac{1}{2}\,\mathrm{d}\left(1-x^{2}\right)
+x\,\mathrm{d}x=-\frac{1}{2}\,\mathrm{d}\left(4-x^{2}\right)
 \]
 
 Write the integral with d( ). Constant factors go in front. The limits stay the same, because they are values of x.
 
 \[
-\int_{0}^{1} 6x\cdot \sqrt{1-x^{2}}\,\mathrm{d}x=-3\int_{0}^{1} \left(1-x^{2}\right)^{\frac{1}{2}}\,\mathrm{d}\left(1-x^{2}\right)
+\int_{0}^{1} 3x\cdot \sqrt{4-x^{2}}\,\mathrm{d}x=-\frac{3}{2}\int_{0}^{1} \left(4-x^{2}\right)^{\frac{1}{2}}\,\mathrm{d}\left(4-x^{2}\right)
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{\left(1-x^{2}\right)^{\frac{3}{2}}}{\frac{3}{2}}=\frac{2\left(1-x^{2}\right)^{\frac{3}{2}}}{3}
+\frac{\left(4-x^{2}\right)^{\frac{3}{2}}}{\frac{3}{2}}=\frac{2\left(4-x^{2}\right)^{\frac{3}{2}}}{3}
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
--3\cdot \frac{2\left(1-x^{2}\right)^{\frac{3}{2}}}{3}=-2\left(1-x^{2}\right)^{\frac{3}{2}}
+-\frac{3}{2}\cdot \frac{2\left(4-x^{2}\right)^{\frac{3}{2}}}{3}=-\left(4-x^{2}\right)^{\frac{3}{2}}
 \]
 
 Write the antiderivative with its limits. Call it F(x).
 
 \[
-\int_{0}^{1} 6x\cdot \sqrt{1-x^{2}}\,\mathrm{d}x=\left[-2\left(1-x^{2}\right)^{\frac{3}{2}}\right]_{0}^{1}
+\int_{0}^{1} 3x\cdot \sqrt{4-x^{2}}\,\mathrm{d}x=\left[-\left(4-x^{2}\right)^{\frac{3}{2}}\right]_{0}^{1}
 \]
 
 Put in the top limit.
 
 \[
-F\left(1\right)=-2\left(1-\left(1\right)^{2}\right)^{\frac{3}{2}}=0
+F\left(1\right)=-\left(4-\left(1\right)^{2}\right)^{\frac{3}{2}}=-3\sqrt{3}
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(0\right)=-2\left(1-\left(0\right)^{2}\right)^{\frac{3}{2}}=-2
+F\left(0\right)=-\left(4-\left(0\right)^{2}\right)^{\frac{3}{2}}=-8
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{0}^{1} 6x\cdot \sqrt{1-x^{2}}\,\mathrm{d}x=0-\left(-2\right)=2
+\int_{0}^{1} 3x\cdot \sqrt{4-x^{2}}\,\mathrm{d}x=-3\sqrt{3}-\left(-8\right)=8-3\sqrt{3}
 \]
 
-#### 187. `int.def-sub.mix.log`
+#### 196. `int.def-sub.mix.log`
 
 **Evaluate the integral.**
 
 \[
-\int_{0}^{4} \frac{7x}{x^{2}+4}\,\mathrm{d}x
+\int_{2}^{3} \frac{3x}{x^{2}+7}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{0}^{4} \frac{7x}{x^{2}+4}\,\mathrm{d}x=\frac{7\ln\left(5\right)}{2}
+\int_{2}^{3} \frac{3x}{x^{2}+7}\,\mathrm{d}x=\frac{3\ln\left(\frac{16}{11}\right)}{2}
 \]
 
 **Hint 1.** Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).
@@ -11565,7 +11956,7 @@ Subtract: F(b) − F(a).
 **Hint 2.**
 
 \[
-u=x^{2}+4,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
+u=x^{2}+7,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}u
 \]
 
 **Hint 3 (worked solution).**
@@ -11573,51 +11964,51 @@ u=x^{2}+4,\quad \mathrm{d}u=2x\,\mathrm{d}x,\quad x\,\mathrm{d}x=\frac{1}{2}\,\m
 The top is a constant times the derivative of the bottom. Write this part with d( ).
 
 \[
-x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}+4\right)
+x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}+7\right)
 \]
 
 Write the integral with d( ). Constant factors go in front. The limits stay the same, because they are values of x.
 
 \[
-\int_{0}^{4} \frac{7x}{x^{2}+4}\,\mathrm{d}x=\frac{7}{2}\int_{0}^{4} \frac{1}{x^{2}+4}\,\mathrm{d}\left(x^{2}+4\right)
+\int_{2}^{3} \frac{3x}{x^{2}+7}\,\mathrm{d}x=\frac{3}{2}\int_{2}^{3} \frac{1}{x^{2}+7}\,\mathrm{d}\left(x^{2}+7\right)
 \]
 
 Use ∫ 1/x dx = ln|x| + C with the bottom in the place of x. The bottom is always positive, so it needs no bars. Call the result F(x).
 
 \[
-\int_{0}^{4} \frac{7x}{x^{2}+4}\,\mathrm{d}x=\left[\frac{7\ln\left(x^{2}+4\right)}{2}\right]_{0}^{4}
+\int_{2}^{3} \frac{3x}{x^{2}+7}\,\mathrm{d}x=\left[\frac{3\ln\left(x^{2}+7\right)}{2}\right]_{2}^{3}
 \]
 
 Put in the top limit.
 
 \[
-F\left(4\right)=\frac{7\ln\left(4^{2}+4\right)}{2}=\frac{7\ln\left(20\right)}{2}
+F\left(3\right)=\frac{3\ln\left(3^{2}+7\right)}{2}=\frac{3\ln\left(16\right)}{2}
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(0\right)=\frac{7\ln\left(0^{2}+4\right)}{2}=\frac{7\ln\left(4\right)}{2}
+F\left(2\right)=\frac{3\ln\left(2^{2}+7\right)}{2}=\frac{3\ln\left(11\right)}{2}
 \]
 
 Subtract: F(b) − F(a). Use ln a − ln b = ln(a/b).
 
 \[
-\int_{0}^{4} \frac{7x}{x^{2}+4}\,\mathrm{d}x=\frac{7\ln\left(20\right)}{2}-\frac{7\ln\left(4\right)}{2}=\frac{7\ln\left(5\right)}{2}
+\int_{2}^{3} \frac{3x}{x^{2}+7}\,\mathrm{d}x=\frac{3\ln\left(16\right)}{2}-\frac{3\ln\left(11\right)}{2}=\frac{3\ln\left(\frac{16}{11}\right)}{2}
 \]
 
-#### 188. `int.def-sub.mix.log_power`
+#### 197. `int.def-sub.mix.log_power`
 
 **Evaluate the integral.**
 
 \[
-\int_{1}^{e} \frac{2\left(\ln\left(x\right)\right)^{6}}{x}\,\mathrm{d}x
+\int_{1}^{e} \frac{6\left(\ln\left(x\right)\right)^{5}}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{1}^{e} \frac{2\left(\ln\left(x\right)\right)^{6}}{x}\,\mathrm{d}x=\frac{2}{7}
+\int_{1}^{e} \frac{6\left(\ln\left(x\right)\right)^{5}}{x}\,\mathrm{d}x=1
 \]
 
 **Hint 1.** Find the antiderivative by substitution and keep the limits in x. Then work out F(b) − F(a).
@@ -11639,51 +12030,51 @@ One factor is the derivative of the inside. Write this part with d( ).
 Write the integral with d( ). Constant factors go in front. The limits stay the same, because they are values of x.
 
 \[
-\int_{1}^{e} \frac{2\left(\ln\left(x\right)\right)^{6}}{x}\,\mathrm{d}x=2\int_{1}^{e} \left(\ln\left(x\right)\right)^{6}\,\mathrm{d}\left(\ln\left(x\right)\right)
+\int_{1}^{e} \frac{6\left(\ln\left(x\right)\right)^{5}}{x}\,\mathrm{d}x=6\int_{1}^{e} \left(\ln\left(x\right)\right)^{5}\,\mathrm{d}\left(\ln\left(x\right)\right)
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
-2\cdot \frac{\left(\ln\left(x\right)\right)^{7}}{7}=\frac{2\left(\ln\left(x\right)\right)^{7}}{7}
+6\cdot \frac{\left(\ln\left(x\right)\right)^{6}}{6}=\left(\ln\left(x\right)\right)^{6}
 \]
 
 Write the antiderivative with its limits. Call it F(x).
 
 \[
-\int_{1}^{e} \frac{2\left(\ln\left(x\right)\right)^{6}}{x}\,\mathrm{d}x=\left[\frac{2\left(\ln\left(x\right)\right)^{7}}{7}\right]_{1}^{e}
+\int_{1}^{e} \frac{6\left(\ln\left(x\right)\right)^{5}}{x}\,\mathrm{d}x=\left[\left(\ln\left(x\right)\right)^{6}\right]_{1}^{e}
 \]
 
 Put in the top limit.
 
 \[
-F\left(e\right)=\frac{2\left(\ln\left(e\right)\right)^{7}}{7}=\frac{2}{7}
+F\left(e\right)=\left(\ln\left(e\right)\right)^{6}=1
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(1\right)=\frac{2\left(\ln\left(1\right)\right)^{7}}{7}=0
+F\left(1\right)=\left(\ln\left(1\right)\right)^{6}=0
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{1}^{e} \frac{2\left(\ln\left(x\right)\right)^{6}}{x}\,\mathrm{d}x=\frac{2}{7}-0=\frac{2}{7}
+\int_{1}^{e} \frac{6\left(\ln\left(x\right)\right)^{5}}{x}\,\mathrm{d}x=1-0=1
 \]
 
-#### 189. `int.def-sub.mix.extra_x`
+#### 198. `int.def-sub.mix.extra_x`
 
 **Evaluate the integral.**
 
 \[
-\int_{-5}^{-2} x\cdot \sqrt{x+6}\,\mathrm{d}x
+\int_{-7}^{-6} x\cdot \sqrt{x+7}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{-5}^{-2} x\cdot \sqrt{x+6}\,\mathrm{d}x=-\frac{78}{5}
+\int_{-7}^{-6} x\cdot \sqrt{x+7}\,\mathrm{d}x=-\frac{64}{15}
 \]
 
 **Hint 1.** When an x is left after the substitution, write it with u. Then the limits must be values of u.
@@ -11691,7 +12082,7 @@ Subtract: F(b) − F(a).
 **Hint 2.**
 
 \[
-u=x+6,\quad x=u-6,\quad \mathrm{d}u=\mathrm{d}x
+u=x+7,\quad x=u-7,\quad \mathrm{d}u=\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -11699,73 +12090,73 @@ u=x+6,\quad x=u-6,\quad \mathrm{d}u=\mathrm{d}x
 Name the inside u. Write x and dx with u.
 
 \[
-u=x+6,\quad x=u-6,\quad \mathrm{d}x=\mathrm{d}u
+u=x+7,\quad x=u-7,\quad \mathrm{d}x=\mathrm{d}u
 \]
 
 Change the limits from values of x to values of u.
 
 \[
-u=x+6,\quad x=-5\to u=1,\quad x=-2\to u=4
+u=x+7,\quad x=-7\to u=0,\quad x=-6\to u=1
 \]
 
 Write every part of the integral with u.
 
 \[
-\int_{-5}^{-2} x\cdot \sqrt{x+6}\,\mathrm{d}x=\int_{1}^{4} \left(u-6\right)\cdot \sqrt{u}\,\mathrm{d}u
+\int_{-7}^{-6} x\cdot \sqrt{x+7}\,\mathrm{d}x=\int_{0}^{1} \left(u-7\right)\cdot \sqrt{u}\,\mathrm{d}u
 \]
 
 Write √u as a power of u, then expand.
 
 \[
-\left(u-6\right)\cdot \sqrt{u}=u^{\frac{3}{2}}-6u^{\frac{1}{2}}
+\left(u-7\right)\cdot \sqrt{u}=u^{\frac{3}{2}}-7u^{\frac{1}{2}}
 \]
 
 Integrate each term.
 
 \[
-\int_{1}^{4} \left(u^{\frac{3}{2}}-6u^{\frac{1}{2}}\right)\,\mathrm{d}u=\left[\frac{2u^{\frac{5}{2}}}{5}-4u^{\frac{3}{2}}\right]_{1}^{4}
+\int_{0}^{1} \left(u^{\frac{3}{2}}-7u^{\frac{1}{2}}\right)\,\mathrm{d}u=\left[\frac{2u^{\frac{5}{2}}}{5}-\frac{14u^{\frac{3}{2}}}{3}\right]_{0}^{1}
 \]
 
 Write the antiderivative with its limits. Call it F(u).
 
 \[
-\int_{-5}^{-2} x\cdot \sqrt{x+6}\,\mathrm{d}x=\left[\frac{2u^{\frac{5}{2}}}{5}-4u^{\frac{3}{2}}\right]_{1}^{4}
+\int_{-7}^{-6} x\cdot \sqrt{x+7}\,\mathrm{d}x=\left[\frac{2u^{\frac{5}{2}}}{5}-\frac{14u^{\frac{3}{2}}}{3}\right]_{0}^{1}
 \]
 
 Put in the top limit.
 
 \[
-F\left(4\right)=\frac{2\cdot 4^{\frac{5}{2}}}{5}-4\cdot 4^{\frac{3}{2}}=-\frac{96}{5}
+F\left(1\right)=\frac{2\cdot 1^{\frac{5}{2}}}{5}-\frac{14\cdot 1^{\frac{3}{2}}}{3}=-\frac{64}{15}
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(1\right)=\frac{2\cdot 1^{\frac{5}{2}}}{5}-4\cdot 1^{\frac{3}{2}}=-\frac{18}{5}
+F\left(0\right)=\frac{2\cdot 0^{\frac{5}{2}}}{5}-\frac{14\cdot 0^{\frac{3}{2}}}{3}=0
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{-5}^{-2} x\cdot \sqrt{x+6}\,\mathrm{d}x=-\frac{96}{5}-\left(-\frac{18}{5}\right)=-\frac{78}{5}
+\int_{-7}^{-6} x\cdot \sqrt{x+7}\,\mathrm{d}x=-\frac{64}{15}-0=-\frac{64}{15}
 \]
 
 ### int.parts — x times eˣ or trig
 
 Level 5
 
-#### 190. `int.parts.basic.exponential`
+#### 199. `int.parts.basic.exponential`
 
 **Integrate.**
 
 \[
-\int 2x\cdot e^{-3x}\,\mathrm{d}x
+\int 3x\cdot e^{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 2x\cdot e^{-3x}\,\mathrm{d}x=-\frac{2x\cdot e^{-3x}}{3}-\frac{2e^{-3x}}{9}+C
+\int 3x\cdot e^{x}\,\mathrm{d}x=3x\cdot e^{x}-3e^{x}+C
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be the power of x, because its derivative is simpler.
@@ -11773,7 +12164,7 @@ Level 5
 **Hint 2.**
 
 \[
-u=2x,\quad \mathrm{d}v=e^{-3x}\,\mathrm{d}x,\quad \mathrm{d}u=2\,\mathrm{d}x,\quad v=-\frac{e^{-3x}}{3}
+u=3x,\quad \mathrm{d}v=e^{x}\,\mathrm{d}x,\quad \mathrm{d}u=3\,\mathrm{d}x,\quad v=e^{x}
 \]
 
 **Hint 3 (worked solution).**
@@ -11781,51 +12172,45 @@ u=2x,\quad \mathrm{d}v=e^{-3x}\,\mathrm{d}x,\quad \mathrm{d}u=2\,\mathrm{d}x,\qu
 Write dv as d(v).
 
 \[
-e^{-3x}\,\mathrm{d}x=\mathrm{d}\left(-\frac{e^{-3x}}{3}\right)
+e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int 2x\cdot e^{-3x}\,\mathrm{d}x=\int 2x\,\mathrm{d}\left(-\frac{e^{-3x}}{3}\right)
+\int 3x\cdot e^{x}\,\mathrm{d}x=\int 3x\,\mathrm{d}\left(e^{x}\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int 2x\,\mathrm{d}\left(-\frac{e^{-3x}}{3}\right)=-\frac{2x\cdot e^{-3x}}{3}-\int 2\left(-\frac{e^{-3x}}{3}\right)\,\mathrm{d}x
-\]
-
-Simplify the part that is left.
-
-\[
-2\left(-\frac{e^{-3x}}{3}\right)=-\frac{2e^{-3x}}{3}
+\int 3x\,\mathrm{d}\left(e^{x}\right)=3x\cdot e^{x}-\int 3e^{x}\,\mathrm{d}x
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int \left(-\frac{2e^{-3x}}{3}\right)\,\mathrm{d}x=\frac{2e^{-3x}}{9}+C
+\int 3e^{x}\,\mathrm{d}x=3e^{x}+C
 \]
 
 Subtract this result from uv.
 
 \[
-\int 2x\cdot e^{-3x}\,\mathrm{d}x=-\frac{2x\cdot e^{-3x}}{3}-\frac{2e^{-3x}}{9}+C
+\int 3x\cdot e^{x}\,\mathrm{d}x=3x\cdot e^{x}-3e^{x}+C
 \]
 
-#### 191. `int.parts.basic.trig`
+#### 200. `int.parts.basic.trig`
 
 **Integrate.**
 
 \[
-\int 8x\cdot \cos\left(4x\right)\,\mathrm{d}x
+\int 9x\cdot \cos\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 8x\cdot \cos\left(4x\right)\,\mathrm{d}x=2x\cdot \sin\left(4x\right)+\frac{\cos\left(4x\right)}{2}+C
+\int 9x\cdot \cos\left(x\right)\,\mathrm{d}x=9x\cdot \sin\left(x\right)+9\cos\left(x\right)+C
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be the power of x, because its derivative is simpler.
@@ -11833,7 +12218,7 @@ Subtract this result from uv.
 **Hint 2.**
 
 \[
-u=8x,\quad \mathrm{d}v=\cos\left(4x\right)\,\mathrm{d}x,\quad \mathrm{d}u=8\,\mathrm{d}x,\quad v=\frac{\sin\left(4x\right)}{4}
+u=9x,\quad \mathrm{d}v=\cos\left(x\right)\,\mathrm{d}x,\quad \mathrm{d}u=9\,\mathrm{d}x,\quad v=\sin\left(x\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -11841,51 +12226,45 @@ u=8x,\quad \mathrm{d}v=\cos\left(4x\right)\,\mathrm{d}x,\quad \mathrm{d}u=8\,\ma
 Write dv as d(v).
 
 \[
-\cos\left(4x\right)\,\mathrm{d}x=\mathrm{d}\left(\frac{\sin\left(4x\right)}{4}\right)
+\cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\sin\left(x\right)\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int 8x\cdot \cos\left(4x\right)\,\mathrm{d}x=\int 8x\,\mathrm{d}\left(\frac{\sin\left(4x\right)}{4}\right)
+\int 9x\cdot \cos\left(x\right)\,\mathrm{d}x=\int 9x\,\mathrm{d}\left(\sin\left(x\right)\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int 8x\,\mathrm{d}\left(\frac{\sin\left(4x\right)}{4}\right)=2x\cdot \sin\left(4x\right)-\int 8\cdot \frac{\sin\left(4x\right)}{4}\,\mathrm{d}x
-\]
-
-Simplify the part that is left.
-
-\[
-8\cdot \frac{\sin\left(4x\right)}{4}=2\sin\left(4x\right)
+\int 9x\,\mathrm{d}\left(\sin\left(x\right)\right)=9x\cdot \sin\left(x\right)-\int 9\sin\left(x\right)\,\mathrm{d}x
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int 2\sin\left(4x\right)\,\mathrm{d}x=-\frac{\cos\left(4x\right)}{2}+C
+\int 9\sin\left(x\right)\,\mathrm{d}x=-9\cos\left(x\right)+C
 \]
 
 Subtract this result from uv.
 
 \[
-\int 8x\cdot \cos\left(4x\right)\,\mathrm{d}x=2x\cdot \sin\left(4x\right)+\frac{\cos\left(4x\right)}{2}+C
+\int 9x\cdot \cos\left(x\right)\,\mathrm{d}x=9x\cdot \sin\left(x\right)+9\cos\left(x\right)+C
 \]
 
-#### 192. `int.parts.mix.linear_factor`
+#### 201. `int.parts.mix.linear_factor`
 
 **Integrate.**
 
 \[
-\int \left(5x+6\right)\cdot \sin\left(3x\right)\,\mathrm{d}x
+\int \left(3x-5\right)\cdot \cos\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \left(5x+6\right)\cdot \sin\left(3x\right)\,\mathrm{d}x=-\frac{\left(5x+6\right)\cdot \cos\left(3x\right)}{3}+\frac{5\sin\left(3x\right)}{9}+C
+\int \left(3x-5\right)\cdot \cos\left(x\right)\,\mathrm{d}x=\left(3x-5\right)\cdot \sin\left(x\right)+3\cos\left(x\right)+C
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be the linear factor, because its derivative is a number.
@@ -11893,7 +12272,7 @@ Subtract this result from uv.
 **Hint 2.**
 
 \[
-u=5x+6,\quad \mathrm{d}v=\sin\left(3x\right)\,\mathrm{d}x,\quad \mathrm{d}u=5\,\mathrm{d}x,\quad v=-\frac{\cos\left(3x\right)}{3}
+u=3x-5,\quad \mathrm{d}v=\cos\left(x\right)\,\mathrm{d}x,\quad \mathrm{d}u=3\,\mathrm{d}x,\quad v=\sin\left(x\right)
 \]
 
 **Hint 3 (worked solution).**
@@ -11901,51 +12280,45 @@ u=5x+6,\quad \mathrm{d}v=\sin\left(3x\right)\,\mathrm{d}x,\quad \mathrm{d}u=5\,\
 Write dv as d(v).
 
 \[
-\sin\left(3x\right)\,\mathrm{d}x=\mathrm{d}\left(-\frac{\cos\left(3x\right)}{3}\right)
+\cos\left(x\right)\,\mathrm{d}x=\mathrm{d}\left(\sin\left(x\right)\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int \left(5x+6\right)\cdot \sin\left(3x\right)\,\mathrm{d}x=\int \left(5x+6\right)\,\mathrm{d}\left(-\frac{\cos\left(3x\right)}{3}\right)
+\int \left(3x-5\right)\cdot \cos\left(x\right)\,\mathrm{d}x=\int \left(3x-5\right)\,\mathrm{d}\left(\sin\left(x\right)\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int \left(5x+6\right)\,\mathrm{d}\left(-\frac{\cos\left(3x\right)}{3}\right)=-\frac{\left(5x+6\right)\cdot \cos\left(3x\right)}{3}-\int 5\left(-\frac{\cos\left(3x\right)}{3}\right)\,\mathrm{d}x
-\]
-
-Simplify the part that is left.
-
-\[
-5\left(-\frac{\cos\left(3x\right)}{3}\right)=-\frac{5\cos\left(3x\right)}{3}
+\int \left(3x-5\right)\,\mathrm{d}\left(\sin\left(x\right)\right)=\left(3x-5\right)\cdot \sin\left(x\right)-\int 3\sin\left(x\right)\,\mathrm{d}x
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int \left(-\frac{5\cos\left(3x\right)}{3}\right)\,\mathrm{d}x=-\frac{5\sin\left(3x\right)}{9}+C
+\int 3\sin\left(x\right)\,\mathrm{d}x=-3\cos\left(x\right)+C
 \]
 
 Subtract this result from uv.
 
 \[
-\int \left(5x+6\right)\cdot \sin\left(3x\right)\,\mathrm{d}x=-\frac{\left(5x+6\right)\cdot \cos\left(3x\right)}{3}+\frac{5\sin\left(3x\right)}{9}+C
+\int \left(3x-5\right)\cdot \cos\left(x\right)\,\mathrm{d}x=\left(3x-5\right)\cdot \sin\left(x\right)+3\cos\left(x\right)+C
 \]
 
-#### 193. `int.parts.mix.definite`
+#### 202. `int.parts.mix.definite`
 
 **Evaluate the integral.**
 
 \[
-\int_{1}^{2} 2x\cdot e^{2x}\,\mathrm{d}x
+\int_{-1}^{0} 8x\cdot e^{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{1}^{2} 2x\cdot e^{2x}\,\mathrm{d}x=\frac{3e^{4}}{2}-\frac{e^{2}}{2}
+\int_{-1}^{0} 8x\cdot e^{x}\,\mathrm{d}x=16e^{-1}-8
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be the power of x, because its derivative is simpler. Then work out F(b) − F(a).
@@ -11953,7 +12326,7 @@ Subtract this result from uv.
 **Hint 2.**
 
 \[
-u=2x,\quad \mathrm{d}v=e^{2x}\,\mathrm{d}x,\quad \mathrm{d}u=2\,\mathrm{d}x,\quad v=\frac{e^{2x}}{2}
+u=8x,\quad \mathrm{d}v=e^{x}\,\mathrm{d}x,\quad \mathrm{d}u=8\,\mathrm{d}x,\quad v=e^{x}
 \]
 
 **Hint 3 (worked solution).**
@@ -11961,77 +12334,71 @@ u=2x,\quad \mathrm{d}v=e^{2x}\,\mathrm{d}x,\quad \mathrm{d}u=2\,\mathrm{d}x,\qua
 Write dv as d(v).
 
 \[
-e^{2x}\,\mathrm{d}x=\mathrm{d}\left(\frac{e^{2x}}{2}\right)
+e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int_{1}^{2} 2x\cdot e^{2x}\,\mathrm{d}x=\int_{1}^{2} 2x\,\mathrm{d}\left(\frac{e^{2x}}{2}\right)
+\int_{-1}^{0} 8x\cdot e^{x}\,\mathrm{d}x=\int_{-1}^{0} 8x\,\mathrm{d}\left(e^{x}\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int_{1}^{2} 2x\,\mathrm{d}\left(\frac{e^{2x}}{2}\right)=\left[x\cdot e^{2x}\right]_{1}^{2}-\int_{1}^{2} 2\cdot \frac{e^{2x}}{2}\,\mathrm{d}x
-\]
-
-Simplify the part that is left.
-
-\[
-2\cdot \frac{e^{2x}}{2}=e^{2x}
+\int_{-1}^{0} 8x\,\mathrm{d}\left(e^{x}\right)=\left[8x\cdot e^{x}\right]_{-1}^{0}-\int_{-1}^{0} 8e^{x}\,\mathrm{d}x
 \]
 
 Integrate the part that is left.
 
 \[
-\int_{1}^{2} e^{2x}\,\mathrm{d}x=\left[\frac{e^{2x}}{2}\right]_{1}^{2}
+\int_{-1}^{0} 8e^{x}\,\mathrm{d}x=\left[8e^{x}\right]_{-1}^{0}
 \]
 
 Put the two parts into one bracket. Call the result F(x).
 
 \[
-\int_{1}^{2} 2x\cdot e^{2x}\,\mathrm{d}x=\left[x\cdot e^{2x}-\frac{e^{2x}}{2}\right]_{1}^{2}
+\int_{-1}^{0} 8x\cdot e^{x}\,\mathrm{d}x=\left[8x\cdot e^{x}-8e^{x}\right]_{-1}^{0}
 \]
 
 Put in the top limit.
 
 \[
-F\left(2\right)=2\cdot e^{2\cdot 2}-\frac{e^{2\cdot 2}}{2}=\frac{3e^{4}}{2}
+F\left(0\right)=8\cdot 0\cdot e^{0}-8e^{0}=-8
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(1\right)=1\cdot e^{2\cdot 1}-\frac{e^{2\cdot 1}}{2}=\frac{e^{2}}{2}
+F\left(-1\right)=8\cdot \left(-1\right)\cdot e^{-1}-8e^{-1}=-16e^{-1}
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{1}^{2} 2x\cdot e^{2x}\,\mathrm{d}x=\frac{3e^{4}}{2}-\frac{e^{2}}{2}
+\int_{-1}^{0} 8x\cdot e^{x}\,\mathrm{d}x=-8-\left(-16e^{-1}\right)=16e^{-1}-8
 \]
 
-#### 194. `int.parts.mix.comes_back`
+#### 203. `int.parts.mix.comes_back`
 
 **Integrate.**
 
 \[
-\int 2e^{x}\cdot \sin\left(x\right)\,\mathrm{d}x
+\int 6e^{x}\cdot \cos\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 2e^{x}\cdot \sin\left(x\right)\,\mathrm{d}x=e^{x}\cdot \left(\sin\left(x\right)-\cos\left(x\right)\right)+C
+\int 6e^{x}\cdot \cos\left(x\right)\,\mathrm{d}x=3e^{x}\cdot \left(\sin\left(x\right)+\cos\left(x\right)\right)+C
 \]
 
-**Hint 1.** Use ∫u dv = uv − ∫v du. Use it twice. Then the same integral comes back, and you can solve for it. Leave the number 2 in front.
+**Hint 1.** Use ∫u dv = uv − ∫v du. Use it twice. Then the same integral comes back, and you can solve for it. Leave the number 6 in front.
 
 **Hint 2.**
 
 \[
-u=\sin\left(x\right),\quad \mathrm{d}v=e^{x}\,\mathrm{d}x,\quad \mathrm{d}u=\cos\left(x\right)\,\mathrm{d}x,\quad v=e^{x}
+u=\cos\left(x\right),\quad \mathrm{d}v=e^{x}\,\mathrm{d}x,\quad \mathrm{d}u=-\sin\left(x\right)\,\mathrm{d}x,\quad v=e^{x}
 \]
 
 **Hint 3 (worked solution).**
@@ -12045,61 +12412,61 @@ e^{x}\,\mathrm{d}x=\mathrm{d}\left(e^{x}\right)
 Let I be the integral without the number in front.
 
 \[
-I=\int e^{x}\cdot \sin\left(x\right)\,\mathrm{d}x=\int \sin\left(x\right)\,\mathrm{d}\left(e^{x}\right)
+I=\int e^{x}\cdot \cos\left(x\right)\,\mathrm{d}x=\int \cos\left(x\right)\,\mathrm{d}\left(e^{x}\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-I=e^{x}\cdot \sin\left(x\right)-\int e^{x}\cdot \cos\left(x\right)\,\mathrm{d}x
+I=e^{x}\cdot \cos\left(x\right)-\int \left(-e^{x}\cdot \sin\left(x\right)\right)\,\mathrm{d}x
 \]
 
 Write the part that is left with d( ) too.
 
 \[
-\int e^{x}\cdot \cos\left(x\right)\,\mathrm{d}x=\int \cos\left(x\right)\,\mathrm{d}\left(e^{x}\right)
+\int \left(-e^{x}\cdot \sin\left(x\right)\right)\,\mathrm{d}x=\int \left(-\sin\left(x\right)\right)\,\mathrm{d}\left(e^{x}\right)
 \]
 
-Use the formula again. The derivative of cos x is −sin x, so I comes back with a plus sign.
+Use the formula again. The derivative of −sin x is −cos x, so I comes back with a plus sign.
 
 \[
-\int \cos\left(x\right)\,\mathrm{d}\left(e^{x}\right)=e^{x}\cdot \cos\left(x\right)-\int e^{x}\cdot \left(-\sin\left(x\right)\right)\,\mathrm{d}x=e^{x}\cdot \cos\left(x\right)+I
+\int \left(-\sin\left(x\right)\right)\,\mathrm{d}\left(e^{x}\right)=-e^{x}\cdot \sin\left(x\right)-\int e^{x}\cdot \left(-\cos\left(x\right)\right)\,\mathrm{d}x=-e^{x}\cdot \sin\left(x\right)+I
 \]
 
 Put this into the first result.
 
 \[
-I=e^{x}\cdot \sin\left(x\right)-\left(e^{x}\cdot \cos\left(x\right)+I\right)
+I=e^{x}\cdot \cos\left(x\right)-\left(-e^{x}\cdot \sin\left(x\right)+I\right)
 \]
 
 Add I to both sides.
 
 \[
-2I=e^{x}\cdot \sin\left(x\right)-e^{x}\cdot \cos\left(x\right)
+2I=e^{x}\cdot \cos\left(x\right)+e^{x}\cdot \sin\left(x\right)
 \]
 
-2I is the integral of the question. Add C.
+Divide by 2 and multiply by 6. Add C.
 
 \[
-\int 2e^{x}\cdot \sin\left(x\right)\,\mathrm{d}x=e^{x}\cdot \left(\sin\left(x\right)-\cos\left(x\right)\right)+C
+\int 6e^{x}\cdot \cos\left(x\right)\,\mathrm{d}x=3e^{x}\cdot \left(\sin\left(x\right)+\cos\left(x\right)\right)+C
 \]
 
 ### int.parts-ln — With ln x
 
 Level 5
 
-#### 195. `int.parts-ln.basic.power`
+#### 204. `int.parts-ln.basic.power`
 
 **Integrate.**
 
 \[
-\int 4x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x
+\int 4x\cdot \ln\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 4x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x=\frac{4x^{3}\cdot \ln\left(x\right)}{3}-\frac{4x^{3}}{9}+C
+\int 4x\cdot \ln\left(x\right)\,\mathrm{d}x=2x^{2}\cdot \ln\left(x\right)-x^{2}+C
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be ln x, because you cannot integrate it yet, but its derivative is simple.
@@ -12107,7 +12474,7 @@ Level 5
 **Hint 2.**
 
 \[
-u=\ln\left(x\right),\quad \mathrm{d}v=4x^{2}\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=\frac{4x^{3}}{3}
+u=\ln\left(x\right),\quad \mathrm{d}v=4x\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=2x^{2}
 \]
 
 **Hint 3 (worked solution).**
@@ -12115,51 +12482,51 @@ u=\ln\left(x\right),\quad \mathrm{d}v=4x^{2}\,\mathrm{d}x,\quad \mathrm{d}u=\fra
 Write dv as d(v).
 
 \[
-4x^{2}\,\mathrm{d}x=\mathrm{d}\left(\frac{4x^{3}}{3}\right)
+4x\,\mathrm{d}x=\mathrm{d}\left(2x^{2}\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int 4x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(\frac{4x^{3}}{3}\right)
+\int 4x\cdot \ln\left(x\right)\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(2x^{2}\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int \ln\left(x\right)\,\mathrm{d}\left(\frac{4x^{3}}{3}\right)=\frac{4x^{3}\cdot \ln\left(x\right)}{3}-\int \frac{4x^{3}}{3}\cdot \frac{1}{x}\,\mathrm{d}x
+\int \ln\left(x\right)\,\mathrm{d}\left(2x^{2}\right)=2x^{2}\cdot \ln\left(x\right)-\int 2x^{2}\cdot \frac{1}{x}\,\mathrm{d}x
 \]
 
 Simplify the part that is left.
 
 \[
-\frac{4x^{3}}{3}\cdot \frac{1}{x}=\frac{4x^{2}}{3}
+2x^{2}\cdot \frac{1}{x}=2x
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int \frac{4x^{2}}{3}\,\mathrm{d}x=\frac{4x^{3}}{9}+C
+\int 2x\,\mathrm{d}x=x^{2}+C
 \]
 
 Subtract this result from uv.
 
 \[
-\int 4x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x=\frac{4x^{3}\cdot \ln\left(x\right)}{3}-\frac{4x^{3}}{9}+C
+\int 4x\cdot \ln\left(x\right)\,\mathrm{d}x=2x^{2}\cdot \ln\left(x\right)-x^{2}+C
 \]
 
-#### 196. `int.parts-ln.basic.reciprocal_power`
+#### 205. `int.parts-ln.basic.reciprocal_power`
 
 **Integrate.**
 
 \[
-\int \frac{6\ln\left(x\right)}{x^{4}}\,\mathrm{d}x
+\int \frac{8\ln\left(x\right)}{x^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{6\ln\left(x\right)}{x^{4}}\,\mathrm{d}x=-\frac{2\ln\left(x\right)}{x^{3}}-\frac{2}{3x^{3}}+C
+\int \frac{8\ln\left(x\right)}{x^{2}}\,\mathrm{d}x=-\frac{8\ln\left(x\right)}{x}-\frac{8}{x}+C
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be ln x, because you cannot integrate it yet, but its derivative is simple.
@@ -12167,7 +12534,7 @@ Subtract this result from uv.
 **Hint 2.**
 
 \[
-u=\ln\left(x\right),\quad \mathrm{d}v=\frac{6}{x^{4}}\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=-\frac{2}{x^{3}}
+u=\ln\left(x\right),\quad \mathrm{d}v=\frac{8}{x^{2}}\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=-\frac{8}{x}
 \]
 
 **Hint 3 (worked solution).**
@@ -12175,63 +12542,63 @@ u=\ln\left(x\right),\quad \mathrm{d}v=\frac{6}{x^{4}}\,\mathrm{d}x,\quad \mathrm
 Write the fraction as a power.
 
 \[
-\frac{1}{x^{4}}=x^{-4}
+\frac{1}{x^{2}}=x^{-2}
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{x^{-3}}{-3}=-\frac{1}{3x^{3}}
+\frac{x^{-1}}{-1}=-\frac{1}{x}
 \]
 
 Write dv as d(v).
 
 \[
-\frac{6}{x^{4}}\,\mathrm{d}x=\mathrm{d}\left(-\frac{2}{x^{3}}\right)
+\frac{8}{x^{2}}\,\mathrm{d}x=\mathrm{d}\left(-\frac{8}{x}\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int \frac{6\ln\left(x\right)}{x^{4}}\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{2}{x^{3}}\right)
+\int \frac{8\ln\left(x\right)}{x^{2}}\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{8}{x}\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{2}{x^{3}}\right)=-\frac{2\ln\left(x\right)}{x^{3}}-\int \left(-\frac{2}{x^{3}}\right)\cdot \frac{1}{x}\,\mathrm{d}x
+\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{8}{x}\right)=-\frac{8\ln\left(x\right)}{x}-\int \left(-\frac{8}{x}\right)\cdot \frac{1}{x}\,\mathrm{d}x
 \]
 
 Simplify the part that is left.
 
 \[
-\left(-\frac{2}{x^{3}}\right)\cdot \frac{1}{x}=-\frac{2}{x^{4}}
+\left(-\frac{8}{x}\right)\cdot \frac{1}{x}=-\frac{8}{x^{2}}
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int \left(-\frac{2}{x^{4}}\right)\,\mathrm{d}x=\frac{2}{3x^{3}}+C
+\int \left(-\frac{8}{x^{2}}\right)\,\mathrm{d}x=\frac{8}{x}+C
 \]
 
 Subtract this result from uv.
 
 \[
-\int \frac{6\ln\left(x\right)}{x^{4}}\,\mathrm{d}x=-\frac{2\ln\left(x\right)}{x^{3}}-\frac{2}{3x^{3}}+C
+\int \frac{8\ln\left(x\right)}{x^{2}}\,\mathrm{d}x=-\frac{8\ln\left(x\right)}{x}-\frac{8}{x}+C
 \]
 
-#### 197. `int.parts-ln.mix.alone`
+#### 206. `int.parts-ln.mix.alone`
 
 **Integrate.**
 
 \[
-\int 4\ln\left(2x\right)\,\mathrm{d}x
+\int 4\ln\left(3x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int 4\ln\left(2x\right)\,\mathrm{d}x=4x\cdot \ln\left(2x\right)-4x+C
+\int 4\ln\left(3x\right)\,\mathrm{d}x=4x\cdot \ln\left(3x\right)-4x+C
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be the logarithm. Then dv is dx with the number in front.
@@ -12239,15 +12606,15 @@ Subtract this result from uv.
 **Hint 2.**
 
 \[
-u=\ln\left(2x\right),\quad \mathrm{d}v=4\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=4x
+u=\ln\left(3x\right),\quad \mathrm{d}v=4\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=4x
 \]
 
 **Hint 3 (worked solution).**
 
-Find du with the chain rule. The two factors 2 cancel.
+Find du with the chain rule. The two factors 3 cancel.
 
 \[
-\mathrm{d}\left(\ln\left(2x\right)\right)=\frac{2}{2x}\,\mathrm{d}x=\frac{1}{x}\,\mathrm{d}x
+\mathrm{d}\left(\ln\left(3x\right)\right)=\frac{3}{3x}\,\mathrm{d}x=\frac{1}{x}\,\mathrm{d}x
 \]
 
 Write dv as d(v).
@@ -12259,13 +12626,13 @@ Write dv as d(v).
 The integral is now ∫u dv.
 
 \[
-\int 4\ln\left(2x\right)\,\mathrm{d}x=\int \ln\left(2x\right)\,\mathrm{d}\left(4x\right)
+\int 4\ln\left(3x\right)\,\mathrm{d}x=\int \ln\left(3x\right)\,\mathrm{d}\left(4x\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int \ln\left(2x\right)\,\mathrm{d}\left(4x\right)=4x\cdot \ln\left(2x\right)-\int 4x\cdot \frac{1}{x}\,\mathrm{d}x
+\int \ln\left(3x\right)\,\mathrm{d}\left(4x\right)=4x\cdot \ln\left(3x\right)-\int 4x\cdot \frac{1}{x}\,\mathrm{d}x
 \]
 
 Simplify the part that is left.
@@ -12283,21 +12650,21 @@ Integrate the part that is left. Add C.
 Subtract this result from uv.
 
 \[
-\int 4\ln\left(2x\right)\,\mathrm{d}x=4x\cdot \ln\left(2x\right)-4x+C
+\int 4\ln\left(3x\right)\,\mathrm{d}x=4x\cdot \ln\left(3x\right)-4x+C
 \]
 
-#### 198. `int.parts-ln.mix.root`
+#### 207. `int.parts-ln.mix.root`
 
 **Integrate.**
 
 \[
-\int \sqrt{x}\cdot \ln\left(x\right)\,\mathrm{d}x
+\int \frac{7\ln\left(x\right)}{x^{\frac{3}{2}}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \sqrt{x}\cdot \ln\left(x\right)\,\mathrm{d}x=\frac{2x^{\frac{3}{2}}\cdot \ln\left(x\right)}{3}-\frac{4x^{\frac{3}{2}}}{9}+C
+\int \frac{7\ln\left(x\right)}{x^{\frac{3}{2}}}\,\mathrm{d}x=-\frac{14\ln\left(x\right)}{\sqrt{x}}-\frac{28}{\sqrt{x}}+C
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be ln x, because you cannot integrate it yet, but its derivative is simple.
@@ -12305,7 +12672,7 @@ Subtract this result from uv.
 **Hint 2.**
 
 \[
-u=\ln\left(x\right),\quad \mathrm{d}v=\sqrt{x}\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=\frac{2x^{\frac{3}{2}}}{3}
+u=\ln\left(x\right),\quad \mathrm{d}v=\frac{7}{x^{\frac{3}{2}}}\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=-\frac{14}{\sqrt{x}}
 \]
 
 **Hint 3 (worked solution).**
@@ -12313,63 +12680,63 @@ u=\ln\left(x\right),\quad \mathrm{d}v=\sqrt{x}\,\mathrm{d}x,\quad \mathrm{d}u=\f
 Write the root as a power.
 
 \[
-\sqrt{x}=x^{\frac{1}{2}}
+\frac{1}{\sqrt{x}}=x^{-\frac{1}{2}}
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{x^{\frac{3}{2}}}{\frac{3}{2}}=\frac{2x^{\frac{3}{2}}}{3}
+\frac{x^{\frac{1}{2}}}{\frac{1}{2}}=2\sqrt{x}
 \]
 
 Write dv as d(v).
 
 \[
-\sqrt{x}\,\mathrm{d}x=\mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)
+\frac{7}{x^{\frac{3}{2}}}\,\mathrm{d}x=\mathrm{d}\left(-\frac{14}{\sqrt{x}}\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int \sqrt{x}\cdot \ln\left(x\right)\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)
+\int \frac{7\ln\left(x\right)}{x^{\frac{3}{2}}}\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{14}{\sqrt{x}}\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int \ln\left(x\right)\,\mathrm{d}\left(\frac{2x^{\frac{3}{2}}}{3}\right)=\frac{2x^{\frac{3}{2}}\cdot \ln\left(x\right)}{3}-\int \frac{2x^{\frac{3}{2}}}{3}\cdot \frac{1}{x}\,\mathrm{d}x
+\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{14}{\sqrt{x}}\right)=-\frac{14\ln\left(x\right)}{\sqrt{x}}-\int \left(-\frac{14}{\sqrt{x}}\right)\cdot \frac{1}{x}\,\mathrm{d}x
 \]
 
 Simplify the part that is left.
 
 \[
-\frac{2x^{\frac{3}{2}}}{3}\cdot \frac{1}{x}=\frac{2\sqrt{x}}{3}
+\left(-\frac{14}{\sqrt{x}}\right)\cdot \frac{1}{x}=-\frac{14}{x^{\frac{3}{2}}}
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int \frac{2\sqrt{x}}{3}\,\mathrm{d}x=\frac{4x^{\frac{3}{2}}}{9}+C
+\int \left(-\frac{14}{x^{\frac{3}{2}}}\right)\,\mathrm{d}x=\frac{28}{\sqrt{x}}+C
 \]
 
 Subtract this result from uv.
 
 \[
-\int \sqrt{x}\cdot \ln\left(x\right)\,\mathrm{d}x=\frac{2x^{\frac{3}{2}}\cdot \ln\left(x\right)}{3}-\frac{4x^{\frac{3}{2}}}{9}+C
+\int \frac{7\ln\left(x\right)}{x^{\frac{3}{2}}}\,\mathrm{d}x=-\frac{14\ln\left(x\right)}{\sqrt{x}}-\frac{28}{\sqrt{x}}+C
 \]
 
-#### 199. `int.parts-ln.mix.definite`
+#### 208. `int.parts-ln.mix.definite`
 
 **Evaluate the integral.**
 
 \[
-\int_{1}^{2} 6x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x
+\int_{1}^{2} 4x\cdot \ln\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{1}^{2} 6x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x=16\ln\left(2\right)-\frac{14}{3}
+\int_{1}^{2} 4x\cdot \ln\left(x\right)\,\mathrm{d}x=8\ln\left(2\right)-3
 \]
 
 **Hint 1.** Use ∫u dv = uv − ∫v du. Let u be ln x, because you cannot integrate it yet, but its derivative is simple. Then work out F(b) − F(a).
@@ -12377,7 +12744,7 @@ Subtract this result from uv.
 **Hint 2.**
 
 \[
-u=\ln\left(x\right),\quad \mathrm{d}v=6x^{2}\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=2x^{3}
+u=\ln\left(x\right),\quad \mathrm{d}v=4x\,\mathrm{d}x,\quad \mathrm{d}u=\frac{1}{x}\,\mathrm{d}x,\quad v=2x^{2}
 \]
 
 **Hint 3 (worked solution).**
@@ -12385,73 +12752,73 @@ u=\ln\left(x\right),\quad \mathrm{d}v=6x^{2}\,\mathrm{d}x,\quad \mathrm{d}u=\fra
 Write dv as d(v).
 
 \[
-6x^{2}\,\mathrm{d}x=\mathrm{d}\left(2x^{3}\right)
+4x\,\mathrm{d}x=\mathrm{d}\left(2x^{2}\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int_{1}^{2} 6x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x=\int_{1}^{2} \ln\left(x\right)\,\mathrm{d}\left(2x^{3}\right)
+\int_{1}^{2} 4x\cdot \ln\left(x\right)\,\mathrm{d}x=\int_{1}^{2} \ln\left(x\right)\,\mathrm{d}\left(2x^{2}\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int_{1}^{2} \ln\left(x\right)\,\mathrm{d}\left(2x^{3}\right)=\left[2x^{3}\cdot \ln\left(x\right)\right]_{1}^{2}-\int_{1}^{2} 2x^{3}\cdot \frac{1}{x}\,\mathrm{d}x
+\int_{1}^{2} \ln\left(x\right)\,\mathrm{d}\left(2x^{2}\right)=\left[2x^{2}\cdot \ln\left(x\right)\right]_{1}^{2}-\int_{1}^{2} 2x^{2}\cdot \frac{1}{x}\,\mathrm{d}x
 \]
 
 Simplify the part that is left.
 
 \[
-2x^{3}\cdot \frac{1}{x}=2x^{2}
+2x^{2}\cdot \frac{1}{x}=2x
 \]
 
 Integrate the part that is left.
 
 \[
-\int_{1}^{2} 2x^{2}\,\mathrm{d}x=\left[\frac{2x^{3}}{3}\right]_{1}^{2}
+\int_{1}^{2} 2x\,\mathrm{d}x=\left[x^{2}\right]_{1}^{2}
 \]
 
 Put the two parts into one bracket. Call the result F(x).
 
 \[
-\int_{1}^{2} 6x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x=\left[2x^{3}\cdot \ln\left(x\right)-\frac{2x^{3}}{3}\right]_{1}^{2}
+\int_{1}^{2} 4x\cdot \ln\left(x\right)\,\mathrm{d}x=\left[2x^{2}\cdot \ln\left(x\right)-x^{2}\right]_{1}^{2}
 \]
 
 Put in the top limit.
 
 \[
-F\left(2\right)=2\cdot 2^{3}\cdot \ln\left(2\right)-\frac{2\cdot 2^{3}}{3}=16\ln\left(2\right)-\frac{16}{3}
+F\left(2\right)=2\cdot 2^{2}\cdot \ln\left(2\right)-\left(2\right)^{2}=8\ln\left(2\right)-4
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(1\right)=2\cdot 1^{3}\cdot \ln\left(1\right)-\frac{2\cdot 1^{3}}{3}=-\frac{2}{3}
+F\left(1\right)=2\cdot 1^{2}\cdot \ln\left(1\right)-\left(1\right)^{2}=-1
 \]
 
 Subtract: F(b) − F(a).
 
 \[
-\int_{1}^{2} 6x^{2}\cdot \ln\left(x\right)\,\mathrm{d}x=16\ln\left(2\right)-\frac{16}{3}-\left(-\frac{2}{3}\right)=16\ln\left(2\right)-\frac{14}{3}
+\int_{1}^{2} 4x\cdot \ln\left(x\right)\,\mathrm{d}x=8\ln\left(2\right)-4-\left(-1\right)=8\ln\left(2\right)-3
 \]
 
 ### int.divide — Divide first
 
 Level 6
 
-#### 200. `int.divide.basic.linear`
+#### 209. `int.divide.basic.linear`
 
 **Integrate.**
 
 \[
-\int \frac{3x-5}{x-4}\,\mathrm{d}x
+\int \frac{3x-6}{x-3}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{3x-5}{x-4}\,\mathrm{d}x=3x+7\ln\left|x-4\right|+C
+\int \frac{3x-6}{x-3}\,\mathrm{d}x=3x+3\ln\left|x-3\right|+C
 \]
 
 **Hint 1.** When the degree of the top is not less than the degree of the bottom, divide first.
@@ -12459,7 +12826,7 @@ Level 6
 **Hint 2.**
 
 \[
-\frac{3x-5}{x-4}=3+\frac{7}{x-4}
+\frac{3x-6}{x-3}=3+\frac{3}{x-3}
 \]
 
 **Hint 3 (worked solution).**
@@ -12467,33 +12834,33 @@ Level 6
 Write the top as a multiple of the bottom plus a remainder.
 
 \[
-3x-5=3\left(x-4\right)+7
+3x-6=3\left(x-3\right)+3
 \]
 
 The bottom is x plus or minus a number, so dx = d(bottom).
 
 \[
-\int \frac{7}{x-4}\,\mathrm{d}x=7\int \frac{1}{x-4}\,\mathrm{d}\left(x-4\right)
+\int \frac{3}{x-3}\,\mathrm{d}x=3\int \frac{1}{x-3}\,\mathrm{d}\left(x-3\right)
 \]
 
 The integral of 1/u is ln|u|. The other terms are in the table. Add C.
 
 \[
-\int \frac{3x-5}{x-4}\,\mathrm{d}x=3x+7\ln\left|x-4\right|+C
+\int \frac{3x-6}{x-3}\,\mathrm{d}x=3x+3\ln\left|x-3\right|+C
 \]
 
-#### 201. `int.divide.basic.quadratic`
+#### 210. `int.divide.basic.quadratic`
 
 **Integrate.**
 
 \[
-\int \frac{x^{2}+2x-5}{x+3}\,\mathrm{d}x
+\int \frac{2x^{2}+2x+1}{x-1}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{x^{2}+2x-5}{x+3}\,\mathrm{d}x=\frac{x^{2}}{2}-x-2\ln\left|x+3\right|+C
+\int \frac{2x^{2}+2x+1}{x-1}\,\mathrm{d}x=x^{2}+4x+5\ln\left|x-1\right|+C
 \]
 
 **Hint 1.** When the degree of the top is not less than the degree of the bottom, divide first.
@@ -12501,47 +12868,47 @@ The integral of 1/u is ln|u|. The other terms are in the table. Add C.
 **Hint 2.**
 
 \[
-\frac{x^{2}+2x-5}{x+3}=x-1-\frac{2}{x+3}
+\frac{2x^{2}+2x+1}{x-1}=2x+4+\frac{5}{x-1}
 \]
 
 **Hint 3 (worked solution).**
 
-Take out x + 3 one term at a time.
+Take out x − 1 one term at a time.
 
 \[
-x^{2}+2x-5=x\cdot \left(x+3\right)-x-5=x\cdot \left(x+3\right)-\left(x+3\right)-2
+2x^{2}+2x+1=2x\cdot \left(x-1\right)+4x+1=2x\cdot \left(x-1\right)+4\left(x-1\right)+5
 \]
 
 Write the top as a multiple of the bottom plus a remainder.
 
 \[
-x^{2}+2x-5=\left(x-1\right)\cdot \left(x+3\right)-2
+2x^{2}+2x+1=\left(2x+4\right)\cdot \left(x-1\right)+5
 \]
 
 The bottom is x plus or minus a number, so dx = d(bottom).
 
 \[
-\int \left(-\frac{2}{x+3}\right)\,\mathrm{d}x=-2\int \frac{1}{x+3}\,\mathrm{d}\left(x+3\right)
+\int \frac{5}{x-1}\,\mathrm{d}x=5\int \frac{1}{x-1}\,\mathrm{d}\left(x-1\right)
 \]
 
 The integral of 1/u is ln|u|. The other terms are in the table. Add C.
 
 \[
-\int \frac{x^{2}+2x-5}{x+3}\,\mathrm{d}x=\frac{x^{2}}{2}-x-2\ln\left|x+3\right|+C
+\int \frac{2x^{2}+2x+1}{x-1}\,\mathrm{d}x=x^{2}+4x+5\ln\left|x-1\right|+C
 \]
 
-#### 202. `int.divide.mix.arctan`
+#### 211. `int.divide.mix.arctan`
 
 **Integrate.**
 
 \[
-\int \frac{4x^{2}+2}{1+x^{2}}\,\mathrm{d}x
+\int \frac{x^{2}-8}{1+x^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{4x^{2}+2}{1+x^{2}}\,\mathrm{d}x=4x-2\arctan\left(x\right)+C
+\int \frac{x^{2}-8}{1+x^{2}}\,\mathrm{d}x=x-9\arctan\left(x\right)+C
 \]
 
 **Hint 1.** When the degree of the top is not less than the degree of the bottom, divide first.
@@ -12549,7 +12916,7 @@ The integral of 1/u is ln|u|. The other terms are in the table. Add C.
 **Hint 2.**
 
 \[
-\frac{4x^{2}+2}{1+x^{2}}=4-\frac{2}{1+x^{2}}
+\frac{x^{2}-8}{1+x^{2}}=1-\frac{9}{1+x^{2}}
 \]
 
 **Hint 3 (worked solution).**
@@ -12557,33 +12924,33 @@ The integral of 1/u is ln|u|. The other terms are in the table. Add C.
 Write the top as a multiple of the bottom plus a remainder.
 
 \[
-4x^{2}+2=4\left(1+x^{2}\right)-2
+x^{2}-8=\left(1+x^{2}\right)-9
 \]
 
 Find the function with this derivative and write it in d( ).
 
 \[
-\int \left(-\frac{2}{1+x^{2}}\right)\,\mathrm{d}x=-2\int \mathrm{d}\left(\arctan\left(x\right)\right)
+\int \left(-\frac{9}{1+x^{2}}\right)\,\mathrm{d}x=-9\int \mathrm{d}\left(\arctan\left(x\right)\right)
 \]
 
 The integral of d( ) is the function inside. The other terms are in the table. Add C.
 
 \[
-\int \frac{4x^{2}+2}{1+x^{2}}\,\mathrm{d}x=4x-2\arctan\left(x\right)+C
+\int \frac{x^{2}-8}{1+x^{2}}\,\mathrm{d}x=x-9\arctan\left(x\right)+C
 \]
 
-#### 203. `int.divide.mix.linear_bottom`
+#### 212. `int.divide.mix.linear_bottom`
 
 **Integrate.**
 
 \[
-\int \frac{4x+7}{4x+3}\,\mathrm{d}x
+\int \frac{2x-7}{2x-3}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{4x+7}{4x+3}\,\mathrm{d}x=x+\ln\left|4x+3\right|+C
+\int \frac{2x-7}{2x-3}\,\mathrm{d}x=x-2\ln\left|2x-3\right|+C
 \]
 
 **Hint 1.** When the degree of the top is not less than the degree of the bottom, divide first.
@@ -12591,7 +12958,7 @@ The integral of d( ) is the function inside. The other terms are in the table. A
 **Hint 2.**
 
 \[
-\frac{4x+7}{4x+3}=1+\frac{4}{4x+3}
+\frac{2x-7}{2x-3}=1-\frac{4}{2x-3}
 \]
 
 **Hint 3 (worked solution).**
@@ -12599,37 +12966,37 @@ The integral of d( ) is the function inside. The other terms are in the table. A
 Write the top as a multiple of the bottom plus a remainder.
 
 \[
-4x+7=\left(4x+3\right)+4
+2x-7=\left(2x-3\right)-4
 \]
 
 The bottom is linear, so dx is a number times d(bottom).
 
 \[
-\int \frac{4}{4x+3}\,\mathrm{d}x=\int \frac{1}{4x+3}\,\mathrm{d}\left(4x+3\right)
+\int \left(-\frac{4}{2x-3}\right)\,\mathrm{d}x=-2\int \frac{1}{2x-3}\,\mathrm{d}\left(2x-3\right)
 \]
 
 The integral of 1/u is ln|u|. The other terms are in the table. Add C.
 
 \[
-\int \frac{4x+7}{4x+3}\,\mathrm{d}x=x+\ln\left|4x+3\right|+C
+\int \frac{2x-7}{2x-3}\,\mathrm{d}x=x-2\ln\left|2x-3\right|+C
 \]
 
 ### int.square — Complete the square
 
 Level 6
 
-#### 204. `int.square.basic.arctan`
+#### 213. `int.square.basic.arctan`
 
 **Integrate.**
 
 \[
-\int \frac{8}{x^{2}+9}\,\mathrm{d}x
+\int \frac{9}{x^{2}+4}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{8}{x^{2}+9}\,\mathrm{d}x=\frac{8}{3}\cdot \arctan\left(\frac{x}{3}\right)+C
+\int \frac{9}{x^{2}+4}\,\mathrm{d}x=\frac{9}{2}\cdot \arctan\left(\frac{x}{2}\right)+C
 \]
 
 **Hint 1.** The bottom is x²+a². The integral of 1/(x²+a²) is (1/a) arctan(x/a).
@@ -12637,47 +13004,47 @@ Level 6
 **Hint 2.**
 
 \[
-a=3,\quad x^{2}+9=9\left(\left(\frac{x}{3}\right)^{2}+1\right)
+a=2,\quad x^{2}+4=4\left(\left(\frac{x}{2}\right)^{2}+1\right)
 \]
 
 **Hint 3 (worked solution).**
 
-Take 9 out of the bottom.
+Take 4 out of the bottom.
 
 \[
-x^{2}+9=9\left(\left(\frac{x}{3}\right)^{2}+1\right)
+x^{2}+4=4\left(\left(\frac{x}{2}\right)^{2}+1\right)
 \]
 
 Write dx with d( ).
 
 \[
-\mathrm{d}x=3\,\mathrm{d}\left(\frac{x}{3}\right)
+\mathrm{d}x=2\,\mathrm{d}\left(\frac{x}{2}\right)
 \]
 
 Constant factors go in front.
 
 \[
-\int \frac{8}{x^{2}+9}\,\mathrm{d}x=\frac{8\cdot 3}{9}\int \frac{1}{\left(\frac{x}{3}\right)^{2}+1}\,\mathrm{d}\left(\frac{x}{3}\right)
+\int \frac{9}{x^{2}+4}\,\mathrm{d}x=\frac{9\cdot 2}{4}\int \frac{1}{\left(\frac{x}{2}\right)^{2}+1}\,\mathrm{d}\left(\frac{x}{2}\right)
 \]
 
 The integral of 1/(u²+1) is arctan u. Reduce the fraction in front. Add C.
 
 \[
-\int \frac{8}{x^{2}+9}\,\mathrm{d}x=\frac{8}{3}\cdot \arctan\left(\frac{x}{3}\right)+C
+\int \frac{9}{x^{2}+4}\,\mathrm{d}x=\frac{9}{2}\cdot \arctan\left(\frac{x}{2}\right)+C
 \]
 
-#### 205. `int.square.basic.arcsin`
+#### 214. `int.square.basic.arcsin`
 
 **Integrate.**
 
 \[
-\int \frac{6}{\sqrt{4-x^{2}}}\,\mathrm{d}x
+\int \frac{4}{\sqrt{4-x^{2}}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{6}{\sqrt{4-x^{2}}}\,\mathrm{d}x=6\arcsin\left(\frac{x}{2}\right)+C
+\int \frac{4}{\sqrt{4-x^{2}}}\,\mathrm{d}x=4\arcsin\left(\frac{x}{2}\right)+C
 \]
 
 **Hint 1.** The bottom is √(a²−x²). The integral of 1/√(a²−x²) is arcsin(x/a).
@@ -12705,27 +13072,27 @@ Write dx with d( ).
 The two factors 2 cancel.
 
 \[
-\int \frac{6}{\sqrt{4-x^{2}}}\,\mathrm{d}x=6\int \frac{1}{\sqrt{1-\left(\frac{x}{2}\right)^{2}}}\,\mathrm{d}\left(\frac{x}{2}\right)
+\int \frac{4}{\sqrt{4-x^{2}}}\,\mathrm{d}x=4\int \frac{1}{\sqrt{1-\left(\frac{x}{2}\right)^{2}}}\,\mathrm{d}\left(\frac{x}{2}\right)
 \]
 
 The integral of 1/√(1−u²) is arcsin u. Add C.
 
 \[
-\int \frac{6}{\sqrt{4-x^{2}}}\,\mathrm{d}x=6\arcsin\left(\frac{x}{2}\right)+C
+\int \frac{4}{\sqrt{4-x^{2}}}\,\mathrm{d}x=4\arcsin\left(\frac{x}{2}\right)+C
 \]
 
-#### 206. `int.square.mix.complete_arctan`
+#### 215. `int.square.mix.complete_arctan`
 
 **Integrate.**
 
 \[
-\int \frac{1}{x^{2}-4x+5}\,\mathrm{d}x
+\int \frac{7}{x^{2}+2x+2}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{1}{x^{2}-4x+5}\,\mathrm{d}x=\arctan\left(x-2\right)+C
+\int \frac{7}{x^{2}+2x+2}\,\mathrm{d}x=7\arctan\left(x+1\right)+C
 \]
 
 **Hint 1.** The bottom does not factor, so complete the square. Then use arctan.
@@ -12733,7 +13100,7 @@ The integral of 1/√(1−u²) is arcsin u. Add C.
 **Hint 2.**
 
 \[
-x^{2}-4x+5=\left(x-2\right)^{2}+1
+x^{2}+2x+2=\left(x+1\right)^{2}+1
 \]
 
 **Hint 3 (worked solution).**
@@ -12741,27 +13108,27 @@ x^{2}-4x+5=\left(x-2\right)^{2}+1
 The inside is x plus or minus a number, so dx = d(inside).
 
 \[
-\int \frac{1}{x^{2}-4x+5}\,\mathrm{d}x=\int \frac{1}{\left(x-2\right)^{2}+1}\,\mathrm{d}\left(x-2\right)
+\int \frac{7}{x^{2}+2x+2}\,\mathrm{d}x=7\int \frac{1}{\left(x+1\right)^{2}+1}\,\mathrm{d}\left(x+1\right)
 \]
 
 The integral of 1/(u²+1) is arctan u. Add C.
 
 \[
-\int \frac{1}{x^{2}-4x+5}\,\mathrm{d}x=\arctan\left(x-2\right)+C
+\int \frac{7}{x^{2}+2x+2}\,\mathrm{d}x=7\arctan\left(x+1\right)+C
 \]
 
-#### 207. `int.square.mix.complete_arcsin`
+#### 216. `int.square.mix.complete_arcsin`
 
 **Integrate.**
 
 \[
-\int \frac{5}{\sqrt{7+6x-x^{2}}}\,\mathrm{d}x
+\int \frac{3}{\sqrt{2x-x^{2}}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{5}{\sqrt{7+6x-x^{2}}}\,\mathrm{d}x=5\arcsin\left(\frac{x-3}{4}\right)+C
+\int \frac{3}{\sqrt{2x-x^{2}}}\,\mathrm{d}x=3\arcsin\left(x-1\right)+C
 \]
 
 **Hint 1.** Complete the square under the root. Then use arcsin.
@@ -12769,7 +13136,7 @@ The integral of 1/(u²+1) is arctan u. Add C.
 **Hint 2.**
 
 \[
-7+6x-x^{2}=16-\left(x-3\right)^{2}
+2x-x^{2}=1-\left(x-1\right)^{2}
 \]
 
 **Hint 3 (worked solution).**
@@ -12777,61 +13144,49 @@ The integral of 1/(u²+1) is arctan u. Add C.
 Take the minus sign out of the terms with x.
 
 \[
-7+6x-x^{2}=7-\left(x^{2}-6x\right)
+2x-x^{2}=-\left(x^{2}-2x\right)
 \]
 
-Complete the square: half of −6 is −3.
+Complete the square: half of −2 is −1.
 
 \[
-x^{2}-6x=\left(x-3\right)^{2}-9
+x^{2}-2x=\left(x-1\right)^{2}-1
 \]
 
-Put this in. Minus times minus gives plus 9.
+Put this in. Minus times minus gives plus 1.
 
 \[
-7-\left(\left(x-3\right)^{2}-9\right)=16-\left(x-3\right)^{2}
+-\left(\left(x-1\right)^{2}-1\right)=1-\left(x-1\right)^{2}
 \]
 
-Take 4 out of the root.
+The inside is x plus or minus a number, so dx = d(inside).
 
 \[
-\sqrt{16-\left(x-3\right)^{2}}=4\sqrt{1-\left(\frac{x-3}{4}\right)^{2}}
-\]
-
-Write dx with d( ).
-
-\[
-\mathrm{d}x=4\,\mathrm{d}\left(\frac{x-3}{4}\right)
-\]
-
-The two factors 4 cancel.
-
-\[
-\int \frac{5}{\sqrt{7+6x-x^{2}}}\,\mathrm{d}x=5\int \frac{1}{\sqrt{1-\left(\frac{x-3}{4}\right)^{2}}}\,\mathrm{d}\left(\frac{x-3}{4}\right)
+\int \frac{3}{\sqrt{2x-x^{2}}}\,\mathrm{d}x=3\int \frac{1}{\sqrt{1-\left(x-1\right)^{2}}}\,\mathrm{d}\left(x-1\right)
 \]
 
 The integral of 1/√(1−u²) is arcsin u. Add C.
 
 \[
-\int \frac{5}{\sqrt{7+6x-x^{2}}}\,\mathrm{d}x=5\arcsin\left(\frac{x-3}{4}\right)+C
+\int \frac{3}{\sqrt{2x-x^{2}}}\,\mathrm{d}x=3\arcsin\left(x-1\right)+C
 \]
 
 ### int.partial — Partial fractions
 
 Level 6
 
-#### 208. `int.partial.basic.number_top`
+#### 217. `int.partial.basic.number_top`
 
 **Integrate.**
 
 \[
-\int \frac{7}{\left(x-3\right)\cdot \left(x-1\right)}\,\mathrm{d}x
+\int \frac{7}{\left(x-3\right)\cdot \left(x-2\right)}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{7}{\left(x-3\right)\cdot \left(x-1\right)}\,\mathrm{d}x=\frac{7\ln\left|x-3\right|}{2}-\frac{7\ln\left|x-1\right|}{2}+C
+\int \frac{7}{\left(x-3\right)\cdot \left(x-2\right)}\,\mathrm{d}x=7\ln\left|x-3\right|-7\ln\left|x-2\right|+C
 \]
 
 **Hint 1.** Write one simple fraction for each factor of the bottom. Then integrate each fraction.
@@ -12839,7 +13194,7 @@ Level 6
 **Hint 2.**
 
 \[
-\frac{7}{\left(x-3\right)\cdot \left(x-1\right)}=\frac{A}{x-3}+\frac{B}{x-1}
+\frac{7}{\left(x-3\right)\cdot \left(x-2\right)}=\frac{A}{x-3}+\frac{B}{x-2}
 \]
 
 **Hint 3 (worked solution).**
@@ -12847,57 +13202,57 @@ Level 6
 Multiply both sides by the bottom.
 
 \[
-7=A\cdot \left(x-1\right)+B\cdot \left(x-3\right)
+7=A\cdot \left(x-2\right)+B\cdot \left(x-3\right)
 \]
 
 Put in the x that makes the first factor 0. Then B goes away.
 
 \[
-x=3:\quad 7=2A,\quad A=\frac{7}{2}
+x=3:\quad 7=A
 \]
 
 Put in the x that makes the second factor 0. Then A goes away.
 
 \[
-x=1:\quad 7=-2B,\quad B=-\frac{7}{2}
+x=2:\quad 7=-B,\quad B=-7
 \]
 
 Put A and B into the fractions.
 
 \[
-\frac{7}{\left(x-3\right)\cdot \left(x-1\right)}=\frac{7}{2\left(x-3\right)}-\frac{7}{2\left(x-1\right)}
+\frac{7}{\left(x-3\right)\cdot \left(x-2\right)}=\frac{7}{x-3}-\frac{7}{x-2}
 \]
 
-Take 7/2 out. Then the bottom is x − 3, and dx = d(x − 3).
+The bottom is x plus or minus a number, so dx = d(bottom).
 
 \[
-\int \frac{7}{2\left(x-3\right)}\,\mathrm{d}x=\frac{7}{2}\int \frac{1}{x-3}\,\mathrm{d}\left(x-3\right)
+\int \frac{7}{x-3}\,\mathrm{d}x=7\int \frac{1}{x-3}\,\mathrm{d}\left(x-3\right)
 \]
 
 Do the same for the other fraction.
 
 \[
-\int \left(-\frac{7}{2\left(x-1\right)}\right)\,\mathrm{d}x=-\frac{7}{2}\int \frac{1}{x-1}\,\mathrm{d}\left(x-1\right)
+\int \left(-\frac{7}{x-2}\right)\,\mathrm{d}x=-7\int \frac{1}{x-2}\,\mathrm{d}\left(x-2\right)
 \]
 
 The integral of 1/u is ln|u|. Add C.
 
 \[
-\int \frac{7}{\left(x-3\right)\cdot \left(x-1\right)}\,\mathrm{d}x=\frac{7\ln\left|x-3\right|}{2}-\frac{7\ln\left|x-1\right|}{2}+C
+\int \frac{7}{\left(x-3\right)\cdot \left(x-2\right)}\,\mathrm{d}x=7\ln\left|x-3\right|-7\ln\left|x-2\right|+C
 \]
 
-#### 209. `int.partial.basic.factor_first`
+#### 218. `int.partial.basic.factor_first`
 
 **Integrate.**
 
 \[
-\int \frac{-x}{x^{2}+6x+8}\,\mathrm{d}x
+\int \frac{5x-7}{x^{2}-3x+2}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{-x}{x^{2}+6x+8}\,\mathrm{d}x=\ln\left|x+2\right|-2\ln\left|x+4\right|+C
+\int \frac{5x-7}{x^{2}-3x+2}\,\mathrm{d}x=3\ln\left|x-2\right|+2\ln\left|x-1\right|+C
 \]
 
 **Hint 1.** Factor the bottom and write one simple fraction for each factor. Then integrate each fraction.
@@ -12905,7 +13260,7 @@ The integral of 1/u is ln|u|. Add C.
 **Hint 2.**
 
 \[
-\frac{-x}{\left(x+2\right)\cdot \left(x+4\right)}=\frac{A}{x+2}+\frac{B}{x+4}
+\frac{5x-7}{\left(x-2\right)\cdot \left(x-1\right)}=\frac{A}{x-2}+\frac{B}{x-1}
 \]
 
 **Hint 3 (worked solution).**
@@ -12913,63 +13268,63 @@ The integral of 1/u is ln|u|. Add C.
 Factor the bottom.
 
 \[
-x^{2}+6x+8=\left(x+2\right)\cdot \left(x+4\right)
+x^{2}-3x+2=\left(x-2\right)\cdot \left(x-1\right)
 \]
 
 Multiply both sides by the bottom.
 
 \[
--x=A\cdot \left(x+4\right)+B\cdot \left(x+2\right)
+5x-7=A\cdot \left(x-1\right)+B\cdot \left(x-2\right)
 \]
 
 Put in the x that makes the first factor 0. Then B goes away.
 
 \[
-x=-2:\quad 2=2A,\quad A=1
+x=2:\quad 3=A
 \]
 
 Put in the x that makes the second factor 0. Then A goes away.
 
 \[
-x=-4:\quad 4=-2B,\quad B=-2
+x=1:\quad -2=-B,\quad B=2
 \]
 
 Put A and B into the fractions.
 
 \[
-\frac{-x}{x^{2}+6x+8}=\frac{1}{x+2}-\frac{2}{x+4}
+\frac{5x-7}{x^{2}-3x+2}=\frac{3}{x-2}+\frac{2}{x-1}
 \]
 
 The bottom is x plus or minus a number, so dx = d(bottom).
 
 \[
-\int \frac{1}{x+2}\,\mathrm{d}x=\int \frac{1}{x+2}\,\mathrm{d}\left(x+2\right)
+\int \frac{3}{x-2}\,\mathrm{d}x=3\int \frac{1}{x-2}\,\mathrm{d}\left(x-2\right)
 \]
 
 Do the same for the other fraction.
 
 \[
-\int \left(-\frac{2}{x+4}\right)\,\mathrm{d}x=-2\int \frac{1}{x+4}\,\mathrm{d}\left(x+4\right)
+\int \frac{2}{x-1}\,\mathrm{d}x=2\int \frac{1}{x-1}\,\mathrm{d}\left(x-1\right)
 \]
 
 The integral of 1/u is ln|u|. Add C.
 
 \[
-\int \frac{-x}{x^{2}+6x+8}\,\mathrm{d}x=\ln\left|x+2\right|-2\ln\left|x+4\right|+C
+\int \frac{5x-7}{x^{2}-3x+2}\,\mathrm{d}x=3\ln\left|x-2\right|+2\ln\left|x-1\right|+C
 \]
 
-#### 210. `int.partial.mix.leading_coefficient`
+#### 219. `int.partial.mix.leading_coefficient`
 
 **Integrate.**
 
 \[
-\int \frac{x-7}{\left(x-2\right)\cdot \left(2x+1\right)}\,\mathrm{d}x
+\int \frac{-2x-1}{\left(x-4\right)\cdot \left(2x-5\right)}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int \frac{x-7}{\left(x-2\right)\cdot \left(2x+1\right)}\,\mathrm{d}x=-\ln\left|x-2\right|+\frac{3\ln\left|2x+1\right|}{2}+C
+\int \frac{-2x-1}{\left(x-4\right)\cdot \left(2x-5\right)}\,\mathrm{d}x=-3\ln\left|x-4\right|+2\ln\left|2x-5\right|+C
 \]
 
 **Hint 1.** Write one simple fraction for each factor of the bottom. Then integrate each fraction.
@@ -12977,7 +13332,7 @@ The integral of 1/u is ln|u|. Add C.
 **Hint 2.**
 
 \[
-\frac{x-7}{\left(x-2\right)\cdot \left(2x+1\right)}=\frac{A}{x-2}+\frac{B}{2x+1}
+\frac{-2x-1}{\left(x-4\right)\cdot \left(2x-5\right)}=\frac{A}{x-4}+\frac{B}{2x-5}
 \]
 
 **Hint 3 (worked solution).**
@@ -12985,57 +13340,57 @@ The integral of 1/u is ln|u|. Add C.
 Multiply both sides by the bottom.
 
 \[
-x-7=A\cdot \left(2x+1\right)+B\cdot \left(x-2\right)
+-2x-1=A\cdot \left(2x-5\right)+B\cdot \left(x-4\right)
 \]
 
 Put in the x that makes the first factor 0. Then B goes away.
 
 \[
-x=2:\quad -5=5A,\quad A=-1
+x=4:\quad -9=3A,\quad A=-3
 \]
 
 Put in the x that makes the second factor 0. Then A goes away.
 
 \[
-x=-\frac{1}{2}:\quad -\frac{15}{2}=-\frac{5}{2}B,\quad B=3
+x=\frac{5}{2}:\quad -6=-\frac{3}{2}B,\quad B=4
 \]
 
 Put A and B into the fractions.
 
 \[
-\frac{x-7}{\left(x-2\right)\cdot \left(2x+1\right)}=-\frac{1}{x-2}+\frac{3}{2x+1}
+\frac{-2x-1}{\left(x-4\right)\cdot \left(2x-5\right)}=-\frac{3}{x-4}+\frac{4}{2x-5}
 \]
 
 The bottom is x plus or minus a number, so dx = d(bottom).
 
 \[
-\int \left(-\frac{1}{x-2}\right)\,\mathrm{d}x=-\int \frac{1}{x-2}\,\mathrm{d}\left(x-2\right)
+\int \left(-\frac{3}{x-4}\right)\,\mathrm{d}x=-3\int \frac{1}{x-4}\,\mathrm{d}\left(x-4\right)
 \]
 
-The other bottom is 2x + 1, so dx = (1/2) d(2x + 1).
+The other bottom is 2x − 5, so dx = (1/2) d(2x − 5).
 
 \[
-\int \frac{3}{2x+1}\,\mathrm{d}x=\frac{3}{2}\int \frac{1}{2x+1}\,\mathrm{d}\left(2x+1\right)
+\int \frac{4}{2x-5}\,\mathrm{d}x=2\int \frac{1}{2x-5}\,\mathrm{d}\left(2x-5\right)
 \]
 
 The integral of 1/u is ln|u|. Add C.
 
 \[
-\int \frac{x-7}{\left(x-2\right)\cdot \left(2x+1\right)}\,\mathrm{d}x=-\ln\left|x-2\right|+\frac{3\ln\left|2x+1\right|}{2}+C
+\int \frac{-2x-1}{\left(x-4\right)\cdot \left(2x-5\right)}\,\mathrm{d}x=-3\ln\left|x-4\right|+2\ln\left|2x-5\right|+C
 \]
 
-#### 211. `int.partial.mix.definite`
+#### 220. `int.partial.mix.definite`
 
 **Evaluate the integral.**
 
 \[
-\int_{2}^{3} \frac{x-7}{\left(x-1\right)\cdot \left(x+5\right)}\,\mathrm{d}x
+\int_{-1}^{1} \frac{2-4x}{\left(x-2\right)\cdot \left(x+4\right)}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{2}^{3} \frac{x-7}{\left(x-1\right)\cdot \left(x+5\right)}\,\mathrm{d}x=\ln\left(\frac{32}{49}\right)
+\int_{-1}^{1} \frac{2-4x}{\left(x-2\right)\cdot \left(x+4\right)}\,\mathrm{d}x=4\ln\left(3\right)-3\ln\left(5\right)
 \]
 
 **Hint 1.** Write one simple fraction for each factor of the bottom. Then integrate each fraction. Then work out F(b) − F(a).
@@ -13043,7 +13398,7 @@ The integral of 1/u is ln|u|. Add C.
 **Hint 2.**
 
 \[
-\frac{x-7}{\left(x-1\right)\cdot \left(x+5\right)}=\frac{A}{x-1}+\frac{B}{x+5}
+\frac{2-4x}{\left(x-2\right)\cdot \left(x+4\right)}=\frac{A}{x-2}+\frac{B}{x+4}
 \]
 
 **Hint 3 (worked solution).**
@@ -13051,79 +13406,79 @@ The integral of 1/u is ln|u|. Add C.
 Multiply both sides by the bottom.
 
 \[
-x-7=A\cdot \left(x+5\right)+B\cdot \left(x-1\right)
+2-4x=A\cdot \left(x+4\right)+B\cdot \left(x-2\right)
 \]
 
 Put in the x that makes the first factor 0. Then B goes away.
 
 \[
-x=1:\quad -6=6A,\quad A=-1
+x=2:\quad -6=6A,\quad A=-1
 \]
 
 Put in the x that makes the second factor 0. Then A goes away.
 
 \[
-x=-5:\quad -12=-6B,\quad B=2
+x=-4:\quad 18=-6B,\quad B=-3
 \]
 
 Put A and B into the fractions.
 
 \[
-\frac{x-7}{\left(x-1\right)\cdot \left(x+5\right)}=-\frac{1}{x-1}+\frac{2}{x+5}
+\frac{2-4x}{\left(x-2\right)\cdot \left(x+4\right)}=-\frac{1}{x-2}-\frac{3}{x+4}
 \]
 
 The bottom is x plus or minus a number, so dx = d(bottom).
 
 \[
-\int_{2}^{3} \left(-\frac{1}{x-1}\right)\,\mathrm{d}x=-\int_{2}^{3} \frac{1}{x-1}\,\mathrm{d}\left(x-1\right)
+\int_{-1}^{1} \left(-\frac{1}{x-2}\right)\,\mathrm{d}x=-\int_{-1}^{1} \frac{1}{x-2}\,\mathrm{d}\left(x-2\right)
 \]
 
 Do the same for the other fraction.
 
 \[
-\int_{2}^{3} \frac{2}{x+5}\,\mathrm{d}x=2\int_{2}^{3} \frac{1}{x+5}\,\mathrm{d}\left(x+5\right)
+\int_{-1}^{1} \left(-\frac{3}{x+4}\right)\,\mathrm{d}x=-3\int_{-1}^{1} \frac{1}{x+4}\,\mathrm{d}\left(x+4\right)
 \]
 
 The integral of 1/u is ln|u|. Call the result F(x).
 
 \[
-\int_{2}^{3} \frac{x-7}{\left(x-1\right)\cdot \left(x+5\right)}\,\mathrm{d}x=\left[-\ln\left|x-1\right|+2\ln\left|x+5\right|\right]_{2}^{3}
+\int_{-1}^{1} \frac{2-4x}{\left(x-2\right)\cdot \left(x+4\right)}\,\mathrm{d}x=\left[-\ln\left|x-2\right|-3\ln\left|x+4\right|\right]_{-1}^{1}
 \]
 
 Put in the top limit.
 
 \[
-F\left(3\right)=-\ln\left(2\right)+2\ln\left(8\right)
+F\left(1\right)=-\ln\left(1\right)-3\ln\left(5\right)=-3\ln\left(5\right)
 \]
 
 Put in the bottom limit.
 
 \[
-F\left(2\right)=-\ln\left(1\right)+2\ln\left(7\right)=2\ln\left(7\right)
+F\left(-1\right)=-\ln\left(3\right)-3\ln\left(3\right)
 \]
 
-Subtract: F(b) − F(a). Use n ln a = ln(aⁿ), then ln a + ln b = ln(ab), then ln a − ln b = ln(a/b).
+Subtract: F(b) − F(a).
 
 \[
-\int_{2}^{3} \frac{x-7}{\left(x-1\right)\cdot \left(x+5\right)}\,\mathrm{d}x=-\ln\left(2\right)+2\ln\left(8\right)-2\ln\left(7\right)=\ln\left(8^{2}\right)-\ln\left(2\right)-\ln\left(7^{2}\right)=\ln\left(\frac{64}{2\cdot 49}\right)=\ln\left(\frac{32}{49}\right)
+\int_{-1}^{1} \frac{2-4x}{\left(x-2\right)\cdot \left(x+4\right)}\,\mathrm{d}x=-3\ln\left(5\right)-\left(-\ln\left(3\right)-3\ln\left(3\right)\right)=4\ln\left(3\right)-3\ln\left(5\right)
 \]
 
 ### int.imp-inf — To infinity
 
 Level 7
 
-#### 212. `int.imp-inf.basic.power`
+#### 221. `int.imp-inf.basic.power`
 
 **Evaluate the integral.**
 
 \[
-\int_{3}^{\infty} \frac{5}{x^{3}}\,\mathrm{d}x
+\int_{1}^{\infty} \frac{6}{x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{3}^{\infty} \frac{5}{x^{3}}\,\mathrm{d}x=\frac{5}{18}
+\text{Diverges}
 \]
 
 **Hint 1.** Put b in the place of ∞, integrate, then let b go to ∞. When there is no finite limit, the integral diverges.
@@ -13131,59 +13486,41 @@ Level 7
 **Hint 2.**
 
 \[
-\int_{3}^{\infty} \frac{5}{x^{3}}\,\mathrm{d}x=\lim_{b\to \infty}\int_{3}^{b} \frac{5}{x^{3}}\,\mathrm{d}x
+\int_{1}^{\infty} \frac{6}{x}\,\mathrm{d}x=\lim_{b\to \infty}\int_{1}^{b} \frac{6}{x}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
 
-Write the fraction as a power.
-
-\[
-\frac{5}{x^{3}}=5x^{-3}
-\]
-
-Add one to the exponent, then divide by the new exponent.
-
-\[
-\frac{x^{-2}}{-2}=-\frac{1}{2x^{2}}
-\]
-
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int \frac{5}{x^{3}}\,\mathrm{d}x=5\int \mathrm{d}\left(-\frac{1}{2x^{2}}\right)
+\int \frac{6}{x}\,\mathrm{d}x=6\int \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
-The integral of d( ) is the function inside. Call it F(x).
+The integral of d( ) is the function inside.
 
 \[
-\int_{3}^{b} \frac{5}{x^{3}}\,\mathrm{d}x=\left[-\frac{5}{2x^{2}}\right]_{3}^{b}
+\int_{1}^{b} \frac{6}{x}\,\mathrm{d}x=\left[6\ln\left|x\right|\right]_{1}^{b}
 \]
 
-Put in the number limit first.
+Put in the limits. The term with b has no finite limit, so the integral diverges.
 
 \[
-F\left(3\right)=-\frac{5}{2\cdot 3^{2}}=-\frac{5}{18}
+\lim_{b\to \infty}6\ln\left|b\right|=\infty
 \]
 
-Put in the limits. The term with b goes to 0.
-
-\[
-\lim_{b\to \infty}\left(-\frac{5}{2b^{2}}+\frac{5}{18}\right)=\frac{5}{18}
-\]
-
-#### 213. `int.imp-inf.basic.exponential`
+#### 222. `int.imp-inf.basic.exponential`
 
 **Evaluate the integral.**
 
 \[
-\int_{0}^{\infty} 4e^{-2x}\,\mathrm{d}x
+\int_{0}^{\infty} 4e^{3x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{0}^{\infty} 4e^{-2x}\,\mathrm{d}x=2
+\text{Diverges}
 \]
 
 **Hint 1.** Put b in the place of ∞, integrate, then let b go to ∞. When there is no finite limit, the integral diverges.
@@ -13191,7 +13528,7 @@ Put in the limits. The term with b goes to 0.
 **Hint 2.**
 
 \[
-\int_{0}^{\infty} 4e^{-2x}\,\mathrm{d}x=\lim_{b\to \infty}\int_{0}^{b} 4e^{-2x}\,\mathrm{d}x
+\int_{0}^{\infty} 4e^{3x}\,\mathrm{d}x=\lim_{b\to \infty}\int_{0}^{b} 4e^{3x}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -13199,87 +13536,117 @@ Put in the limits. The term with b goes to 0.
 The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
 
 \[
-\int 4e^{-2x}\,\mathrm{d}x=-2\int e^{-2x}\,\mathrm{d}\left(-2x\right)
+\int 4e^{3x}\,\mathrm{d}x=\frac{4}{3}\int e^{3x}\,\mathrm{d}\left(3x\right)
 \]
 
 Use the table with the inside in the place of x. Call the result F(x).
 
 \[
-\int_{0}^{b} 4e^{-2x}\,\mathrm{d}x=\left[-2e^{-2x}\right]_{0}^{b}
+\int_{0}^{b} 4e^{3x}\,\mathrm{d}x=\left[\frac{4e^{3x}}{3}\right]_{0}^{b}
 \]
 
 Put in the number limit first.
 
 \[
-F\left(0\right)=-2e^{-2\cdot 0}=-2
+F\left(0\right)=\frac{4e^{3\cdot 0}}{3}=\frac{4}{3}
 \]
 
-Put in the limits. The term with b goes to 0.
+Put in the limits. The term with b has no finite limit, so the integral diverges.
 
 \[
-\lim_{b\to \infty}\left(-2e^{-2b}+2\right)=2
+\lim_{b\to \infty}\left(\frac{4e^{3b}}{3}-\frac{4}{3}\right)=\infty
 \]
 
-#### 214. `int.imp-inf.basic.arctan`
+#### 223. `int.imp-inf.basic.arctan`
 
 **Evaluate the integral.**
 
 \[
-\int_{-1}^{\infty} \frac{7}{1+x^{2}}\,\mathrm{d}x
+\int_{-\infty}^{\infty} \frac{3}{1+x^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{-1}^{\infty} \frac{7}{1+x^{2}}\,\mathrm{d}x=\frac{21\pi}{4}
+\int_{-\infty}^{\infty} \frac{3}{1+x^{2}}\,\mathrm{d}x=3\pi
 \]
 
-**Hint 1.** Put b in the place of ∞, integrate, then let b go to ∞. When there is no finite limit, the integral diverges.
+**Hint 1.** Both limits are infinite. Split the integral at 0. Each part needs its own limit.
 
 **Hint 2.**
 
 \[
-\int_{-1}^{\infty} \frac{7}{1+x^{2}}\,\mathrm{d}x=\lim_{b\to \infty}\int_{-1}^{b} \frac{7}{1+x^{2}}\,\mathrm{d}x
+\int_{-\infty}^{\infty} \frac{3}{1+x^{2}}\,\mathrm{d}x=\lim_{b\to -\infty}\int_{b}^{0} \frac{3}{1+x^{2}}\,\mathrm{d}x+\lim_{b\to \infty}\int_{0}^{b} \frac{3}{1+x^{2}}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
 
+Both limits are infinite, so split the integral at 0.
+
+\[
+\int_{-\infty}^{\infty} \frac{3}{1+x^{2}}\,\mathrm{d}x=\int_{-\infty}^{0} \frac{3}{1+x^{2}}\,\mathrm{d}x+\int_{0}^{\infty} \frac{3}{1+x^{2}}\,\mathrm{d}x
+\]
+
+Change the limit −∞ to b, then let b go to −∞.
+
+\[
+\int_{-\infty}^{0} \frac{3}{1+x^{2}}\,\mathrm{d}x=\lim_{b\to -\infty}\int_{b}^{0} \frac{3}{1+x^{2}}\,\mathrm{d}x
+\]
+
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int \frac{7}{1+x^{2}}\,\mathrm{d}x=7\int \mathrm{d}\left(\arctan\left(x\right)\right)
+\int \frac{3}{1+x^{2}}\,\mathrm{d}x=3\int \mathrm{d}\left(\arctan\left(x\right)\right)
 \]
 
-The integral of d( ) is the function inside. Call it F(x).
+The integral of d( ) is the function inside.
 
 \[
-\int_{-1}^{b} \frac{7}{1+x^{2}}\,\mathrm{d}x=\left[7\arctan\left(x\right)\right]_{-1}^{b}
+\int_{b}^{0} \frac{3}{1+x^{2}}\,\mathrm{d}x=\left[3\arctan\left(x\right)\right]_{b}^{0}
 \]
 
-Put in the number limit first.
+Put in the limits. arctan b goes to −π/2.
 
 \[
-F\left(-1\right)=7\arctan\left(-1\right)=-\frac{7\pi}{4}
+\lim_{b\to -\infty}\left(-3\arctan\left(b\right)\right)=\frac{3\pi}{2}
+\]
+
+Change the limit ∞ to b, then let b go to ∞.
+
+\[
+\int_{0}^{\infty} \frac{3}{1+x^{2}}\,\mathrm{d}x=\lim_{b\to \infty}\int_{0}^{b} \frac{3}{1+x^{2}}\,\mathrm{d}x
+\]
+
+Use the same antiderivative.
+
+\[
+\int_{0}^{b} \frac{3}{1+x^{2}}\,\mathrm{d}x=\left[3\arctan\left(x\right)\right]_{0}^{b}
 \]
 
 Put in the limits. arctan b goes to π/2.
 
 \[
-\lim_{b\to \infty}\left(7\arctan\left(b\right)+\frac{7\pi}{4}\right)=\frac{21\pi}{4}
+\lim_{b\to \infty}3\arctan\left(b\right)=\frac{3\pi}{2}
 \]
 
-#### 215. `int.imp-inf.mix.substitution`
+Add the two parts.
+
+\[
+\int_{-\infty}^{\infty} \frac{3}{1+x^{2}}\,\mathrm{d}x=\frac{3\pi}{2}+\frac{3\pi}{2}=3\pi
+\]
+
+#### 224. `int.imp-inf.mix.substitution`
 
 **Evaluate the integral.**
 
 \[
-\int_{1}^{\infty} \frac{4x}{\left(x^{2}+3\right)^{3}}\,\mathrm{d}x
+\int_{0}^{\infty} \frac{9x}{\left(x^{2}+6\right)^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{1}^{\infty} \frac{4x}{\left(x^{2}+3\right)^{3}}\,\mathrm{d}x=\frac{1}{16}
+\int_{0}^{\infty} \frac{9x}{\left(x^{2}+6\right)^{2}}\,\mathrm{d}x=\frac{3}{4}
 \]
 
 **Hint 1.** Put b in the place of ∞, integrate, then let b go to ∞. When there is no finite limit, the integral diverges. Use substitution to find the antiderivative.
@@ -13287,7 +13654,7 @@ Put in the limits. arctan b goes to π/2.
 **Hint 2.**
 
 \[
-\int_{1}^{\infty} \frac{4x}{\left(x^{2}+3\right)^{3}}\,\mathrm{d}x=\lim_{b\to \infty}\int_{1}^{b} \frac{4x}{\left(x^{2}+3\right)^{3}}\,\mathrm{d}x
+\int_{0}^{\infty} \frac{9x}{\left(x^{2}+6\right)^{2}}\,\mathrm{d}x=\lim_{b\to \infty}\int_{0}^{b} \frac{9x}{\left(x^{2}+6\right)^{2}}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -13295,63 +13662,63 @@ Put in the limits. arctan b goes to π/2.
 Write the fraction as a power.
 
 \[
-\frac{1}{\left(x^{2}+3\right)^{3}}=\left(x^{2}+3\right)^{-3}
+\frac{1}{\left(x^{2}+6\right)^{2}}=\left(x^{2}+6\right)^{-2}
 \]
 
 One factor is a constant times the derivative of the inside. Write this part with d( ).
 
 \[
-x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}+3\right)
+x\,\mathrm{d}x=\frac{1}{2}\,\mathrm{d}\left(x^{2}+6\right)
 \]
 
 Write the integral with d( ). Constant factors go in front.
 
 \[
-\int \frac{4x}{\left(x^{2}+3\right)^{3}}\,\mathrm{d}x=2\int \left(x^{2}+3\right)^{-3}\,\mathrm{d}\left(x^{2}+3\right)
+\int \frac{9x}{\left(x^{2}+6\right)^{2}}\,\mathrm{d}x=\frac{9}{2}\int \left(x^{2}+6\right)^{-2}\,\mathrm{d}\left(x^{2}+6\right)
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{\left(x^{2}+3\right)^{-2}}{-2}=-\frac{1}{2\left(x^{2}+3\right)^{2}}
+\frac{\left(x^{2}+6\right)^{-1}}{-1}=-\frac{1}{x^{2}+6}
 \]
 
 Multiply the result from the table by the constant in front.
 
 \[
-2\left(-\frac{1}{2\left(x^{2}+3\right)^{2}}\right)=-\frac{1}{\left(x^{2}+3\right)^{2}}
+\frac{9}{2}\cdot \left(-\frac{1}{x^{2}+6}\right)=-\frac{9}{2\left(x^{2}+6\right)}
 \]
 
 Write the antiderivative with its limits. Call it F(x).
 
 \[
-\int_{1}^{b} \frac{4x}{\left(x^{2}+3\right)^{3}}\,\mathrm{d}x=\left[-\frac{1}{\left(x^{2}+3\right)^{2}}\right]_{1}^{b}
+\int_{0}^{b} \frac{9x}{\left(x^{2}+6\right)^{2}}\,\mathrm{d}x=\left[-\frac{9}{2\left(x^{2}+6\right)}\right]_{0}^{b}
 \]
 
 Put in the number limit first.
 
 \[
-F\left(1\right)=-\frac{1}{\left(1^{2}+3\right)^{2}}=-\frac{1}{16}
+F\left(0\right)=-\frac{9}{2\left(0^{2}+6\right)}=-\frac{3}{4}
 \]
 
 Put in the limits. The term with b goes to 0.
 
 \[
-\lim_{b\to \infty}\left(-\frac{1}{\left(b^{2}+3\right)^{2}}+\frac{1}{16}\right)=\frac{1}{16}
+\lim_{b\to \infty}\left(-\frac{9}{2\left(b^{2}+6\right)}+\frac{3}{4}\right)=\frac{3}{4}
 \]
 
-#### 216. `int.imp-inf.mix.parts`
+#### 225. `int.imp-inf.mix.parts`
 
 **Evaluate the integral.**
 
 \[
-\int_{0}^{\infty} 4x\cdot e^{-3x}\,\mathrm{d}x
+\int_{1}^{\infty} 6x\cdot e^{3x}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{0}^{\infty} 4x\cdot e^{-3x}\,\mathrm{d}x=\frac{4}{9}
+\text{Diverges}
 \]
 
 **Hint 1.** Put b in the place of ∞, integrate, then let b go to ∞. When there is no finite limit, the integral diverges. Use parts to find the antiderivative.
@@ -13359,7 +13726,7 @@ Put in the limits. The term with b goes to 0.
 **Hint 2.**
 
 \[
-\int_{0}^{\infty} 4x\cdot e^{-3x}\,\mathrm{d}x=\lim_{b\to \infty}\int_{0}^{b} 4x\cdot e^{-3x}\,\mathrm{d}x
+\int_{1}^{\infty} 6x\cdot e^{3x}\,\mathrm{d}x=\lim_{b\to \infty}\int_{1}^{b} 6x\cdot e^{3x}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -13367,63 +13734,69 @@ Put in the limits. The term with b goes to 0.
 Write dv as d(v).
 
 \[
-e^{-3x}\,\mathrm{d}x=\mathrm{d}\left(-\frac{e^{-3x}}{3}\right)
+e^{3x}\,\mathrm{d}x=\mathrm{d}\left(\frac{e^{3x}}{3}\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int 4x\cdot e^{-3x}\,\mathrm{d}x=\int 4x\,\mathrm{d}\left(-\frac{e^{-3x}}{3}\right)
+\int 6x\cdot e^{3x}\,\mathrm{d}x=\int 6x\,\mathrm{d}\left(\frac{e^{3x}}{3}\right)
 \]
 
 Use ∫u dv = uv − ∫v du.
 
 \[
-\int 4x\,\mathrm{d}\left(-\frac{e^{-3x}}{3}\right)=-\frac{4x\cdot e^{-3x}}{3}-\int 4\left(-\frac{e^{-3x}}{3}\right)\,\mathrm{d}x
+\int 6x\,\mathrm{d}\left(\frac{e^{3x}}{3}\right)=2x\cdot e^{3x}-\int 6\cdot \frac{e^{3x}}{3}\,\mathrm{d}x
 \]
 
 Simplify the part that is left.
 
 \[
-4\left(-\frac{e^{-3x}}{3}\right)=-\frac{4e^{-3x}}{3}
+6\cdot \frac{e^{3x}}{3}=2e^{3x}
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int \left(-\frac{4e^{-3x}}{3}\right)\,\mathrm{d}x=\frac{4e^{-3x}}{9}+C
+\int 2e^{3x}\,\mathrm{d}x=\frac{2e^{3x}}{3}+C
 \]
 
 Subtract this result from uv. Call the result F(x).
 
 \[
-\int_{0}^{b} 4x\cdot e^{-3x}\,\mathrm{d}x=\left[-\frac{4x\cdot e^{-3x}}{3}-\frac{4e^{-3x}}{9}\right]_{0}^{b}
+\int_{1}^{b} 6x\cdot e^{3x}\,\mathrm{d}x=\left[2x\cdot e^{3x}-\frac{2e^{3x}}{3}\right]_{1}^{b}
 \]
 
 Put in the number limit first.
 
 \[
-F\left(0\right)=-\frac{4\cdot 0\cdot e^{-3\cdot 0}}{3}-\frac{4e^{-3\cdot 0}}{9}=-\frac{4}{9}
+F\left(1\right)=2\cdot 1\cdot e^{3\cdot 1}-\frac{2e^{3\cdot 1}}{3}=\frac{4e^{3}}{3}
 \]
 
-Put in the limits. The exponential goes to 0 faster than b goes to ∞, so the terms with b go to 0.
+One term with b goes to ∞ and the other one to −∞. Take out the common factor.
 
 \[
-\lim_{b\to \infty}\left(-\frac{4b\cdot e^{-3b}}{3}-\frac{4e^{-3b}}{9}+\frac{4}{9}\right)=\frac{4}{9}
+2b\cdot e^{3b}-\frac{2e^{3b}}{3}=\frac{2e^{3b}\cdot \left(3b-1\right)}{3}
 \]
 
-#### 217. `int.imp-inf.mix.log_over_power`
+Put in the limits. Both factors with b have no finite limit, so the integral diverges.
+
+\[
+\lim_{b\to \infty}\left(2b\cdot e^{3b}-\frac{2e^{3b}}{3}-\frac{4e^{3}}{3}\right)=\infty
+\]
+
+#### 226. `int.imp-inf.mix.log_over_power`
 
 **Evaluate the integral.**
 
 \[
-\int_{e}^{\infty} \frac{5\ln\left(x\right)}{x^{4}}\,\mathrm{d}x
+\int_{1}^{\infty} \frac{6\ln\left(x\right)}{x^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{e}^{\infty} \frac{5\ln\left(x\right)}{x^{4}}\,\mathrm{d}x=\frac{20}{9e^{3}}
+\int_{1}^{\infty} \frac{6\ln\left(x\right)}{x^{2}}\,\mathrm{d}x=6
 \]
 
 **Hint 1.** Put b in the place of ∞, integrate, then let b go to ∞. When there is no finite limit, the integral diverges. Look at the factor next to ln x. If it is a constant times 1/x, write it as d(ln x). If not, use parts with u = ln x.
@@ -13431,7 +13804,7 @@ Put in the limits. The exponential goes to 0 faster than b goes to ∞, so the t
 **Hint 2.**
 
 \[
-\int_{e}^{\infty} \frac{5\ln\left(x\right)}{x^{4}}\,\mathrm{d}x=\lim_{b\to \infty}\int_{e}^{b} \frac{5\ln\left(x\right)}{x^{4}}\,\mathrm{d}x
+\int_{1}^{\infty} \frac{6\ln\left(x\right)}{x^{2}}\,\mathrm{d}x=\lim_{b\to \infty}\int_{1}^{b} \frac{6\ln\left(x\right)}{x^{2}}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -13439,73 +13812,73 @@ Put in the limits. The exponential goes to 0 faster than b goes to ∞, so the t
 Write the fraction as a power.
 
 \[
-\frac{1}{x^{4}}=x^{-4}
+\frac{1}{x^{2}}=x^{-2}
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{x^{-3}}{-3}=-\frac{1}{3x^{3}}
+\frac{x^{-1}}{-1}=-\frac{1}{x}
 \]
 
 Write dv as d(v).
 
 \[
-\frac{5}{x^{4}}\,\mathrm{d}x=\mathrm{d}\left(-\frac{5}{3x^{3}}\right)
+\frac{6}{x^{2}}\,\mathrm{d}x=\mathrm{d}\left(-\frac{6}{x}\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int \frac{5\ln\left(x\right)}{x^{4}}\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{5}{3x^{3}}\right)
+\int \frac{6\ln\left(x\right)}{x^{2}}\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{6}{x}\right)
 \]
 
 Use ∫u dv = uv − ∫v du with u = ln x and du = (1/x) dx.
 
 \[
-\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{5}{3x^{3}}\right)=-\frac{5\ln\left(x\right)}{3x^{3}}-\int \left(-\frac{5}{3x^{3}}\right)\cdot \frac{1}{x}\,\mathrm{d}x
+\int \ln\left(x\right)\,\mathrm{d}\left(-\frac{6}{x}\right)=-\frac{6\ln\left(x\right)}{x}-\int \left(-\frac{6}{x}\right)\cdot \frac{1}{x}\,\mathrm{d}x
 \]
 
 Simplify the part that is left.
 
 \[
-\left(-\frac{5}{3x^{3}}\right)\cdot \frac{1}{x}=-\frac{5}{3x^{4}}
+\left(-\frac{6}{x}\right)\cdot \frac{1}{x}=-\frac{6}{x^{2}}
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int \left(-\frac{5}{3x^{4}}\right)\,\mathrm{d}x=\frac{5}{9x^{3}}+C
+\int \left(-\frac{6}{x^{2}}\right)\,\mathrm{d}x=\frac{6}{x}+C
 \]
 
 Subtract this result from uv. Call the result F(x).
 
 \[
-\int_{e}^{b} \frac{5\ln\left(x\right)}{x^{4}}\,\mathrm{d}x=\left[-\frac{5\ln\left(x\right)}{3x^{3}}-\frac{5}{9x^{3}}\right]_{e}^{b}
+\int_{1}^{b} \frac{6\ln\left(x\right)}{x^{2}}\,\mathrm{d}x=\left[-\frac{6\ln\left(x\right)}{x}-\frac{6}{x}\right]_{1}^{b}
 \]
 
 Put in the number limit first.
 
 \[
-F\left(e\right)=-\frac{5\ln\left(e\right)}{3e^{3}}-\frac{5}{9e^{3}}=-\frac{20}{9e^{3}}
+F\left(1\right)=-\frac{6\ln\left(1\right)}{1}-\frac{6}{1}=-6
 \]
 
 Put in the limits. The power of b goes to ∞ faster than ln b, so the terms with b go to 0.
 
 \[
-\lim_{b\to \infty}\left(-\frac{5\ln\left(b\right)}{3b^{3}}-\frac{5}{9b^{3}}+\frac{20}{9e^{3}}\right)=\frac{20}{9e^{3}}
+\lim_{b\to \infty}\left(-\frac{6\ln\left(b\right)}{b}-\frac{6}{b}+6\right)=6
 \]
 
 ### int.imp-point — Unbounded integrand
 
 Level 7
 
-#### 218. `int.imp-point.basic.at_zero`
+#### 227. `int.imp-point.basic.at_zero`
 
 **Evaluate the integral.**
 
 \[
-\int_{0}^{3} \frac{1}{x}\,\mathrm{d}x
+\int_{0}^{1} \frac{5}{x}\,\mathrm{d}x
 \]
 
 **Key.**
@@ -13519,124 +13892,10 @@ Level 7
 **Hint 2.**
 
 \[
-\int_{0}^{3} \frac{1}{x}\,\mathrm{d}x=\lim_{b\to 0^{+}}\int_{b}^{3} \frac{1}{x}\,\mathrm{d}x
+\int_{0}^{1} \frac{5}{x}\,\mathrm{d}x=\lim_{b\to 0^{+}}\int_{b}^{1} \frac{5}{x}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
-
-Find the function with this derivative and write it in d( ).
-
-\[
-\int \frac{1}{x}\,\mathrm{d}x=\int \mathrm{d}\left(\ln\left|x\right|\right)
-\]
-
-The integral of d( ) is the function inside.
-
-\[
-\int_{b}^{3} \frac{1}{x}\,\mathrm{d}x=\left[\ln\left|x\right|\right]_{b}^{3}
-\]
-
-Put in the limits. The term with b has no finite limit, so the integral diverges.
-
-\[
-\lim_{b\to 0^{+}}\left(\ln\left(3\right)-\ln\left|b\right|\right)=\infty
-\]
-
-#### 219. `int.imp-point.basic.at_a_limit`
-
-**Evaluate the integral.**
-
-\[
-\int_{-5}^{4} \frac{7}{\left(4-x\right)^{2}}\,\mathrm{d}x
-\]
-
-**Key.**
-
-\[
-\text{Diverges}
-\]
-
-**Hint 1.** Find the point where the integrand has no bound. Put b in the place of that limit, integrate, then let b go to the point from inside the interval. When there is no finite limit, the integral diverges.
-
-**Hint 2.**
-
-\[
-\int_{-5}^{4} \frac{7}{\left(4-x\right)^{2}}\,\mathrm{d}x=\lim_{b\to 4^{-}}\int_{-5}^{b} \frac{7}{\left(4-x\right)^{2}}\,\mathrm{d}x
-\]
-
-**Hint 3 (worked solution).**
-
-Write the fraction as a power.
-
-\[
-\frac{7}{\left(4-x\right)^{2}}=7\left(4-x\right)^{-2}
-\]
-
-The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
-
-\[
-\int \frac{7}{\left(4-x\right)^{2}}\,\mathrm{d}x=-7\int \left(4-x\right)^{-2}\,\mathrm{d}\left(4-x\right)
-\]
-
-Add one to the exponent, then divide by the new exponent.
-
-\[
-\frac{\left(4-x\right)^{-1}}{-1}=-\frac{1}{4-x}
-\]
-
-Use the table with the inside in the place of x. Call the result F(x).
-
-\[
-\int_{-5}^{b} \frac{7}{\left(4-x\right)^{2}}\,\mathrm{d}x=\left[\frac{7}{4-x}\right]_{-5}^{b}
-\]
-
-Put in the number limit first.
-
-\[
-F\left(-5\right)=\frac{7}{4-\left(-5\right)}=\frac{7}{9}
-\]
-
-Put in the limits. The term with b has no finite limit, so the integral diverges.
-
-\[
-\lim_{b\to 4^{-}}\left(\frac{7}{4-b}-\frac{7}{9}\right)=\infty
-\]
-
-#### 220. `int.imp-point.mix.inside_zero`
-
-**Evaluate the integral.**
-
-\[
-\int_{-4}^{2} \frac{5}{x}\,\mathrm{d}x
-\]
-
-**Key.**
-
-\[
-\text{Diverges}
-\]
-
-**Hint 1.** Find the point where the integrand has no bound. It is inside the interval, so split there. Each part needs its own limit. When one part has no finite limit, the integral diverges.
-
-**Hint 2.**
-
-\[
-\int_{-4}^{2} \frac{5}{x}\,\mathrm{d}x=\lim_{b\to 0^{-}}\int_{-4}^{b} \frac{5}{x}\,\mathrm{d}x+\lim_{b\to 0^{+}}\int_{b}^{2} \frac{5}{x}\,\mathrm{d}x
-\]
-
-**Hint 3 (worked solution).**
-
-The integrand has no bound at x = 0, inside the interval. Split the integral there.
-
-\[
-\int_{-4}^{2} \frac{5}{x}\,\mathrm{d}x=\int_{-4}^{0} \frac{5}{x}\,\mathrm{d}x+\int_{0}^{2} \frac{5}{x}\,\mathrm{d}x
-\]
-
-One part without a finite limit is enough. Change the limit 0 to b, then let b go to 0 from the left.
-
-\[
-\int_{-4}^{0} \frac{5}{x}\,\mathrm{d}x=\lim_{b\to 0^{-}}\int_{-4}^{b} \frac{5}{x}\,\mathrm{d}x
-\]
 
 Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
@@ -13644,30 +13903,78 @@ Find the function with this derivative and write it in d( ). A constant factor s
 \int \frac{5}{x}\,\mathrm{d}x=5\int \mathrm{d}\left(\ln\left|x\right|\right)
 \]
 
-The integral of d( ) is the function inside. Call it F(x).
+The integral of d( ) is the function inside.
 
 \[
-\int_{-4}^{b} \frac{5}{x}\,\mathrm{d}x=\left[5\ln\left|x\right|\right]_{-4}^{b}
-\]
-
-Put in the number limit first.
-
-\[
-F\left(-4\right)=5\ln\left|-4\right|=5\ln\left(4\right)
+\int_{b}^{1} \frac{5}{x}\,\mathrm{d}x=\left[5\ln\left|x\right|\right]_{b}^{1}
 \]
 
 Put in the limits. The term with b has no finite limit, so the integral diverges.
 
 \[
-\lim_{b\to 0^{-}}\left(5\ln\left|b\right|-5\ln\left(4\right)\right)=-\infty
+\lim_{b\to 0^{+}}\left(-5\ln\left|b\right|\right)=\infty
 \]
 
-#### 221. `int.imp-point.mix.inside_shifted`
+#### 228. `int.imp-point.basic.at_a_limit`
 
 **Evaluate the integral.**
 
 \[
-\int_{0}^{5} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x
+\int_{5}^{13} \frac{9}{\left(x-5\right)^{2}}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\text{Diverges}
+\]
+
+**Hint 1.** Find the point where the integrand has no bound. Put b in the place of that limit, integrate, then let b go to the point from inside the interval. When there is no finite limit, the integral diverges.
+
+**Hint 2.**
+
+\[
+\int_{5}^{13} \frac{9}{\left(x-5\right)^{2}}\,\mathrm{d}x=\lim_{b\to 5^{+}}\int_{b}^{13} \frac{9}{\left(x-5\right)^{2}}\,\mathrm{d}x
+\]
+
+**Hint 3 (worked solution).**
+
+Write the fraction as a power.
+
+\[
+\frac{9}{\left(x-5\right)^{2}}=9\left(x-5\right)^{-2}
+\]
+
+The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
+
+\[
+\int \frac{9}{\left(x-5\right)^{2}}\,\mathrm{d}x=9\int \left(x-5\right)^{-2}\,\mathrm{d}\left(x-5\right)
+\]
+
+Add one to the exponent, then divide by the new exponent.
+
+\[
+\frac{\left(x-5\right)^{-1}}{-1}=-\frac{1}{x-5}
+\]
+
+Use the table with the inside in the place of x.
+
+\[
+\int_{b}^{13} \frac{9}{\left(x-5\right)^{2}}\,\mathrm{d}x=\left[-\frac{9}{x-5}\right]_{b}^{13}
+\]
+
+Put in the limits. The term with b has no finite limit, so the integral diverges.
+
+\[
+\lim_{b\to 5^{+}}\left(-\frac{9}{8}+\frac{9}{b-5}\right)=\infty
+\]
+
+#### 229. `int.imp-point.mix.inside_zero`
+
+**Evaluate the integral.**
+
+\[
+\int_{-2}^{3} \frac{7}{x^{2}}\,\mathrm{d}x
 \]
 
 **Key.**
@@ -13681,65 +13988,173 @@ Put in the limits. The term with b has no finite limit, so the integral diverges
 **Hint 2.**
 
 \[
-\int_{0}^{5} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x=\lim_{b\to 2^{-}}\int_{0}^{b} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x+\lim_{b\to 2^{+}}\int_{b}^{5} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x
+\int_{-2}^{3} \frac{7}{x^{2}}\,\mathrm{d}x=\lim_{b\to 0^{-}}\int_{-2}^{b} \frac{7}{x^{2}}\,\mathrm{d}x+\lim_{b\to 0^{+}}\int_{b}^{3} \frac{7}{x^{2}}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
 
-The integrand has no bound at x = 2, inside the interval. Split the integral there.
+The integrand has no bound at x = 0, inside the interval. Split the integral there.
 
 \[
-\int_{0}^{5} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x=\int_{0}^{2} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x+\int_{2}^{5} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x
+\int_{-2}^{3} \frac{7}{x^{2}}\,\mathrm{d}x=\int_{-2}^{0} \frac{7}{x^{2}}\,\mathrm{d}x+\int_{0}^{3} \frac{7}{x^{2}}\,\mathrm{d}x
 \]
 
-One part without a finite limit is enough. Change the limit 2 to b, then let b go to 2 from the left.
+One part without a finite limit is enough. Change the limit 0 to b, then let b go to 0 from the left.
 
 \[
-\int_{0}^{2} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x=\lim_{b\to 2^{-}}\int_{0}^{b} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x
+\int_{-2}^{0} \frac{7}{x^{2}}\,\mathrm{d}x=\lim_{b\to 0^{-}}\int_{-2}^{b} \frac{7}{x^{2}}\,\mathrm{d}x
 \]
 
 Write the fraction as a power.
 
 \[
-\frac{9}{\left(x-2\right)^{2}}=9\left(x-2\right)^{-2}
-\]
-
-The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
-
-\[
-\int \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x=9\int \left(x-2\right)^{-2}\,\mathrm{d}\left(x-2\right)
+\frac{7}{x^{2}}=7x^{-2}
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{\left(x-2\right)^{-1}}{-1}=-\frac{1}{x-2}
+\frac{x^{-1}}{-1}=-\frac{1}{x}
 \]
 
-Use the table with the inside in the place of x.
+Find the function with this derivative and write it in d( ). A constant factor stays in front.
 
 \[
-\int_{0}^{b} \frac{9}{\left(x-2\right)^{2}}\,\mathrm{d}x=\left[-\frac{9}{x-2}\right]_{0}^{b}
+\int \frac{7}{x^{2}}\,\mathrm{d}x=7\int \mathrm{d}\left(-\frac{1}{x}\right)
+\]
+
+The integral of d( ) is the function inside. Call it F(x).
+
+\[
+\int_{-2}^{b} \frac{7}{x^{2}}\,\mathrm{d}x=\left[-\frac{7}{x}\right]_{-2}^{b}
+\]
+
+Put in the number limit first.
+
+\[
+F\left(-2\right)=-\frac{7}{-2}=\frac{7}{2}
 \]
 
 Put in the limits. The term with b has no finite limit, so the integral diverges.
 
 \[
-\lim_{b\to 2^{-}}\left(-\frac{9}{b-2}-\frac{9}{2}\right)=\infty
+\lim_{b\to 0^{-}}\left(-\frac{7}{b}-\frac{7}{2}\right)=\infty
 \]
 
-#### 222. `int.imp-point.mix.substitution`
+#### 230. `int.imp-point.mix.inside_shifted`
 
 **Evaluate the integral.**
 
 \[
-\int_{0}^{3} \frac{x}{\sqrt{9-x^{2}}}\,\mathrm{d}x
+\int_{4}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{0}^{3} \frac{x}{\sqrt{9-x^{2}}}\,\mathrm{d}x=3
+\int_{4}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=63
+\]
+
+**Hint 1.** Find the point where the integrand has no bound. It is inside the interval, so split there. Each part needs its own limit. When one part has no finite limit, the integral diverges.
+
+**Hint 2.**
+
+\[
+\int_{4}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=\lim_{b\to 5^{-}}\int_{4}^{b} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x+\lim_{b\to 5^{+}}\int_{b}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x
+\]
+
+**Hint 3 (worked solution).**
+
+The integrand has no bound at x = 5, inside the interval. Split the integral there.
+
+\[
+\int_{4}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=\int_{4}^{5} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x+\int_{5}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x
+\]
+
+Change the limit 5 to b, then let b go to 5 from the left.
+
+\[
+\int_{4}^{5} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=\lim_{b\to 5^{-}}\int_{4}^{b} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x
+\]
+
+Write the fraction as a power.
+
+\[
+\frac{7}{\left(x-5\right)^{\frac{2}{3}}}=7\left(x-5\right)^{-\frac{2}{3}}
+\]
+
+The inside is linear, so d(inside) is a number times dx. Write dx with d(inside).
+
+\[
+\int \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=7\int \left(x-5\right)^{-\frac{2}{3}}\,\mathrm{d}\left(x-5\right)
+\]
+
+Add one to the exponent, then divide by the new exponent.
+
+\[
+\frac{\left(x-5\right)^{\frac{1}{3}}}{\frac{1}{3}}=3\left(x-5\right)^{\frac{1}{3}}
+\]
+
+Use the table with the inside in the place of x. Call the result F(x).
+
+\[
+\int_{4}^{b} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=\left[21\left(x-5\right)^{\frac{1}{3}}\right]_{4}^{b}
+\]
+
+Put in the number limit first.
+
+\[
+F\left(4\right)=21\left(4-5\right)^{\frac{1}{3}}=-21
+\]
+
+Put in the limits. The term with b goes to 0.
+
+\[
+\lim_{b\to 5^{-}}\left(21\left(b-5\right)^{\frac{1}{3}}+21\right)=21
+\]
+
+Change the limit 5 to b, then let b go to 5 from the right.
+
+\[
+\int_{5}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=\lim_{b\to 5^{+}}\int_{b}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x
+\]
+
+Use the same antiderivative.
+
+\[
+\int_{b}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=\left[21\left(x-5\right)^{\frac{1}{3}}\right]_{b}^{13}
+\]
+
+Put in the number limit first.
+
+\[
+F\left(13\right)=21\left(13-5\right)^{\frac{1}{3}}=42
+\]
+
+Put in the limits. The term with b goes to 0.
+
+\[
+\lim_{b\to 5^{+}}\left(42-21\left(b-5\right)^{\frac{1}{3}}\right)=42
+\]
+
+Add the two parts.
+
+\[
+\int_{4}^{13} \frac{7}{\left(x-5\right)^{\frac{2}{3}}}\,\mathrm{d}x=21+42=63
+\]
+
+#### 231. `int.imp-point.mix.substitution`
+
+**Evaluate the integral.**
+
+\[
+\int_{0}^{1} \frac{2x}{\sqrt{1-x^{2}}}\,\mathrm{d}x
+\]
+
+**Key.**
+
+\[
+\int_{0}^{1} \frac{2x}{\sqrt{1-x^{2}}}\,\mathrm{d}x=2
 \]
 
 **Hint 1.** Find the point where the integrand has no bound. Put b in the place of that limit, integrate, then let b go to the point from inside the interval. When there is no finite limit, the integral diverges. Use substitution to find the antiderivative.
@@ -13747,7 +14162,7 @@ Put in the limits. The term with b has no finite limit, so the integral diverges
 **Hint 2.**
 
 \[
-\int_{0}^{3} \frac{x}{\sqrt{9-x^{2}}}\,\mathrm{d}x=\lim_{b\to 3^{-}}\int_{0}^{b} \frac{x}{\sqrt{9-x^{2}}}\,\mathrm{d}x
+\int_{0}^{1} \frac{2x}{\sqrt{1-x^{2}}}\,\mathrm{d}x=\lim_{b\to 1^{-}}\int_{0}^{b} \frac{2x}{\sqrt{1-x^{2}}}\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -13755,63 +14170,57 @@ Put in the limits. The term with b has no finite limit, so the integral diverges
 Write the root as a power.
 
 \[
-\frac{1}{\sqrt{9-x^{2}}}=\left(9-x^{2}\right)^{-\frac{1}{2}}
+\frac{1}{\sqrt{1-x^{2}}}=\left(1-x^{2}\right)^{-\frac{1}{2}}
 \]
 
 One factor is a constant times the derivative of the inside. Write this part with d( ).
 
 \[
-x\,\mathrm{d}x=-\frac{1}{2}\,\mathrm{d}\left(9-x^{2}\right)
+2x\,\mathrm{d}x=-\mathrm{d}\left(1-x^{2}\right)
 \]
 
-Write the integral with d( ). Constant factors go in front.
+Write the integral with d( ). The minus sign goes in front.
 
 \[
-\int \frac{x}{\sqrt{9-x^{2}}}\,\mathrm{d}x=-\frac{1}{2}\int \left(9-x^{2}\right)^{-\frac{1}{2}}\,\mathrm{d}\left(9-x^{2}\right)
+\int \frac{2x}{\sqrt{1-x^{2}}}\,\mathrm{d}x=-\int \left(1-x^{2}\right)^{-\frac{1}{2}}\,\mathrm{d}\left(1-x^{2}\right)
 \]
 
 Add one to the exponent, then divide by the new exponent.
 
 \[
-\frac{\left(9-x^{2}\right)^{\frac{1}{2}}}{\frac{1}{2}}=2\sqrt{9-x^{2}}
+\frac{\left(1-x^{2}\right)^{\frac{1}{2}}}{\frac{1}{2}}=2\sqrt{1-x^{2}}
 \]
 
-Multiply the result from the table by the constant in front.
+Use the table with the inside in the place of x. Call the result F(x).
 
 \[
--\frac{1}{2}\cdot 2\sqrt{9-x^{2}}=-\sqrt{9-x^{2}}
-\]
-
-Write the antiderivative with its limits. Call it F(x).
-
-\[
-\int_{0}^{b} \frac{x}{\sqrt{9-x^{2}}}\,\mathrm{d}x=\left[-\sqrt{9-x^{2}}\right]_{0}^{b}
+\int_{0}^{b} \frac{2x}{\sqrt{1-x^{2}}}\,\mathrm{d}x=\left[-2\sqrt{1-x^{2}}\right]_{0}^{b}
 \]
 
 Put in the number limit first.
 
 \[
-F\left(0\right)=-\sqrt{9-\left(0\right)^{2}}=-3
+F\left(0\right)=-2\sqrt{1-\left(0\right)^{2}}=-2
 \]
 
 Put in the limits. The term with b goes to 0.
 
 \[
-\lim_{b\to 3^{-}}\left(-\sqrt{9-b^{2}}+3\right)=3
+\lim_{b\to 1^{-}}\left(-2\sqrt{1-b^{2}}+2\right)=2
 \]
 
-#### 223. `int.imp-point.mix.log`
+#### 232. `int.imp-point.mix.log`
 
 **Evaluate the integral.**
 
 \[
-\int_{0}^{2} 5\ln\left(x\right)\,\mathrm{d}x
+\int_{0}^{2} 4\ln\left(x\right)\,\mathrm{d}x
 \]
 
 **Key.**
 
 \[
-\int_{0}^{2} 5\ln\left(x\right)\,\mathrm{d}x=10\ln\left(2\right)-10
+\int_{0}^{2} 4\ln\left(x\right)\,\mathrm{d}x=8\ln\left(2\right)-8
 \]
 
 **Hint 1.** Find the point where the integrand has no bound. Put b in the place of that limit, integrate, then let b go to the point from inside the interval. When there is no finite limit, the integral diverges. Look at the factor next to ln x. If it is a constant times 1/x, write it as d(ln x). If not, use parts with u = ln x.
@@ -13819,7 +14228,7 @@ Put in the limits. The term with b goes to 0.
 **Hint 2.**
 
 \[
-\int_{0}^{2} 5\ln\left(x\right)\,\mathrm{d}x=\lim_{b\to 0^{+}}\int_{b}^{2} 5\ln\left(x\right)\,\mathrm{d}x
+\int_{0}^{2} 4\ln\left(x\right)\,\mathrm{d}x=\lim_{b\to 0^{+}}\int_{b}^{2} 4\ln\left(x\right)\,\mathrm{d}x
 \]
 
 **Hint 3 (worked solution).**
@@ -13827,48 +14236,48 @@ Put in the limits. The term with b goes to 0.
 Write dv as d(v).
 
 \[
-5\,\mathrm{d}x=\mathrm{d}\left(5x\right)
+4\,\mathrm{d}x=\mathrm{d}\left(4x\right)
 \]
 
 The integral is now ∫u dv.
 
 \[
-\int 5\ln\left(x\right)\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(5x\right)
+\int 4\ln\left(x\right)\,\mathrm{d}x=\int \ln\left(x\right)\,\mathrm{d}\left(4x\right)
 \]
 
 Use ∫u dv = uv − ∫v du with u = ln x and du = (1/x) dx.
 
 \[
-\int \ln\left(x\right)\,\mathrm{d}\left(5x\right)=5x\cdot \ln\left(x\right)-\int 5x\cdot \frac{1}{x}\,\mathrm{d}x
+\int \ln\left(x\right)\,\mathrm{d}\left(4x\right)=4x\cdot \ln\left(x\right)-\int 4x\cdot \frac{1}{x}\,\mathrm{d}x
 \]
 
 Simplify the part that is left.
 
 \[
-5x\cdot \frac{1}{x}=5
+4x\cdot \frac{1}{x}=4
 \]
 
 Integrate the part that is left. Add C.
 
 \[
-\int 5\,\mathrm{d}x=5x+C
+\int 4\,\mathrm{d}x=4x+C
 \]
 
 Subtract this result from uv. Call the result F(x).
 
 \[
-\int_{b}^{2} 5\ln\left(x\right)\,\mathrm{d}x=\left[5x\cdot \ln\left(x\right)-5x\right]_{b}^{2}
+\int_{b}^{2} 4\ln\left(x\right)\,\mathrm{d}x=\left[4x\cdot \ln\left(x\right)-4x\right]_{b}^{2}
 \]
 
 Put in the number limit first.
 
 \[
-F\left(2\right)=5\cdot 2\cdot \ln\left(2\right)-5\cdot 2=10\ln\left(2\right)-10
+F\left(2\right)=4\cdot 2\cdot \ln\left(2\right)-4\cdot 2=8\ln\left(2\right)-8
 \]
 
 Put in the limits. The power of b goes to 0 faster than ln b goes to −∞, so the terms with b go to 0.
 
 \[
-\lim_{b\to 0^{+}}\left(10\ln\left(2\right)-10-5b\cdot \ln\left(b\right)+5b\right)=10\ln\left(2\right)-10
+\lim_{b\to 0^{+}}\left(8\ln\left(2\right)-8-4b\cdot \ln\left(b\right)+4b\right)=8\ln\left(2\right)-8
 \]
 

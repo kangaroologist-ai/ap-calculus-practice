@@ -7,6 +7,18 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.12.0",
+    date: "2026-12-27",
+    title: "Tiles for long answers",
+    items: [
+      "Long answers now come as <strong>tiles</strong>: fill the blanks from the word bank.",
+      "sin, cos, ln and the other function keys add the brackets for you.",
+      "Hold the power key for a square. In integrals, one key adds <strong>+ C</strong>.",
+      "Tap a <strong>blue part of the question</strong> to copy it into your answer.",
+      "Fewer fractions, and shorter answers to type.",
+    ],
+  },
+  {
     version: "1.11.0",
     date: "2026-12-27",
     title: "Limits",

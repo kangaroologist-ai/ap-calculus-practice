@@ -6,7 +6,7 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, released 2026-12-26, accepted 2026-12-27; F48, F13.1, F13.8, F19.6, version 1.9.0, released 2026-12-26). Changed on 2026-12-27 by the same task (F49, F50, F51, F12.9, F19.1, F27.2, F28.2, F31.1, F31.2, F31.7, F31.9, F40.4, F40.17, F47; version 1.10.0, not released)
+Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, released 2026-12-26, accepted 2026-12-27; F48, F13.1, F13.8, F19.6, version 1.9.0, released 2026-12-26). Changed on 2026-12-27 by the same task (F49, F50, F51, F12.9, F19.1, F27.2, F28.2, F31.1, F31.2, F31.7, F31.9, F40.4, F40.17, F47; version 1.10.0, not released). Changed on 2026-12-27 by 2026-12-27-tiles-keyboard (F3.4, F3.12, F6.12, F15.11 to F15.14, F16.5, F16.6, F27.4, F50.2, F52, F53; version 1.12.0, not released)
 Describes: branch `main` at commit `078a204` (2026-12-24); site version 1.6.1, generator 3.0.0, curriculum `ap-calculus-1`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
@@ -72,6 +72,8 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F49 | Check-in: five a day, days in a row, the curve | implemented | draft |
 | F50 | Keep practicing | implemented | draft |
 | F51 | Leaderboard of the week | implemented | draft |
+| F52 | Tile questions | implemented | draft |
+| F53 | Copying a part of the question | implemented | draft |
 
 ## Project-wide requirements
 
@@ -160,7 +162,7 @@ Requirements:
 - **F3.1** Every skill has Basic and Mixed templates. The registry has stable string keys `<skill>.<basic|mix>.<name>`; keys never repeat across or within skills. The example document counts 223 templates: 112 of Derivatives and 111 of Integrals. *Accept:* `tests/templates.test.ts` "covers every catalog skill with at least one template", "never reuses a template key"; `tests/curriculum.test.ts` "provides basic and mix templates for every skill". *From:* `2026-12-23-integrals-strand` S2; before: `2026-10-21-practice-quality` S6/S8 (the registry itself predates it; its task is not found).
 - **F3.2** A question is generated from `(skill id, seed, options)`; the same seed gives the same question. The id is `<skill>:<template index>:<seed>`. *Accept:* `tests/generator-golden.test.ts` "compares only byte-identical template content". *From:* the code (bootstrap).
 - **F3.3** Options choose the role (basic or mix), an exact template key, and a skill filter `ok`. A template opens only when all its `requires` pass `ok` and every pool has one usable member. With no open template the generator throws. *Accept:* `tests/template-options.test.ts` "opens only when every requirement and one member of each pool is allowed", "filters by role and key and records them on the question". *From:* `2026-10-21-practice-quality` S4.
-- **F3.4** Numbers stay natural: prompt coefficients 1 to 5 (Basic) and 1 to 9 (Mixed); exponents 2 to 6, negative -1 to -4, fractional denominators 2 or 3; log and exp bases from {2, 3, 5, 10}; inverse points from {-1, 0, 1, 2}; no repeated exponent in a sum; no function times itself. *Accept:* `tests/number-policy.test.ts` "keeps source numbers, exponents, bases, combinations, and inverse points natural". *From:* `2026-10-21-practice-quality` S1, S2.
+- **F3.4** Numbers stay natural: prompt coefficients 1 to 5 (Basic) and 1 to 9 (Mixed); exponents 2 to 6, negative -1 to -4, fractional denominators 2 or 3; log and exp bases from {2, 3, 5, 10} ({2, 3, 5} for a quotient of two bases); inverse points from {-1, 0, 1, 2}; no repeated exponent in a sum; no function times itself. *Accept:* `tests/number-policy.test.ts` "keeps source numbers, exponents, bases, combinations, and inverse points natural". *From:* `2026-10-21-practice-quality` S1, S2.
 - **F3.5** Every whole number in a simplified answer is below 100; a third-derivative answer allows up to 200. Each higher-derivative line has exactly one third-order template. *Accept:* `tests/number-policy.test.ts` "keeps every simplified answer integer below 100, or at most 200 for a third derivative", "has exactly one third-order template in each higher-derivative line". *From:* `2026-10-21-practice-quality` S1, G2.
 - **F3.6** The answer is the symbolic derivative of the source tree unless a template gives its own `answers`. *Accept:* `tests/math.test.ts` "matches the independently constructed derivative for every direct-rule family and template". *From:* the code (bootstrap).
 - **F3.7** A question records role, template key, derivative order, odd-root flag and `requiredSkills` (inferred from the source tree plus the template's `requires`, minus its own skill). *Accept:* `tests/skill-inference.test.ts` "finds only power in 3x^4", "adds nested when an abstract application sits inside a composite". *From:* `2026-10-21-practice-quality` S4, R4.
@@ -168,6 +170,7 @@ Requirements:
 - **F3.9** The signature is `[skill id, template key, source]`; the fingerprint is `q2:` plus 8 hex digits of its SHA-256; older `q1:` forms map to it. *Accept:* `tests/legacy-fixtures.test.ts` "migrates the full v1 snapshot and frozen DSP1 / DSP2 profiles 1, 2 and 3". *From:* the code (bootstrap).
 - **F3.10** Every Integrals skill has at least 2 Basic and 2 Mixed templates, with stable keys `<skill>.<basic|mix>.<name>`. The forms follow sections B to F of the teacher's Unit 6 list; table formulas (level 1) follow the integrals roadmap. A question records its answer kind (antiderivative or exact value) and the Integrals skills it uses, which the template declares; it never names a Derivatives skill, so an Integrals answer never moves a Derivatives estimate. *Accept:* `tests/integral-templates.test.ts` "%s has two Basic and two Mixed templates", "%s: names only Integrals skills that it declares"; `tests/generator-golden.test.ts` *From:* `2026-12-23-integrals-strand` S2.
 - **F3.11** Numbers in Integrals questions stay natural: coefficients 1 to 9, exponents 2 to 6 (negative −1 to −4, fractions with denominator 2 or 3), and every whole number in the key is below 100. A definite integral has limits that give a key without a power above 100. *Accept:* `tests/number-policy.test.ts` "refuses an unnatural integrand" *From:* `2026-12-23-integrals-strand` S3.
+- **F3.12** The reference answer of a typed Derivatives or Integrals question takes at most 20 taps on the math keyboard; a copied part (F53) and "+ C" are one tap each. The generator draws its numbers again otherwise. Parametric, vector and polar questions, Limits, and templates that come only as tiles (F52) have no limit. *Accept:* `tests/key-count.test.ts` "stays at 20 for every typed template". *From:* 2026-12-27-tiles-keyboard S4.
 
 Flow (status: draft):
 
@@ -282,6 +285,7 @@ Requirements:
 - **F6.9** An antiderivative that is right except for missing absolute value bars in a logarithm is correct. The message adds "Write ln|x|: x can be negative here." with the student's own argument in the place of x. Where the argument is always positive, as in ln(x² + 1), no reminder shows. An answer that lacks both the bars and C is wrong by F6.8. This is an exception to F6.5. *Accept:* `tests/integral-grading.test.ts` "adds no reminder for an argument that is always positive", "names the argument that can be negative, not the first logarithm" *From:* `2026-12-23-integrals-strand` S9.
 - **F6.10** An exact-value question is correct only when the answer equals the key exactly (difference below 1e-30 at 50 digits): π/4, arctan 1 and 2.5 for 5/2 pass. A rounded decimal is wrong, whatever its length; when it is within 0.001 of the key the message is "Not quite. Give the exact value, not a decimal." An answer with C or x is not graded and says "The answer is a number: leave out x and C." *Accept:* `tests/integral-grading.test.ts` "key %s: %s", "does not take 7e-7 for a very small number", "keeps the Spec message when the variable is θ, and only for x and C" *From:* `2026-12-23-integrals-strand` S10.
 - **F6.11** An improper question accepts a number (F6.10) or the word "diverges". "diverges" for a convergent integral and a number for a divergent one are wrong. ∞, or "diverges" together with anything else, is not graded and says "Write diverges when the integral has no finite value." *Accept:* `tests/integral-grading.test.ts` "grades a number", "limits the length before it reads the word" *From:* `2026-12-23-integrals-strand` S11.
+- **F6.12** A function without brackets takes everything after it as its argument: sin x·2x is sin(x·2x). When such an answer is wrong and it would read another way with brackets, it is not graded, and the line says, for example, "Put brackets after sin, for example sin(x)·2x." *Accept:* `tests/missing-brackets.test.ts`. *From:* 2026-12-27-tiles-keyboard.
 
 Flow (status: draft):
 
@@ -583,7 +587,10 @@ Requirements:
 - **F15.8** The "Math keyboard" button under the answer shows or hides the keyboard. Focus on a field opens it on touch devices (`pointer: coarse`). The undo / redo / clipboard toolbar is removed (`editToolbar: "none"`). *Accept:* `tests/app.spec.ts` "practice has one site heading and an accessible SVG keyboard button". *From:* 2026-09-26-design-system K6.
 - **F15.9** Keys give a pressed state without scaling; hover styles apply only with `(hover: hover) and (pointer: fine)`. *Accept:* `tests/motion.spec.ts` "normal motion and mobile heading and footer alignment". *From:* 2026-09-26-design-system K7, D2.
 - **F15.10** Keys are 44 px high; the keyboard layer follows the visible viewport height so the last row is not cut off. *Accept:* `tests/math-keyboard.spec.ts` "the keyboard layer follows the visible height, so the last row stays on screen". *From:* 2026-09-27-iphone-viewport-storage S1.
-- **F15.11** The keyboard follows the answer kind; all other keys keep their place. Antiderivative: the "." key becomes C, and its second symbol stays π. Improper: the sec and csc keys become one wide "diverges" key. Definite: the plain keyboard (F15.2). The improper keyboard is the same for convergent and divergent questions. A physical keyboard can type C and the word diverges. *Accept:* `tests/math-keyboard-layout.test.ts` "puts C in the decimal position of antiderivative questions and keeps π as its alternate", "puts one wide diverges key in the sec and csc positions of improper questions"; `tests/math-keyboard.spec.ts` "an antiderivative question is answered with the C key", "diverges typed on a physical keyboard is graded as the word"; the owner's iPhone check (2026-12-24) *From:* `2026-12-23-integrals-strand` S17.
+- **F15.11** The keyboard follows the answer kind; all other keys keep their place. Antiderivative: the "." key becomes "+C": it puts + C at the end of the answer from any place, once; its second symbol is the decimal point. Improper: the sec and csc keys become one wide "diverges" key. Definite: the plain keyboard (F15.2). The improper keyboard is the same for convergent and divergent questions. A physical keyboard can type C and the word diverges. *Accept:* `tests/math-keyboard-layout.test.ts` "puts + C in the decimal position of antiderivative questions, with the point as its alternate", "puts one wide diverges key in the sec and csc positions of improper questions"; `tests/math-keyboard.spec.ts` "an antiderivative question is answered with the +C key", "diverges typed on a physical keyboard is graded as the word"; the owner's iPhone check (2026-12-24) *From:* `2026-12-23-integrals-strand` S17; the "+C" key 2026-12-27-tiles-keyboard.
+- **F15.12** A function key adds its brackets and puts the caret inside; "(" right after it adds no second pair. One delete takes a function with empty brackets away. *Accept:* `tests/math-keyboard.spec.ts` "a function key opens its brackets, and one delete takes the empty ones away". *From:* 2026-12-27-tiles-keyboard.
+- **F15.13** The arrow keys stop at the ends of the answer and never leave the field. A key works also after a tap elsewhere has taken the caret away. After e^▫ every digit stays in the exponent. *Accept:* `tests/math-keyboard.spec.ts` "a key works after a tap elsewhere has taken the caret away", "holding the power key squares, and e keeps every digit in its exponent". *From:* 2026-12-27-tiles-keyboard.
+- **F15.14** The reference answer of every typed template can be entered with the keyboard and is graded correct. *Accept:* `tests/typed-answers.spec.ts`. *From:* 2026-12-27-tiles-keyboard.
 
 Flow (status: draft):
 
@@ -627,8 +634,8 @@ Requirements:
 - **F16.2** The hold time is 450 ms; a move of more than 8 px before then cancels the hold. *Accept:* `tests/math-keyboard.spec.ts` "long press inserts alts, cancels after moving away, and exposes its bubble". *From:* 2026-09-27-keyboard-polish S3.
 - **F16.3** ⇧ applies to the next key; two taps lock it; another tap unlocks it. The three states have an off, on and locked icon. Action keys, delete, left and Check do not change under ⇧. *Accept:* `tests/math-keyboard.spec.ts` "one-shot Shift, lock, and unlock use the lowercase alternate layer"; "Shift leaves delete, cursor-left, and Check actions unchanged". *From:* 2026-09-27-keyboard-polish G15, G20, R19.
 - **F16.4** A finger tap on ⇧ survives the compatibility mouseup that iOS sends. *Accept:* `tests/math-keyboard.spec.ts` "a finger tap on shift survives the compatibility mouseup iOS sends". *From:* 2026-09-27-keyboard-polish R19.
-- **F16.5** Alt symbols: sin / cos / tan → sin⁻¹ etc. (type arcsin, arccos, arctan); sec / csc / cot → squares; fraction → ÷; power → variable power; root → square root of the variable; "(" → absolute value; e^▫ → e; ln → log with a base; digits → letters x y z / u v w / r s t; 0 → θ; "." → π. *Accept:* `tests/math-keyboard-layout.test.ts` "gives every alternate its face, insertion command, class, and spoken name"; "can enter every answer operator head using a primary or alternate key". *From:* 2026-09-27-keyboard-polish S1, G17.
-- **F16.6** Alts are printed faintly on keys only at a width of 700 px or more, never on action keys; phones print none. *Accept:* `tests/math-keyboard.spec.ts` "alts are printed on keys only from 700 px, and never on action keys". *From:* 2026-09-27-keyboard-polish G24 (round 12).
+- **F16.5** Alt symbols: sin / cos / tan → sin⁻¹ etc. (type arcsin, arccos, arctan); sec / csc / cot → squares; fraction → ÷; power → squared; root → square root of the variable; "(" → absolute value; e^▫ → e; ln → log with a base, in Integrals ln\|▫\|; digits → letters x y z / u v w / r s t; 0 → θ; "." → π. *Accept:* `tests/math-keyboard-layout.test.ts` "gives every alternate its face, insertion command, class, and spoken name"; "can enter every answer operator head using a primary or alternate key". *From:* 2026-09-27-keyboard-polish S1, G17.
+- **F16.6** Alts are printed faintly on keys only at a width of 700 px or more, never on action keys; phones print only two: ▫² on the power key, and ln\|▫\| on ln in Integrals. *Accept:* `tests/math-keyboard.spec.ts` "alts are printed on keys only from 700 px, and never on action keys". *From:* 2026-09-27-keyboard-polish G24 (round 12).
 - **F16.7** On the first keyboard open a hint line "Hold a key or tap ⇧ for more" shows in the top bar; it disappears after the first real alt use (long press or ⇧) and stays dismissed in the local store key `apcalc.keyboardAltTipSeen`. *Accept:* `tests/app.spec.ts` "first-use keyboard alt tip disappears after Shift and stays dismissed after reload". *From:* 2026-09-27-keyboard-polish G18.
 - **F16.8** A long-press leaves no system context menu. *Accept:* `tests/math-keyboard.spec.ts` "long press inserts alts, cancels after moving away, and exposes its bubble". *From:* 2026-09-27-keyboard-polish R19, P5.
 - **F16.9** The long press writes MathLive's private `_shiftPressCount`; a guard test fails if the 0.110 internals change. *Accept:* `tests/math-keyboard.spec.ts` "MathLive 0.110 shiftPressCount setter re-renders keycaps for the long-press bridge". *From:* 2026-09-27-keyboard-polish R12; `docs/design/DESIGN.md` 6.5.
@@ -1003,6 +1010,7 @@ Requirements:
 - **F27.1** For the skills of the session's strand only, the app takes the first rule that has an open template: (1) targeted Basic work for a skill in repair after two other questions, highest estimate first; (2) due review of a passed skill not in repair, earliest due first (Mixed when open, else Basic); (3) one turn in three, Mixed for a passed, not Ready skill; (4) new Basic work in catalog order; (5) Mixed for another passed, not Ready skill; (6) any other due card, at least 60 seconds after its last review. *Accept:* tests/progress.test.ts, "chooses basic, mixed, repair, and due-review roles with their branch reasons"; `tests/strand-progress.test.ts` "never gives an Integrals review in a Derivatives session", "never gives a Derivatives review in an Integrals session". *From:* `2026-12-23-integrals-strand` S20; before: 2026-10-21-practice-quality S4 (Mixed phase set during T3).
 - **F27.2** When no rule gives a question and the student has not chosen "Keep practicing" (F50), practice pauses and the page shows "All caught up" until a card is due. *Accept:* tests/progress.test.ts, "pauses rather than recycling Ready skills before due, but reviews them when due". *From:* README 连对与今日题数 (no task document found).
 - **F27.3** Finishing a question raises the sequence number, and adds one to the other-questions count of each skill in repair. A skip that was not recorded counts as skipped and sets the streak to 0. *Accept:* tests/activity.test.ts, "skipping breaks streak without counting an answer and no session limit terminates practice". *From:* the code (bootstrap).
+- **F27.4** In a line (Basic or Mixed of a skill) that has templates with tiles (F52), the first question comes with tiles, and so does the one after a wrong typed answer. Every other one is typed, and a Spaced review always is. In "Keep practicing" the two take turns. *Accept:* `tests/tiles.test.ts` "comes first in a line, once, and after a wrong typed answer", "never comes in a spaced review". *From:* 2026-12-27-tiles-keyboard.
 
 Flow (status: draft):
 
@@ -1894,7 +1902,7 @@ Status: implemented
 
 Requirements:
 - **F50.1** The button "Keep practicing" on the "All caught up" card starts a session that goes on when nothing is new or due: the learned skills take turns, the one not seen the longest first, with new numbers; Mixed when it is open. New and due work still comes first. *Accept:* `tests/streak.test.ts` "goes on only when the student asks for it, and takes the learned skills in turn"; `tests/accounts/motivation.spec.ts` "when nothing is new or due, Keep practicing goes on with learned skills". *From:* 2026-12-26-practice-motivation.
-- **F50.2** Such an answer changes the estimate of the skill, the streak, the day and the week. It does not change the review date. *Accept:* `tests/streak.test.ts` "changes what the student knows and the counts, not the review dates". *From:* the same.
+- **F50.2** Such an answer, when it is typed, changes the estimate of the skill, the streak, the day and the week. It does not change the review date. *Accept:* `tests/streak.test.ts` "changes what the student knows and the counts, not the review dates". *From:* the same.
 - **F50.3** A skip gives the same skill again with other numbers. *Accept:* `tests/streak.test.ts` "Skip gives the same skill again with other numbers, and a due review comes first". *From:* the same.
 
 Flow (status: draft):
@@ -1932,3 +1940,51 @@ Result: nothing changes.
 Earlier live checks: none
 
 Not doing, or rejected: the whole list, the own rank below the places shown, leagues that students move up and down in, the teacher on the board. *From:* the same.
+
+### F52 Tile questions
+
+Status: implemented
+
+Requirements:
+- **F52.1** Sixteen templates with long answers have a sheet: one answer line with blanks, and a bank of at most 9 tiles, 2 or 3 of them decoys. Thirteen come only as tiles; three also as typed questions. *Accept:* `tests/tiles.test.ts` "belong to 16 templates; 13 of them are never typed", "%s: the key is right, in any order of the factors, and each mistake is named". *From:* 2026-12-27-tiles-keyboard.
+- **F52.2** The sheet comes from the formulas of the question. The bars and brackets are printed, no multiplication sign shows, and a sign blank takes + or −. The factors of a product may stand in any order. *Accept:* the same tests. *From:* the same.
+- **F52.3** A filling is graded as the formula that it reads as. Each decoy belongs to a known mistake; a filling with this mistake gives its sentence, another wrong one "Not quite. Change a tile and check again." *Accept:* the same tests. *From:* the same.
+- **F52.4** An answer with tiles does not change the estimate, the Basic and Mixed lines or the review date of any skill, so tiles alone never pass a skill. It counts for the streak, the day, the check-in and the week. *Accept:* `tests/tiles.test.ts` "leaves the skill as it was and counts for the day", "teaches no skill to a student who only gets tiles right". *From:* the same.
+- **F52.5** The line stays on one row. It gets smaller to fit, down to 11 px, then it scrolls. *Accept:* `tests/tiles.spec.ts` "every tile card stays inside a 393 px screen, on one line" and the same for 320 px. *From:* the same.
+- **F52.6** Tiles work with a finger, a mouse and a physical keyboard: 1 to 9, + and −, ← and →, Backspace, Enter. A half-filled line is there again after a reload. *Accept:* `tests/tiles.spec.ts` "the keys of a computer fill, delete, move and check", "a half-filled tile question is there again after a reload". *From:* the same.
+- **F52.7** Which line had its tile question is stored on the device only; a progress code does not hold it. *Accept:* `tests/tiles.test.ts` "is not part of a progress code, and a code still opens". *From:* the same.
+
+Flow (status: draft):
+
+Trigger: the scheduler asks for a question with tiles (F27.4).
+1. The page shows the line and the bank; the first blank is chosen.
+2. A tile goes into the chosen blank, and the next empty one is chosen. A filled blank gives its tile back.
+3. With every blank filled, "Check answer" grades the line.
+   - Failure: a wrong line shows its sentence; the student changes tiles and checks again.
+4. A right line becomes one formula, and practice goes on as after a typed answer.
+
+States: empty → part filled → filled → wrong or right
+Result: a recorded answer that leaves the skill as it was.
+Earlier live checks: none
+
+Not doing, or rejected:
+- Two rows for a long line ("肯定不能拆成2行，这个太难理解了"). *From:* 2026-12-27-tiles-keyboard.
+- One blank for a single step, find-the-mistake questions, multiple choice. *From:* the same.
+- Dragging tiles; a switch to turn tiles off. *From:* the same.
+
+### F53 Copying a part of the question
+
+Status: implemented
+
+Requirements:
+- **F53.1** In questions that ask for a formula (Derivatives, and antiderivatives in Integrals), the functions, the powers, what stands in brackets or under a root, and the denominators are marked. A tap puts the part at the caret of the answer, which keeps the focus. *Accept:* `tests/tiles.spec.ts` "a tap on a part of the question copies it into the answer", "a question that asks for a number has nothing to copy". *From:* 2026-12-27-tiles-keyboard.
+- **F53.2** A copied sum gets brackets when it is multiplied, and any copied part when it is raised to a power, also when that key comes after the copy. Right after an open bracket or an empty box it gets none. *Accept:* `tests/typed-answers.spec.ts`. *From:* the same.
+- **F53.3** Each part is a button with a spoken name; a part inside another one can be reached. The target of a small part is 44 px. *Accept:* `tests/tiles.spec.ts` "a tap on a part of the question copies it into the answer"; `tests/key-count.test.ts` "the spoken names". *From:* the same.
+
+Flow (status: draft):
+
+Trigger: a tap on a marked part.
+1. The part goes into the answer, and its mark flashes.
+
+Result: the formula in the answer field.
+Earlier live checks: none
