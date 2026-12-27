@@ -6,7 +6,7 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, released 2026-12-26, accepted 2026-12-27; F48, F13.1, F13.8, F19.6, version 1.9.0, released 2026-12-26). Changed on 2026-12-27 by the same task (F49, F50, F51, F12.9, F19.1, F27.2, F28.2, F31.1, F31.2, F31.7, F31.9, F40.4, F40.17, F47; version 1.10.0, not released). Changed on 2026-12-27 by 2026-12-27-tiles-keyboard (F3.4, F3.12, F6.12, F15.11 to F15.14, F16.5, F16.6, F27.4, F50.2, F52, F53; version 1.12.0, not released)
+Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, released 2026-12-26, accepted 2026-12-27; F48, F13.1, F13.8, F19.6, version 1.9.0, released 2026-12-26). Changed on 2026-12-27 by the same task (F49, F50, F51, F12.9, F19.1, F27.2, F28.2, F31.1, F31.2, F31.7, F31.9, F40.4, F40.17, F47; version 1.10.0, not released). Changed on 2026-12-27 by 2026-12-27-tiles-keyboard (F3.4, F3.12, F6.12, F15.11 to F15.14, F16.5, F16.6, F27.4, F50.2, F52, F53; version 1.12.0, released and accepted 2026-12-27)
 Describes: branch `main` at commit `078a204` (2026-12-24); site version 1.6.1, generator 3.0.0, curriculum `ap-calculus-1`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
