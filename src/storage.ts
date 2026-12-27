@@ -135,6 +135,12 @@ const isOlderPage = (s: AppState) => formatOf(s) < 4;
 const practisedAt = (s: AppState | undefined) => s?.progress?.updatedAt ?? 0;
 const hasLearned = (s: AppState) =>
   !!s.progress && hasLearningProgress(s.progress);
+/** Whether `state` has all the practice of `other`: a page that went on from it, not one that began again. */
+const holds = (state: AppState | undefined, other: AppState | undefined) =>
+  Object.entries(other?.progress.skills ?? {}).every(
+    ([id, skill]) =>
+      (state?.progress?.skills?.[id]?.lastSeen ?? -1) >= skill.lastSeen,
+  );
 async function markVersion(store: Store) {
   await store.put(VERSION, MARK);
   await store.put(undefined, NO_SIGN_OUT);
@@ -196,12 +202,37 @@ async function takeRecordsOver(store: Store) {
     : (await stateIn(store, NO_SIGN_OUT)) ||
       (await stateIn(store, goesOn ? BEFORE : former.before));
   if (!goesOn) {
-    // Without a change since the update there is nothing to keep.
+    // Without a change since the update there is nothing to keep, when the state there has it all.
     const first = await stateIn(store, BEFORE),
-      used = isOwn(first) || practisedAt(shared) !== practisedAt(first);
+      used =
+        isOwn(first) ||
+        practisedAt(shared) !== practisedAt(first) ||
+        !holds(formerState, shared),
+      own = await latestIn(store),
+      ours = await accountIn(store),
+      theirs = (await store.get(former.account)) as AccountRecord | undefined,
+      sameStudent = ours?.id === theirs?.id;
+    // Without the account the practice is for nobody else; what is not online waits for its next sign-in.
+    if (
+      ours &&
+      !sameStudent &&
+      !ours.question &&
+      own &&
+      hasLearned(own) &&
+      ours.mark?.updatedAt !== practisedAt(own)
+    )
+      await store.put(
+        {
+          progress: own.progress,
+          ...(ours.mark ? { mark: ours.mark } : {}),
+          at: serverTime(),
+        },
+        ASIDE + ours.id,
+      );
     for (const key of Object.keys(OWN) as (keyof Records)[])
       await putOrDelete(store, OWN[key], await stateIn(store, former[key]));
-    if (shared && used) await store.put(shared, BACKUP);
+    if (shared && used && (!ours || sameStudent))
+      await store.put(shared, BACKUP);
   }
   // newestState() sees a sign-out by the progress; this student had none.
   else if (

@@ -26,7 +26,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       "<strong>Limits</strong> is open for practice: 16 skills in 6 levels, from substituting to infinite limits, 0/0, squeeze, continuity, x → ±∞ and L’Hôpital’s rule. Your progress in the other topics stays as it is.",
       "Answer a limit with an exact number, <strong>∞</strong>, <strong>−∞</strong> or <strong>DNE</strong>. The math keyboard has the keys ∞ and DNE.",
       "When a limit is ∞ or −∞, DNE is not enough: say which one it is.",
-      "In Limits and Integrals, the second hint now also says in one sentence what to look at in your question.",
+      "In Limits and Integrals, the second hint now also says in one sentence what to look at in your question. On a phone, each new hint now scrolls into view above the keyboard.",
       "A tab that was open before this update can say that you signed out. You did not: reload it, and your progress is there.",
     ],
   },

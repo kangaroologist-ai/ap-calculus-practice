@@ -200,6 +200,27 @@ Project obligations:
 - [ ] **P6** Deploy and check the live `/help`: applies - T14
 - [ ] **P7** The entry of this project in `~/Developer/projects.toml`: not applicable unless the configuration changes
 
+## 2026-12-27: on top of 1.10.0, as version 1.11.0
+
+The owner (2026-12-27): 「我的意思是乘号就省略了，不用出现。别的照做，极限也上线」. The card that this answers says that Limits goes live first, and that the owner tries −∞ and DNE on an iPhone before the release. Merge and release are asked again.
+
+The versions 1.7.0 to 1.10.0 went live meanwhile (accounts by username, reminder, sounds, check-in, leaderboard), so Limits is **1.11.0**; where this document says 1.7.0 for Limits, read 1.11.0. Branch: `claude/project-thread-4961uu`.
+
+What the merge changes in the Spec's terms, all inside the approved items:
+- **S19, S25 to S27 (records, accounts).** The versions with 48 skills are now 1.6.0 to 1.10.0, and their account record is `user`. This version takes `user` over as `account-f4-s64`; the login codes of 1.6.x (`latest-account`) are deleted unread, as in 1.7.0. The copies `aside:<id>` and `kept:<id>` belong to an account and keep their names; a copy that a version with 48 skills set aside is migrated when it is read.
+- **Check-in, week, sounds, leaderboard, "Keep practicing"** do not look at the topic, so Limits counts without new code. Tests hold it: `tests/streak.test.ts` "in Limits as in the other topics", `tests/accounts/motivation.spec.ts` "Limits counts for the sounds, the check-in and the leaderboard, together with Derivatives" and "Limits: when nothing is new or due, Keep practicing goes on with learned skills".
+- **Progress code.** Profile 6 of 1.10.0 with the list of 64 skills. Frozen fixtures of the released 1.10.0: `local-state-1.10.0.json`, `dsp2-profile6-48.txt` (`evidence/capture-1.10.0.mts`).
+
+Upgrade from the built 1.10.0 in Chromium (`evidence/upgrade-1.10.0.spec.ts`, 6 cases, all pass): progress, open question, check-ins and week come along, signed in or not; a page of 1.10.0 that is still open overwrites nothing and says so; practice that 1.10.0 had set aside comes back at the sign-in; another device with an old page gets "Reload the page to update."; the site back and forward again.
+
+Review of storage and accounts (Opus, read-only, about 5,000 random histories with the real modules of both versions): no loss and no mix-up on the way from 1.10.0. Three faults that need the site to go back to 1.10.0 and forward again, fixed with tests that failed before (`keep the practice of an account for that account only …`, `give the backup practice without a change …`). Accepted, all in code that is live already: a page of 1.5.0 that is still open and saves another person's practice while a student without any practice is signed in; a page of 1.10.0, after the site went back, drops a copy set aside that holds only Limits; a needless "Two copies" question on a stale page of 1.10.0. A device that has run 1.11.0 cannot practise on 1.10.0, so a fault after the release is fixed forward.
+
+Design review (Sonnet, read-only, `reviews/context-1.11.0.md`): `reviews/release-review-1.11.0.md`. No P0 or P1; the P2 is fixed.
+
+Checks: `tsc`, build, vitest, SymPy (11,200 + 2,220 + 1,660 questions, 0 failures), all browser tests in Chromium. Firefox and WebKit run on the pull request.
+
+Open: the owner's iPhone check of −∞ and DNE (P5, T13); the yes to merge and to release (T14); P1 and P2 at acceptance (`docs/spec.md` still names the records of 1.10.0 in F29.1 and F30.8).
+
 ## Acceptance
 
 | Spec | To Do | Evidence | Result |
