@@ -9,7 +9,7 @@ Labels: **[F]** fact (source), **[I]** inference, **[U]** unknown (with how to f
 
 - Since 1.6.1 two tabs of one version share one progress: each change goes on top of the newest saved state. Before, a tab that
   only went to the background could take the saved progress back to zero. (two-tabs, 2026-12-24)
-- Each version has records of its own, with the format and the number of skills in their names, since 1.7.0. `latest` says which
+- Each version has records of its own, with the format and the number of skills in their names, since 1.11.0. `latest` says which
   version the device belongs to; `pre-migration` is there without a value until an older page signs out. A later version takes the
   records over without new code (`recordsOf`). (limits-strand, 2026-12-24)
 - Random histories against the real code of the older versions find what reviews miss; keep them for each change of the records.

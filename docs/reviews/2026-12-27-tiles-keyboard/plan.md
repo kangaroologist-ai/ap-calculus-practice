@@ -1,6 +1,6 @@
 ---
 task: tiles-keyboard
-phase: trial
+phase: done
 scope: ap-calculus-practice (questions, choosing, answer card, math keyboard)
 branch: claude/project-thread-e04fqi
 version: 1.12.0
@@ -16,7 +16,8 @@ commits: [be33edd, 48c2e80, bded43c, a4f8aed, dfa2ae3, 1abd401, 14af0dc]
 | # | Question | Owner's answer | Date (+08) |
 |---|---|---|---|
 | G1 | Build by these rules? | 「我的意思是乘号就省略了，不用出现。别的照做，极限也上线」 | 2026-12-27 11:25 |
-| G2 | Release | open: asked after the owner has tried the preview on an iPhone | |
+| G2 | Release now, or a preview first? The card named the dot in `2·3` | 「直接上线，我来试」 (option) | 2026-12-27 13:16 |
+| G3 | The trial on the live site | 「试了没问题」 | 2026-12-27 13:51 |
 
 ## Approach
 
@@ -47,7 +48,7 @@ The refused options of the rules are in the Spec. Only for the build:
 - [x] **T5** Keyboard, copying, the sentence about brackets. *Verify:* reference answers typed with the new keys are correct, three for each template; caret at both ends; lost focus. *After* the branch of Limits.
 - [x] **T6** `docs/spec.md`, `docs/design/DESIGN.md`, `README.md`, `help.html`, version, What's new.
 - [x] **T7** Code review (Opus), screen check and full design review (Sonnet), examples of the new questions for the owner.
-- [ ] **T8** Preview with every level open, the owner's trial on an iPhone, the question about the release.
+- [x] **T8** The question about the release, the release, the owner's trial on the live site with a progress link that opens every level.
 
 ## Execution record
 
@@ -72,3 +73,5 @@ Refinements of the Spec, sent to the thread that keeps it:
 - `int.sub-back.basic.square` keeps the coefficient 12, larger than the usual 1 to 9, as in the example of the Spec.
 - Blanks have an edge and are at least 24 px wide.
 - Found on the way: a right polar answer with its terms in another order (`9 + 4 sin θ` for `4 sin θ + 9`) was not graded; fixed in `src/domains.ts`.
+
+**2026-12-27 13:29 (+08), released.** PR 10 merged as 30d0e7e, `check.yml` on `main` green, deployed by the workflow `deploy.yml` of `class-live`: the live pages are the build, `/api/me` answers 401. A device that has 1.12.0 progress can go back to 1.11.0 (tried). The owner tried it and found no problem. Not checked: VoiceOver.

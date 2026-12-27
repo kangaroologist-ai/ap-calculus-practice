@@ -1,9 +1,9 @@
 ---
 task: 2026-12-24-limits-strand
-phase: implement      # grill | research | spec | todo | implement | acceptance | done
+phase: done           # grill | research | spec | todo | implement | acceptance | done
 scope: ap-calculus-practice, phase 3 of the practice strands (Limits)
 branch: documents on `feat/strands-roadmaps` (equal to `main` at e4966de when the task started); the code gets `feat/limits`, cut from `main` in the worktree `../ap-calculus-practice-limits`
-version: 1.6.1 → 1.7.0 (1.6.1 is the fix for two tabs, made by another session; G11)
+version: 1.10.0 → 1.11.0, released and accepted 2026-12-27; planned as 1.6.1 → 1.7.0 (1.6.1 is the fix for two tabs, made by another session; G11)
 commits:
   - d7a3a9e, 58825f8, 5ec7b93: T2 with records of its own, after the merge of 1.6.1 (1492971); 4a07be4: version 1.7.0 and documents - 2,633 unit tests, SymPy 11,200 + 2,220 + 1,660 questions with 0 failures
   - ae1628a, 90c39fd: T1, the grader; 4438e29: a first T2 (on hold, not for release); 7282de6, c9f8766, 59eb606: levels 1 to 6; 491c959: SymPy; 79e2ca4: keyboard; 3dfbd3d: screen - 2,573 unit tests, SymPy 1,660 questions with 0 failures
@@ -187,18 +187,18 @@ Lanes: **core** - grader, progress, content; **screen** - `src/main.ts`, the car
 - [x] **T10** (S23, S28, S4; C1 to C3) `README.md`, `help.html`, `src/whats-new.ts`, `npm version 1.7.0 --no-git-tag-version`, `docs/design/DESIGN.md`, the description in `index.html` (maintenance task). *Verify:* `tests/version-sync.test.ts`; each statement read against the running page. *Owner:* lead (session model) - documents. *Prompt:* n/a. *Par:* lane lead; after V8, T9 *Result:* 4a07be4. Also done: finding 10 of T11 (the spoken name of the Derivatives button has its topic), `scripts/skill-examples.ts` run again without a difference, and one printed report with three topics looked at
 - [x] **T11** (S11 to S15, S22; C3) `reviews/context.md`, `npm run design:capture`, the full design review (new keys, a third strand). *Verify:* no P0 or P1 is open. *Owner:* `design-reviewer` (model and effort of the registry) - required by `AGENTS.md`. *Prompt:* prompts/T11.md. *Par:* lane lead; after V8, T9 *Result:* `reviews/release-review.md`: 2 P1, 2 P2, 10 P3; no P0 or P1 open, fixes in 82eb4a5. Three questions go to the owner (G13 to G15). The teacher page was reviewed with made-up data
 - [x] **V12** (all) the whole check on the last commit: `checks.sh` (types, build, all unit tests), SymPy, the browser tests in three browsers and `npm run test:e2e:accounts`. *Verify:* all pass. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T10, R2 *Result:* on 5ec7b93, 2026-12-24: 2,633 unit tests, types and build; SymPy 11,200 + 2,220 + 1,660 questions, 0 failures (on 4a07be4, questions unchanged since); browser tests on the production build: Chromium 164, Firefox 141 (23 for other browsers skipped), WebKit 146 (18 skipped), the two files for the dev server 24 (24 skipped); account tests 46 in Chromium and WebKit. Two tests waited too short and were changed: the slide of the keyboard, and the first online save after 5 s (this one fails on 1.6.1 too)
-- [ ] **T12** (all) push `feat/limits` after the owner's yes. *Verify:* `check.yml` is green on the last commit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T10, T11, V5
-- [ ] **T13** (S5, S14; C4) a preview after the owner's yes; the owner reads the Limits part of the examples and types −∞ and DNE on a real iPhone. *Verify:* the owner's answer in the Grill table. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T12
-- [ ] **T14** (all) release after 「可以发布」 for 1.7.0: export the class database, `git fetch`, `git merge --ff-only`, deploy with `npm run release -- --deploy` only (`AGENTS.md`). *Verify:* live `/help` and version 1.7.0; progress made on the live 1.6.0 keeps every value. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T13, T2, R2
+- [x] **T12** (all) push `feat/limits` after the owner's yes. *Verify:* `check.yml` is green on the last commit. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T10, T11, V5 *Result:* 2026-12-27, as 1.11.0 on `claude/project-thread-4961uu`, pull request 9: all 15 jobs green at 882ef40 (one job was run again, its browser download had hung)
+- [x] **T13** (S5, S14; C4) a preview after the owner's yes; the owner reads the Limits part of the examples and types −∞ and DNE on a real iPhone. *Verify:* the owner's answer in the Grill table. *Owner:* the owner. *Prompt:* n/a. *Par:* lane lead; after T12 *Result:* no preview: the owner chose on 2026-12-27 to try the live site ("不要预览，直接上线试"). After the release: "试了没问题". The owner did not name the device or the steps
+- [x] **T14** (all) release after 「可以发布」 for 1.7.0: export the class database, `git fetch`, `git merge --ff-only`, deploy with `npm run release -- --deploy` only (`AGENTS.md`). *Verify:* live `/help` and version 1.7.0; progress made on the live 1.6.0 keeps every value. *Owner:* lead (session model). *Prompt:* n/a. *Par:* lane lead; after T13, T2, R2 *Result:* 2026-12-27 13:12 (+08): main c4d9a8c, all 15 jobs green, deployed with the release script by the workflow `deploy.yml`. The script found `/`, `/help`, `/roadmap` and `/teacher` equal to the build and `/api/me` answering 401 `no_session`
 
 Project obligations:
-- [ ] **P1** Merge the Spec change into the standing Spec at acceptance: applies
-- [ ] **P2** "Current conclusions" of `limit-answers.md`, `saved-progress.md` and `practice-strands-site.md`: applies
-- [ ] **P3** README, `help.html`, version 1.7.0, What's new (`AGENTS.md`): applies - T10
-- [ ] **P4** `docs/design/DESIGN.md` and the full design review: applies - T10, T11
-- [ ] **P5** iPhone check for keyboard changes: applies - T13
-- [ ] **P6** Deploy and check the live `/help`: applies - T14
-- [ ] **P7** The entry of this project in `~/Developer/projects.toml`: not applicable unless the configuration changes
+- [x] **P1** Merge the Spec change into the standing Spec at acceptance: applies - done 2026-12-27
+- [x] **P2** "Current conclusions" of `limit-answers.md`, `saved-progress.md` and `practice-strands-site.md`: applies - done 2026-12-27
+- [x] **P3** README, `help.html`, version 1.7.0, What's new (`AGENTS.md`): applies - T10, done (1.11.0)
+- [x] **P4** `docs/design/DESIGN.md` and the full design review: applies - T10, T11, done
+- [x] **P5** iPhone check for keyboard changes: applies - T13: the owner tried the live site after the release and found no fault; the device was not named
+- [x] **P6** Deploy and check the live `/help`: applies - T14, done
+- [x] **P7** The entry of this project in `~/Developer/projects.toml`: not applicable unless the configuration changes
 
 ## 2026-12-27: on top of 1.10.0, as version 1.11.0
 
@@ -219,13 +219,25 @@ Design review (Sonnet, read-only, `reviews/context-1.11.0.md`): `reviews/release
 
 Checks: `tsc`, build, vitest, SymPy (11,200 + 2,220 + 1,660 questions, 0 failures), all browser tests in Chromium. Firefox and WebKit run on the pull request.
 
-Open: the owner's iPhone check of −∞ and DNE (P5, T13); the yes to merge and to release (T14); P1 and P2 at acceptance (`docs/spec.md` still names the records of 1.10.0 in F29.1 and F30.8).
+Released and accepted on 2026-12-27; see T12 to T14 and the Acceptance table.
 
 ## Acceptance
 
 | Spec | To Do | Evidence | Result |
 |---|---|---|---|
+| S1 | T2 | `tests/curriculum.test.ts` | pass |
+| S2 to S5, S11, S24 | T3 to T5b, V3, V5 | `tests/limit-templates.test.ts` (83 templates, 50 seeds); the lead and a worker calculated 249 questions by hand; `tests/limits.spec.ts` | pass |
+| S6 | T6 | SymPy: 1,660 Limits questions, 0 failures; 56 of 56 wrong keys found | pass |
+| S7 to S10 | T1, V1 | `tests/limit-grading.test.ts`, `tests/feedback.test.ts`; 60 answers of the lead | pass |
+| S12, S13, S15 | T8 | `tests/strands.spec.ts`, `tests/limits.spec.ts` in three browsers | pass |
+| S14 | T7, T13 | `tests/math-keyboard-layout.test.ts`, `tests/math-keyboard.spec.ts` in three browsers; the owner on the live site | pass |
+| S16, S17 | T2 | `tests/strand-config.test.ts`, `tests/strand-progress.test.ts` | pass |
+| S18, S19, S25, S26, S27 | T2, R2, 1.11.0 | `tests/storage.test.ts`, `tests/migrate.test.ts`, `tests/legacy-fixtures.test.ts`; `evidence/upgrade-1.10.0.spec.ts`, 6 cases; random histories with the released versions | pass |
+| S20 | - | retired in this task (G11): F29.6 | - |
+| S21 | T2 | `tests/compact-progress.test.ts` | pass |
+| S22 | T9 | `tests/accounts/teacher.spec.ts` | pass |
+| S23, S28 | T10, T14 | `tests/version-sync.test.ts`; the live `/help` equals the build | pass |
 
-Standing Spec merged: <open>
+Standing Spec merged: 2026-12-27, S1 to S28 without S20. New: F3.13, F3.14, F5.5, F6.13 to F6.15, F8.3, F10.3, F12.17, F14.6 (from the design review), F15.15, F21.6. Changed: C8, F1.3, F2.7, F3.1, F5.2, F5.4, F12.1, F12.16, F18.1, F18.2, F18.7, F26.1, F29.1, F30.6, F30.7, F30.8, F31.9, F38.2, F40.11. The accounts of 1.7.0 are kept in F29.1 and F38.2. README, `help.html` and the version are not touched by this merge: no user sees a change.
 GRSTA findings: none so far
 Open / deferred / owner checks: the line "Level N · <skill>" of the topic card can name a new skill while a due review comes first (all strands, also in 1.6.0; found by Codex in T8); the two-tab fix is a task of its own (1.6.1, session `two-tabs`; G11)
