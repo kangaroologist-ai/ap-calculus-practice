@@ -64,7 +64,9 @@ export function copyPieces(
           ? i === 1 || isSum(part)
           : op === "Power"
             ? i === 0 || isSum(part)
-            : FUNCTIONS.has(op) || isSum(part);
+            : FUNCTIONS.has(op) ||
+              // −x² in 5 − x² is a term, not a part of its own.
+              (isSum(part) && !(op === "Add" && Array.isArray(part) && part[0] === "Negate"));
       visit(part, from + found, group && !isBare(part), own);
       at = found + text.length;
     });

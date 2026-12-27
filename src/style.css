@@ -27,6 +27,8 @@
   --blank: #e2eaf5;
   --blank-on: #cfe2fb;
   --tile: #ffffff;
+  --copy: rgb(0 102 204 / 0.09);
+  --copy-on: rgb(0 102 204 / 0.24);
   --piece-u: #7a35c0;
   --piece-v: #a8480a;
   /* The days in a row, and the own place on the leaderboard. */
@@ -92,6 +94,8 @@
     --blank: #26303d;
     --blank-on: #1d3f66;
     --tile: #3a3a3c;
+    --copy: rgb(64 156 255 / 0.16);
+    --copy-on: rgb(64 156 255 / 0.34);
     --piece-u: #c9a2ff;
     --piece-v: #ffab66;
     --streak: #ff8a3d;
@@ -885,6 +889,37 @@ footer .text-button {
 }
 .formula .ML__mathlive {
   white-space: nowrap;
+}
+/* The parts of the question that a tap copies. An inner one stands darker on its outer one. */
+.formula.has-copies {
+  position: relative;
+}
+.copy-piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--copy);
+  cursor: copy;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .copy-piece:hover {
+    background: var(--copy-on);
+  }
+}
+.copy-piece.is-copied {
+  animation: copied 300ms var(--ease-out);
+}
+@keyframes copied {
+  from {
+    background: var(--copy-on);
+  }
+}
+/* After a right answer there is nothing left to copy. */
+.practice-card:has(.answer-box[data-verdict="correct"]) .copy-piece {
+  display: none;
 }
 .domain {
   color: var(--label-2);

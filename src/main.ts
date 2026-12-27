@@ -1,6 +1,7 @@
 import { tileBankHtml, tileBoard, tileBoardHtml, type TileBoard } from "./tile-ui";
 import { emptyTiles, fitsSheet, isFilled, tileAnswer, tileSlip, UNKNOWN_SLIP } from "./tiles";
-import { copyInto, isAnswerKey, noteTyping, pressKey } from "./answer-keys";
+import { copyInto, isAnswerKey, noteTyping, pressKey, startTyping } from "./answer-keys";
+import { mountCopying } from "./copy-ui";
 import { altFor, keyboardVars, layoutsFor, WHOLE_ANSWER_WORDS } from "./math-keyboard";
 import { celebrateFullScreen, stopCelebration } from "./celebration";
 import { MathfieldElement, convertLatexToMarkup } from "mathlive";
@@ -1033,10 +1034,15 @@ document.addEventListener("keydown", (event) => {
   if ((event.target as Element | null)?.closest?.("input, textarea, select, math-field, summary")) return;
   if (board.key(event)) event.preventDefault();
 });
-window.addEventListener("resize", () => board?.draw());
+let placeCopies: (() => void) | undefined;
+window.addEventListener("resize", () => {
+  board?.draw();
+  placeCopies?.();
+});
 function mountInputs() {
   const c = state.session!.current!;
-  board = undefined;
+  board = placeCopies = undefined;
+  startTyping();
   if (c.question.tiles) return mountTiles(c, c.question.tiles);
   document.querySelectorAll<MathfieldElement>("math-field").forEach((mf, i) => {
     mf.mathVirtualKeyboardPolicy = "manual";
@@ -1066,7 +1072,7 @@ function mountInputs() {
       (e) => {
         if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) replaceWord();
         if (e.key === "^") mf.smartSuperscript = true;
-        noteTyping(e.key);
+        noteTyping(mf, e.key);
       },
       true,
     );
@@ -1118,6 +1124,15 @@ function mountInputs() {
     c.question.domain.functions ?? [],
     c.question.answerKind,
   ) as import("mathlive").VirtualKeyboardLayout[];
+  placeCopies = mountCopying({
+    question: c.question,
+    copy(latex, sum) {
+      const field =
+        activeMathfield?.isConnected ? activeMathfield : document.querySelector<MathfieldElement>("math-field");
+      if (field && !busy && !replacing && c.verdict?.status !== "correct") copyInto(field, latex, sum);
+    },
+  });
+  void document.fonts.ready.then(() => placeCopies?.());
   renderAnswerVerdict();
   mountActivity();
   on("keyboard", () => {

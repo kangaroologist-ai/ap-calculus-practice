@@ -20,7 +20,21 @@ export const isAnswerKey = (command: KeyCommand): boolean =>
 // What the last key opened: a pair of brackets, or another empty box. A sum that is
 // copied into it needs no brackets of its own.
 let opened: "brackets" | "box" | undefined;
-export function noteTyping(key?: string): void {
+// The part that was just copied without brackets. A sum gets them when the next key
+// multiplies it or raises it to a power, a product or a power when it is raised.
+let bare: { latex: string; sum: boolean; start: number; end: number } | undefined;
+
+function bracket(mf: MathfieldElement, next: "power" | "factor"): void {
+  if (!bare || (next === "factor" && !bare.sum)) return;
+  const { latex, start, end } = bare;
+  if (!mf.selectionIsCollapsed || mf.position !== end || mf.getValue(start, end) !== latex) return;
+  mf.selection = { ranges: [[start, end]] };
+  mf.executeCommand(insertion(`\\left(${latex}\\right)`, "after"));
+}
+/** Before a key of a physical keyboard. */
+export function noteTyping(mf: MathfieldElement, key: string): void {
+  if (/^[a-z0-9^/*(]$/i.test(key)) bracket(mf, key === "^" ? "power" : "factor");
+  bare = undefined;
   opened = key === "(" ? "brackets" : key === "^" || key === "/" ? "box" : undefined;
 }
 
@@ -64,6 +78,10 @@ export function pressKey(mf: MathfieldElement, command: KeyCommand): void {
   // Digits stay in the exponent of e. After the power key one digit is the whole exponent.
   if (name === "moveToSuperscript") mf.smartSuperscript = true;
   else if (text === "e^{#?}") mf.smartSuperscript = false;
+  const isPower = name === "moveToSuperscript" || text.startsWith("#@^");
+  if (!/^(practice|performWithFeedback)/.test(name) && !/^[+\-).]$/.test(text))
+    bracket(mf, isPower ? "power" : "factor");
+  bare = undefined;
   if (name === "practiceErase") erase(mf);
   else if (name === "practicePlusC") plusC(mf);
   else if (!again) mf.executeCommand(command as unknown as Selector);
@@ -83,7 +101,21 @@ export function pressKey(mf: MathfieldElement, command: KeyCommand): void {
 /** Puts a part of the question into the answer. */
 export function copyInto(mf: MathfieldElement, latex: string, sum: boolean): void {
   mf.focus();
-  const bare = !sum || opened !== undefined || !mf.value;
-  mf.executeCommand(insertion(bare ? latex : `\\left(${latex}\\right)`, "after"));
+  bracket(mf, "factor");
+  const brackets = sum && opened === undefined && mf.value !== "",
+    start = Math.min(...mf.selection.ranges[0]),
+    // 4 and then 5ˣ would read as 45ˣ.
+    dot = !brackets && /^\d/.test(latex) && start > 0 && /^\d$/.test(mf.getValue(start - 1, start));
+  if (dot) mf.executeCommand(insertion("\\cdot", "after"));
+  const from = Math.min(...mf.selection.ranges[0]);
+  mf.executeCommand(insertion(brackets ? `\\left(${latex}\\right)` : latex, "after"));
+  const end = mf.position;
+  // sin(x)² reads right as it is.
+  bare =
+    brackets || /^\\(?!frac)/.test(latex) ? undefined : { latex: mf.getValue(from, end), sum, start: from, end };
   opened = undefined;
+}
+/** A new field: nothing is open. */
+export function startTyping(): void {
+  opened = bare = undefined;
 }

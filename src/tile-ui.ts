@@ -1,6 +1,7 @@
 // The card of a tile question: the answer line with its blanks, and the bank below it.
 import { convertLatexToMarkup } from "mathlive";
 import { speakable } from "./formula";
+import { say } from "./say";
 import {
   blanksOf,
   dropTile,
@@ -51,7 +52,7 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
     line = box.querySelector<HTMLElement>(".tile-line")!,
     bank = document.getElementById("tile-bank")!,
     signs = document.getElementById("tile-signs")!;
-  const spoken = sheet.bank.map((e) => speakable(tileTex(e)));
+  const spoken = sheet.bank.map(say);
 
   const button = (
     kind: string,

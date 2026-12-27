@@ -59,6 +59,9 @@ function polynomial(e: Expr): Polynomial | undefined {
     const p = polynomial(args[0]);
     return p && new Map([...p].map(([k, v]) => [k, v.div(args[1] as number)]));
   }
+  // sin u, eᵘ and the like stand for one letter, so 9 + 4 sin θ is 4 sin θ + 9.
+  if (args.length === 1)
+    return new Map([[`${op}(${key(args[0]).replaceAll("*", "·")})`, new D(1)]]);
 }
 // Two expressions with one key are equal, or, with `upTo`, a non-zero ("nonzero")
 // or a positive ("positive") number times each other.
