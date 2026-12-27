@@ -159,6 +159,24 @@ describe('frozen fixtures stay readable by the current code', () => {
     expect(validateLocalState(structuredClone(state)).migrated).toBe(false);
   });
 
+  it('keeps every value, the check-ins and the week of a state of version 1.10.0, saved and online', () => {
+    const saved = JSON.parse(fixture('local-state-1.10.0.json'));
+    expect(saved.progress.checkIns.total).toBeGreaterThan(1);
+    expect(saved.progress.week.solved).toBeGreaterThan(1);
+    const { state, migrated, from } = validateLocalState(structuredClone(saved));
+    expect({ from, migrated }).toEqual({ from: 4, migrated: true });
+    expect(state).toEqual({
+      ...saved,
+      progress: { ...saved.progress, skillCount: 64, unlocked: { ...saved.progress.unlocked, limits: 1 } },
+    });
+    const online = decodeProgress(fixture('dsp2-profile6-48.txt'));
+    expect(online).toMatchObject({ skillCount: 64, checkIns: saved.progress.checkIns, week: saved.progress.week });
+    expect(sameProgress(state.progress, online)).toBe(true);
+    // The update is not practice: a device that was up to date has nothing to ask.
+    const mark = { revision: 7, updatedAt: state.progress.updatedAt };
+    expect(decideSync(mark, state.progress, { revision: 7, progress: online })).toBe('none');
+  });
+
   it('reads the profile 4 code of that state as the same progress', () => {
     const { state } = validateLocalState(JSON.parse(fixture('local-state-v3.json')));
     const online = decodeProgress(fixture('dsp2-profile4.txt'));
