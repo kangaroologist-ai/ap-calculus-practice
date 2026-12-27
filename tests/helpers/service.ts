@@ -13,11 +13,28 @@ export interface Person {
   // Students only, on the teacher page.
   reissue?: boolean;
 }
+interface Totals {
+  day: string;
+  today: number;
+  run: number;
+  until: string | null;
+  week: string;
+  solved: number;
+  days: number;
+  at: number;
+}
 interface Saved {
   revision: number;
+  totals?: Totals;
   progress: string | null;
   updatedAt: number | null;
   savedAt: number | null;
+}
+interface Place {
+  account: number;
+  name: string;
+  solved: number;
+  at: number;
 }
 interface Session {
   account: number;
@@ -46,6 +63,10 @@ export class Service {
   // The reminder of a sign-in, and the last time that an account chose.
   readonly reminders = new Map<string, { account: number; minute: number; zone: string; address: Record<string, string> | null }>();
   private times = new Map<number, number>();
+  // Off the leaderboard by the student's own choice.
+  readonly offBoard = new Set<number>();
+  // The push service has ended the address of these sign-ins.
+  readonly ended = new Set<string>();
   // The public half of an invented key pair.
   readonly pushKey = "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4";
   // What was asked, for tests: "PUT /api/progress".
@@ -201,6 +222,7 @@ export class Service {
         minute: (mine?.address ? mine.minute : this.times.get(session.account)) ?? 1200,
         zone: mine?.address ? mine.zone : null,
         key: this.pushKey,
+        ended: this.ended.has(session.family),
       });
     }
     if (route === "PUT /api/reminder") {
@@ -210,6 +232,7 @@ export class Service {
         return fail(422, "bad_message");
       if (body!.account !== session.account) return fail(409, "other_account");
       this.times.set(session.account, minute);
+      this.ended.delete(session.family);
       this.reminders.set(session.family, { account: session.account, minute, zone, address: address as Record<string, string> | null });
       return new Response(null, { status: 204 });
     }
@@ -225,8 +248,60 @@ export class Service {
       this.reminders.delete(session.family);
       return new Response(null, { status: 204, headers: lines(ENDED) });
     }
+    if (route === "GET /api/board") return reply(this.boards(session.account));
+    if (route === "PUT /api/board") {
+      const body = await bodyOf(request);
+      if (typeof body?.hidden !== "boolean") return fail(422, "bad_message");
+      if (body.account !== session.account) return fail(409, "other_account");
+      if (!this.isStudent(session.account)) return fail(403, "not_allowed");
+      if (body.hidden) this.offBoard.add(session.account);
+      else this.offBoard.delete(session.account);
+      return new Response(null, { status: 204 });
+    }
     if (route === "GET /api/teacher") return this.teacher(session.account);
     return fail(404, "not_found");
+  }
+
+  private isStudent(account: number) {
+    const group = this.people.get(account)?.group;
+    return group === "student" || group === "own-student";
+  }
+  /** The first places of these students: never more than half of them. */
+  private first(most: number, among: (p: Person) => boolean) {
+    const students = [...this.people.values()].filter((p) => this.isStudent(p.id) && among(p)),
+      size = Math.min(most, Math.floor(students.length / 2)),
+      places = students
+        .map((p): Place => {
+          const totals = this.progress.get(p.id)?.totals;
+          return { account: p.id, name: p.name.split(" ")[0], solved: totals?.solved ?? 0, at: totals?.at ?? 0 };
+        })
+        .filter((p) => p.solved && !this.offBoard.has(p.account))
+        .sort((a, b) => b.solved - a.solved || a.at - b.at)
+        .slice(0, size);
+    return { size, places };
+  }
+  private boards(account: number) {
+    const me = this.people.get(account)!,
+      student = this.isStudent(account),
+      hidden = this.offBoard.has(account),
+      board = (name: string, counted: boolean, { size, places }: { size: number; places: Place[] }) => ({
+        name, size, counted: student && !hidden && counted,
+        places: places.map((p) => ({ name: p.name, solved: p.solved, own: p.account === account })),
+      }),
+      real = (p: Person) => p.classes.some((c) => c.prefix !== "TEST");
+    return {
+      hidden: student ? hidden : null,
+      solved: student ? (this.progress.get(account)?.totals?.solved ?? 0) : null,
+      classes: me.classes.map((c) => board(c.name, true, this.first(3, (p) => p.classes.some((each) => each.prefix === c.prefix)))),
+      all: me.group === "teacher" ? null : board("", real(me), this.first(5, real)),
+    };
+  }
+  private own(account: number) {
+    if (!this.isStudent(account)) return { place: null, hidden: null };
+    const places = this.people.get(account)!.classes
+      .map((c) => this.first(3, (p) => p.classes.some((each) => each.prefix === c.prefix)).places.findIndex((p) => p.account === account) + 1)
+      .filter(Boolean);
+    return { place: places.length ? Math.min(...places) : null, hidden: this.offBoard.has(account) };
   }
 
   private me(account: number, form: boolean) {
@@ -239,6 +314,7 @@ export class Service {
       updatedAt: saved?.updatedAt ?? null,
       home: this.homeOrigin,
       form,
+      ...this.own(account),
     };
   }
 
@@ -279,8 +355,9 @@ export class Service {
       progress: body.progress,
       updatedAt: body.updatedAt as number,
       savedAt: this.now(),
+      totals: body.totals as Totals | undefined,
     });
-    return reply({ revision });
+    return reply({ revision, ...this.own(session.account) });
   }
 
   private teacher(account: number) {
@@ -308,6 +385,8 @@ export class Service {
           updatedAt: saved?.updatedAt ?? null,
           savedAt: saved?.savedAt ?? null,
           reissue: !!p.reissue,
+          solved: saved?.totals?.solved ?? 0,
+          days: saved?.totals?.days ?? 0,
         };
       });
     return reply({ classes: staff.classes, students, home: this.homeOrigin });

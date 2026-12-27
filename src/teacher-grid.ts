@@ -21,6 +21,9 @@ export interface TeacherStudent {
   progress: string | null;
   updatedAt: number | null;
   savedAt: number | null;
+  // Of this week: solved questions, and days with a check-in.
+  solved?: number;
+  days?: number;
 }
 export interface TeacherAnswer {
   classes: TeacherClass[];
@@ -50,6 +53,8 @@ export interface TeacherGridRow {
   revision: number;
   updatedAt: number | null;
   savedAt: number | null;
+  solved: number;
+  days: number;
   unlockedLevel: number | null;
   /** Counts the skills that the configuration turns off, too. */
   hasStrandProgress: boolean;
@@ -70,7 +75,7 @@ export interface TeacherGridOptions {
   now?: number;
 }
 
-const FIXED_WIDTH = 384;
+const FIXED_WIDTH = 480;
 const SKILL_WIDTH = 96;
 const nameCollator = new Intl.Collator("en", { sensitivity: "base" });
 
@@ -117,6 +122,8 @@ export function buildTeacherGridModel(
       revision: student.revision,
       updatedAt: isTime(student.updatedAt) ? student.updatedAt : null,
       savedAt: isTime(student.savedAt) ? student.savedAt : null,
+      solved: student.solved ?? 0,
+      days: student.days ?? 0,
       hasStrandProgress: false,
     };
     if (student.progress == null)
@@ -275,6 +282,11 @@ const renderCell = (cell: TeacherGridCell): string =>
     ? '<td class="teacher-cell teacher-cell-blank"></td>'
     : `<td class="teacher-cell" data-band="${cell.band}">${cell.percent}%</td>`;
 
+const many = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
+
+const renderWeek = ({ solved, days }: TeacherGridRow): string =>
+  solved || days ? `${solved} solved<span>${many(days, "check-in")}</span>` : "—";
+
 const renderStudent = (
   row: TeacherGridRow,
   skillSpan: number,
@@ -289,7 +301,7 @@ const renderStudent = (
       : row.state === "newer"
         ? `<td class="teacher-row-message" colspan="${skillSpan}"><span class="visually-hidden">Status: </span>Reload the page to update</td>`
         : `<td class="teacher-row-message" colspan="${skillSpan}"><span class="visually-hidden">Status: </span>Can't read</td>`;
-  return `<tr class="teacher-student-row" data-student-id="${escapeHtml(row.studentId)}" data-state="${row.state}"><th class="teacher-name-cell" scope="row">${escapeHtml(row.name)}${row.slipUrl ? `<a class="teacher-slip" href="${escapeHtml(row.slipUrl)}" aria-label="New code for ${escapeHtml(row.name)}">New code</a>` : ""}</th><td class="teacher-last-practice">${lastPractice}</td><td class="teacher-level-cell">${level}</td>${skills}</tr>`;
+  return `<tr class="teacher-student-row" data-student-id="${escapeHtml(row.studentId)}" data-state="${row.state}"><th class="teacher-name-cell" scope="row">${escapeHtml(row.name)}${row.slipUrl ? `<a class="teacher-slip" href="${escapeHtml(row.slipUrl)}" aria-label="New code for ${escapeHtml(row.name)}">New code</a>` : ""}</th><td class="teacher-last-practice">${lastPractice}</td><td class="teacher-week">${renderWeek(row)}</td><td class="teacher-level-cell">${level}</td>${skills}</tr>`;
 };
 
 export function renderTeacherGrid(
@@ -304,10 +316,10 @@ export function renderTeacherGrid(
       ? options.now
       : Date.now();
   const skillSpan = Math.max(1, model.columns.length);
-  const totalSpan = 3 + model.columns.length;
+  const totalSpan = 4 + model.columns.length;
   const groups = levelGroups(model.columns);
   const tableWidth = FIXED_WIDTH + skillSpan * SKILL_WIDTH;
-  const head = `<thead><tr><th class="teacher-name-heading" scope="col" rowspan="2">Name</th><th class="teacher-last-heading" scope="col" rowspan="2">Last practice</th><th class="teacher-level-heading" scope="col" rowspan="2">Level</th>${groups.map((group) => `<th class="teacher-level-group" scope="col" colspan="${group.span}">Level ${group.level}</th>`).join("")}</tr><tr>${model.columns.map((column) => `<th class="teacher-skill-heading" scope="col">${escapeHtml(column.label)}</th>`).join("")}</tr></thead>`;
+  const head = `<thead><tr><th class="teacher-name-heading" scope="col" rowspan="2">Name</th><th class="teacher-last-heading" scope="col" rowspan="2">Last practice</th><th class="teacher-week-heading" scope="col" rowspan="2">This week</th><th class="teacher-level-heading" scope="col" rowspan="2">Level</th>${groups.map((group) => `<th class="teacher-level-group" scope="col" colspan="${group.span}">Level ${group.level}</th>`).join("")}</tr><tr>${model.columns.map((column) => `<th class="teacher-skill-heading" scope="col">${escapeHtml(column.label)}</th>`).join("")}</tr></thead>`;
   const rowGroups = visibleGroups(model, classFilter, sort);
   const body = rowGroups.length
     ? rowGroups
@@ -323,6 +335,6 @@ export function renderTeacherGrid(
         })
         .join("")
     : `<tbody><tr class="teacher-empty-row"><td colspan="${totalSpan}"><span class="teacher-class-label">No students.</span></td></tr></tbody>`;
-  const columns = `<colgroup><col class="teacher-col-name"><col class="teacher-col-last"><col class="teacher-col-level">${model.columns.map(() => '<col class="teacher-col-skill">').join("")}</colgroup>`;
+  const columns = `<colgroup><col class="teacher-col-name"><col class="teacher-col-last"><col class="teacher-col-week"><col class="teacher-col-level">${model.columns.map(() => '<col class="teacher-col-skill">').join("")}</colgroup>`;
   return `<table class="teacher-table" style="width:${tableWidth}px"><caption class="visually-hidden">Student mastery by skill</caption>${columns}${head}${body}</table>`;
 }

@@ -6,7 +6,7 @@
      No code location: a requirement and a flow step give behaviour, and no file path and no line number.
      Plain English. UI text is quoted in its own language. -->
 
-Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, released 2026-12-26, not yet accepted; F48, F13.1, F13.8, F19.6, version 1.9.0, not released)
+Last merged: 2026-12-24 2026-12-24-two-tabs (S1 to S5). Changed on 2026-12-25 by 2026-12-25-accounts (version 1.7.0, released 2026-12-26). Changed on 2026-12-26 by 2026-12-26-practice-motivation (F47, version 1.8.0, released 2026-12-26, accepted 2026-12-27; F48, F13.1, F13.8, F19.6, version 1.9.0, released 2026-12-26). Changed on 2026-12-27 by the same task (F49, F50, F51, F12.9, F19.1, F27.2, F28.2, F31.1, F31.2, F31.7, F31.9, F40.4, F40.17, F47; version 1.10.0, not released)
 Describes: branch `main` at commit `078a204` (2026-12-24); site version 1.6.1, generator 3.0.0, curriculum `ap-calculus-1`
 
 Bootstrap note: this file was made on 2026-12-18 from the code and the earlier task documents under
@@ -39,7 +39,7 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F16 | Second symbols: Shift, long press, bubble, first-use tip | implemented | draft |
 | F17 | Phone layout with the keyboard open | implemented | draft |
 | F18 | Progress panel and learning path | implemented | draft |
-| F19 | Streak, today count and celebration | implemented | draft |
+| F19 | Streak and celebration | implemented | draft |
 | F20 | What's new window | implemented | draft |
 | F21 | Help page (`help.html`) | implemented | draft |
 | F22 | Saved-progress failure screen | implemented | draft |
@@ -69,6 +69,9 @@ the open unknowns that the reading found are in `docs/research/docs-and-code-dri
 | F46 | The account on a device (start, first sign-in, copies set aside) | implemented | draft |
 | F47 | Daily reminder and the Home Screen icon | implemented | draft |
 | F48 | Sound of a correct answer | implemented | draft |
+| F49 | Check-in: five a day, days in a row, the curve | implemented | draft |
+| F50 | Keep practicing | implemented | draft |
+| F51 | Leaderboard of the week | implemented | draft |
 
 ## Project-wide requirements
 
@@ -454,14 +457,14 @@ Requirements:
 - **F12.6** After a correct answer a countdown runs 1.5 s, then moves to the next question once. The countdown stops when a dialog opens, the page is hidden, the answer is edited, or the question changes. After a correct answer with a reminder (F6.9) no countdown starts; the student goes on with "Next question →" or Enter. *Accept:* `tests/flow.spec.ts` "the 1.5-second countdown advances only once"; "opening a modal cancels an armed automatic advance"; "${interruption} cancels the countdown without restarting it"; `tests/integrals.spec.ts` "a correct answer without bars shows the reminder and starts no countdown". *From:* `2026-12-23-integrals-strand` S15; before: 2026-09-27-keyboard-polish G25 (was 3 s in 2026-09-26-design-system D1).
 - **F12.7** Skip (shown as "Next question →" once the worked solution is shown) finishes the question as skipped and loads the next. Next keeps the phone keyboard open. After Skip on the bar of the math keyboard, and after the site logo and Continue practicing (F12.13), the answer field of the question has the focus and takes the next key, in Chromium, Firefox and Safari. *Accept:* `tests/app.spec.ts` "phone keyboard tab-row controls preserve focus and skip to another question"; "after Skip on the phone keyboard the keys go into the new question"; `tests/flow.spec.ts` "on a 390px viewport, the open math keyboard and input survive Next". *From:* 2026-09-26-keyboard-followups K9; `2026-12-18-practice-strands` S8.
 - **F12.8** The next question scrolls the practice card to the top of the page. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
-- **F12.9** When the scheduler pauses ("PRACTICE_PAUSE") the card shows "All caught up" with Independent / With practice / Skipped counts and "Start another session". *Accept:* no test found; check by hand. *From:* the code (bootstrap).
+- **F12.9** When the scheduler pauses ("PRACTICE_PAUSE") the card shows "All caught up" with Independent / With practice / Skipped counts and "Keep practicing" (F50). *Accept:* `tests/accounts/motivation.spec.ts` "when nothing is new or due, Keep practicing goes on with learned skills". *From:* the code (bootstrap); the button: 2026-12-26-practice-motivation.
 - **F12.10** After three failures on a skill a notice "Let's rebuild the idea..." appears under the actions. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F12.11** Answer labels render as math (dy/dx, d²y/dx², r′ components); the "Use radians." domain line is hidden. *Accept:* `tests/notation.test.ts`; `tests/app.spec.ts` "mobile vector layout has no horizontal clipping". *From:* the code (bootstrap).
 - **F12.12** A long formula shows the cue "Scroll to see the full formula →" only when it overflows. *Accept:* no test found; check by hand. *From:* the code (bootstrap).
 - **F12.13** During a session the site logo opens the welcome card and keeps the session: "Continue practicing" returns to the same question. The logo on the roadmap and help pages opens the welcome card too. A reload shows the open question. *Accept:* `tests/strands.spec.ts` "the site logo opens the topics during a session, and Continue practicing returns to the same question". *From:* `2026-12-18-practice-strands` S1 (G27).
 - **F12.14** While a question is shown, a quiet "Roadmap" button at the right of the question title opens the chart (F44) of that question's strand in a dialog: the same examples, chart and stage as on the page, without the side list, with one sentence that says how to use it and a link "All roadmaps" to the page. The examples do not depend on the current question. The button is in the same place at every width and stays reachable when the phone's math keyboard is open; at 700 px and narrower it shows its icon only (the word is its accessible name). The dialog follows F23.3. Opening it is not a hint: it writes nothing to progress, the next correct answer still counts as independent, and the hint steps are unchanged. *Accept:* `tests/strands.spec.ts` "the Roadmap dialog opens and closes, and is not a hint"; "on a small phone the dialog opens with the first question and its box in view"; "the Roadmap button sits at the right of the question title and works with the phone keyboard open"; `tests/integrals.spec.ts` "the Roadmap button of an Integrals question opens the Integrals roadmap". *From:* `2026-12-23-integrals-strand` S16; before: `2026-12-18-practice-strands` S3.
 - **F12.15** At 320 px Check, hint and Skip are on one row, also in a wide font. *Accept:* `tests/strands.spec.ts` "at 320 px Check, hint and Skip stay on one row". *From:* `2026-12-18-practice-strands` S3.
-- **F12.16** The Integrals row of the topic card has its own start control ("Start practicing" or "Continue practicing", with the line "Level N · <skill>") and no "Coming soon" mark. A session belongs to one strand and gives questions and reviews of that strand only. Each strand keeps its open question on this device: the student can change the strand and come back to the same question, and nothing is recorded as skipped. The streak and "practiced today" count all strands. "All caught up" names the strand. *Accept:* `tests/integrals.spec.ts` "changing the topic keeps the open question of each strand and records nothing"; "names the strand, and another session stays in it" *From:* `2026-12-23-integrals-strand` S14.
+- **F12.16** The Integrals row of the topic card has its own start control ("Start practicing" or "Continue practicing", with the line "Level N · <skill>") and no "Coming soon" mark. A session belongs to one strand and gives questions and reviews of that strand only. Each strand keeps its open question on this device: the student can change the strand and come back to the same question, and nothing is recorded as skipped. The streak, the segments of the day, the check-in and the count of the week cover all strands. "All caught up" names the strand. *Accept:* `tests/integrals.spec.ts` "changing the topic keeps the open question of each strand and records nothing"; "names the strand, and another session stays in it" *From:* `2026-12-23-integrals-strand` S14.
 
 Flow (status: draft):
 
@@ -713,12 +716,12 @@ See also: F26 gives the rules behind this interface.
 
 Not doing, or rejected: none found.
 
-### F19 Streak, today count and celebration
+### F19 Streak and celebration
 
 Status: implemented
 
 Requirements:
-- **F19.1** The card header shows "N in a row" and "N practiced today". *Accept:* `tests/activity.test.ts`; `tests/flow.spec.ts` "every success celebrates from five, with full-screen celebration from ten". *From:* the code (bootstrap); `README.md` 连对与今日题数.
+- **F19.1** The card header shows "N in a row". The five segments of the day (F49.2) have replaced "N practiced today". *Accept:* `tests/activity.test.ts`; `tests/flow.spec.ts` "every success celebrates from five, with full-screen celebration from ten". *From:* the code (bootstrap); `README.md` 连对与今日题数.
 - **F19.2** At streak 5 or more, each correct first try without a hint plays a pulse and eight sparks on the streak badge. *Accept:* `tests/flow.spec.ts` "every success celebrates from five, with full-screen celebration from ten". *From:* the code (bootstrap).
 - **F19.3** At streak 10 or more, each such success also plays a full-screen confetti canvas for 1.6 s, 100 pieces. It is removed on render, on hide, and when the page is hidden. *Accept:* `tests/flow.spec.ts` "every success celebrates from five, with full-screen celebration from ten". *From:* 2026-09-26-design-system D7 (cancelled; kept as is).
 - **F19.4** With `prefers-reduced-motion: reduce` the streak count still updates but no sparks, pulse or confetti play. *Accept:* `tests/flow.spec.ts` "reduced motion keeps the streak without full-screen animation". *From:* `docs/design/DESIGN.md` section 7.
@@ -998,7 +1001,7 @@ Status: implemented
 
 Requirements:
 - **F27.1** For the skills of the session's strand only, the app takes the first rule that has an open template: (1) targeted Basic work for a skill in repair after two other questions, highest estimate first; (2) due review of a passed skill not in repair, earliest due first (Mixed when open, else Basic); (3) one turn in three, Mixed for a passed, not Ready skill; (4) new Basic work in catalog order; (5) Mixed for another passed, not Ready skill; (6) any other due card, at least 60 seconds after its last review. *Accept:* tests/progress.test.ts, "chooses basic, mixed, repair, and due-review roles with their branch reasons"; `tests/strand-progress.test.ts` "never gives an Integrals review in a Derivatives session", "never gives a Derivatives review in an Integrals session". *From:* `2026-12-23-integrals-strand` S20; before: 2026-10-21-practice-quality S4 (Mixed phase set during T3).
-- **F27.2** When no rule gives a question, practice pauses and the page shows "All caught up" until a card is due. *Accept:* tests/progress.test.ts, "pauses rather than recycling Ready skills before due, but reviews them when due". *From:* README 连对与今日题数 (no task document found).
+- **F27.2** When no rule gives a question and the student has not chosen "Keep practicing" (F50), practice pauses and the page shows "All caught up" until a card is due. *Accept:* tests/progress.test.ts, "pauses rather than recycling Ready skills before due, but reviews them when due". *From:* README 连对与今日题数 (no task document found).
 - **F27.3** Finishing a question raises the sequence number, and adds one to the other-questions count of each skill in repair. A skip that was not recorded counts as skipped and sets the streak to 0. *Accept:* tests/activity.test.ts, "skipping breaks streak without counting an answer and no session limit terminates practice". *From:* the code (bootstrap).
 
 Flow (status: draft):
@@ -1048,7 +1051,7 @@ Status: implemented
 
 Requirements:
 - **F28.1** The streak ("in a row") adds one for each first correct answer without a hint; a first wrong answer, a hint or a skip sets it to 0; a retry, invalid or inconclusive answer changes nothing. *Accept:* tests/activity.test.ts, "counts first answers once, never retries, invalid input, or inconclusive results". *From:* README 连对与今日题数 (no task document found).
-- **F28.2** "Practiced today" counts each recorded question once per local calendar day of the device; the app keeps 31 days. *Accept:* tests/activity.test.ts, "uses local calendar days, retains at most 31, and exports both counters exactly". *From:* README 连对与今日题数.
+- **F28.2** The app counts the solved questions of each local calendar day of the device and keeps 31 days. A question counts once, when its answer is right: also a corrected one and one after a hint; not one after the worked solution, and not a skip. (Until 1.9.0 every answered question counted; the days that a copy has kept from then stay as they are.) *Accept:* tests/activity.test.ts, "uses local calendar days, retains at most 31, and exports both counters exactly"; `tests/streak.test.ts` "the fifth solved question of a day is the check-in; wrong ones and skips are none". *From:* 2026-12-26-practice-motivation.
 - **F28.3** Both counters are in the exported snapshot. An old snapshot without them reads as zero; a malformed or far-future day key is refused. *Accept:* tests/activity.test.ts, "accepts old snapshots without activity counters and rejects malformed new counters". *From:* README 连对与今日题数.
 
 Flow (status: draft):
@@ -1056,7 +1059,7 @@ Flow (status: draft):
 Trigger: a question is recorded (F24).
 1. The app updates `streak` and the day count.
 States: none
-Result: the header shows "N in a row" and "N practiced today".
+Result: the header shows "N in a row" and the segments of the day (F49).
 Earlier live checks: none
 
 Shared with other features: the practice header and the streak celebration (practice screen area; src/main.ts:491-512).
@@ -1182,15 +1185,15 @@ Shared with other features: sync and the online copy use the same format (accoun
 Status: implemented
 
 Requirements:
-- **F31.1** "Export progress" (in "Move your progress") shows a copyable code `DSP2.<checksum>.<body>`; the body is the profile 5 array, zlib level 9, Base64URL. *Accept:* tests/transfer.test.ts, "round-trips a small self-contained progress code". *From:* `2026-12-23-integrals-strand` S23; before: 2026-10-21-practice-quality S7.
-- **F31.2** The snapshot carries FSRS cards, mastery per mille, observation counts, Basic and Mixed lines, the unlocked level of each strand, streak, practice days, recent fingerprints and update time. It carries no name, account, current question, draft, attempt history or last template. *Accept:* tests/progress.test.ts, "exports progress without current question, draft, or attempt history". *From:* `2026-12-23-integrals-strand` S23; before: docs/progress-payload-review.md ("不包含的内容"); 2026-10-21-practice-quality S7.
+- **F31.1** "Export progress" (in "Move your progress") shows a copyable code `DSP2.<checksum>.<body>`; the body is the profile 6 array, zlib level 9, Base64URL. *Accept:* tests/transfer.test.ts, "round-trips a small self-contained progress code". *From:* `2026-12-23-integrals-strand` S23; before: 2026-10-21-practice-quality S7.
+- **F31.2** The snapshot carries FSRS cards, mastery per mille, observation counts, Basic and Mixed lines, the unlocked level of each strand, streak, practice days, check-in days and the count of the week (F49, F51), recent fingerprints and update time. It carries no name, account, current question, draft, attempt history or last template. *Accept:* tests/progress.test.ts, "exports progress without current question, draft, or attempt history". *From:* `2026-12-23-integrals-strand` S23; before: docs/progress-payload-review.md ("不包含的内容"); 2026-10-21-practice-quality S7.
 - **F31.3** The QR holds a link `https://ap-calculus-practice.pages.dev/#progress=<payload>`; the payload is in the URL fragment, so the server does not receive it. The app builds the direct link and a denser `DSA2` form, and uses the one with the smaller QR version. *Accept:* tests/compact-progress.test.ts, "keeps the migrated full fixture below 2000 chars in one QR version 30 or lower". *From:* README 在设备之间迁移.
 - **F31.4** Error correction is M when M stays at version 30 or lower, else L. *Accept:* tests/compact-progress.test.ts, "keeps the migrated full fixture below 2000 chars in one QR version 30 or lower". *From:* docs/progress-payload-review.md.
 - **F31.5** Only a snapshot that does not fit one QR splits into `DSQ1` frames (at most 700 characters each, at most 188 frames); the screen shows "QR n of N" with Previous and Next. *Accept:* tests/transfer.test.ts, "creates multiple frames for a large but valid progress snapshot". *From:* README 在设备之间迁移.
 - **F31.6** The screen offers Copy code ("Copied." or "Select and copy the code above."), Save QR image (PNG), and the note that the code is a snapshot and anyone with it can read the progress. *Accept:* tests/app.spec.ts, "constant first question: zero, blur, export/import, restore, and damaged code". *From:* README 在设备之间迁移.
-- **F31.7** Profiles 1 to 4 and DSP1 stay readable; only profile 5 encodes. Each profile's identity and skill order are frozen. *Accept:* tests/legacy-fixtures.test.ts, "migrates the full v1 snapshot and frozen DSP1 / DSP2 profiles 1, 2 and 3"; `tests/compact-progress.test.ts` "round-trips profile 5 and rejects newer or malformed profile data". *From:* `2026-12-23-integrals-strand` S23; before: 2026-10-21-practice-quality S7.
+- **F31.7** Profiles 1 to 5 and DSP1 stay readable; only profile 6 encodes. Each profile's identity and skill order are frozen. *Accept:* tests/legacy-fixtures.test.ts, "migrates the full v1 snapshot and frozen DSP1 / DSP2 profiles 1, 2 and 3"; `tests/compact-progress.test.ts` "round-trips profile 6 and rejects newer or malformed profile data". *From:* `2026-12-23-integrals-strand` S23; before: 2026-10-21-practice-quality S7.
 - **F31.8** `scripts/qr-size-audit.ts` measures size, QR version and decode for fixture snapshots and fails if decode changes a snapshot; `scripts/capture-fixtures.ts` froze the committed legacy fixtures once and must not be rerun. *Accept:* run by hand (`node --import tsx scripts/qr-size-audit.ts`); no test runs it. *From:* docs/progress-payload-review.md.
-- **F31.9** Profile 5 carries the level of each strand and the length of its skill list; the list only grows at its end. The code of 95 fully started skills stays below 10,000 characters (online limit 16,384). F31.3 and F31.4 stay true for progress that fits one QR code; a student with full progress in both strands gets several QR pictures by F31.5 (about 7 in the worst case). *Accept:* `tests/compact-progress.test.ts` "round-trips all 48 skills and both levels, in several QR pictures", "holds 95 fully started skills in less than 10,000 characters", "refuses the code of a page with a longer skill list as newer" *From:* `2026-12-23-integrals-strand` S23.
+- **F31.9** The profile carries the level of each strand and the length of its skill list; the list only grows at its end. The code of 95 fully started skills stays below 10,000 characters (online limit 16,384). F31.3 and F31.4 stay true for progress that fits one QR code; a student with full progress in both strands gets several QR pictures by F31.5 (about 7 in the worst case). *Accept:* `tests/compact-progress.test.ts` "round-trips all 48 skills and both levels, in several QR pictures", "holds 95 fully started skills in less than 10,000 characters", "refuses the code of a page with a longer skill list as newer" *From:* `2026-12-23-integrals-strand` S23.
 
 Flow (status: draft):
 
@@ -1551,7 +1554,7 @@ Requirements:
 - **F40.1** *Retired (2026-12-25-accounts).* `teacher.html` asks for a teacher code; it is `noindex` (meta and `X-Robots-Tag` on `/teacher` and `/teacher.html`). *Accept:* no test (retired). *From:* `2026-10-22-accounts` S6.
 - **F40.2** *Retired (2026-12-25-accounts).* Messages: 400, 401, 413 "This teacher code doesn't work."; 429 "Too many attempts. Wait 10 minutes, then try again."; other "Class progress is unavailable. Try again later." *Accept:* same test. *From:* `2026-10-22-accounts` S6.
 - **F40.3** *Retired (2026-12-25-accounts).* The code stays in `sessionStorage` key `teacher-code`; a stored code opens the grid at load; "Close" clears it; a rejected code is forgotten. *Accept:* no test (retired). *From:* `2026-10-22-accounts` S6.
-- **F40.4** The grid has one row per student grouped by class (class headings only for all classes); fixed columns Name, Last practice, Level; then one column per skill of the chosen strand (F40.11) in catalog order under "Level n" groups; skills of families off in `public/practice-config.json` do not show. *Accept:* `tests/teacher-grid.test.ts` "uses catalog order and leaves disabled families out", "shows the columns, level groups, levels and cells of the strand". *From:* `2026-12-23-integrals-strand` S25; before: `2026-10-22-accounts` S6, G6.
+- **F40.4** The grid has one row per student grouped by class (class headings only for all classes); fixed columns Name, Last practice, This week (F40.17), Level; then one column per skill of the chosen strand (F40.11) in catalog order under "Level n" groups; skills of families off in `public/practice-config.json` do not show. *Accept:* `tests/teacher-grid.test.ts` "uses catalog order and leaves disabled families out", "shows the columns, level groups, levels and cells of the strand". *From:* `2026-12-23-integrals-strand` S25; before: `2026-10-22-accounts` S6, G6.
 - **F40.5** A cell shows mastery percent in a band (below 0.6, below 0.8, below 0.85, else); a skill not started (no `lastSeen`, not basic-passed) is blank. *Accept:* `tests/teacher-grid.test.ts` "reads mastery, percent, and band for each started skill". *From:* `2026-10-22-accounts` S6.
 - **F40.6** Row states: no online copy shows blank cells; a copy from a newer site version shows "Reload the page to update"; a damaged copy shows "Can't read", per row. *Accept:* `tests/teacher-grid.test.ts` "marks empty, unreadable, and newer rows without stopping the grid". *From:* `2026-10-22-accounts` S6.
 - **F40.7** Class filter; sort by name (default) or last practice (newest first, no time last); student count (each student once), loaded time, "Refresh", "Sign out". *Accept:* `tests/teacher-grid.test.ts` "sorts by name by default and by newest practice on request". *From:* `2026-10-22-accounts` S6, G5.
@@ -1564,6 +1567,7 @@ Requirements:
 - **F40.14** Beside a student whom this account may give a new slip, "New code" links to the home site's page for that person. *Accept:* `tests/teacher-grid.test.ts` "links to a new slip only for a student that the teacher may give one". *From:* `2026-12-25-accounts`.
 - **F40.15** Without a connection: "No connection. Try again." with "Try again"; what was loaded stays. "Sign out" goes to `/?signout=` (F38.8). *Accept:* `tests/accounts/teacher.spec.ts` "offers to try again without a connection, and signs out through the practice page". *From:* `2026-12-25-accounts`.
 - **F40.16** A page that is left keeps nothing of a class; one that the browser shows again from its cache asks the service again. *Accept:* `tests/accounts/teacher.spec.ts` "shows nothing of the class in a page that was left and comes back". *From:* `2026-12-25-accounts`.
+- **F40.17** "This week" shows "N solved" and "N check-ins" of the week that runs in Singapore, or "—" for a student who has solved nothing in it. A teacher sees the own classes, the owner all. *Accept:* `tests/teacher-grid.test.ts` "shows what each student has solved this week, and the days with a check-in". *From:* 2026-12-26-practice-motivation.
 
 Flow (status: draft):
 
@@ -1815,19 +1819,21 @@ Not doing, or rejected:
 
 ### F47 Daily reminder and the Home Screen icon
 
-Status: implemented (first slice; the check-in comes later)
+Status: implemented
 
 Requirements:
-- **F47.1** A signed-in student turns the reminder on and off with the switch "Daily reminder" in the account window. The site never asks by itself: the phone's question comes only after a tap on the switch. *Accept:* `tests/accounts/reminder.spec.ts` "on after the phone's question, another time, off; the time stays". *From:* `2026-12-26-practice-motivation`.
-- **F47.2** The time is a half hour from 7:00 AM to 9:30 PM by the clock of the phone; 8:00 PM at first. Each device has its own switch and gets at most one reminder a day. The time that was chosen last stays with the account. *Accept:* `tests/reminder.test.ts` "half hours from 7:00 AM to 9:30 PM"; the service's own tests. *From:* the same.
+- **F47.1** A signed-in student turns the reminder on and off with the switch "Daily reminder" in the account window or in the screen of the check-in (F49.4). The site never asks by itself: the phone's question comes only after a tap on the switch. *Accept:* `tests/accounts/reminder.spec.ts` "on after the phone's question, another time, off; the time stays". *From:* `2026-12-26-practice-motivation`.
+- **F47.2** The time is a half hour from 7:00 AM to 9:30 PM by the clock of the phone; 8:00 PM at first. Each device has its own switch and gets at most one reminder a day, also after signing out and in again on that day. The time that was chosen last stays with the account. *Accept:* `tests/reminder.test.ts` "half hours from 7:00 AM to 9:30 PM"; the service's own tests. *From:* the same.
 - **F47.3** When the phone does not allow notifications, the line "Allow notifications in your phone's settings" (on a computer: browser's) stands beside the resting switch, until the settings change. *Accept:* `tests/accounts/reminder.spec.ts` "no to the phone's question". *From:* the same.
 - **F47.4** On an iPhone or iPad outside the Home Screen icon the switch opens "Add the icon first" with three steps and asks nothing. A browser that cannot get a notification has no such row. *Accept:* the same file, "in Safari the switch shows how to add the icon, and asks nothing"; `tests/reminder.test.ts` "what the row shows". *From:* the same.
 - **F47.5** The switch shows "on" only when the service has an address, the phone allows notifications and the browser still has its address. A change that did not get through goes back and says why. *Accept:* the same file, "a switch that did not get through goes back and says why". *From:* the same.
 - **F47.6** The address leaves the service when the reminder is turned off and when the sign-in ends in any way; no other person ever sees it. *Accept:* the service's own tests; `tests/accounts/reminder.spec.ts` "another account in the same browser finds it off". *From:* the same.
 - **F47.7** The page has a manifest and icons, named "AP Calculus" on the Home Screen, and opens from the icon without the bars of the browser. *Accept:* the same file, "the page has an icon and a manifest that a phone accepts". *From:* the same.
 - **F47.8** The service worker shows a reminder and opens practice from it. It has no fetch handler and no cache. *Accept:* `tests/sw.test.ts`. *From:* the same.
+- **F47.9** A day with a check-in brings no reminder. The text says which day the check-in would be ("5 questions make it day 13."), and "Time for today's 5 questions." when no run goes on. After 5 reminders without practice they pause; the next check-in brings them back. *Accept:* the service's own tests. *From:* the same.
+- **F47.10** When the push service has ended the address, or the browser has lost it, the page asks for a new one when it starts, without a question to the student. *Accept:* `tests/accounts/reminder.spec.ts` "a phone that has lost its address, or whose address has ended, gets a new one when the page starts". *From:* the same.
 
-Shared with other features: the account window (F35.15); sign out (F38).
+Shared with other features: the check-in (F49); the account window (F35.15); sign out (F38).
 
 Not doing, or rejected:
 - A reminder without an account, and by e-mail, text message or calendar file. *From:* the same.
@@ -1854,3 +1860,75 @@ Result: one to five plays of one step.
 Earlier live checks: none
 
 Not doing, or rejected: another sound or an ornament at 10 in a row; a scale that stops at a top; a sound for a wrong answer. *From:* the same task.
+
+### F49 Check-in: five a day, days in a row, the curve
+
+Status: implemented
+
+Requirements:
+- **F49.1** Five solved questions (F28.2) on one local day of the device are the check-in of that day. *Accept:* `tests/streak.test.ts` "the fifth solved question of a day is the check-in; wrong ones and skips are none". *From:* 2026-12-26-practice-motivation.
+- **F49.2** Five segments above the question fill one by one; the new one fills with the correct answer. After the fifth they are a plain line for the rest of the day. *Accept:* `tests/accounts/motivation.spec.ts` "the fifth right answer of the day is the check-in, once". *From:* the same.
+- **F49.3** The run counts days with a check-in. Each week, Monday to Sunday, may have two days without one; the third starts the run again. Only days after the first check-in of the run count as missed. The run stands until the third missed day is over. *Accept:* `tests/streak.test.ts`, "lets two days of a week go, together or apart, and not three", "counts each week for itself", "does not count the days before the first check-in of a run", "shows the run until the third missed day is over, and says until when". *From:* the same.
+- **F49.4** After the check-in the screen comes once, 0.7 s after the answer instead of the countdown: the big number of days, the curve, for a signed-in student the row "Daily reminder" (F47), and "Keep going". "Day N" at the top right of the card opens the same screen at any time; at 0 it is not there. *Accept:* `tests/accounts/motivation.spec.ts` "the fifth right answer of the day is the check-in, once", "the row of the reminder is in the check-in, too". *From:* the same.
+- **F49.5** The curve shows the last 14 days, from the first one with practice. It rises with every solved question; a day without practice is flat, and the latest one in the run has the words "rest day" and f′ = 0 where they fit. *Accept:* `tests/curve.test.ts`; `tests/motivation.test.ts` "starts with the first day of practice, at most 14 days". *From:* the same.
+- **F49.6** After a new start the number begins at 1, and the small line says "Longest 23 · 41 days in all". No text says that something was lost or broken. *Accept:* `tests/motivation.test.ts` "after a new start it says the longest run and all days, and never that something broke". *From:* the same.
+- **F49.7** A copy from before 1.10.0 gets its check-ins from the days that it has kept, from 5 questions on. *Accept:* `tests/streak.test.ts` "takes the days that an older copy has kept, from 5 questions on", "a copy from before the check-ins gets them from its days, also in the middle of a page". *From:* the same.
+- **F49.8** Without an account all of this stays on the device and moves with Move progress. *Accept:* `tests/accounts/motivation.spec.ts` "without an account there is a check-in, but no leaderboard and no reminder"; `tests/compact-progress.test.ts`. *From:* the same.
+- **F49.9** With `prefers-reduced-motion: reduce` nothing moves or grows: the screen shows its last state at once. *Accept:* `tests/accounts/motivation.spec.ts` "with less motion nothing moves". *From:* the same.
+
+Flow (status: draft):
+
+Trigger: a correct answer that is the fifth solved question of the day.
+1. The fifth segment fills, and the sound of the answer plays.
+2. After 0.7 s the next question is ready, and the screen lies over it; the sound of the check-in plays. "Keep going" does nothing for the first 1.1 s (0.4 s with reduced motion), so that a tap meant for the answer does not close it.
+3. "Keep going" uncovers the question.
+
+Result: "Day N" in the card; the day and the run go online with the progress (F36).
+Earlier live checks: none
+
+Not doing, or rejected: a word like "broken" or "lost"; buying back a day; a check-in by opening the page only. *From:* the same.
+
+### F50 Keep practicing
+
+Status: implemented
+
+Requirements:
+- **F50.1** The button "Keep practicing" on the "All caught up" card starts a session that goes on when nothing is new or due: the learned skills take turns, the one not seen the longest first, with new numbers; Mixed when it is open. New and due work still comes first. *Accept:* `tests/streak.test.ts` "goes on only when the student asks for it, and takes the learned skills in turn"; `tests/accounts/motivation.spec.ts` "when nothing is new or due, Keep practicing goes on with learned skills". *From:* 2026-12-26-practice-motivation.
+- **F50.2** Such an answer changes the estimate of the skill, the streak, the day and the week. It does not change the review date. *Accept:* `tests/streak.test.ts` "changes what the student knows and the counts, not the review dates". *From:* the same.
+- **F50.3** A skip gives the same skill again with other numbers. *Accept:* `tests/streak.test.ts` "Skip gives the same skill again with other numbers, and a due review comes first". *From:* the same.
+
+Flow (status: draft):
+
+Trigger: "Keep practicing".
+1. A new session of the same topic starts and gives questions until the student leaves.
+
+Result: practice without an end.
+Earlier live checks: none
+
+### F51 Leaderboard of the week
+
+Status: implemented
+
+Requirements:
+- **F51.1** The trophy at the top right of the card opens "Solved this week". Only a signed-in student, teacher or owner has it. *Accept:* `tests/accounts/motivation.spec.ts` "the leaderboard: the way to the last place, the place, and hiding the name", "without an account there is a check-in, but no leaderboard and no reminder". *From:* 2026-12-26-practice-motivation.
+- **F51.2** A class shows the first 3, all classes the first 5, and never more than half of the students with an account. Nobody sees who comes after them, how many they are, or an own place that is not shown. A student sees the own classes and all classes; a teacher the own classes; the owner everything. TEST does not count for all classes. *Accept:* the service's own tests. *From:* the same.
+- **F51.3** The count is the solved questions of the week, which begins on Monday at midnight in Singapore. A skill that is not learned yet counts at most 10 times a day. Equal counts: who was there first. Nobody with 0 is shown. *Accept:* `tests/streak.test.ts` "begins on Monday at midnight in Singapore", "counts a skill that is not learned 10 times a day, and a learned one always"; the service's own tests. *From:* the same.
+- **F51.4** A student who is not shown sees the own count as a line and how many more pass the last one shown ("2 more to pass Gauss"), or "1 question puts you on the board" while a place is free. *Accept:* `tests/motivation.test.ts` "says how many more pass the last shown; an equal count is not enough", "a free place needs one question". *From:* the same.
+- **F51.5** The place stands beside the trophy while it is one of the first three of a class. *Accept:* `tests/accounts/motivation.spec.ts` "the leaderboard: the way to the last place, the place, and hiding the name". *From:* the same.
+- **F51.6** The switch "Show my name on the leaderboard" in the account window takes the student off every board, and the next one moves up. *Accept:* the same test; "a failed change of the switch goes back and says so". *From:* the same.
+- **F51.7** Names are the short names of the class board, never whole names. *Accept:* the service's own tests. *From:* the same.
+- **F51.8** The counts go online with the progress that they belong to; a save that comes twice or is lost changes nothing. *Accept:* the service's own tests; `tests/account-client.test.ts`. *From:* the same.
+- **F51.9** Help, What's new and the sign-up page say that other signed-in students see the short name and the count of the first places, and how to hide. *Accept:* by hand. *From:* the same.
+
+Flow (status: draft):
+
+Trigger: the trophy.
+1. The page saves the latest answer, then asks for the boards.
+2. "My class" is open; the choice above changes to another class or to all classes (a list when there are more than three).
+3. "Keep going" goes back to the question.
+
+Without a connection: "No connection. Try again." with "Try again". A session that has ended closes the board and shows the sign-in question (F37).
+Result: nothing changes.
+Earlier live checks: none
+
+Not doing, or rejected: the whole list, the own rank below the places shown, leagues that students move up and down in, the teacher on the board. *From:* the same.

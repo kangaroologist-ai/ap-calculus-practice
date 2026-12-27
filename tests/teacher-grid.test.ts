@@ -397,6 +397,22 @@ describe('teacher grid by topic', () => {
 });
 
 describe('teacher grid with server data', () => {
+  it('shows what each student has solved this week, and the days with a check-in', () => {
+    const html = renderTeacherGrid(
+      buildTeacherGridModel(
+        answer([
+          { ...student('1', 'Ada', 'CALC', code(), NOW), solved: 34, days: 1 },
+          { ...student('2', 'Ben', 'CALC', code(), NOW), solved: 0, days: 0 },
+          student('3', 'Cleo', 'CALC', null, null),
+        ]),
+        config,
+      ),
+      { now: NOW },
+    );
+    const weeks = [...html.matchAll(/<td class="teacher-week">(.*?)<\/td>/g)].map((match) => match[1]);
+    expect(weeks).toEqual(['34 solved<span>1 check-in</span>', '—', '—']);
+  });
+
   it('accepts the numeric student id that D1 returns', () => {
     const model = buildTeacherGridModel(
       answer([{ ...student('x', 'Ada', 'CALC', null, null), id: 7 }]),

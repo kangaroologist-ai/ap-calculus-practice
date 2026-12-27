@@ -8,7 +8,7 @@ import {
   type PutResult,
 } from "./account-api";
 import { NewerProgressError } from "./migrate";
-import type { AppState, Progress } from "./progress";
+import { totalsOf, type AppState, type Progress } from "./progress";
 import {
   createSaveScheduler,
   decideSync,
@@ -106,6 +106,7 @@ export function saveProgress(
       baseRevision: account.mark?.revision ?? 0,
       progress: encodeProgress(snapshot),
       updatedAt: snapshot.updatedAt,
+      totals: totalsOf(progress),
     },
     keepalive,
   );
@@ -582,7 +583,10 @@ export function createSyncController({
       return signOutFailure(error);
     }
     if (result.status === "conflict") {
-      if (quiet) return "blocked";
+      if (quiet) {
+        publish("waiting");
+        return "blocked";
+      }
       try {
         const outcome = await conflict(record, result);
         if (outcome === "prompt") return "prompt";

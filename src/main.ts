@@ -15,6 +15,7 @@ import {
   finishQuestion,
   isReady,
   basicPassed,
+  checkInsOf,
   todayCount,
   hasPractice,
   lastStrand,
@@ -58,7 +59,9 @@ import {
   type ConflictCopy,
   type SyncController,
 } from "./account";
-import { AccountError } from "./account-api";
+import { AccountError, getBoard, onPlace, serverTime, type OwnPlace } from "./account-api";
+import { boardHtml, forgetChoice, nameErrorHtml, nameSwitchHtml, ordinal, showBoardMessage, showBoards, startNameSwitch, TROPHY } from "./board-ui";
+import { checkInHtml, daysButtonHtml, daysInRow, drawCheckIn, segmentsHtml, showSegments } from "./check-in-ui";
 import {
   createAccountState,
   type AccountPage,
@@ -67,7 +70,7 @@ import {
 } from "./account-state";
 import { accountStorage, emptyState, signedInCookie } from "./account-page";
 import "./no-install-offer";
-import { dropAddress, followClock, installHtml, installTitle, reminderErrorHtml, reminderHtml, startReminder } from "./reminder-ui";
+import { dropAddress, followClock, installHtml, installTitle, reminderErrorHtml, reminderHtml, startReminder, type ReminderPage } from "./reminder-ui";
 import {
   accountDialogName,
   onAccountDialogClosed,
@@ -97,6 +100,7 @@ import { chartById } from "./roadmap/data";
 import {
   SOUND_OFF_KEY,
   playCorrect,
+  playDay,
   rereadSound,
   restSound,
   setSoundOff,
@@ -136,6 +140,12 @@ let sync: SyncController | undefined;
 let accounts: AccountState | undefined;
 let syncStatus: AccountStatus = "saved";
 let syncMessage: string | undefined;
+// What lies over the practice card. The question waits under it.
+let cover: "check-in" | "board" | undefined;
+// Today's check-in has been made with the answer on the page; its screen comes with the next question.
+let checkInWaits = false;
+// From the last answer of the service; it holds for that account only.
+let ownPlace: (OwnPlace & { account: number }) | undefined;
 const grader = new Grader();
 let activeMathfield: MathfieldElement | undefined;
 // On phones the keyboard-open layout has no action bar; content must stay above the keyboard.
@@ -248,6 +258,7 @@ function cancelAutoNext() {
   if (panel) panel.hidden = true;
 }
 function focusAnswer(keepKeyboard = false, retry = false) {
+  if (cover) return document.getElementById("keep-going")?.focus({ preventScroll: true });
   const field =
     retry && activeMathfield?.isConnected
       ? activeMathfield
@@ -277,6 +288,8 @@ function leaveAnswer() {
   card.focus({ preventScroll: true });
 }
 const AUTO_NEXT_MS = 1500;
+// The check-in comes sooner: it is what the answer has brought.
+const CHECK_IN_MS = 700;
 function startAutoNext() {
   cancelAutoNext();
   const current = state.session?.current;
@@ -285,7 +298,8 @@ function startAutoNext() {
   if (current.verdict.note) return;
   const panel = document.getElementById("auto-next");
   if (!panel) return;
-  panel.hidden = false;
+  const wait = checkInWaits ? CHECK_IN_MS : AUTO_NEXT_MS;
+  panel.hidden = checkInWaits;
   const started = performance.now();
   const tick = () => {
     if (
@@ -297,13 +311,13 @@ function startAutoNext() {
       return;
     }
     // 1.5 s after a correct answer (owner, plan G25; was 3 s).
-    const remaining = Math.max(0, AUTO_NEXT_MS - (performance.now() - started));
+    const remaining = Math.max(0, wait - (performance.now() - started));
     panel.querySelector("span")!.textContent =
       `Next in ${Math.ceil(remaining / 1000)}s`;
     (panel.querySelector("i") as HTMLElement).style.width =
-      `${(remaining / AUTO_NEXT_MS) * 100}%`;
+      `${(remaining / wait) * 100}%`;
     const meter = document.querySelector<HTMLElement>(".answer-meter i");
-    if (meter) meter.style.width = `${(remaining / AUTO_NEXT_MS) * 100}%`;
+    if (meter) meter.style.width = `${(remaining / wait) * 100}%`;
     if (remaining === 0) {
       cancelAutoNext();
       void next();
@@ -654,6 +668,9 @@ function showAccount() {
   if (note) note.textContent = footerNote();
   wireHeader();
   focusHeader(focused);
+  updateActivity();
+  // Its rows and its places belong to the account.
+  if (cover) (cover === "board" ? openBoard : openCheckIn)();
   updateControls();
   syncQuestion();
 }
@@ -702,7 +719,7 @@ function render() {
   wireHeader();
   focusHeader(focused);
   for (const strand of STRANDS) on(START_IDS[strand], () => openStrand(strand));
-  on("again", () => startSession(lastStrand(state)));
+  on("again", () => startSession(lastStrand(state), true));
   wirePanel();
   document.querySelector<HTMLAnchorElement>(".site-header .brand")?.addEventListener("click", (event) => {
     event.preventDefault();
@@ -721,11 +738,13 @@ function render() {
     mountInputs();
   }
   observeFormulas();
+  if (ses && !showTopics && cover) (cover === "board" ? openBoard : openCheckIn)();
+  else cover = undefined;
   syncQuestion();
 }
 function summary() {
   const s = state.session!;
-  return `<div class="card-top"><span class="tag">ALL CAUGHT UP</span><span class="muted">${s.completed} questions</span></div><div class="welcome"><span class="summary-symbol">✓</span><h2>All caught up in ${STRAND_NAMES[s.strand]}</h2><p>Your progress is saved. Review dates are under Progress.</p><div class="stats"><div><strong>${s.independent}</strong><span>Independent</span></div><div><strong>${s.assisted}</strong><span>With practice</span></div><div><strong>${s.skipped}</strong><span>Skipped</span></div></div>${button("again", "Start another session", "button primary large")}</div>`;
+  return `<div class="card-top"><span class="tag">ALL CAUGHT UP</span><span class="muted">${s.completed} questions</span></div><div class="welcome"><span class="summary-symbol">✓</span><h2>All caught up in ${STRAND_NAMES[s.strand]}</h2><p>Your progress is saved. Review dates are under Progress.</p><div class="stats"><div><strong>${s.independent}</strong><span>Independent</span></div><div><strong>${s.assisted}</strong><span>With practice</span></div><div><strong>${s.skipped}</strong><span>Skipped</span></div></div>${button("again", "Keep practicing", "button primary large")}</div>`;
 }
 function answerLabel(label: string, index: number): string {
   // The title says what an Integrals answer is; the field has it as its spoken name.
@@ -738,7 +757,8 @@ function answerLabel(label: string, index: number): string {
   else tex = tex.replace("f⁻¹", "f^{-1}");
   return convertLatexToMarkup(`${tex}=`);
 }
-function updateActivity(celebrate = false) {
+/** `celebrate`: one more in a row. `solved`: one more for the day. */
+function updateActivity(celebrate = false, solved = false) {
   const streak = state.progress.streak ?? 0;
   const badge = document.getElementById("streak");
   if (badge) {
@@ -752,9 +772,113 @@ function updateActivity(celebrate = false) {
       if (streak >= 10) celebrateFullScreen();
     }
   }
-  const daily = document.getElementById("today-count");
-  if (daily)
-    daily.textContent = `${todayCount(state.progress)} practiced today`;
+  showSegments(state.progress, solved);
+  const days = document.getElementById("days");
+  if (days) {
+    days.innerHTML = daysButtonHtml(state.progress);
+    days.hidden = !days.innerHTML;
+    days.classList.toggle("long", `${streak}${daysInRow(state.progress)}`.length > 4);
+  }
+  showPlace();
+}
+const student = () => (sync?.account && !sync.account.question ? sync.account : undefined);
+/** The trophy, and the own place beside it when it is one of the first three of the class. */
+function showPlace(rose = false) {
+  const trophy = document.getElementById("trophy"),
+    account = student(),
+    place = ownPlace?.account === account?.id ? ownPlace?.place : undefined;
+  if (!trophy) return;
+  trophy.hidden = !account;
+  trophy.title = "Leaderboard";
+  trophy.setAttribute("aria-label", place ? `Leaderboard. You are ${ordinal(place)} in your class` : "Leaderboard");
+  trophy.innerHTML = `${TROPHY}${place ? `<b class="rank${rose ? " pop" : ""}">${place}</b>` : ""}`;
+  if (rose && place) document.getElementById("announce")!.textContent = `You are ${ordinal(place)} in your class`;
+}
+onPlace((account, own) => {
+  const before = ownPlace?.account === account ? ownPlace : undefined;
+  if (!before) forgetChoice();
+  ownPlace = { account, ...own };
+  showPlace(!!before && own.place !== null && own.place < (before.place ?? Infinity));
+});
+// ---- what lies over the card ----
+function lay(kind: "check-in" | "board", html: string) {
+  cancelAutoNext();
+  stopCelebration();
+  window.mathVirtualKeyboard.hide();
+  const card = document.querySelector<HTMLElement>(".practice-card")!;
+  card.querySelector(".cover")?.remove();
+  cover = kind;
+  card.classList.add("covered");
+  card.insertAdjacentHTML("beforeend", html);
+  card.scrollIntoView({ behavior: "instant", block: "nearest" });
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !cover || document.querySelector("dialog[open]") || event.target instanceof HTMLSelectElement) return;
+  document.getElementById("keep-going")?.click();
+});
+/** Takes it away and nothing else. */
+function uncover() {
+  cover = undefined;
+  const card = document.querySelector(".practice-card");
+  card?.querySelector(".cover")?.remove();
+  card?.classList.remove("covered");
+}
+/** Back to the question. One that was right already gives way to the next one. */
+function closeCover() {
+  uncover();
+  const verdict = state.session?.current?.verdict;
+  if (verdict?.status !== "correct") return focusAnswer();
+  if (!verdict.note) return next();
+  document.getElementById("next")?.focus();
+}
+const graphObserver = new ResizeObserver(() => drawCheckIn(state.progress));
+/** `party`: right after the fifth question of the day. */
+function openCheckIn(party = false) {
+  if (!daysInRow(state.progress)) return uncover();
+  const account = student();
+  lay("check-in", checkInHtml(state.progress, party, account ? reminderHtml("check-in") : ""));
+  drawCheckIn(state.progress);
+  graphObserver.disconnect();
+  graphObserver.observe(document.querySelector("#check-in .graph")!);
+  // Fast taps on Check must not close the screen before it is drawn.
+  const from = performance.now() + (!party ? 0 : matchMedia("(prefers-reduced-motion: reduce)").matches ? 400 : 1100);
+  on("keep-going", () => (performance.now() < from ? undefined : closeCover()));
+  document.getElementById("keep-going")!.focus({ preventScroll: true });
+  if (account) startReminder(reminderPage(account.id));
+  if (party) playDay();
+}
+function openBoard() {
+  if (!student()) return uncover();
+  lay("board", boardHtml(serverTime() ?? Date.now()));
+  on("keep-going", closeCover);
+  document.getElementById("keep-going")!.focus({ preventScroll: true });
+  void loadBoard();
+}
+async function loadBoard() {
+  const board = document.getElementById("board")!,
+    slow = setTimeout(() => showBoardMessage("Loading…"), 300);
+  try {
+    // First what waits to go online, so that the last answer counts.
+    if (syncStatus !== "stopped") await sync?.saveNow(true);
+    const boards = await getBoard();
+    if (board.isConnected) showBoards(boards);
+  } catch (error) {
+    if (!board.isConnected) return;
+    const kind = error instanceof AccountError ? error.kind : undefined;
+    if (kind === "signed-out" || kind === "other-account") {
+      uncover();
+      return checkAccount();
+    }
+    showBoardMessage(
+      kind === "offline" ? "No connection." : "The leaderboard is not available right now.",
+      () => {
+        document.getElementById("keep-going")?.focus();
+        void loadBoard();
+      },
+    );
+  } finally {
+    clearTimeout(slow);
+  }
 }
 const SOUND_ICON = {
   on: '<path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
@@ -777,11 +901,22 @@ function mountSoundButton() {
     showSoundButton();
   });
 }
+function mountActivity() {
+  updateActivity();
+  mountSoundButton();
+  on("days", () => {
+    if (busy || replacing) return;
+    // The screen that is about to come.
+    if (checkInWaits) return next();
+    openCheckIn();
+  });
+  on("trophy", () => (busy || replacing ? undefined : openBoard()));
+}
 function questionView() {
   const s = state.session!,
     c = s.current!,
     q = c.question;
-  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span id="today-count" class="muted">${todayCount(state.progress)} practiced today</span>${button("sound", "", "icon-button sound-button")}</div><div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${(q.answerKind ? wrappingMath : math)(q.prompt)}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>${q.answerKind === "value" || q.answerKind === "improper" ? "Exact value, not a decimal." : "Equivalent forms are welcome."}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
+  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span class="status-tools"><button type="button" id="days" class="days" title="Days in a row" hidden></button><button type="button" id="trophy" class="icon-button trophy" hidden></button>${button("sound", "", "icon-button sound-button")}</span><span id="announce" class="unseen" role="status"></span></div>${segmentsHtml}<div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${(q.answerKind ? wrappingMath : math)(q.prompt)}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>${q.answerKind === "value" || q.answerKind === "improper" ? "Exact value, not a decimal." : "Equivalent forms are welcome."}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
 }
 function noteHtml(argument: string) {
   return barsNote(argument)
@@ -896,7 +1031,7 @@ function mountInputs() {
     c.question.answerKind,
   ) as import("mathlive").VirtualKeyboardLayout[];
   renderAnswerVerdict();
-  mountSoundButton();
+  mountActivity();
   on("keyboard", () => {
     if (window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
     else {
@@ -984,7 +1119,7 @@ function openStrand(strand: Strand) {
   unsaved = true;
   return persist();
 }
-async function startSession(strand: Strand) {
+async function startSession(strand: Strand, keep = false) {
   if (busy || replacing) return;
   cancelAutoNext();
   busy = true;
@@ -1004,6 +1139,7 @@ async function startSession(strand: Strand) {
       assisted: 0,
       skipped: 0,
       finished: false,
+      ...(keep ? { keep } : {}),
     };
     // When the strand has no enabled skill this throws, and the open session stays in front.
     setNext(session);
@@ -1022,7 +1158,7 @@ async function startSession(strand: Strand) {
 
 function setNext(s: Session) {
   try {
-    const picked = chooseNext(state.progress, s.config, s.strand);
+    const picked = chooseNext(state.progress, s.config, s.strand, Date.now(), s.keep);
     s.current = {
       ...picked,
       draft: picked.question.answers.map(() => ""),
@@ -1052,15 +1188,20 @@ async function submit() {
   try {
     const v = await grader.check(c.question, [...c.draft]);
     if (state.session?.current !== c) return;
-    let recorded = false;
+    let recorded = false,
+      solved = false;
     const kept = await persist(() => {
+      const before = !!c.solved,
+        last = checkInsOf(state.progress).last;
       c.verdict = v;
       recorded = recordOutcome(state.progress, c, s.config, v);
+      solved = !!c.solved && !before;
+      if (checkInsOf(state.progress).last !== last) checkInWaits = true;
     });
     if (!kept) return showNewest();
     const good = recorded && v.status === "correct" && c.hintsUsed === 0;
     if (v.status === "correct") playCorrect(good ? (state.progress.streak ?? 0) : 0);
-    updateActivity(good);
+    updateActivity(good, solved);
     const f = document.getElementById("feedback")!;
     f.hidden = false;
     f.className = `feedback ${v.status}`;
@@ -1134,6 +1275,8 @@ async function next() {
     document
       .querySelector(".practice-card")
       ?.scrollIntoView({ behavior: "instant", block: "start" });
+    if (checkInWaits) openCheckIn(true);
+    checkInWaits = false;
   } finally {
     busy = false;
     updateControls();
@@ -1902,26 +2045,41 @@ async function signOutHere(options: { v?: string; quiet?: boolean } = {}) {
     updateControls();
   }
 }
+const reminderPage = (account: number): ReminderPage => ({
+  account,
+  messageOf: syncErrorText,
+  signedOut: checkAccount,
+  showInstall: () => {
+    document.getElementById("close-modal")?.click();
+    modal(installTitle(), installHtml(icon));
+    on("install-later", () => document.getElementById("close-modal")?.click());
+  },
+});
 function openAccountSheet() {
   const account = sync?.account;
   if (!account || busy || replacing) return;
-  const lastSaved =
+  uncover();
+  const hidden = ownPlace?.account === account.id ? ownPlace.hidden : null,
+    lastSaved =
     account.mark && account.mark.revision > 0
       ? when(account.mark.updatedAt)
       : "Nothing to save yet";
   const classes = account.classes.map((c) => c.name).join(", ");
   modal(
     "Your account",
-    `<div class="account-sheet"><dl class="account-facts"><div><dt>Name</dt><dd>${esc(account.name)}</dd></div>${classes ? `<div><dt>Class</dt><dd>${esc(classes)}</dd></div>` : ""}<div><dt>Status</dt><dd><span class="status-dot" id="account-sheet-dot" data-status="${syncStatus}" aria-hidden="true"></span><span id="account-sheet-status">${esc(statusLabel(syncStatus, syncMessage))}</span></dd></div><div><dt>Last online save</dt><dd>${esc(lastSaved)}</dd></div>${reminderHtml()}</dl>${reminderErrorHtml}<p>Signing out saves your progress online, then removes it from this device.</p>${button("signout", "Sign out", "button subtle")}</div>`,
+    `<div class="account-sheet"><dl class="account-facts"><div><dt>Name</dt><dd>${esc(account.name)}</dd></div>${classes ? `<div><dt>Class</dt><dd>${esc(classes)}</dd></div>` : ""}<div><dt>Status</dt><dd><span class="status-dot" id="account-sheet-dot" data-status="${syncStatus}" aria-hidden="true"></span><span id="account-sheet-status">${esc(statusLabel(syncStatus, syncMessage))}</span></dd></div><div><dt>Last online save</dt><dd>${esc(lastSaved)}</dd></div>${reminderHtml()}${hidden === null ? "" : nameSwitchHtml(hidden)}</dl>${reminderErrorHtml}${nameErrorHtml}<p>Signing out saves your progress online, then removes it from this device.</p>${button("signout", "Sign out", "button subtle")}</div>`,
   );
-  startReminder({
+  startReminder(reminderPage(account.id));
+  startNameSwitch({
     account: account.id,
     messageOf: syncErrorText,
     signedOut: checkAccount,
-    showInstall: () => {
-      document.getElementById("close-modal")?.click();
-      modal(installTitle(), installHtml(icon));
-      on("install-later", () => document.getElementById("close-modal")?.click());
+    changed: (nowHidden) => {
+      if (ownPlace?.account !== account.id) return;
+      ownPlace = { account: account.id, place: null, hidden: nowHidden };
+      showPlace();
+      // The service knows the place.
+      if (!nowHidden) void sync?.syncNow();
     },
   });
   on("signout", async () => {
@@ -2298,7 +2456,7 @@ function showImportPreview(p: PortableProgress, id: string, resume = false) {
   ).length;
   const ready = skills.filter((skill) => isReady(p.skills[skill.id])).length;
   document.getElementById("import-preview")!.innerHTML =
-    `<section class="hint-panel"><h3>Review this snapshot</h3><p>Exported: ${esc(new Date(p.exportedAt).toLocaleString())}</p><p>${levelsText(p)}${Object.keys(p.skills).length} skills started</p><p>Basic passed ${basicPassedCount} · Ready ${ready}</p><p>${p.streak ?? 0} in a row · ${todayCount(p)} practiced today</p>${p.updatedAt < existing ? '<p class="notice">This snapshot has older learning activity than this device. Importing will replace your current progress.</p>' : ""}<p>Your current progress will be saved as a local backup. The two histories will not be merged.</p>${signedInNote()}${button("confirm-import", "Replace with this progress", "button primary")}</section>`;
+    `<section class="hint-panel"><h3>Review this snapshot</h3><p>Exported: ${esc(new Date(p.exportedAt).toLocaleString())}</p><p>${levelsText(p)}${Object.keys(p.skills).length} skills started</p><p>Basic passed ${basicPassedCount} · Ready ${ready}</p><p>${p.streak ?? 0} in a row · ${todayCount(p)} solved today${daysInRow(p) ? ` · Day ${daysInRow(p)}` : ""}</p>${p.updatedAt < existing ? '<p class="notice">This snapshot has older learning activity than this device. Importing will replace your current progress.</p>' : ""}<p>Your current progress will be saved as a local backup. The two histories will not be merged.</p>${signedInNote()}${button("confirm-import", "Replace with this progress", "button primary")}</section>`;
   on("confirm-import", async () => {
     if (!(await upToDate())) return;
     replacing = true;

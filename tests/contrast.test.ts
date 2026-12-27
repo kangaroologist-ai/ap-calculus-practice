@@ -15,6 +15,7 @@ const requiredPairs = [
   ["piece-u", "fill"],
   ["piece-v", "surface"],
   ["piece-v", "fill"],
+  ["streak-text", "surface"],
 ] as const;
 const requiredTokens = [
   "label",
@@ -30,6 +31,7 @@ const requiredTokens = [
   "danger",
   "piece-u",
   "piece-v",
+  "streak-text",
 ] as const;
 
 function tokenSet(block: string) {

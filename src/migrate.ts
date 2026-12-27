@@ -15,6 +15,7 @@ import {
   localPracticeDay,
   type Progress,
 } from "./progress";
+import { checkInsFrom } from "./streak";
 
 const PROFILE1_PARAMETERS_JSON =
   '{"request_retention":0.9,"maximum_interval":180,"w":[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542],"enable_fuzz":false,"enable_short_term":true,"learning_steps":["1m","10m"],"relearning_steps":["10m"]}';
@@ -330,6 +331,11 @@ export function migrateProgress(raw: unknown): {
     }
   }
   if (from === LATEST_FORMAT) current = growSkillList(current);
+  // The structure is checked below: what is no list of days has no check-ins.
+  if (current.checkIns === undefined)
+    current.checkIns = checkInsFrom(
+      isRecord(current.practiceDays) ? current.practiceDays as Record<string, number> : undefined,
+    );
   Object.assign(current, currentIdentity());
   return { progress: validateCurrent(current), from };
 }
@@ -367,6 +373,36 @@ function validLevels(p: MutableProgress, format: number): boolean {
     STRANDS.every((strand) => integer(p.unlocked[strand], 1, lastLevel(strand)))
   );
 }
+const isDay = (value: unknown): value is string =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString().slice(0, 10) === value;
+/** The day of a device that is ahead of this one, at most. */
+const latestDay = () => localPracticeDay(Date.now() + 2 * 86400000);
+function validCheckIns(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const { run, last, missed, longest, total } = value;
+  return (
+    integer(run) &&
+    integer(missed, 0, 2) &&
+    integer(longest, run as number) &&
+    integer(total, longest as number) &&
+    (last === undefined ? total === 0 : isDay(last) && last <= latestDay() && (run as number) > 0)
+  );
+}
+function validWeek(value: unknown, known: ReadonlySet<string>): boolean {
+  if (!isRecord(value)) return false;
+  const { day, solved, at, unlearned } = value;
+  return (
+    isDay(day) &&
+    day <= latestDay() &&
+    integer(solved) &&
+    integer(at, 0, Date.now() + 2 * 86400000) &&
+    isRecord(unlearned) &&
+    Object.entries(unlearned).every(([id, count]) => known.has(id) && integer(count, 1, 10))
+  );
+}
 function validateStructure(value: unknown, format: number): Progress {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw Error("Invalid progress data.");
@@ -394,19 +430,15 @@ function validateStructure(value: unknown, format: number): Progress {
       Object.keys(p.practiceDays).length > 31
     )
       throw Error("Invalid daily practice counts.");
-    const latestLocalDay = new Date();
-    latestLocalDay.setDate(latestLocalDay.getDate() + 2);
     for (const [day, count] of Object.entries(p.practiceDays)) {
-      if (
-        !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
-        !Number.isFinite(Date.parse(day)) ||
-        new Date(day).toISOString().slice(0, 10) !== day ||
-        day > localPracticeDay(latestLocalDay.getTime()) ||
-        !integer(count)
-      )
+      if (!isDay(day) || day > latestDay() || !integer(count))
         throw Error("Invalid daily practice counts.");
     }
   }
+  if (p.checkIns !== undefined && !validCheckIns(p.checkIns))
+    throw Error("Invalid check-ins.");
+  if (p.week !== undefined && !validWeek(p.week, known))
+    throw Error("Invalid count of the week.");
   if (Object.keys(p.skills).length > known.size)
     throw Error("Too many skills.");
   for (const [id, s] of Object.entries(p.skills)) {

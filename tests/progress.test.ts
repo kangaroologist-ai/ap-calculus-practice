@@ -223,7 +223,10 @@ describe('local progress and FSRS boundaries', () => {
     expect(reviveCard(p.skills.power.card).stability).toBe(0.212);
     const afterHint = structuredClone(p);
     expect(recordOutcome(p, cur, config(), correct, NOW)).toBe(false);
-    expect(p).toEqual(afterHint);
+    // The right answer counts for the day and the week, and changes nothing that was learned.
+    const { practiceDays, week, ...rest } = p;
+    expect(rest).toEqual({ ...afterHint, practiceDays: undefined });
+    expect([Object.values(practiceDays!), week!.solved]).toEqual([[1], 1]);
   });
 
   it('keeps FSRS state unchanged for extra practice before due time', () => {
@@ -335,7 +338,9 @@ describe('local progress and FSRS boundaries', () => {
     expect(recordOutcome(p, cur, config(), incorrect, NOW)).toBe(true);
     const afterFirst = structuredClone(p);
     expect(recordOutcome(p, cur, config(), correct, NOW + 60_000)).toBe(false);
-    expect(p).toEqual(afterFirst);
+    expect([p.skills, p.sequence, p.streak, p.unlocked]).toEqual([afterFirst.skills, afterFirst.sequence, afterFirst.streak, afterFirst.unlocked]);
+    // It has to go online.
+    expect(p.updatedAt).toBe(NOW + 60_000);
   });
 
   it('holds a remedial skill until two other skill opportunities have passed', () => {

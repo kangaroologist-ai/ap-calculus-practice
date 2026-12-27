@@ -7,6 +7,17 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.10.0",
+    date: "2026-12-27",
+    title: "Days in a row, and a leaderboard",
+    items: [
+      "<strong>5 questions right</strong> make a day. Five segments above the question fill as you go, then you see your <strong>days in a row</strong>. You can take two days off each week. Days on which you did 5 or more questions in the last month count already.",
+      "Signed in, the trophy opens the <strong>leaderboard</strong> of this week. If you are in the top 3 of your class or the top 5 of all classes, other signed-in students see a short form of your name and how many questions you got right this week. To hide yourself, select your name in Practice.",
+      "When you are all caught up, <strong>Keep practicing</strong> goes on with the skills you have learned.",
+      "The daily reminder stays away on a day when you already got 5 questions right.",
+    ],
+  },
+  {
     version: "1.9.0",
     date: "2026-12-26",
     title: "A sound for each correct answer",
