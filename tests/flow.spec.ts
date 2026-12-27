@@ -268,6 +268,8 @@ test.describe('session transition flows', () => {
       const progress = freshProgress(config, FIXED_NOW) as Progress;
       progress.streak = item.before;
       progress.practiceDays = { [localPracticeDay(FIXED_NOW)]: item.before };
+      // Read from the days: from five questions on, today has its check-in already, and its screen does not come again.
+      delete progress.checkIns;
       await openApp(page, config, undefined, progress);
       await page.getByRole('button', { name: /Start practicing|Continue practicing/ }).click();
       await expect.poll(() => currentPrimarySkill(page)).toBe('constant');
