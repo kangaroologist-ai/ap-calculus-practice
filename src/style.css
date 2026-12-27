@@ -1104,12 +1104,14 @@ math-field::part(menu-toggle) {
   display: flex;
   align-items: center;
   justify-content: safe center;
-  gap: 0.14em;
+  gap: max(0.14em, 3px);
 }
 .tile-line {
   min-height: 48px;
   padding: 2px 3px;
   font-size: var(--t-body);
+}
+.tile-line.is-long {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -1152,24 +1154,27 @@ math-field::part(menu-toggle) {
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--blank);
+  box-shadow: inset 0 0 0 1px var(--control-border);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
-.tile-blank.is-wide {
+.tile-blank.is-wide,
+.is-measured .tile-blank.is-full.is-wide {
   min-width: 3em;
 }
-.tile-blank.is-narrow {
-  min-width: 1.4em;
+.tile-blank.is-narrow,
+.is-measured .tile-blank.is-full.is-narrow {
+  min-width: max(1.4em, 24px);
 }
 .tile-blank.is-full {
   background: var(--tile);
   box-shadow: 0 0 0 1px var(--separator);
 }
 .tile-blank.is-full.is-wide {
-  min-width: 0;
+  min-width: 24px;
   padding: 0 0.32em;
 }
 .tile-blank.is-full.is-narrow {
-  min-width: 1.25em;
+  min-width: 24px;
   background: none;
   box-shadow: none;
   font-size: 1.15em;
@@ -1177,6 +1182,11 @@ math-field::part(menu-toggle) {
 .tile-blank.is-on {
   background: var(--blank-on);
   box-shadow: 0 0 0 2px var(--focus);
+}
+/* The box cuts a ring that stands outside the blank. */
+.tile-blank:focus-visible {
+  outline: 2px dashed var(--label);
+  outline-offset: -5px;
 }
 .tile-done {
   flex: none;
@@ -1217,8 +1227,13 @@ math-field::part(menu-toggle) {
   font-size: var(--t-body);
   transition: transform var(--dur-press) var(--ease-out);
 }
-.tile:active {
+.tile:active:not([aria-disabled="true"]) {
   transform: scale(0.96);
+}
+/* No blank can take it. */
+.tile[aria-disabled="true"]:not(.is-used) {
+  opacity: 0.45;
+  cursor: default;
 }
 .tile-signs .tile {
   min-width: 58px;
@@ -3408,6 +3423,9 @@ body > .ML__keyboard {
   .button,
   .text-button {
     transition: background-color var(--dur-fast) ease;
+  }
+  .tile:active:not([aria-disabled="true"]) {
+    transform: none;
   }
   .button:active:not(:disabled),
   .text-button:active:not(:disabled) {

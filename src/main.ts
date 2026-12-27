@@ -998,6 +998,16 @@ function hintContent() {
   };
   return `<section class="hint-panel"><p class="eyebrow">${c.hintsUsed >= 3 ? "WORKED SOLUTION" : "HINT"}</p><p>${esc(q.hints[0])}</p>${c.hintsUsed >= 2 ? second + show(q.hintMath) : ""}${c.hintsUsed >= 3 ? q.steps.map((s) => solutionStep(s)).join("") : ""}</section>`;
 }
+// On a low screen the bank and Check answer go below the edge. The card moves up as far as
+// the question stays in view.
+function showWholeCard() {
+  const last = document.getElementById("submit"),
+    head = document.querySelector(".question-head");
+  if (!last || last.hidden || !head || !board) return;
+  const hidden = last.getBoundingClientRect().bottom + 12 - innerHeight,
+    room = head.getBoundingClientRect().top - 8;
+  if (hidden > 0 && room > 0) scrollBy({ top: Math.min(hidden, room), behavior: "instant" });
+}
 let board: TileBoard | undefined;
 function mountTiles(c: Current, sheet: TileSheet) {
   if (!fitsSheet(sheet, c.tiles)) c.tiles = emptyTiles(sheet);
@@ -1019,10 +1029,16 @@ function mountTiles(c: Current, sheet: TileSheet) {
       scheduleSave();
     },
     check: () => void submit(),
+    announce(text) {
+      document.getElementById("announce")!.textContent = text;
+    },
   });
   board.draw();
   // The size of the line comes from the width of its formulas.
-  void document.fonts.ready.then(() => board?.refit());
+  void document.fonts.ready.then(() => {
+    board?.refit();
+    showWholeCard();
+  });
   renderAnswerVerdict();
   mountActivity();
   updateControls();
@@ -1168,8 +1184,9 @@ function updateControls() {
   const s = document.querySelector<HTMLButtonElement>("#submit");
   if (s) {
     s.hidden = correct;
-    s.className = correct ? "button" : "button primary";
-    s.disabled = busy || replacing || correct || (!!c?.question.tiles && !isFilled(c.tiles?.fill ?? [null]));
+    const unfilled = !!c?.question.tiles && !isFilled(c.tiles?.fill ?? [null]);
+    s.className = correct || unfilled ? "button" : "button primary";
+    s.disabled = busy || replacing || correct || unfilled;
     s.textContent = busy ? "Checking…" : "Check answer";
   }
   const h = document.getElementById("hint");

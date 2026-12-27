@@ -228,7 +228,7 @@ async function submitForFeedback(
     return Boolean(feedback?.classList.contains(status) && !feedback.hidden);
   }, expected);
   const expectedLabel = {
-    correct: "✓ Correct",
+    correct: "Correct",
     incorrect: "! Not quite",
     invalid: "Check your input",
   }[expected];

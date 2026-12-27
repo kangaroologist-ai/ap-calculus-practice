@@ -44,12 +44,16 @@ test('a tile question: fill it, get the reason for a mistake, take a tile back, 
   await expect(page.locator('math-field')).toHaveCount(0);
   await expect(check(page)).toBeDisabled();
   await expect(page.locator('.tile-blank.is-on')).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'numerator' })).toBeVisible();
+  await expect(page.locator('[data-tile="blank-0"]')).toHaveAttribute('aria-label', /^empty expression, blank 1 of \d+$/);
 
   await tap(page, slips[0].fill);
   await expect(check(page)).toBeEnabled();
   await check(page).click();
   await expect(page.locator('#answer-message')).toHaveText(slips[0].text);
   await expect(page.locator('#tile-answer')).toHaveAttribute('data-verdict', 'incorrect');
+  // The line is full: the rest of the bank waits until a blank gives its tile back.
+  await expect(page.locator('#tile-bank .tile:not([aria-disabled="true"])')).toHaveCount(0);
 
   // A tap on a blank gives its tile back and chooses it for the next one.
   const at = key.findIndex((what, i) => what !== slips[0].fill[i]);
@@ -107,7 +111,15 @@ for (const width of [393, 320])
       await openSavedQuestion(page, strandOf(key), q, width);
       await expect(page.locator('#tile-answer')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await tap(page, q.tiles!.key);
+      // It scrolls only when it already has the smallest size, also while it is half filled.
+      for (const what of q.tiles!.key) {
+        await tap(page, [what]);
+        const { spare, size } = await page.evaluate(() => {
+          const line = document.querySelector<HTMLElement>('.tile-line')!;
+          return { spare: line.clientWidth - line.scrollWidth, size: parseFloat(getComputedStyle(line).fontSize) };
+        });
+        expect(spare >= 0 || size === 11, `${key}: cut at ${size} px`).toBe(true);
+      }
       const seen = await page.evaluate(() => {
         const line = document.querySelector<HTMLElement>('.tile-line')!;
         const middles = [...line.children].map((el) => {

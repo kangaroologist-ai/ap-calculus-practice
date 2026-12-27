@@ -14,7 +14,7 @@ import {
   tileTex,
   type TileState,
 } from "./tiles";
-import type { TileFill, TilePart, TileSheet, TileSign } from "./types";
+import type { TilePart, TileSheet, TileSign } from "./types";
 
 const SMALLEST = 11;
 const SIGNS: { sign: TileSign; spoken: string }[] = [
@@ -36,6 +36,8 @@ export interface TileBoardOptions {
   done: () => boolean;
   change: (state: TileState) => void;
   check: () => void;
+  /** Says what a tap has done, for a screen reader. */
+  announce: (text: string) => void;
 }
 export interface TileBoard {
   draw: () => void;
@@ -52,7 +54,8 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
     line = box.querySelector<HTMLElement>(".tile-line")!,
     bank = document.getElementById("tile-bank")!,
     signs = document.getElementById("tile-signs")!;
-  const spoken = sheet.bank.map(say);
+  const spoken = sheet.bank.map(say),
+    blanks = blanksOf(sheet.shape).length;
 
   const button = (
     kind: string,
@@ -91,7 +94,7 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
     const b = button(
       `tile-blank ${wide ? "is-wide" : "is-narrow"}${value === null ? "" : " is-full"}${at === on ? " is-on" : ""}`,
       `blank-${at}`,
-      label,
+      `${label}, blank ${at + 1} of ${blanks}`,
       tex,
       () => change(takeBlank(options.state(), at)),
     );
@@ -112,9 +115,11 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
         if (typeof part === "object") {
           const fraction = document.createElement("span");
           fraction.className = "tile-fraction";
-          for (const row of [part.top, part.bottom]) {
+          for (const [name, row] of [["numerator", part.top], ["denominator", part.bottom]] as const) {
             const el = document.createElement("span");
             el.className = "tile-row";
+            el.setAttribute("role", "group");
+            el.setAttribute("aria-label", name);
             el.append(...draw(row));
             fraction.append(el);
           }
@@ -137,7 +142,9 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
     if (!room || room === measured) return;
     measured = room;
     line.style.fontSize = "";
-    const fills: TileFill[] = [blanksOf(sheet.shape).map(() => null), sheet.key];
+    // Every blank at least as wide as an empty one: no filling on the way is wider.
+    line.classList.add("is-measured");
+    const fills = [sheet.key, ...sheet.slips.map(({ fill }) => fill)];
     let size = parseFloat(getComputedStyle(line).fontSize);
     // The gaps and paddings keep some fixed pixels, so one step can end a little too wide.
     for (let step = 0; step < 4 && size > SMALLEST; step++) {
@@ -146,6 +153,7 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
       size = Math.max(SMALLEST, Math.floor((20 * size * room) / most) / 20 - 0.05);
       line.style.fontSize = `${size}px`;
     }
+    line.classList.remove("is-measured");
   };
   // A right answer can be longer than the reference one: it scrolls when it has the smallest size.
   const showDone = (): void => {
@@ -164,6 +172,8 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
     if (room < 1) line.style.fontSize = `${Math.max(SMALLEST, Math.floor(10 * normal * room) / 10)}px`;
   };
 
+  /** There is a blank for it: the chosen one, or an empty one. */
+  const fits = (what: number | TileSign): boolean => putTile(sheet, options.state(), what) !== options.state();
   const placeOf = (el: Element): string | undefined => (el as HTMLElement).dataset.tile;
   const draw = (moves?: Map<string, DOMRect>): void => {
     if (!box.isConnected) return;
@@ -179,6 +189,8 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
       box.style.minHeight = "";
       fit();
       line.replaceChildren(...lineOf(state));
+      // Only a line that is too long scrolls: a scroller would cut a tile that flies in.
+      line.classList.toggle("is-long", line.scrollWidth > line.clientWidth);
       line.scrollLeft = scrolled;
       const on = line.querySelector<HTMLElement>(".is-on");
       if (on && line.scrollWidth > line.clientWidth) {
@@ -194,7 +206,7 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
         const b = button(`tile${used ? " is-used" : ""}`, `tile-${i}`, spoken[i], tileTex(e), () =>
           put(i, `tile-${i}`),
         );
-        if (used || !options.open()) b.setAttribute("aria-disabled", "true");
+        if (used || !options.open() || !fits(i)) b.setAttribute("aria-disabled", "true");
         const number = document.createElement("kbd");
         number.textContent = String(i + 1);
         number.setAttribute("aria-hidden", "true");
@@ -205,7 +217,7 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
     signs.replaceChildren(
       ...SIGNS.map(({ sign, spoken: name }) => {
         const b = button("tile", `sign${sign}`, name, sign, () => put(sign, `sign${sign}`));
-        if (!options.open()) b.setAttribute("aria-disabled", "true");
+        if (!options.open() || !fits(sign)) b.setAttribute("aria-disabled", "true");
         return b;
       }),
     );
@@ -241,6 +253,11 @@ export function tileBoard(options: TileBoardOptions): TileBoard {
     if (source && filled >= 0) moves.set(`blank-${filled}`, source.getBoundingClientRect());
     options.change(next);
     draw(moves);
+    const at = next.fill.findIndex((x, i) => x !== before.fill[i]);
+    if (at < 0) return;
+    const value = next.fill[at];
+    const name = typeof value === "number" ? spoken[value] : SIGNS.find(({ sign }) => sign === value)?.spoken;
+    options.announce(name ? `${name} in blank ${at + 1}` : `blank ${at + 1} is empty`);
   }
   const put = (what: number | TileSign, from: string): void =>
     change(putTile(sheet, options.state(), what), from);

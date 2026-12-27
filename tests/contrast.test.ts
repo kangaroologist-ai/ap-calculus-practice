@@ -88,6 +88,7 @@ describe("theme token contrast", () => {
       const tokens = tokenSet(block);
       for (const under of ["blank", "blank-on", "tile"])
         expect(contrast(tokens.label, tokens[under]), under).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(tokens["control-border"], tokens.surface), "the edge of an empty blank").toBeGreaterThanOrEqual(3);
       // Two parts can lie on each other.
       const [, r, g, b, share] = block.match(/--copy-on:\s*rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/)!;
       const blue = `#${[r, g, b].map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
