@@ -298,6 +298,22 @@ test('holding the power key squares, and e keeps every digit in its exponent', a
   expect(await valueOf(page)).toBe('x^3+1');
 });
 
+test('delete takes back one key at a time, also in front of empty brackets', async ({ page }) => {
+  await openPracticeKeyboard(page);
+  await page.waitForTimeout(300);
+  await setValue(page, '');
+  for (const id of ['open', 'close', '2', 'x', 'backspace', 'backspace']) await pointerPressKey(page, id);
+  expect((await valueOf(page)).replace('\\placeholder{}', '')).toBe('\\left(\\right)');
+  for (const [keys, left] of [
+    [['2', 'multiply', 'sqrt', 'backspace'], '2\\cdot'],
+    [['3', 'x', 'plus', 'sin', 'backspace'], '3x+'],
+  ] as const) {
+    await setValue(page, '');
+    for (const id of keys) await pointerPressKey(page, id);
+    expect((await valueOf(page)).trim()).toBe(left);
+  }
+});
+
 test('a key works after a tap elsewhere has taken the caret away', async ({ page }) => {
   await openPracticeKeyboard(page);
   await page.waitForTimeout(300);

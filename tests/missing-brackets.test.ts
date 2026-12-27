@@ -18,6 +18,10 @@ describe('a function without brackets before a product', () => {
     ['\\tan2x\\cdot5', 'tan'],
     ['1+\\arctan x\\cdot2x', 'arctan'],
     ['\\sin\\left(x\\right)\\cos x\\cdot2x', 'cos'],
+    // sinx(2x), and the number of a base: ln5*5^x.
+    ['\\sin x\\left(2x\\right)', 'sin'],
+    ['\\ln5\\cdot5^{x}', 'ln'],
+    ['\\ln5\\left(5^{x}\\right)', 'ln'],
   ])('%s: names %s', (raw, name) => {
     expect(missingBrackets(raw, ['x'])).toBe(name);
   });
@@ -27,6 +31,8 @@ describe('a function without brackets before a product', () => {
     '2x\\sin x',
     '\\sin x+2x',
     '\\sin2x',
+    '5^{x}\\ln5',
+    '\\left|\\sin x\\right|',
     '\\sin x^2',
     '\\frac{\\sin x}{2x}',
     '\\left(\\sin x\\right)2x',
@@ -49,6 +55,10 @@ describe('a function without brackets before a product', () => {
     });
     expect(grade(q, ['\\sin\\left(x\\right)\\cdot2x+x^2\\cos x']).status).toBe('correct');
     expect(grade(q, ['2x\\sin x-x^2\\cos x']).status).toBe('incorrect');
+    expect(grade(q, ['\\sin x\\left(2x\\right)+x^2\\cos x']).status).toBe('invalid');
+    const base = asked(['Multiply', ['Power', 5, 'x'], ['Ln', 5]], ['Power', 5, 'x']);
+    expect(grade(base, ['\\ln5\\cdot5^{x}']).status).toBe('invalid');
+    expect(grade(base, ['5^{x}\\ln5']).status).toBe('correct');
   });
 
   it('leaves a right answer alone', () => {

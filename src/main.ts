@@ -1315,13 +1315,14 @@ async function submit() {
     f.className = `feedback ${v.status}`;
     f.innerHTML = feedback(v, c.question);
     renderAnswerVerdict();
-    board?.draw();
     document
       .querySelector(".answer-box")
       ?.classList.toggle("just-correct", v.status === "correct");
   } finally {
     busy = false;
     updateControls();
+    // The tiles can be used again after a wrong answer.
+    board?.draw();
     const shown = state.session?.current;
     if (shown === c) {
       if (shown.verdict?.status === "correct") {

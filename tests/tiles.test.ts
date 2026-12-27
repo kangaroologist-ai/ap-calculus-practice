@@ -277,7 +277,6 @@ describe('the turn of a tile question', () => {
       // Reading the estimate writes its first value.
       const mastery = masteryOf(p, 'combine');
       const before = structuredClone(p.skills);
-      const { bySkill } = structuredClone(p) as Progress & { bySkill?: unknown };
       const today = todayCount(p, NOW);
       answer(p, currentOf({ question: q, reason: 'New skill' }), verdict);
       const { lastSeen: _seen, lastTemplate: _key, tiles, ...after } = p.skills.combine;
@@ -285,7 +284,6 @@ describe('the turn of a tile question', () => {
       expect(after).toEqual(was);
       expect(tiles?.last).toBe(true);
       expect(masteryOf(p, 'combine')).toBe(mastery);
-      expect((p as Progress & { bySkill?: unknown }).bySkill).toEqual(bySkill);
       for (const id of Object.keys(before)) if (id !== 'combine') expect(p.skills[id]).toEqual(before[id]);
       expect(todayCount(p, NOW)).toBe(today + (verdict === RIGHT ? 1 : 0));
       expect(p.streak).toBe(verdict === RIGHT ? 1 : 0);

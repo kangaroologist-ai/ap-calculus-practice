@@ -50,8 +50,8 @@ describe('the parts to copy', () => {
           for (let seed = 0; seed < 5; seed++) {
             const q = generateQuestion(id, `copy:${seed}`, { key, ok: () => true });
             const pieces = copyPieces(q);
-            pieces.forEach(({ from, to, inside }, i) => {
-              expect(to, `${key} ${q.prompt}`).toBeLessThanOrEqual(q.prompt.length);
+            pieces.forEach(({ e, from, to, inside }, i) => {
+              expect(q.prompt.slice(from, to), key).toBe(latex(e));
               if (inside === undefined) return;
               // The bigger part comes first and holds the smaller one.
               expect(inside).toBeLessThan(i);

@@ -779,9 +779,10 @@ function gradeLimit(q: Question, raw: string): Verdict {
   return compareNumbers(raw, answer, key);
 }
 // sin x · 2x is read as sin(x · 2x). A function without brackets, whose argument ends at
-// the first variable or its exponent, with more factors after it.
+// the first variable or its exponent, with more factors after it. A number alone is the
+// argument only before a written product: ln 5 · 5ˣ, but not sin 2x.
 const NAME_WITHOUT_BRACKETS =
-  /\\(arcsin|arccos|arctan|sin|cos|tan|sec|csc|cot|ln)(?![A-Za-z])((?:\^(?:\{[^{}]*\}|\d))?)\s*((?:\d+\s*)?(?:[a-zA-Z]|\\theta(?![A-Za-z]))(?:\^(?:\{[^{}]*\}|\d))?)(?=\s*(?:\\(?!right|div|le|ge)|[*(\da-zA-Z]))/;
+  /\\(arcsin|arccos|arctan|sin|cos|tan|sec|csc|cot|ln)(?![A-Za-z])((?:\^(?:\{[^{}]*\}|\d))?)\s*((?:\d+\s*)?(?:[a-zA-Z]|\\theta(?![A-Za-z]))(?:\^(?:\{[^{}]*\}|\d))?(?=\s*(?:\\(?!right|div|le(?!ft)|ge)|[*(\da-zA-Z]))|(?:\d+|\\pi)(?=\s*(?:\\cdot|\\left|\*)))/;
 /** The function whose brackets are missing, when the product after it changes the reading. */
 export function missingBrackets(
   raw: string,

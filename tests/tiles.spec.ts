@@ -3,7 +3,8 @@ import { copyPieces } from '../src/copy-pieces';
 import { generateQuestion } from '../src/questions';
 import { say } from '../src/say';
 import { TILE_KEYS, type TileState } from '../src/tiles';
-import type { Question, TileFill } from '../src/types';
+import { latex } from '../src/math';
+import type { Expr, Question, TileFill } from '../src/types';
 import { openSavedQuestion } from './helpers/saved-question';
 
 const skillOf = (key: string): string => key.replace(/\.(basic|mix)\..*$/, '');
@@ -153,6 +154,35 @@ test('a tap on a part of the question copies it into the answer', async ({ page 
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   expect(await value()).not.toBe('');
   await expect(field).toBeFocused();
+});
+
+// The brackets of a copied part, with the keys of a computer: Shift comes before ^, * and (.
+test('a copied sum or product keeps its brackets when it is multiplied or raised', async ({ page }) => {
+  const e = ['Add', ['Multiply', 5, 'x'], 1] as Expr,
+    source: Expr = ['Multiply', ['Power', e, 2], ['Sin', 'x']];
+  const q = { ...generateQuestion('product', 'brackets-e2e', { ok: () => true }), source: [source], prompt: latex(source) };
+  await openSavedQuestion(page, 'derivatives', q);
+  const field = page.locator('math-field');
+  await expect(field).toBeVisible();
+  const value = () => field.evaluate((el) => (el as HTMLElement & { value: string }).value);
+  const copy = async (part: Expr) => {
+    await field.evaluate((el) => ((el as HTMLElement & { value: string }).value = ''));
+    await page.getByRole('button', { name: `copy ${say(part)}`, exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(field).toBeFocused();
+  };
+  await copy(e);
+  await page.keyboard.press('Shift+Digit6');
+  await page.keyboard.press('2');
+  expect(await value()).toBe('\\left(5x+1\\right)^2');
+  await copy(e);
+  await page.keyboard.press('Shift+Digit8');
+  await page.keyboard.press('x');
+  expect(await value()).toBe('\\left(5x+1\\right)\\cdot x');
+  await copy(['Power', e, 2]);
+  await page.keyboard.press('Shift+Digit6');
+  await page.keyboard.press('2');
+  expect(await value()).toBe('\\left(\\left(5x+1\\right)^2\\right)^2');
 });
 
 test('a question that asks for a number has nothing to copy', async ({ page }) => {

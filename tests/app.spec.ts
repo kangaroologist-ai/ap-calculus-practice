@@ -1389,12 +1389,12 @@ test('one-page math keyboard exposes y and inverse-trig through shift and long p
   await setMathfield(field, '');
   await pressMathKey(page, 'shift');
   await pressMathKey(page, 'sin');
-  await expect(field).toHaveJSProperty('value', '\\arcsin');
+  await expect(field).toHaveJSProperty('value', '\\arcsin\\left(\\placeholder{}\\right)');
   await expect.poll(() => keyboardShiftPressCount(page)).toBe(0);
 
   await setMathfield(field, '');
   await holdMathKey(page, 'sin');
-  await expect(field).toHaveJSProperty('value', '\\arcsin');
+  await expect(field).toHaveJSProperty('value', '\\arcsin\\left(\\placeholder{}\\right)');
   await expect.poll(() => keyboardShiftPressCount(page)).toBe(0);
   await screenshot(page, 'mobile-one-page-keyboard-alternates');
 });
@@ -1509,11 +1509,11 @@ test('non-abstract questions keep tan, sec, csc and cot in the same positions', 
   await expect(page.locator('.ML__keyboard .MLK__layer.is-visible')).toBeVisible();
 
   const rows = await keyboardRows(page);
-  expect(rows[0][2]).toEqual({ id: 'tan', spoken: 'tangent', face: 'tan' });
+  expect(rows[0][2]).toEqual({ id: 'tan', spoken: 'tangent with brackets', face: 'tan' });
   expect(rows[1].slice(0, 3)).toEqual([
-    { id: 'sec', spoken: 'secant', face: 'sec' },
-    { id: 'csc', spoken: 'cosecant', face: 'csc' },
-    { id: 'cot', spoken: 'cotangent', face: 'cot' },
+    { id: 'sec', spoken: 'secant with brackets', face: 'sec' },
+    { id: 'csc', spoken: 'cosecant with brackets', face: 'csc' },
+    { id: 'cot', spoken: 'cotangent with brackets', face: 'cot' },
   ]);
 });
 
