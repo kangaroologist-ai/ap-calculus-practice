@@ -777,6 +777,7 @@ function updateActivity(celebrate = false, solved = false) {
   if (days) {
     days.innerHTML = daysButtonHtml(state.progress);
     days.hidden = !days.innerHTML;
+    days.classList.toggle("long", `${streak}${daysInRow(state.progress)}`.length > 4);
   }
   showPlace();
 }

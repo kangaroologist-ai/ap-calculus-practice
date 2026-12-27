@@ -2967,8 +2967,8 @@ body > .ML__keyboard {
   font-weight: 700;
 }
 
-/* The status row on narrow phones: the curve shrinks, then goes. */
-@media (max-width: 379.98px) {
+/* The status row on phones: the curve shrinks, and goes where the numbers are long or the phone is small. */
+@media (max-width: 429.98px) {
   .practice-status {
     gap: var(--space-1);
   }
@@ -2983,7 +2983,12 @@ body > .ML__keyboard {
     width: 32px;
   }
 }
-@media (max-width: 344.98px) {
+@media (max-width: 429.98px) {
+  .days.long svg {
+    display: none;
+  }
+}
+@media (max-width: 374.98px) {
   .days svg {
     display: none;
   }

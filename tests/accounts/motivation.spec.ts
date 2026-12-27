@@ -287,6 +287,21 @@ test("with less motion nothing moves", async ({ page, site }) => {
   expect(await moving()).toBe(0);
 });
 
+for (const [streak, run] of [[128, 5], [128, 128], [28, 28]])
+  test(`${streak} in a row and Day ${run} stay in one line on every phone`, async ({ page, site }) => {
+    const p = practiced([40, 9, 5, 0, 5, 5], 4);
+    p.streak = streak;
+    p.checkIns = { ...checkInsOf(p), run, longest: run, total: run };
+    put(site, ADA, p);
+    await open(page, site);
+    await expect(page.locator("#days")).toHaveText(`Day ${run}`);
+    for (const width of [430, 414, 393, 390, 375, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const [left, right] = await page.locator("#streak, .status-tools").evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map((r) => r.top + r.height / 2));
+      expect(Math.abs(left! - right!), `at ${width} px`).toBeLessThanOrEqual(6);
+    }
+  });
+
 test("the row of the reminder is in the check-in, too", async ({ page, site, browserName }) => {
   test.skip(browserName !== "chromium", "WebKit has no push here.");
   put(site, ADA, practiced([5, 6], 5));
