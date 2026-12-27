@@ -67,7 +67,8 @@ The refused options of the rules are in the Spec. Only for the build:
 Refinements of the Spec, sent to the thread that keeps it:
 
 - A copied part gets its brackets with the next key, when that key multiplies it or raises it to a power. Alone it stays bare.
-- Two numbers side by side get a dot (`2·3`), since `23` is another number. No other sign of multiplication appears.
-- Limits, parametric, vector and polar questions are outside the limit of 20 taps; so is the coefficient 12 in `int.sub-back.basic.square`.
+- Two numbers side by side get a dot (`2·3`), since `23` is another number. No other sign of multiplication appears. The owner said 「乘号就省略了，不用出现」, so name this exception with the trial and the question about the release.
+- Limits, `parametric.basic.power_second` (up to 25 taps) and the four polar types (32 to 39) are outside the limit of 20 taps. The rules forgot them; the owner is asked whether they change before the release or later.
+- `int.sub-back.basic.square` keeps the coefficient 12, larger than the usual 1 to 9, as in the example of the Spec.
 - Blanks have an edge and are at least 24 px wide.
 - Found on the way: a right polar answer with its terms in another order (`9 + 4 sin θ` for `4 sin θ + 9`) was not graded; fixed in `src/domains.ts`.

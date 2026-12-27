@@ -3,7 +3,7 @@ import { skillsOf } from '../src/catalog';
 import { copyPieces } from '../src/copy-pieces';
 import { latex } from '../src/math';
 import { answerKeys, MOST_TAPS, tapsFor } from '../src/key-count';
-import { generateQuestion } from '../src/questions';
+import { generateQuestion, LONG_TEMPLATES } from '../src/questions';
 import { say } from '../src/say';
 import { TEMPLATES } from '../src/templates';
 import { isTyped } from '../src/tiles';
@@ -25,13 +25,13 @@ describe('taps of an answer', () => {
     expect(answerKeys(q)).toEqual([['sin(', 'x', '+C']]);
   });
 
-  // Polar, parametric and vector answers keep their length: the Spec leaves them out.
+  // Five parametric and polar types keep their long answers.
   it(`stays at ${MOST_TAPS} for every typed template`, () => {
     const over: string[] = [];
     for (const strand of ['derivatives', 'integrals'] as const)
       for (const { id } of skillsOf(strand))
         for (const { key } of TEMPLATES[id]) {
-          if (!isTyped(key) || ['parametric', 'vector', 'polar'].includes(id)) continue;
+          if (!isTyped(key) || LONG_TEMPLATES.has(key)) continue;
           for (let seed = 0; seed < 40; seed++) {
             const q = generateQuestion(id, `taps:${seed}`, { key, ok: () => true });
             const taps = tapsFor(q);
