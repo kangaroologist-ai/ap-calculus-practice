@@ -198,7 +198,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 - 第二步提示：极限题和积分题先写一句话，下面是要处理的式子（1.11.0，S24）；求导题只写式子，因为那句话每题相同。
 - 页面下方的反馈框 `#feedback` 与倒计时条 `#auto-next` 在所有情况下**视觉隐藏**：元素仍在页面中，`#feedback` 是 `aria-live` 区域，读屏软件照常读出结果和答错说明句。不能用 `display: none`。
 - 键盘收起时（包括桌面），答题框下方是操作区：答对后 `Check answer` 与 `Need a hint?` 隐藏，`Next question →` 显示为主按钮并获得焦点；1.5 秒自动前进（2026-09-27 起，此前 3 秒）与 Enter 继续保持不变（`updateControls()`；`tests/app.spec.ts`）。
-- **手机上键盘打开时**（宽度 ≤ 700 px）：操作区也视觉隐藏（答对后焦点要移到 Next 按钮，MathLive 才会释放旧答题框，所以同样不能用 `display: none`）；主操作在键盘里：确认键判分前显示 Check、答对后显示 Next；Hint?、Skip 在键盘顶栏左侧，收起键盘在右侧（见 6.1）。页面为键盘留出底部空间（键盘高度加 16 px）；答题框和框下小字保持在键盘上方；新出现的提示面板至少露出开头。
+- **手机上键盘打开时**（宽度 ≤ 700 px）：操作区也视觉隐藏（答对后焦点要移到 Next 按钮，MathLive 才会释放旧答题框，所以同样不能用 `display: none`）；主操作在键盘里：确认键判分前显示 Check、答对后显示 Next；Hint?、Skip 在键盘顶栏左侧，收起键盘在右侧（见 6.1）。页面为键盘留出底部空间（键盘高度加 16 px）；答题框和框下小字保持在键盘上方；每按一次提示，新出现的那一段都露出开头（1.11.0；以前只保证面板的开头，第二步提示会整段落在键盘后面），答题框仍在屏幕里。
 - 落实位置：`src/main.ts` 的 `renderAnswerVerdict`、`syncKeyboardControls`、`runKeyboardControl`、`keepAnswerVisible`、`revealNewHint`；`src/style.css` 的 `.answer-box`、`.answer-verdict`、`.answer-meter` 与 `.keyboard-open` 规则；`tests/app.spec.ts`、`tests/flow.spec.ts`。
 
 ### 5.4 对话框
@@ -224,7 +224,7 @@ MathLive `math-field`，边框 `--control-border`，聚焦时 3 px `--focus` 外
 
 做题中途，网站标志（左上角）打开这个首页，本轮练习保留（G27）：开始按钮写 Continue practicing，下面一行是当前题目的技能；标志的提示和读屏名称是 “All topics”，不另加返回按钮。打开时焦点移到 “Choose a topic” 标题。路线图页和使用说明页的标志链接到 `/#topics`。
 
-- 能练的板块（Limits、Derivatives、Integrals）：标题用正文色，下面是开始按钮（Start practicing / Continue practicing），按钮占满行宽，再下面一行是接下来的技能。一页只有一个主按钮：最近练的板块用主按钮，其余用次要按钮；新学生的主按钮在 Limits（1.7.0，G10）。按钮文字相同，所以每个按钮的读屏名称都带板块名（“Limits: start practicing”）。每个板块对新学生也显示第一个技能（“Level 1 · A number comes out”），没有说明文字（1.7.0，G14）。教师关闭了整个板块时，这一行写 “Not included”，没有按钮。
+- 能练的板块（Limits、Derivatives、Integrals）：标题用正文色，下面是开始按钮（Start practicing / Continue practicing），按钮占满行宽，再下面一行是接下来的技能。一页只有一个主按钮：最近练的板块用主按钮，其余用次要按钮；新学生的主按钮在 Limits（1.11.0，G10）。按钮文字相同，所以每个按钮的读屏名称都带板块名（“Limits: start practicing”）。每个板块对新学生也显示第一个技能（“Level 1 · A number comes out”），没有说明文字（1.11.0，G14）。教师关闭了整个板块时，这一行写 “Not included”，没有按钮。
 - 还没有练习的板块：标题用次要文字色，右侧是沙漏图标，`role="img"`，提示和读屏名称是 “Coming soon”；没有按钮。
 - 路线图链接：路线图标（三个点连成的一条路），提示和读屏名称是 “<板块> roadmap”，点按区域不小于 44 × 44 px。重复出现的 “Roadmap”“Coming soon” 不写成文字（负责人 2026-11-03 的界面规则：重复的文字先换成图标，文字放进提示和读屏名称）。做题页只有一个 Roadmap 按钮，所以它带文字。
 

@@ -372,3 +372,28 @@ test.describe('at 320 px no part of a question is wider than the screen', () => 
         }
     });
 });
+
+test('on a phone with the keyboard open every hint step comes into view', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Mobile keyboard geometry is verified once in Chromium.');
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const page = await context.newPage();
+  await useConfig(page, config);
+  await openState(page, limitsSession(make('lim.pole.basic.even')));
+  await field(page).focus();
+  await page.evaluate(() => window.mathVirtualKeyboard.show());
+  const hint = page.locator('.MLK__layer.is-visible .kb-tool[data-act="hint"]:visible');
+  let shown = 0;
+  for (const heading of ['HINT', 'HINT', 'WORKED SOLUTION']) {
+    await hint.tap();
+    await expect(page.locator('.hint-panel .eyebrow')).toHaveText(heading);
+    const added = page.locator('.hint-panel > *').nth(shown);
+    await expect(added).toBeAttached();
+    await expect.poll(async () => {
+      const keyboardTop = await page.evaluate(() => window.mathVirtualKeyboard.boundingRect.top);
+      const box = (await added.boundingBox())!, answer = (await page.locator('.answer-box').boundingBox())!;
+      return box.y + Math.min(box.height, 40) < keyboardTop && answer.y >= 0;
+    }).toBe(true);
+    shown = await page.locator('.hint-panel > *').count();
+  }
+  await context.close();
+});

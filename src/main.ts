@@ -227,8 +227,8 @@ window.addEventListener("scroll", () => {
     window.scrollTo({ top: heldScroll.top, behavior: "instant" });
 });
 // A new hint renders below the answer, near or under the phone keyboard. Scroll just
-// enough to show its start, so the answer field stays in view where possible.
-function revealNewHint() {
+// enough to show the start of what is new, and keep the answer field in view.
+function revealNewHint(shown: number) {
   if (
     !window.mathVirtualKeyboard.visible ||
     !matchMedia("(max-width: 700px)").matches
@@ -236,9 +236,10 @@ function revealNewHint() {
     return;
   const panel = document.querySelector("#hints .hint-panel");
   if (!panel) return;
-  const top = panel.getBoundingClientRect().top;
-  const limit = visibleBottom() - 120;
-  if (top > limit) window.scrollBy({ top: top - limit, behavior: "instant" });
+  const needed = (panel.children[shown] ?? panel).getBoundingClientRect().top - (visibleBottom() - 120);
+  const field = document.querySelector(".answer-box")?.getBoundingClientRect().top ?? Infinity;
+  const top = Math.min(needed, field - 16);
+  if (top > 0) window.scrollBy({ top, behavior: "instant" });
 }
 window.mathVirtualKeyboard.addEventListener("geometrychange", () => {
   const keyboard = window.mathVirtualKeyboard;
@@ -1258,6 +1259,7 @@ async function hint() {
   if (busy || replacing || c.hintsUsed >= 3) return;
   cancelAutoNext();
   const keepKeyboard = window.mathVirtualKeyboard.visible;
+  const shown = document.querySelector("#hints .hint-panel")?.childElementCount ?? 0;
   busy = true;
   updateControls();
   try {
@@ -1281,7 +1283,7 @@ async function hint() {
       activeMathfield.focus();
       window.mathVirtualKeyboard.show();
     }
-    requestAnimationFrame(revealNewHint);
+    requestAnimationFrame(() => revealNewHint(shown));
   }
 }
 async function next() {
