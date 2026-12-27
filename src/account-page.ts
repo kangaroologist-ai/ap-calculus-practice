@@ -118,7 +118,8 @@ export function accountStorage(page: PageState, timeoutMs: number) {
               page.takeOver(newer);
               return { taken: true };
             });
-            const aside = !!(await readAside(record.id));
+            // A copy that this version cannot read is there too.
+            const aside = await readAside(record.id).then(Boolean, () => true);
             if (signInOf(page.sync().account) !== signInOf(record))
               return { state: page.state(), aside };
             left = { state: undefined, aside };

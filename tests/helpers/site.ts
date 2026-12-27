@@ -64,11 +64,11 @@ async function send(response: Response, outgoing: ServerResponse) {
 }
 
 /** A file of the built site, with the clean addresses that Pages gives its pages. */
-function file(url: URL): Response {
-  let name = path.join(DIST, decodeURIComponent(url.pathname));
-  if (url.pathname === "/") name = path.join(DIST, "index.html");
+function file(url: URL, dist: string): Response {
+  let name = path.join(dist, decodeURIComponent(url.pathname));
+  if (url.pathname === "/") name = path.join(dist, "index.html");
   else if (!path.extname(name)) name += ".html";
-  if (!name.startsWith(DIST) || !existsSync(name) || !statSync(name).isFile())
+  if (!name.startsWith(dist) || !existsSync(name) || !statSync(name).isFile())
     return new Response("not found", { status: 404 });
   return new Response(readFileSync(name), {
     headers: { "Content-Type": TYPES[path.extname(name)] ?? "application/octet-stream" },
@@ -96,6 +96,8 @@ export class Site {
   readonly service = new Service();
   practice = "";
   home = "";
+  // Another build can take its place, as at a release.
+  dist = DIST;
   // Who is signed in at the home; the real one asks "Continue as", this one continues.
   homeAccount: number | undefined;
   private servers: Server[] = [];
@@ -103,7 +105,7 @@ export class Site {
   async start() {
     const practice = await listen("127.0.0.1", async (request) => {
       const url = new URL(request.url);
-      return url.pathname.startsWith("/api/") ? this.service.handle(request) : file(url);
+      return url.pathname.startsWith("/api/") ? this.service.handle(request) : file(url, this.dist);
     });
     const home = await listen("localhost", async (request) => {
       const url = new URL(request.url);

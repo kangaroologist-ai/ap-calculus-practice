@@ -6,6 +6,8 @@ pre-existing issue.
 
 ## Current conclusions (2026-12-24)
 
+- Released in 1.11.0 (2026-12-27): practice in Limits, 16 skills in 6 levels, with the answers ∞, −∞ and DNE
+  (standing Spec F1.3, F6.13 to F6.15; task `docs/reviews/2026-12-24-limits-strand/`).
 - Released in 1.6.0: practice in Integrals, 20 skills in 7 levels, with its own level and progress panel
   (standing Spec F1.3, F12.16; task `docs/reviews/2026-12-23-integrals-strand/`).
 - Released in 1.5.0: four strands on the first screen, the roadmap page and
@@ -13,7 +15,7 @@ pre-existing issue.
   (standing Spec F12, F44).
 - Decided by the owner: items in every strand are typed-answer items, no choice items (G11); the hint ladder
   stays as it is (G12).
-- Exact numbers and "diverges" are answers since 1.6.0. Still a proposal: DNE and ±∞ answers, the limits strand, and graphs and tables (P5, P7 below).
+- Exact numbers and "diverges" are answers since 1.6.0. Still a proposal: graphs and tables (P7 below).
 - [F] Since 2026-12-24 a preview deployment uses its own D1 database with test accounts only (standing Spec
   C9). Before, it used the production database.
 - [F] The browser tests run on the dev server; two defects of 1.5.0 showed rarely there and every time, or on

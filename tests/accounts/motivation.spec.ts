@@ -2,11 +2,11 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { skillsOf } from "../../src/catalog";
-import { latex } from "../../src/math";
+import { keyTex } from "../../src/limit-templates";
 import { checkInsOf, freshProgress, localPracticeDay, stateFor, totalsOf, type AppState, type Progress } from "../../src/progress";
 import { dayNumber, dayOf } from "../../src/streak";
 import { encodeProgress, makePortableProgress } from "../../src/transfer";
-import type { Config } from "../../src/types";
+import type { Config, Strand } from "../../src/types";
 import { WHATS_NEW } from "../../src/whats-new";
 import { test, type Site } from "../helpers/site";
 
@@ -35,16 +35,18 @@ test.beforeEach(async ({ site, page }) => {
   for (const [id, name] of [[ADA, "Ada"], [EULER, "Euler"], [TAYLOR, "Taylor"], [GAUSS, "Gauss"], [15, "Newton"], [16, "Fermat"]] as const)
     await site.service.add({ id, group: "student", name: `${name} Test`, username: name.toLowerCase(), classes: [ONE] });
 });
-async function open(page: Page, site: Site, account = ADA) {
+async function open(page: Page, site: Site, account = ADA, topic = "Derivatives") {
   site.homeAccount = account;
   await page.goto("/");
   await page.locator(".site-header").getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.locator("#account-status")).toHaveText("Saved online");
-  await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).first().click();
+  await start(page, topic).click();
   await expect(page.locator("#submit")).toBeVisible();
   // MathLive takes the focus a moment later.
   if ((page.viewportSize()?.width ?? 1280) > 700) await expect(page.locator("math-field").first()).toBeFocused();
 }
+const start = (page: Page, topic: string) =>
+  page.getByRole("button", { name: new RegExp(`${topic}: (start|continue) practicing`) });
 const stored = (page: Page) =>
   page.evaluate(() => new Promise<AppState>((resolve) => {
     const request = indexedDB.open("derivative-studio", 1);
@@ -60,7 +62,7 @@ async function answer(page: Page, value?: string) {
   let right = "";
   await expect.poll(async () => {
     const current = (await stored(page)).session?.current;
-    return (right = current && current.verdict?.status !== "correct" ? latex(current.question.answers[0]!) : "");
+    return (right = current && current.verdict?.status !== "correct" ? keyTex(current.question.answers[0]!) : "");
   }).not.toBe("");
   await page.locator("math-field").first().evaluate((element, next) => {
     const field = element as HTMLElement & { value: string };
@@ -120,7 +122,7 @@ test("the fifth right answer of the day is the check-in, once", async ({ page, s
 
 test("without an account there is a check-in, but no leaderboard and no reminder", async ({ page, site }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start practicing" }).first().click();
+  await page.getByRole("button", { name: /Derivatives: start practicing/ }).click();
   await expect(page.locator("#trophy")).toBeHidden();
   await expect(page.locator("#days")).toBeHidden();
   for (let i = 1; i <= 5; i++) {
@@ -132,6 +134,54 @@ test("without an account there is a check-in, but no leaderboard and no reminder
   await expect(page.locator("#check-in .since")).toHaveText("5 questions today");
   await expect(page.locator("#check-in #reminder")).toHaveCount(0);
   expect(site.service.log.filter((entry) => entry.includes("/api/board"))).toEqual([]);
+});
+
+test("Limits counts for the sounds, the check-in and the leaderboard, together with Derivatives", async ({ page, site }) => {
+  await page.addInitScript(() => {
+    // Every play as the number of its sound, in the order in which the sounds came.
+    const played: number[] = [],
+      known: (AudioBuffer | null)[] = [],
+      start = AudioBufferSourceNode.prototype.start;
+    Object.assign(window, { played });
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (!known.includes(this.buffer)) known.push(this.buffer);
+      played.push(known.indexOf(this.buffer) + 1);
+      return start.apply(this, args);
+    };
+  });
+  const played = () => page.evaluate(() => (window as unknown as { played: number[] }).played);
+  put(site, ADA, practiced([5], 2));
+  put(site, EULER, practiced([], 0), 4);
+  const loaded = Promise.all([1, 2, 3, 4, 5].map((n) => page.waitForResponse(new RegExp(`rise-${n}`))));
+  await open(page, site, ADA, "Limits");
+  await loaded;
+  const next = async (n: number) => {
+    await expect(segments(page)).toHaveCount(n);
+    await expect(page.locator("#submit")).toBeVisible();
+  };
+  await answer(page);
+  await next(3);
+  await expect.poll(played).toEqual([1]);
+  // A wrong limit: no sound, nothing counts; its correction counts.
+  await answer(page, "987654");
+  await expect(page.locator("#feedback")).toContainText("Not quite");
+  await expect(segments(page)).toHaveCount(3);
+  expect(await played()).toEqual([1]);
+  await answer(page);
+  await next(4);
+  await expect.poll(async () => (await played()).length).toBe(2);
+  // The fifth of the day is a derivative.
+  await page.getByRole("link", { name: "AP Calculus Practice: all topics" }).click();
+  await start(page, "Derivatives").click();
+  await expect(page.locator("#submit")).toBeVisible();
+  await answer(page);
+  await expect(page.locator("#check-in .count .new")).toHaveText("2");
+  await page.waitForTimeout(1200);
+  await keepGoing(page).click();
+  await page.locator("#trophy").click();
+  await expect(page.locator("#board .names span")).toHaveText(["You", "Euler"]);
+  await expect(page.locator("#board .own .tip")).toHaveText("5");
+  await expect.poll(() => site.service.progress.get(ADA)?.totals, { timeout: 12_000 }).toMatchObject({ today: 5, run: 2, solved: 5 });
 });
 
 test("the leaderboard: the way to the last place, the place, and hiding the name", async ({ page, site }) => {
@@ -240,13 +290,14 @@ test("several classes have their names in the choice, and more than three boards
   await expect(page.locator("#board-choice option")).toHaveText(["Class one", "Class two", "Class three", "All classes"]);
 });
 
-test("when nothing is new or due, Keep practicing goes on with learned skills", async ({ page, site }) => {
+for (const [topic, strand] of [["Derivatives", "derivatives"], ["Limits", "limits"]] as [string, Strand][])
+test(`${topic}: when nothing is new or due, Keep practicing goes on with learned skills`, async ({ page, site }) => {
   const p = practiced([], 0),
     later = Date.now() + 20 * 86_400_000;
-  p.unlocked.derivatives = 5;
+  p.unlocked[strand] = Math.max(...skillsOf(strand).map(({ level }) => level));
   p.pendingDiagnostics = [];
   p.sequence = 1;
-  for (const { id } of skillsOf("derivatives")) {
+  for (const { id } of skillsOf(strand)) {
     const state = stateFor(p, id, Date.now() - 86_400_000);
     state.basic = { streak: 2, passed: true, repair: false };
     state.mix = { streak: 2, passed: true, repair: false };
@@ -259,7 +310,7 @@ test("when nothing is new or due, Keep practicing goes on with learned skills", 
   await page.goto("/");
   await page.locator(".site-header").getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.locator("#account-status")).toHaveText("Saved online");
-  await page.getByRole("button", { name: /Start practicing|Continue practicing/ }).first().click();
+  await start(page, topic).click();
   await expect(page.locator(".card-top")).toContainText("ALL CAUGHT UP");
   await page.getByRole("button", { name: "Keep practicing" }).click();
   const skill = async () => (await stored(page)).session?.current?.question.primarySkill;

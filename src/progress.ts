@@ -20,6 +20,7 @@ import {
 } from "./catalog";
 import { generateQuestion } from "./questions";
 import { TEMPLATES, open } from "./templates";
+import { hasTiles, isTyped, type TileState } from "./tiles";
 import {
   PASS_THRESHOLD,
   READY_THRESHOLD,
@@ -85,6 +86,17 @@ export interface SkillState {
   observations?: number;
   // Local only (not exported): rotates templates within a skill.
   lastTemplate?: string;
+  // Local only: which tile questions the skill has had, and when the next one is due.
+  tiles?: TileMemory;
+}
+export interface TileMemory {
+  // The line has had its first question with tiles.
+  basic?: true;
+  mix?: true;
+  // The last typed answer was wrong: tiles come before the next typed question.
+  again?: true;
+  // The last question was one with tiles; they alternate when a learned skill is practiced on.
+  last?: true;
 }
 export interface Progress {
   formatVersion: 4;
@@ -113,6 +125,8 @@ export interface Progress {
 export interface Current {
   question: Question;
   draft: string[];
+  // What is in the blanks of a tile question.
+  tiles?: TileState;
   hintsUsed: number;
   recorded: boolean;
   verdict?: Verdict;
@@ -190,10 +204,15 @@ export const hasPractice = (p: Pick<Progress, "skills">, strand: Strand) =>
     const s = p.skills[id];
     return !!s && (s.lastSeen > 0 || s.basic.passed);
   });
-/** The strand of the session, or the one of the last recorded answer (after an import). */
+/**
+ * The strand of the session, or the one of the last recorded answer (after an import);
+ * before any practice Limits, the first strand of the course.
+ */
 export function lastStrand({ session, progress }: AppState): Strand {
   if (session) return session.strand;
-  let strand: Strand = "derivatives",
+  // A skill can be passed without the time of an answer.
+  let strand =
+      STRANDS.find((s) => hasPractice(progress, s)) ?? ("limits" as Strand),
     seen = 0;
   for (const [id, s] of Object.entries(progress.skills))
     if (s.lastSeen > seen) {
@@ -317,6 +336,8 @@ const openTemplates = (p: Progress, c: Config, id: string, role: Role) =>
   (TEMPLATES[id] ?? []).filter(
     (t) => t.role === role && open(t, (k) => basicPassed(p, c, k)),
   );
+const comesWithTiles = (id: string): boolean =>
+  (TEMPLATES[id] ?? []).some(({ key }) => hasTiles(key));
 export const mixOpen = (p: Progress, c: Config, s: Skill) =>
   !!p.skills[s.id]?.basic.passed &&
   openTemplates(p, c, s.id, "mix").length > 0;
@@ -386,6 +407,24 @@ export function recordOutcome(
     good = verdict.status === "correct" && current.hintsUsed === 0;
   current.recorded = true;
   p.streak = good ? Math.min((p.streak ?? 0) + 1, 1e9) : 0;
+  if (q.tiles) {
+    // Tiles are practice: the parts are given, so the answer says nothing about the
+    // skill. The estimate, the lines and the review date stay as they are.
+    current.firstOutcome = good ? "good" : "again";
+    s.lastSeen = ++p.sequence;
+    s.lastTemplate = q.templateKey;
+    s.tiles = { ...s.tiles, last: true };
+    p.updatedAt = now;
+    return true;
+  }
+  if (comesWithTiles(q.primarySkill)) {
+    const { basic, mix } = s.tiles ?? {};
+    s.tiles = {
+      ...(basic ? { basic } : {}),
+      ...(mix ? { mix } : {}),
+      ...(good ? {} : { again: true }),
+    };
+  }
   // A question contributes at most one event, including when help precedes submission.
   if (!current.extra && now >= s.card.due) {
     s.card = storeCard(
@@ -499,16 +538,28 @@ export function chooseNext(
   }
   const ok = (k: string) => basicPassed(p, c, k);
   const slot = (id: string, role: Role, reason: string) => {
-    const candidates = openTemplates(p, c, id, role);
-    if (!candidates.length) return undefined;
+    const every = openTemplates(p, c, id, role);
+    if (!every.length) return undefined;
     const st = stateFor(p, id, now);
+    const withTiles = every.filter((t) => hasTiles(t.key)),
+      typed = every.filter((t) => isTyped(t.key));
+    // The first long question of a line comes with tiles, and so does the one after a
+    // wrong typed answer. A review is always typed: only that shows what is learned.
+    const tiles =
+      withTiles.length > 0 &&
+      (reason === "Spaced review"
+        ? false
+        : reason === "Keep practicing"
+          ? !st.tiles?.last
+          : !st.tiles?.[role] || !!st.tiles.again);
+    const candidates = tiles ? withTiles : typed.length ? typed : every;
     const fresh = candidates.filter((t) => t.key !== st.lastTemplate);
     const pool = fresh.length ? fresh : candidates;
     let question: Question | undefined;
     for (let n = 0; n < 30; n++) {
       const seed = `${p.sequence}:${now}:${n}`;
       const key = pool[(p.sequence + n) % pool.length].key;
-      const q = generateQuestion(id, seed, { key, ok });
+      const q = generateQuestion(id, seed, { key, ok, tiles });
       if (
         !p.recentQuestionSignatures.includes(questionFingerprint(q.signature))
       ) {
@@ -519,7 +570,12 @@ export function chooseNext(
     question ??= generateQuestion(id, `${p.sequence}:${now}:fallback`, {
       key: pool[0].key,
       ok,
+      tiles,
     });
+    if (tiles) {
+      const { again: _, ...rest } = st.tiles ?? {};
+      st.tiles = { ...rest, [role]: true };
+    }
     p.recentQuestionSignatures = [
       ...p.recentQuestionSignatures,
       questionFingerprint(question.signature),

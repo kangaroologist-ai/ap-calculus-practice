@@ -1,7 +1,7 @@
 import { openDB } from "idb";
 import type { AccountRecord } from "./account";
 import type { AppState, Progress, Session } from "./progress";
-import { migrateProgress, LATEST_FORMAT } from "./migrate";
+import { migrateProgress, LATEST_FORMAT, NewerProgressError } from "./migrate";
 import { hasLearningProgress, OtherTabError, signInOf, type SyncMark } from "./sync";
 import { serverTime } from "./account-api";
 import { SKILLS } from "./catalog";
@@ -14,16 +14,52 @@ const db = () =>
     },
   }));
 // A page of an older version can still be open in another tab, and it cannot be
-// changed. It reads and writes "current", "backup", "pre-migration" and "account".
-// This version keeps its own state, backup and account under names that the older
-// page does not know. The account of an older page holds a login code, which this
-// version never reads. It writes "current" too, so that an older page that starts
-// later refuses it; an older state in "current" is therefore news from an older page.
-const LATEST = "latest";
-const BACKUP = "latest-backup";
-const ACCOUNT = "user";
-// The account record of 1.6.1, which signed in with a login code.
+// changed. A page of 1.5.0 reads and writes "current", "backup", "pre-migration" and
+// "account". Each later version has records of its own, whose names an older page does
+// not know. This version writes "current" too, so that an older page that starts later
+// refuses it; a state of 1.5.0 in "current" is therefore news from that page.
+type Records = Record<
+  "state" | "backup" | "account" | "older" | "signedOut" | "before",
+  string
+>;
+// Versions 1.6.0 to 1.10.0, with 48 skills.
+const VERSION_48: Records = {
+  state: "latest",
+  backup: "latest-backup",
+  account: "user",
+  older: "older-page",
+  signedOut: "signed-out",
+  before: "before-update",
+};
+// A version with a new format or more skills gets new names.
+function recordsOf(format = 0, skills = 0): Records {
+  if (format < 4 || (format === 4 && skills <= 48)) return VERSION_48;
+  const version = `f${format}-s${skills}`;
+  return {
+    state: `state-${version}`,
+    backup: `backup-${version}`,
+    account: `account-${version}`,
+    older: `older-page-${version}`,
+    signedOut: `signed-out-${version}`,
+    before: `before-update-${version}`,
+  };
+}
+// The account record of 1.6.x, which signed in with a login code. This version never reads it.
 const CODE_ACCOUNT = "latest-account";
+const OWN = recordsOf(LATEST_FORMAT, SKILLS.length);
+// Empty, but there, when there is no progress.
+const LATEST = OWN.state;
+const BACKUP = OWN.backup;
+const ACCOUNT = OWN.account;
+// The last state that a page of 1.5.0 shared with a later one: the one from before the
+// update, or the first saved state on a new device.
+const BEFORE = OWN.before;
+// The last state of a page of 1.5.0 that was dealt with.
+const OLDER = OWN.older;
+// Set by a sign-out, because a page of 1.5.0 can still hold what was cleared:
+// everything it saves when it was signed in too, else its state until then.
+const SIGNED_OUT = OWN.signedOut;
+// The next three belong to an account and not to a version, so their names stay.
 // Practice that left the page before it was saved online, one copy for each account.
 const ASIDE = "aside:";
 // The copy that a student chose against before the sign-in was complete, one for each account.
@@ -32,24 +68,24 @@ const KEPT = "kept:";
 // The account whose session ended last, for the other tabs: they say so too.
 const ENDED = "ended";
 const ASIDE_MS = 180 * 24 * 60 * 60 * 1000;
-// The last state that both pages shared: the one from before the update, or the
-// first saved state on a new device. A page of 1.6.0 uses the names above too, and
-// it replaces newer progress without a look. It saves nothing and asks for a reload
-// when LATEST is there and BEFORE is not, so BEFORE only holds `false`, which it
-// reads as missing, and the state has a name that it does not know. LATEST is never
-// missing: it is empty when there is no progress. Every page clears BEFORE at sign-out.
-const BEFORE = "pre-migration";
-const BEFORE_STATE = "before-update";
-const EMPTY = {};
-// The last state of an older page that this version has dealt with.
-const OLDER = "older-page";
-// Set by a sign-out in this version, because an older page can still hold what was
-// cleared: everything it saves when it was signed in too, else its state until then.
-const SIGNED_OUT = "signed-out";
 interface SignOut {
   at: number;
   olderPageToo: boolean;
 }
+const EMPTY = {};
+// Which version the device belongs to. A page of 1.6.0 to 1.10.0 saves nothing and asks
+// for a reload when "latest" holds progress and "pre-migration" has no value, and so
+// does this version when the mark is not its own. Each of these pages takes the mark
+// away when it signs out.
+const MARK = "latest";
+const VERSION = {
+  version: 1,
+  progress: { formatVersion: LATEST_FORMAT, skillCount: SKILLS.length },
+};
+// Both are there, but without a value, unless a page of 1.5.0 saved a backup. Every
+// older page deletes them when it signs out, and it writes at most one of them again.
+const NO_SIGN_OUT = "pre-migration";
+const NO_SIGN_OUT_TOO = "backup";
 // Kept without a name: the key says whose it is. `at` is the time of the server, never of the
 // device, whose clock can be years off.
 export interface AsideCopy {
@@ -61,8 +97,6 @@ interface KeptCopy {
   progress: Progress;
   at?: number;
 }
-// A later version with a new format or more skills has to take new names for its
-// state, backup and account; then a page of this version is the older page.
 type Stored =
   | AppState
   | AccountRecord
@@ -71,11 +105,13 @@ type Stored =
   | { id: number }
   | SignOut
   | typeof EMPTY
-  | false;
+  | typeof VERSION
+  | undefined;
 type Store = {
   get(key: string): Promise<unknown>;
   put(value: Stored, key: string): Promise<unknown>;
   delete(key: string): Promise<unknown>;
+  count(key: string): Promise<number>;
   getAllKeys(): Promise<unknown[]>;
 };
 const stateIn = async (store: Store, key: string) =>
@@ -86,31 +122,143 @@ async function latestIn(store: Store): Promise<AppState | undefined> {
   const latest = await stateIn(store, LATEST);
   return latest?.progress ? latest : undefined;
 }
-async function beforeIn(store: Store): Promise<AppState | undefined> {
-  const before = await store.get(BEFORE);
-  return before === false
-    ? stateIn(store, BEFORE_STATE)
-    : (before as AppState | undefined);
-}
-async function putBefore(store: Store, s: AppState) {
-  await store.put(s, BEFORE_STATE);
-  await store.put(false, BEFORE);
-}
-async function stopVersion160(store: Store) {
-  const before = await store.get(BEFORE);
-  if (before) await putBefore(store, before as AppState);
-  if (!(await store.get(LATEST))) await store.put(EMPTY, LATEST);
-}
+const formatOf = (s: AppState | undefined) => s?.progress?.formatVersion ?? 0;
+const skillsOf = (s: AppState | undefined) => s?.progress?.skillCount ?? 0;
+const isOwn = (s: AppState | undefined) =>
+  formatOf(s) === LATEST_FORMAT && skillsOf(s) === SKILLS.length;
+const isLater = (s: AppState | undefined) =>
+  formatOf(s) > LATEST_FORMAT ||
+  (formatOf(s) === LATEST_FORMAT && skillsOf(s) > SKILLS.length);
+// Written by a page of 1.5.0 or before, which nothing stops. The pages between that
+// version and this one save nothing any more.
+const isOlderPage = (s: AppState) => formatOf(s) < 4;
 const practisedAt = (s: AppState | undefined) => s?.progress?.updatedAt ?? 0;
 const hasLearned = (s: AppState) =>
   !!s.progress && hasLearningProgress(s.progress);
-// Written by an older version: a lower format, or the same format with fewer skills.
-function isOlder(a: AppState, b: AppState): boolean {
-  const format = (s: AppState) => s.progress?.formatVersion ?? 0,
-    skills = (s: AppState) => s.progress?.skillCount ?? 0;
-  return (
-    format(a) < format(b) || (format(a) === format(b) && skills(a) < skills(b))
+/** Whether `state` has all the practice of `other`: a page that went on from it, not one that began again. */
+const holds = (state: AppState | undefined, other: AppState | undefined) =>
+  Object.entries(other?.progress.skills ?? {}).every(
+    ([id, skill]) =>
+      (state?.progress?.skills?.[id]?.lastSeen ?? -1) >= skill.lastSeen,
   );
+async function markVersion(store: Store) {
+  await store.put(VERSION, MARK);
+  await store.put(undefined, NO_SIGN_OUT);
+  if (!(await store.count(NO_SIGN_OUT_TOO)))
+    await store.put(undefined, NO_SIGN_OUT_TOO);
+}
+// LATEST is there from the first start of this version.
+const olderPageSignedOut = async (store: Store) =>
+  !(await store.count(NO_SIGN_OUT)) ||
+  (!!(await store.count(LATEST)) && !(await store.count(NO_SIGN_OUT_TOO)));
+// Every sign-out deletes "current", so nobody signed out since this version saved it.
+const isCurrentOwn = async (store: Store) =>
+  isOwn(await stateIn(store, "current"));
+// The practice in this version, when the student is that of the records `former` too.
+async function sharedPractice(store: Store, former: Records) {
+  const state = await latestIn(store),
+    ours = await accountIn(store),
+    theirs = (await store.get(former.account)) as AccountRecord | undefined;
+  return state && hasLearned(state) && (!ours || !theirs || ours.id === theirs.id)
+    ? state
+    : undefined;
+}
+// The records of the version before this one get the names of this version, as they
+// are: at the first start, and when a page of that version goes on after its sign-out,
+// or because the site went back to that version for a time.
+async function takeRecordsOver(store: Store) {
+  const mark = await stateIn(store, MARK);
+  if (isLater(mark))
+    throw new NewerProgressError(
+      "A newer version of this page has saved the progress. It has not been changed.",
+    );
+  const former = isOwn(mark)
+      ? VERSION_48
+      : recordsOf(formatOf(mark), skillsOf(mark)),
+    formerState = await stateIn(store, former.state),
+    formerSignOut = (await store.get(former.signedOut)) as SignOut | undefined,
+    ownSignOut = (await store.get(SIGNED_OUT)) as SignOut | undefined,
+    olderSignedOut = await olderPageSignedOut(store),
+    // A page that signs out leaves the time or deletes NO_SIGN_OUT. Without a sign-out
+    // the site went back, and the newer practice of the two goes on.
+    shared =
+      formerSignOut || olderSignedOut
+        ? undefined
+        : await sharedPractice(store, former),
+    goesOn =
+      isOwn(mark) ||
+      (await isCurrentOwn(store)) ||
+      (!!shared &&
+        !(
+          formerState &&
+          hasLearned(formerState) &&
+          practisedAt(formerState) > practisedAt(shared)
+        ));
+  // Version 1.6.0 keeps the state itself in NO_SIGN_OUT.
+  const before = (
+    goesOn ? olderSignedOut : !(await store.count(NO_SIGN_OUT))
+  )
+    ? undefined
+    : (await stateIn(store, NO_SIGN_OUT)) ||
+      (await stateIn(store, goesOn ? BEFORE : former.before));
+  if (!goesOn) {
+    // Without a change since the update there is nothing to keep, when the state there has it all.
+    const first = await stateIn(store, BEFORE),
+      used =
+        isOwn(first) ||
+        practisedAt(shared) !== practisedAt(first) ||
+        !holds(formerState, shared),
+      own = await latestIn(store),
+      ours = await accountIn(store),
+      theirs = (await store.get(former.account)) as AccountRecord | undefined,
+      sameStudent = ours?.id === theirs?.id;
+    // Without the account the practice is for nobody else; what is not online waits for its next sign-in.
+    if (
+      ours &&
+      !sameStudent &&
+      !ours.question &&
+      own &&
+      hasLearned(own) &&
+      ours.mark?.updatedAt !== practisedAt(own)
+    )
+      await store.put(
+        {
+          progress: own.progress,
+          ...(ours.mark ? { mark: ours.mark } : {}),
+          at: serverTime(),
+        },
+        ASIDE + ours.id,
+      );
+    for (const key of Object.keys(OWN) as (keyof Records)[])
+      await putOrDelete(store, OWN[key], await stateIn(store, former[key]));
+    if (shared && used && (!ours || sameStudent))
+      await store.put(shared, BACKUP);
+  }
+  // newestState() sees a sign-out by the progress; this student had none.
+  else if (
+    olderSignedOut &&
+    !(await latestIn(store)) &&
+    !(await isCurrentOwn(store))
+  )
+    await store.delete(ACCOUNT);
+  for (const key of Object.values(former)) await store.delete(key);
+  await putOrDelete(store, BEFORE, before);
+  // Both times speak of what a page of 1.5.0 can still hold.
+  const signOuts = [ownSignOut, formerSignOut].filter((signOut) => !!signOut);
+  await putOrDelete(
+    store,
+    SIGNED_OUT,
+    signOuts.length
+      ? {
+          at: Math.max(...signOuts.map(({ at }) => at)),
+          olderPageToo: signOuts.some(({ olderPageToo }) => olderPageToo),
+        }
+      : undefined,
+  );
+  await markVersion(store);
+}
+async function putOrDelete(store: Store, key: string, value: Stored) {
+  await (value ? store.put(value, key) : store.delete(key));
 }
 async function clearedHere(store: Store, older: AppState): Promise<boolean> {
   const signOut = (await store.get(SIGNED_OUT)) as SignOut | undefined;
@@ -131,7 +279,7 @@ async function olderPageGoesOn(
   )
     return false;
   // This version was the first one to save something here.
-  if (!isOlder(before, own))
+  if (!isOlderPage(before))
     return !hasLearned(own) && hasLearned(older) && !(await store.get(ACCOUNT));
   if (practisedAt(own) !== practisedAt(before)) return false;
   // One of several older pages can save progress from before the update. An older
@@ -153,7 +301,7 @@ async function keepOlderPage(
 ): Promise<boolean> {
   for (const known of [
     own,
-    await beforeIn(store),
+    await stateIn(store, BEFORE),
     await stateIn(store, OLDER),
   ])
     if (known && practisedAt(known) === practisedAt(older)) return false;
@@ -174,10 +322,20 @@ export class SignedOutElsewhereError extends Error {
     this.name = "SignedOutElsewhereError";
   }
 }
-// Every page clears BEFORE at sign-out, and an older page leaves LATEST behind.
+// An older page signed out, or another version has the device now.
+async function leftElsewhere(store: Store): Promise<boolean> {
+  const mark = await stateIn(store, MARK);
+  if (isLater(mark)) return true;
+  if (await isCurrentOwn(store)) return false;
+  if (isOwn(mark) && !(await olderPageSignedOut(store))) return false;
+  return !(
+    (isOwn(mark) || !mark?.progress) &&
+    !(await latestIn(store)) &&
+    !(await accountIn(store))
+  );
+}
 async function refuseAfterSignOut(store: Store) {
-  if ((await latestIn(store)) && (await store.get(BEFORE)) === undefined)
-    throw new SignedOutElsewhereError();
+  if (await leftElsewhere(store)) throw new SignedOutElsewhereError();
 }
 // Several tabs of this version can be open (S1). This is what this tab last read or
 // wrote: the text of LATEST and the sign-in of the account. When the records say
@@ -198,16 +356,10 @@ async function learn(store: Store, tab: Known) {
 }
 async function newerIn(store: Store, tab: Known): Promise<Newer | undefined> {
   const state = await latestIn(store),
-    account = await accountIn(store),
-    // This page can itself be the older one, after a later update.
-    later =
-      !!state &&
-      (state.progress.formatVersion > LATEST_FORMAT ||
-        state.progress.skillCount > SKILLS.length);
-  return later ||
-    (textOf(state) === tab.state &&
-      signInOf(account) === signInOf(tab.account) &&
-      !!account?.question === !!tab.account?.question)
+    account = await accountIn(store);
+  return textOf(state) === tab.state &&
+    signInOf(account) === signInOf(tab.account) &&
+    !!account?.question === !!tab.account?.question
     ? undefined
     : { state, account };
 }
@@ -216,42 +368,30 @@ async function refuseWhenNotNewest(store: Store, tab: Known) {
   if (await newerIn(store, tab)) throw new OtherTabError();
 }
 async function putState(store: Store, s: AppState) {
-  const current = await stateIn(store, "current"),
-    latest = await latestIn(store);
-  if (current && isOlder(current, s)) {
+  const current = await stateIn(store, "current");
+  if (current && isOlderPage(current)) {
     await keepOlderPage(store, current, s);
     // Both pages hold the same practice, for example after a download: the older
     // page can go on from here, as after an update.
     if (practisedAt(current) === practisedAt(s))
-      await putBefore(store, current);
+      await store.put(current, BEFORE);
   }
-  if (!(await beforeIn(store))) await putBefore(store, s);
+  if (!(await stateIn(store, BEFORE))) await store.put(s, BEFORE);
   await store.put(s, "current");
-  // This page can itself be the older one, after a later update.
-  if (!latest || !isOlder(s, latest)) await store.put(s, LATEST);
+  await store.put(s, LATEST);
+  await markVersion(store);
 }
-// The state that the page of `next` saved last; an older page can have replaced
-// "current", and after a later update "latest" is not of this page.
-async function ownState(
-  store: Store,
-  next: AppState,
-): Promise<AppState | undefined> {
-  const current = await stateIn(store, "current"),
-    latest = await latestIn(store);
-  return latest &&
-    !isOlder(next, latest) &&
-    (!current || isOlder(current, latest))
-    ? latest
-    : current;
-}
+// The state that this version saved last; an older page can have replaced "current".
+const ownState = async (store: Store) =>
+  (await latestIn(store)) ?? (await stateIn(store, "current"));
 // Puts `next` in the place of this version's state, which becomes the backup. An
 // empty state does not take the place of a backup that is there.
 async function replaceWith(store: Store, next: AppState, backUp = true) {
-  const own = await ownState(store, next),
+  const own = await ownState(store),
     current = await stateIn(store, "current"),
-    before = await beforeIn(store);
+    before = await stateIn(store, BEFORE);
   let replaced = own;
-  if (current && own && before && isOlder(current, own)) {
+  if (current && own && before && isOlderPage(current)) {
     // An unused page replaces what the student did on the older page.
     const goesOn = await olderPageGoesOn(store, current, before, own);
     if ((await keepOlderPage(store, current, own)) && goesOn)
@@ -268,7 +408,7 @@ async function replaceWith(store: Store, next: AppState, backUp = true) {
 async function newestState(store: Store): Promise<AppState | undefined> {
   const current = await stateIn(store, "current"),
     latest = await latestIn(store),
-    before = await beforeIn(store),
+    before = await stateIn(store, BEFORE),
     ownBackup = await stateIn(store, BACKUP),
     // The older page signed out: what it saved after that is new.
     signedOutThere = !!latest && (!current || !before),
@@ -277,7 +417,8 @@ async function newestState(store: Store): Promise<AppState | undefined> {
       !signedOutThere && !!current && (await clearedHere(store, current));
   let backup = signedOutHere ? undefined : await stateIn(store, "backup");
   if (latest && current && before) {
-    if (!isOlder(current, latest)) return current;
+    // A page of 1.6.x that was just starting can have put its state there.
+    if (!isOlderPage(current)) return isOwn(current) ? current : latest;
     if (!(await olderPageGoesOn(store, current, before, latest))) {
       await keepOlderPage(store, current, latest);
       await store.put(latest, "current");
@@ -305,10 +446,9 @@ async function newestState(store: Store): Promise<AppState | undefined> {
     records.push(
       [ACCOUNT, undefined],
       [SIGNED_OUT, undefined],
-      [BEFORE_STATE, undefined],
+      [BEFORE, undefined],
     );
-  for (const [key, value] of records)
-    await (value ? store.put(value, key) : store.delete(key));
+  for (const [key, value] of records) await putOrDelete(store, key, value);
   return current;
 }
 // Copies go after 180 days, and only when the time of the server says so too: the clock of the
@@ -330,8 +470,9 @@ async function copyIn<T extends KeptCopy>(
 export function loadState(): Promise<AppState | undefined> {
   return write(async (store, tab) => {
     await store.delete(CODE_ACCOUNT);
+    await takeRecordsOver(store);
     const state = await newestState(store);
-    await stopVersion160(store);
+    if (!(await store.get(LATEST))) await store.put(EMPTY, LATEST);
     await learn(store, tab);
     return state;
   });
@@ -388,6 +529,7 @@ export function saveAccount(record: AccountRecord, signIn = false) {
     // Only an answer ends the question, not a late save of another tab.
     else delete snapshot.question;
     await store.put(snapshot, ACCOUNT);
+    await markVersion(store);
     if (signIn) tab.account = snapshot;
   });
 }
@@ -440,17 +582,27 @@ export function leaveAccount(record: AccountRecord, ended = false): Promise<Left
         },
         ASIDE + stored.id,
       );
+    if (await leftElsewhere(store)) {
+      // The other records can be those of the next student already.
+      for (const key of [LATEST, BACKUP, ACCOUNT, OLDER, BEFORE])
+        await store.delete(key);
+      await learn(store, tab);
+      return { state: undefined, aside };
+    }
     const last = (await store.get(SIGNED_OUT)) as SignOut | undefined;
     const signOut: SignOut = {
       at: Date.now(),
       olderPageToo: !!last?.olderPageToo || !!(await store.get("account")),
     };
-    for (const key of ["current", "backup", "account", BEFORE])
-      await store.delete(key);
-    for (const key of [BEFORE_STATE, BACKUP, ACCOUNT, OLDER])
+    for (const key of [
+      ...["current", "backup", "account", CODE_ACCOUNT],
+      ...Object.values(VERSION_48),
+      ...Object.values(OWN),
+    ])
       await store.delete(key);
     await store.put(EMPTY, LATEST);
     await store.put(signOut, SIGNED_OUT);
+    await markVersion(store);
     await learn(store, tab);
     return { state: undefined, aside };
   });
@@ -459,7 +611,11 @@ export function readAside(
   id: number,
   serverNow?: number,
 ): Promise<AsideCopy | undefined> {
-  return write(async (store) => copyIn<AsideCopy>(store, ASIDE + id, serverNow));
+  return write(async (store) => {
+    const copy = await copyIn<AsideCopy>(store, ASIDE + id, serverNow);
+    // A page with fewer skills can have set it aside.
+    return copy && { ...copy, progress: migrateProgress(copy.progress).progress };
+  });
 }
 /** The sign-in that is stored now; another tab can have replaced the one of this tab. */
 export function storedSignIn(): Promise<string | undefined> {
@@ -504,7 +660,7 @@ export function restoreKept(id: number): Promise<AppState> {
       version: 1,
       progress: copy.progress,
     }).state;
-    const own = await ownState(store, restored);
+    const own = await ownState(store);
     await replaceWith(store, restored, false);
     if (own)
       await store.put({ progress: own.progress, at: serverTime() }, KEPT + id);
@@ -622,15 +778,19 @@ export function validateLocalState(s: AppState): {
 export function commitMigration(
   before: AppState,
   after: AppState,
-  formatUpgrade: boolean,
 ): Promise<AppState | undefined> {
   return write(async (store, tab) => {
+    await refuseAfterSignOut(store);
     const newer = await newerIn(store, tab);
+    // A page of 1.5.0 has signed out since loadState(): no account here says so, because
+    // the login code of that page is never taken over.
+    if (!newer && isOlderPage(before) && (await olderPageSignedOut(store)))
+      throw new SignedOutElsewhereError();
     await learn(store, tab);
     if (newer) return newer.state;
-    const original = await beforeIn(store);
-    if (formatUpgrade || original === undefined || isOlder(before, after))
-      await putBefore(store, before);
+    // A page of 1.5.0 does not share the state of a version after it.
+    if (isOlderPage(before) || !(await stateIn(store, BEFORE)))
+      await store.put(before, BEFORE);
     await putState(store, after);
     await learn(store, tab);
     return after;
@@ -644,18 +804,17 @@ export function updateState(
 ): Promise<void> {
   return write(async (store, tab) => {
     await refuseAfterSignOut(store);
-    await stopVersion160(store);
     const newer = await newerIn(store, tab),
       { taken, save } = change(newer);
     if (taken) await learn(store, tab);
     if (!save) return;
     const next = structuredClone(save),
       current = await stateIn(store, "current");
-    const before = (await beforeIn(store)) ?? next;
+    const before = (await stateIn(store, BEFORE)) ?? next;
     // This page was not used, so the practice of the older page stays for the next start.
     if (
       current &&
-      isOlder(current, next) &&
+      isOlderPage(current) &&
       (await olderPageGoesOn(store, current, before, next))
     )
       return;
@@ -692,7 +851,7 @@ export function replaceState(
     if (!stillRight()) throw new OtherTabError();
     const { exportedAt, ...progress } = p;
     const next: AppState = { version: 1, progress, lastImportedId: id };
-    const old = await ownState(store, next);
+    const old = await ownState(store);
     if (
       old?.lastImportedId === id &&
       !old.session &&

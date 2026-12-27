@@ -36,7 +36,7 @@ async function readStored(page: Page, key: string): Promise<unknown> {
     key,
   );
 }
-const sequence = async (page: Page, key = "latest") =>
+const sequence = async (page: Page, key = "state-f4-s64") =>
   ((await readStored(page, key)) as AppState | undefined)?.progress?.sequence ?? 0;
 const onlineSequence = (site: Site, account: number) => {
   const saved = site.service.progress.get(account)?.progress;
@@ -44,7 +44,7 @@ const onlineSequence = (site: Site, account: number) => {
 };
 const writes = (site: Site) => site.service.log.filter((entry) => entry === "PUT /api/progress").length;
 
-const start = (page: Page) => page.getByRole("button", { name: /Start practicing|Continue practicing/ });
+const start = (page: Page) => page.getByRole("button", { name: /Derivatives: (start|continue) practicing/ });
 async function open(context: BrowserContext, address = "/"): Promise<Page> {
   const page = await context.newPage();
   await page.goto(address);
@@ -110,7 +110,7 @@ test("signs in through the home, shows the name and saves practice", async ({ co
   await sheet.getByRole("button", { name: "Close" }).click();
   await answerOne(page);
   await expect.poll(() => onlineSequence(site, ADA), { timeout: 12_000 }).toBeGreaterThan(0);
-  const record = (await readStored(page, "user")) as Record<string, unknown>;
+  const record = (await readStored(page, "account-f4-s64")) as Record<string, unknown>;
   expect(Object.keys(record).sort()).toEqual(["classes", "id", "mark", "name", "signedInAt", "username"]);
 });
 
@@ -158,7 +158,7 @@ test("No keeps the practice as the backup of this device", async ({ context, sit
   await expect(dialog(page)).toBeHidden();
   await expect(page.locator("#account-status")).toHaveText("Saved online");
   expect(await sequence(page)).toBe(0);
-  expect(await sequence(page, "latest-backup")).toBe(practised);
+  expect(await sequence(page, "backup-f4-s64")).toBe(practised);
   expect(onlineSequence(site, ADA)).toBe(0);
 });
 
@@ -221,7 +221,7 @@ test("sign-out saves first, then clears this device and ends its session", async
   await expect(start(page)).toBeVisible();
   expect(onlineSequence(site, ADA)).toBeGreaterThan(0);
   expect(await sequence(page)).toBe(0);
-  expect(await readStored(page, "user")).toBeUndefined();
+  expect(await readStored(page, "account-f4-s64")).toBeUndefined();
   expect(site.service.sessions.size).toBe(0);
   expect(await context.cookies(site.practice)).not.toContainEqual(expect.objectContaining({ name: "signed-in" }));
 });
@@ -381,7 +381,7 @@ test("two devices that both practised ask which copy to keep", async ({ browser,
     await front(second);
     await sheet.getByRole("button", { name: "Use the online copy" }).click();
     await expect.poll(() => sequence(second)).toBe(there);
-    expect(await sequence(second, "latest-backup")).toBe(here);
+    expect(await sequence(second, "backup-f4-s64")).toBe(here);
   } finally {
     await one.close();
     await two.close();
@@ -472,7 +472,7 @@ test("opens practice when the store is too full to set unsaved practice aside", 
 
 test("says that nothing is stored when the account could not be written at the sign-in", async ({ context, site }) => {
   const page = await open(context);
-  await refuse(page, "user");
+  await refuse(page, "account-f4-s64");
   await page.reload();
   await startRefusing(page);
   await signIn(page, site);
@@ -482,7 +482,7 @@ test("says that nothing is stored when the account could not be written at the s
 test("does not promise a backup after No where nothing can be stored", async ({ context, site }) => {
   await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
   const page = await open(context);
-  await refuse(page, "latest");
+  await refuse(page, "state-f4-s64");
   await page.reload();
   await answerOne(page);
   await startRefusing(page);
@@ -498,7 +498,7 @@ test("does not promise a backup after No where nothing can be stored", async ({ 
 
 test("says that the session has ended when only the clearing failed", async ({ context, site }) => {
   const page = await signedIn(context, site);
-  await refuse(page, "signed-out");
+  await refuse(page, "signed-out-f4-s64");
   await page.reload();
   await expect(accountButton(page)).toBeVisible();
   await startRefusing(page);
@@ -594,7 +594,7 @@ test("offers the copy that was not chosen after No, to that account only", async
   await dialog(page).getByRole("button", { name: "No", exact: true }).click();
   await expect(dialog(page)).toBeHidden();
   expect(await sequence(page)).toBe(there);
-  expect(await sequence(page, "latest-backup")).toBe(1);
+  expect(await sequence(page, "backup-f4-s64")).toBe(1);
   await page.locator("#restore").click();
   await expect(page.locator("#confirm-restore")).toBeVisible();
   await page.getByRole("button", { name: "Restore the copy you did not choose" }).click();

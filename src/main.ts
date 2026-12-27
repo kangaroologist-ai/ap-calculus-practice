@@ -1,11 +1,15 @@
-import { altFor, layoutsFor } from "./math-keyboard";
+import { tileBankHtml, tileBoard, tileBoardHtml, type TileBoard } from "./tile-ui";
+import { emptyTiles, fitsSheet, isFilled, tileAnswer, tileSlip, UNKNOWN_SLIP } from "./tiles";
+import { copyInto, isAnswerKey, noteTyping, pressKey, startTyping } from "./answer-keys";
+import { mountCopying } from "./copy-ui";
+import { altFor, keyboardVars, layoutsFor, WHOLE_ANSWER_WORDS } from "./math-keyboard";
 import { celebrateFullScreen, stopCelebration } from "./celebration";
 import { MathfieldElement, convertLatexToMarkup } from "mathlive";
 import { esc, math, speakable, wrappingMath } from "./formula";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { SKILLS, STRANDS, STRAND_NAMES, disabledSkills, validateConfig } from "./catalog";
-import type { Config, Question, Strand, Verdict } from "./types";
+import type { Config, Question, Strand, TileSheet, Verdict } from "./types";
 import { barsNote, incorrectFeedback } from "./feedback";
 import {
   freshProgress,
@@ -25,6 +29,7 @@ import {
   type AppState,
   type Progress,
   type Session,
+  type Current,
 } from "./progress";
 import {
   loadState,
@@ -79,7 +84,7 @@ import {
   restChoices,
   signInDialog,
 } from "./account-ui";
-import { LATEST_FORMAT, NewerProgressError } from "./migrate";
+import { NewerProgressError } from "./migrate";
 import { OtherTabError } from "./sync";
 import {
   makePortableProgress,
@@ -227,8 +232,8 @@ window.addEventListener("scroll", () => {
     window.scrollTo({ top: heldScroll.top, behavior: "instant" });
 });
 // A new hint renders below the answer, near or under the phone keyboard. Scroll just
-// enough to show its start, so the answer field stays in view where possible.
-function revealNewHint() {
+// enough to show the start of what is new, and keep the answer field in view.
+function revealNewHint(shown: number) {
   if (
     !window.mathVirtualKeyboard.visible ||
     !matchMedia("(max-width: 700px)").matches
@@ -236,9 +241,10 @@ function revealNewHint() {
     return;
   const panel = document.querySelector("#hints .hint-panel");
   if (!panel) return;
-  const top = panel.getBoundingClientRect().top;
-  const limit = visibleBottom() - 120;
-  if (top > limit) window.scrollBy({ top: top - limit, behavior: "instant" });
+  const needed = (panel.children[shown] ?? panel).getBoundingClientRect().top - (visibleBottom() - 120);
+  const field = document.querySelector(".answer-box")?.getBoundingClientRect().top ?? Infinity;
+  const top = Math.min(needed, field - 16);
+  if (top > 0) window.scrollBy({ top, behavior: "instant" });
 }
 window.mathVirtualKeyboard.addEventListener("geometrychange", () => {
   const keyboard = window.mathVirtualKeyboard;
@@ -259,6 +265,7 @@ function cancelAutoNext() {
 }
 function focusAnswer(keepKeyboard = false, retry = false) {
   if (cover) return document.getElementById("keep-going")?.focus({ preventScroll: true });
+  if (board && state.session?.current?.question.tiles && !state.session.finished) return board.focus();
   const field =
     retry && activeMathfield?.isConnected
       ? activeMathfield
@@ -747,8 +754,8 @@ function summary() {
   return `<div class="card-top"><span class="tag">ALL CAUGHT UP</span><span class="muted">${s.completed} questions</span></div><div class="welcome"><span class="summary-symbol">✓</span><h2>All caught up in ${STRAND_NAMES[s.strand]}</h2><p>Your progress is saved. Review dates are under Progress.</p><div class="stats"><div><strong>${s.independent}</strong><span>Independent</span></div><div><strong>${s.assisted}</strong><span>With practice</span></div><div><strong>${s.skipped}</strong><span>Skipped</span></div></div>${button("again", "Keep practicing", "button primary large")}</div>`;
 }
 function answerLabel(label: string, index: number): string {
-  // The title says what an Integrals answer is; the field has it as its spoken name.
-  if (label === "Antiderivative" || label === "Value")
+  // The title says what an Integrals or a limit answer is; the field has it as its spoken name.
+  if (label === "Antiderivative" || label === "Value" || label === "Limit")
     return convertLatexToMarkup("=");
   let tex = label;
   if (label === "dy/dx") tex = dydx();
@@ -912,11 +919,24 @@ function mountActivity() {
   });
   on("trophy", () => (busy || replacing ? undefined : openBoard()));
 }
+const typedFields = (q: Question): string =>
+  `<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div>`;
+const tileFields = (q: Question): string =>
+  `<div id="answer-fields"><div class="answer-label"><span class="answer-equation">${answerLabel(q.labels[0], 0)}</span>${tileBoardHtml(esc(q.labels[0]))}</div></div>`;
+function inputCaption(q: Question): string {
+  // A Limits question says under its formula what to give, where the phone keyboard never covers it (S11).
+  const caption =
+    q.answerKind === "value" || q.answerKind === "improper"
+      ? "Exact value, not a decimal."
+      : "Equivalent forms are welcome.";
+  return `<div class="input-caption"><span>${q.limit ? "" : caption}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div>`;
+}
 function questionView() {
   const s = state.session!,
     c = s.current!,
     q = c.question;
-  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span class="status-tools"><button type="button" id="days" class="days" title="Days in a row" hidden></button><button type="button" id="trophy" class="icon-button trophy" hidden></button>${button("sound", "", "icon-button sound-button")}</span><span id="announce" class="unseen" role="status"></span></div>${segmentsHtml}<div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${(q.answerKind ? wrappingMath : math)(q.prompt)}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>${q.answerKind === "value" || q.answerKind === "improper" ? "Exact value, not a decimal." : "Equivalent forms are welcome."}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
+  const prompt = (q.answerKind ? wrappingMath : math)(q.prompt);
+  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span class="status-tools"><button type="button" id="days" class="days" title="Days in a row" hidden></button><button type="button" id="trophy" class="icon-button trophy" hidden></button>${button("sound", "", "icon-button sound-button")}</span><span id="announce" class="unseen" role="status"></span></div>${segmentsHtml}<div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${q.given ? `<div class="with-given">${wrappingMath(q.given)}${prompt}</div>` : prompt}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}${q.tiles ? tileFields(q) : typedFields(q)}<p id="answer-message" class="answer-message${q.tiles ? " for-tiles" : ""}" aria-hidden="true" hidden></p>${q.tiles ? tileBankHtml : inputCaption(q)}<div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
 }
 function noteHtml(argument: string) {
   return barsNote(argument)
@@ -928,13 +948,17 @@ function noteHtml(argument: string) {
     )
     .join("");
 }
+/** Why the filling is wrong, when it is a mistake that the question knows. */
+const tileMessage = (q: Question): string =>
+  tileSlip(q, state.session?.current?.tiles?.fill ?? []) ?? UNKNOWN_SLIP;
 /** The line under the answer box: what the words in the box do not say. */
 function answerMessage(v: Verdict, q: Question) {
   switch (v.status) {
     case "correct":
       return v.note ? noteHtml(v.note.argument) : "";
     case "incorrect": {
-      if (!q.answerKind || !["constant", "exact"].includes(v.feedbackCode)) return "";
+      if (q.tiles) return esc(tileMessage(q));
+      if (!q.answerKind || !["constant", "exact", "unbounded"].includes(v.feedbackCode)) return "";
       const { lead, text } = incorrectFeedback(q, v.feedbackCode);
       return esc(text || lead);
     }
@@ -949,6 +973,7 @@ function feedback(v: Verdict, q: Question) {
       return v.note ? `${correct} ${noteHtml(v.note.argument)}` : correct;
     }
     case "incorrect": {
+      if (q.tiles) return esc(tileMessage(q));
       const { lead, text } = incorrectFeedback(q, v.feedbackCode);
       return `<strong>${esc(lead)}</strong>${text ? ` ${esc(text)}` : ""}`;
     }
@@ -956,16 +981,86 @@ function feedback(v: Verdict, q: Question) {
       return esc(v.message);
   }
 }
+/** Keeps an expression inside a sentence on one line: no break around its signs. */
+const together = (sentence: string) => sentence.replace(/ ([+−=<>≤≥≠→·]) /g, "\u00a0$1\u00a0");
 function hintContent() {
   const c = state.session?.current;
   if (!c?.hintsUsed) return "";
   const q = c.question;
   // The steps of an integral repeat the integral, so their lines are long.
   const show = q.answerKind ? wrappingMath : math;
-  return `<section class="hint-panel"><p class="eyebrow">${c.hintsUsed >= 3 ? "WORKED SOLUTION" : "HINT"}</p><p>${esc(q.hints[0])}</p>${c.hintsUsed >= 2 ? show(q.hintMath) : ""}${c.hintsUsed >= 3 ? q.steps.filter((s) => !q.answerKind || s.math !== q.hintMath).map((s) => `<p>${esc(s.text)}</p>${show(s.math)}`).join("") : ""}</section>`;
+  // The second sentence of a Derivatives hint is the same for every question, so it stays out (S24).
+  const second = q.answerKind && q.hints[1] ? `<p>${esc(together(q.hints[1]))}</p>` : "";
+  const solutionStep = ({ text, math: tex }: { text: string; math: string }) => {
+    const sentence = `<p>${esc(q.answerKind ? together(text) : text)}</p>`;
+    if (!q.answerKind || tex !== q.hintMath) return sentence + show(tex);
+    // The formula stands directly above, so it is not shown twice; in Limits its reason still shows.
+    return q.limit && text !== q.hints[1] ? sentence : "";
+  };
+  return `<section class="hint-panel"><p class="eyebrow">${c.hintsUsed >= 3 ? "WORKED SOLUTION" : "HINT"}</p><p>${esc(q.hints[0])}</p>${c.hintsUsed >= 2 ? second + show(q.hintMath) : ""}${c.hintsUsed >= 3 ? q.steps.map((s) => solutionStep(s)).join("") : ""}</section>`;
 }
+// On a low screen the bank and Check answer go below the edge. The card moves up as far as
+// the question stays in view.
+function showWholeCard() {
+  const last = document.getElementById("submit"),
+    head = document.querySelector(".question-head");
+  if (!last || last.hidden || !head || !board) return;
+  const hidden = last.getBoundingClientRect().bottom + 12 - innerHeight,
+    room = head.getBoundingClientRect().top - 8;
+  if (hidden > 0 && room > 0) scrollBy({ top: Math.min(hidden, room), behavior: "instant" });
+}
+let board: TileBoard | undefined;
+function mountTiles(c: Current, sheet: TileSheet) {
+  if (!fitsSheet(sheet, c.tiles)) c.tiles = emptyTiles(sheet);
+  window.mathVirtualKeyboard.hide();
+  const right = () => c.verdict?.status === "correct";
+  board = tileBoard({
+    sheet,
+    state: () => c.tiles!,
+    open: () => !busy && !replacing && !right(),
+    done: right,
+    change(next) {
+      const edited = next.fill !== c.tiles!.fill;
+      c.tiles = next;
+      if (edited) {
+        delete c.verdict;
+        renderAnswerVerdict(true);
+      }
+      updateControls();
+      scheduleSave();
+    },
+    check: () => void submit(),
+    announce(text) {
+      document.getElementById("announce")!.textContent = text;
+    },
+  });
+  board.draw();
+  // The size of the line comes from the width of its formulas.
+  void document.fonts.ready.then(() => {
+    board?.refit();
+    showWholeCard();
+  });
+  renderAnswerVerdict();
+  mountActivity();
+  updateControls();
+}
+// The keys work wherever the focus is on the page, but not under a dialog.
+document.addEventListener("keydown", (event) => {
+  const c = state?.session?.current;
+  if (!board || !c?.question.tiles || !document.getElementById("tile-answer") || cover || document.querySelector("dialog[open]")) return;
+  if ((event.target as Element | null)?.closest?.("input, textarea, select, math-field, summary")) return;
+  if (board.key(event)) event.preventDefault();
+});
+let placeCopies: (() => void) | undefined;
+window.addEventListener("resize", () => {
+  board?.draw();
+  placeCopies?.();
+});
 function mountInputs() {
   const c = state.session!.current!;
+  board = placeCopies = undefined;
+  startTyping();
+  if (c.question.tiles) return mountTiles(c, c.question.tiles);
   document.querySelectorAll<MathfieldElement>("math-field").forEach((mf, i) => {
     mf.mathVirtualKeyboardPolicy = "manual";
     mf.setAttribute("inputmode", "none");
@@ -982,13 +1077,31 @@ function mountInputs() {
       c.draft[i] = mf.value;
       scheduleSave();
     });
+    // The next key replaces a word that is a whole answer: after DNE, the key ∞ gives ∞ and not DNE∞.
+    const replaceWord = () => {
+      if (!WHOLE_ANSWER_WORDS.includes(mf.value) || busy || replacing) return;
+      mf.value = "";
+      mf.mode = "math";
+    };
+    // Before MathLive reads the key: in the word it writes text, and "oo" would stay two letters.
+    mf.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) replaceWord();
+        if (e.key === "^") mf.smartSuperscript = true;
+        noteTyping(mf, e.key);
+      },
+      true,
+    );
+    // An arrow at either end of the answer stays in the field.
+    mf.addEventListener("move-out", (e) => e.preventDefault());
     mf.addEventListener("beforeinput", (e) => {
       if (busy || replacing) {
         e.preventDefault();
         return;
       }
-      // The "diverges" key writes a whole answer; one press takes it away again.
-      if ((e as InputEvent).inputType === "deleteContentBackward" && mf.value === "\\text{diverges}") {
+      // The "diverges" and DNE keys write a whole answer; one press takes it away again.
+      if ((e as InputEvent).inputType === "deleteContentBackward" && WHOLE_ANSWER_WORDS.includes(mf.value)) {
         e.preventDefault();
         mf.value = "";
         // The caret stood in the word, so the field still writes text.
@@ -996,6 +1109,7 @@ function mountInputs() {
         mf.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
         return;
       }
+      if (/^insert(?!LineBreak)/.test((e as InputEvent).inputType)) replaceWord();
       if ((e as InputEvent).inputType === "insertLineBreak") {
         e.preventDefault();
         if (c.verdict?.status === "correct") void next();
@@ -1021,15 +1135,21 @@ function mountInputs() {
         window.mathVirtualKeyboard.show();
     });
   });
-  const vars = c.question.domain.curve
-    ? ["x", "y"]
-    : [c.question.domain.variable];
   window.mathVirtualKeyboard.editToolbar = "none";
   window.mathVirtualKeyboard.layouts = layoutsFor(
-    vars,
+    keyboardVars(c.question),
     c.question.domain.functions ?? [],
     c.question.answerKind,
   ) as import("mathlive").VirtualKeyboardLayout[];
+  placeCopies = mountCopying({
+    question: c.question,
+    copy(latex, sum) {
+      const field =
+        activeMathfield?.isConnected ? activeMathfield : document.querySelector<MathfieldElement>("math-field");
+      if (field && !busy && !replacing && c.verdict?.status !== "correct") copyInto(field, latex, sum);
+    },
+  });
+  void document.fonts.ready.then(() => placeCopies?.());
   renderAnswerVerdict();
   mountActivity();
   on("keyboard", () => {
@@ -1065,8 +1185,9 @@ function updateControls() {
   const s = document.querySelector<HTMLButtonElement>("#submit");
   if (s) {
     s.hidden = correct;
-    s.className = correct ? "button" : "button primary";
-    s.disabled = busy || replacing || correct;
+    const unfilled = !!c?.question.tiles && !isFilled(c.tiles?.fill ?? [null]);
+    s.className = correct || unfilled ? "button" : "button primary";
+    s.disabled = busy || replacing || correct || unfilled;
     s.textContent = busy ? "Checking…" : "Check answer";
   }
   const h = document.getElementById("hint");
@@ -1178,10 +1299,15 @@ async function submit() {
   if (!s || !c || busy || replacing || c.verdict?.status === "correct") return;
   // MathLive may deliver its input event after an immediate Enter key.
   // Grade the visible value, rather than a potentially one-event-old draft.
-  c.draft = Array.from(
-    document.querySelectorAll<MathfieldElement>("math-field"),
-    (field) => field.value,
-  );
+  const { tiles } = c.question;
+  if (tiles) {
+    if (!c.tiles || !isFilled(c.tiles.fill)) return;
+    c.draft = [tileAnswer(tiles, c.tiles.fill)];
+  } else
+    c.draft = Array.from(
+      document.querySelectorAll<MathfieldElement>("math-field"),
+      (field) => field.value,
+    );
   const keepKeyboard = window.mathVirtualKeyboard.visible;
   busy = true;
   updateControls();
@@ -1213,6 +1339,8 @@ async function submit() {
   } finally {
     busy = false;
     updateControls();
+    // The tiles can be used again after a wrong answer.
+    board?.draw();
     const shown = state.session?.current;
     if (shown === c) {
       if (shown.verdict?.status === "correct") {
@@ -1230,6 +1358,7 @@ async function hint() {
   if (busy || replacing || c.hintsUsed >= 3) return;
   cancelAutoNext();
   const keepKeyboard = window.mathVirtualKeyboard.visible;
+  const shown = document.querySelector("#hints .hint-panel")?.childElementCount ?? 0;
   busy = true;
   updateControls();
   try {
@@ -1253,7 +1382,7 @@ async function hint() {
       activeMathfield.focus();
       window.mathVirtualKeyboard.show();
     }
-    requestAnimationFrame(revealNewHint);
+    requestAnimationFrame(() => revealNewHint(shown));
   }
 }
 async function next() {
@@ -1353,6 +1482,14 @@ let altBubbleFadeTimer: number | undefined;
 function keyboardShiftAccess() {
   return window.mathVirtualKeyboard as KeyboardShiftAccess;
 }
+// MathLive sends the command of a key to the field that has the focus. When a tap has taken the
+// focus away, the key does nothing; so our keys go to the last field of the answer directly.
+const sendToMathLive = window.mathVirtualKeyboard.executeCommand.bind(window.mathVirtualKeyboard);
+window.mathVirtualKeyboard.executeCommand = (command) => {
+  if (!activeMathfield?.isConnected || !isAnswerKey(command)) return sendToMathLive(command);
+  pressKey(activeMathfield, command);
+  return true;
+};
 // MathLive 0.110.0's public setter re-renders keycaps (mathlive.mjs:28949), dropping
 // .is-pressed before pointerup can execute the alt command. Keep this write isolated.
 function writeShiftCountWithoutRender(count: 0 | 1) {
@@ -1362,8 +1499,8 @@ function writeShiftCountWithoutRender(count: 0 | 1) {
   return true;
 }
 function currentKeyboardVars() {
-  const domain = state.session?.current?.question.domain;
-  return domain?.curve ? ["x", "y"] : [domain?.variable ?? "x"];
+  const question = state.session?.current?.question;
+  return question ? keyboardVars(question) : ["x"];
 }
 function keycapFromEvent(event: Event, selector: string) {
   return (event.target as Element | null)?.closest?.<HTMLElement>(selector) ?? null;
@@ -1453,7 +1590,7 @@ function onKeyboardPointerDown(event: PointerEvent) {
   const id = [...keycap.classList]
     .find((name) => name.startsWith("practice-key-"))
     ?.slice("practice-key-".length);
-  const alternate = id && altFor(id, currentKeyboardVars());
+  const alternate = id && altFor(id, currentKeyboardVars(), state.session?.current?.question.answerKind);
   if (!alternate) return;
 
   const press: AltPress = {
@@ -1764,7 +1901,7 @@ function modalError(e: unknown) {
 function inputHelp() {
   modal(
     "A quick input guide",
-    `<p>Type formulas with your keyboard, or use the math keyboard on your phone.</p><ul><li>Use <strong>x^2</strong> for powers and <strong>/</strong> for fractions.</li><li>Use parentheses to group: <strong>sin(x^2)</strong>.</li><li><strong>ln</strong> is natural logarithm; <strong>log</strong> uses base 10.</li><li>Use <strong>arcsin</strong>, <strong>arccos</strong> and <strong>arctan</strong> for inverse trig.</li><li>Use a capital <strong>C</strong> for the constant of an antiderivative: <strong>x^2 + C</strong>.</li><li>Use <strong>|x|</strong> for an absolute value. On the math keyboard, hold <strong>(</strong>.</li><li>Type <strong>diverges</strong> when an improper integral has no finite value.</li><li>All angles are in radians. Enter only the requested expression, without “y =”.</li><li>Use the keyboard arrows to move out of a fraction or exponent.</li></ul><p>Input help does not count as a hint.</p>`,
+    `<p>Type formulas with your keyboard, or use the math keyboard on your phone.</p><ul><li>Use <strong>x^2</strong> for powers and <strong>/</strong> for fractions.</li><li>Use parentheses to group: <strong>sin(x^2)</strong>.</li><li><strong>ln</strong> is natural logarithm; <strong>log</strong> uses base 10.</li><li>Use <strong>arcsin</strong>, <strong>arccos</strong> and <strong>arctan</strong> for inverse trig.</li><li>Use a capital <strong>C</strong> for the constant of an antiderivative: <strong>x^2 + C</strong>.</li><li>Use <strong>|x|</strong> for an absolute value. On the math keyboard, hold <strong>(</strong>.</li><li>Type <strong>diverges</strong> when an improper integral has no finite value.</li><li><strong>∞</strong> and <strong>DNE</strong> have their own keys in Limits. For −∞, press <strong>−</strong> and then <strong>∞</strong>.</li><li>All angles are in radians. Enter only the requested expression, without “y =”.</li><li>Use the keyboard arrows to move out of a fraction or exponent.</li></ul><p>Input help does not count as a hint.</p>`,
   );
 }
 /**
@@ -2605,12 +2742,7 @@ async function boot() {
       const result = validateLocalState(saved);
       state = result.state;
       if (result.migrated && !temporary)
-        state =
-          (await commitMigration(
-            saved,
-            state,
-            result.from < LATEST_FORMAT,
-          )) ?? fresh();
+        state = (await commitMigration(saved, state)) ?? fresh();
     } else state = fresh();
     let savedAccount: AccountRecord | undefined;
     if (!temporary) {

@@ -10,14 +10,34 @@ import {
   type Template,
 } from "./templates";
 import { integralTex } from "./integral-templates";
+import { checkLimit, givenTex, limitPrompt } from "./limit-templates";
 import { inferSkills } from "./skill-inference";
+import { MOST_TAPS, tapsFor } from "./key-count";
+import { isTyped, tilesFor } from "./tiles";
 export const GENERATOR_VERSION = "3.0.0";
 export interface QuestionOptions {
   role?: Role;
   key?: string;
   // Which skills the student may combine now; closed templates are skipped.
   ok?: (skill: string) => boolean;
+  // The question is answered with tiles; `key` is one of TILE_KEYS.
+  tiles?: boolean;
 }
+// Their answers are long by nature and have no tiles. Their skills are off on the live site.
+export const LONG_TEMPLATES = new Set([
+  "parametric.basic.power_second",
+  "polar.basic.cosine_radius",
+  "polar.basic.sine_radius",
+  "polar.mix.cosine_frequency",
+  "polar.mix.sine_frequency",
+]);
+// A typed answer has a limit for its taps. A template that comes only as tiles has none,
+// and Limits keep their numbers.
+const shortEnough = (q: Question): boolean =>
+  !isTyped(q.templateKey) ||
+  LONG_TEMPLATES.has(q.templateKey) ||
+  skillById(q.primarySkill).strand === "limits" ||
+  tapsFor(q) <= MOST_TAPS;
 // A number picks a template by index (scripts and golden fixtures); options
 // pick at random among the matching open templates.
 export function generateQuestion(
@@ -25,14 +45,22 @@ export function generateQuestion(
   seed: string,
   opts: number | QuestionOptions = {},
 ): Question {
+  const withTiles = typeof opts === "object" && !!opts.tiles;
   for (let attempt = 0; attempt < 20; attempt++) {
     const q = instantiate(id, attempt ? `${seed}:${attempt}` : seed, opts);
     if (
-      q.source.every((e) => complexity(e) <= 40) &&
-      q.answers.every((e) => complexity(e) <= 180)
+      !q.source.every((e) => complexity(e) <= 40) ||
+      !q.answers.every((e) => complexity(e) <= 180)
     )
-      return q;
+      continue;
+    if (!withTiles) {
+      if (shortEnough(q)) return q;
+      continue;
+    }
+    const tiles = tilesFor(q);
+    if (tiles) return { ...q, tiles };
   }
+  if (withTiles) throw Error(`No tiles for ${id} with the seed ${seed}.`);
   const plain = typeof opts === "object" && !opts.role && !opts.key && !opts.ok;
   return instantiate(id, "verified-fallback", plain ? 0 : opts);
 }
@@ -78,6 +106,8 @@ function finalize(
   seed: string,
   built: Built,
 ): Question {
+  if (built.answerKind === "limit" || built.answerKind === "constant")
+    return finalizeLimit(skill, template, v, seed, built);
   if (built.answerKind) return finalizeIntegral(skill, template, v, seed, built);
   const variable: Domain["variable"] = built.variable ?? "x";
   // Source and answers can each be given independently (root.sqrt shows a
@@ -156,6 +186,85 @@ function finalize(
     signature: JSON.stringify([skill.id, template.key, source]),
   };
 }
+// The skills of a question outside Derivatives: only what its template declares.
+function declaredSkills(
+  skill: Skill,
+  template: Template,
+  built: Built,
+): string[] {
+  const pooled = Object.values(template.pools ?? {}).flat();
+  const declared = new Set([...(template.requires ?? []), ...(built.uses ?? [])]);
+  for (const id of declared)
+    if (skillById(id).strand !== skill.strand)
+      throw Error(`${template.key} names a skill of another strand: ${id}.`);
+  if (built.uses?.some((id) => !pooled.includes(id)))
+    throw Error(`${template.key} uses a skill that is in none of its pools.`);
+  declared.delete(skill.id);
+  return SKILLS.filter((s) => declared.has(s.id)).map((s) => s.id);
+}
+// A Limits question takes everything from its template too, and its key must be
+// what the numbers close to the point say.
+function finalizeLimit(
+  skill: Skill,
+  template: Template,
+  v: number,
+  seed: string,
+  built: Built,
+): Question {
+  const { answerKind, answers, hint, intervals, limit, source, steps } = built;
+  const variable: Domain["variable"] = built.variable ?? "x";
+  if (
+    !answerKind ||
+    !limit?.form ||
+    source?.length !== (limit.form === "one" ? 1 : 2) ||
+    answers?.length !== 1 ||
+    !hint?.text ||
+    !hint.math ||
+    !steps?.length ||
+    !intervals?.length
+  )
+    throw Error(
+      `${template.key} needs a point, a form with its formulas, one answer, a hint with a formula, steps and intervals.`,
+    );
+  if (variable !== "x" && variable !== "h")
+    throw Error(`${template.key}: the variable of a limit is x or h.`);
+  const constant = answerKind === "constant";
+  checkLimit(template.key, constant, source, limit, answers[0], variable);
+  const requiredSkills = declaredSkills(skill, template, built);
+  const given = givenTex(source, limit, variable);
+  return {
+    answerKind,
+    limit,
+    ...(given ? { given } : {}),
+    id: `${skill.id}:${v}:${seed}`,
+    seed,
+    generatorVersion: GENERATOR_VERSION,
+    template: v,
+    templateKey: template.key,
+    role: template.role,
+    meta: template.meta,
+    family: skill.id,
+    level: skill.level,
+    primarySkill: skill.id,
+    supportingSkills: requiredSkills,
+    requiredSkills,
+    title: constant ? "Find k" : "Find the limit",
+    prompt: constant
+      ? `f\\text{ is continuous at }${variable}=${L(limit.point)}`
+      : limitPrompt(source, limit, variable),
+    source,
+    answers,
+    labels: [constant ? "k" : "Limit"],
+    domain: { variable, intervals, guards: built.guards ?? [] },
+    domainText: constant
+      ? "Give the exact value of k."
+      : "Give the exact value, ∞, −∞ or DNE.",
+    hints: [built.rule ?? skill.rule, hint.text],
+    hintMath: hint.math,
+    steps,
+    signature: JSON.stringify([skill.id, template.key, source, limit]),
+  };
+}
 // An Integrals question takes everything from its template: a missing part is an
 // error, because every default of finalize() is about derivatives.
 function finalizeIntegral(
@@ -180,17 +289,7 @@ function finalizeIntegral(
     );
   if ((answerKind === "antiderivative") === !!limits)
     throw Error(`${template.key}: only a definite integral has limits.`);
-  const pooled = Object.values(template.pools ?? {}).flat();
-  const declared = new Set([...(template.requires ?? []), ...(built.uses ?? [])]);
-  for (const id of declared)
-    if (skillById(id).strand !== skill.strand)
-      throw Error(`${template.key} names a skill of another strand: ${id}.`);
-  if (built.uses?.some((id) => !pooled.includes(id)))
-    throw Error(`${template.key} uses a skill that is in none of its pools.`);
-  declared.delete(skill.id);
-  const requiredSkills = SKILLS.filter((s) => declared.has(s.id)).map(
-    (s) => s.id,
-  );
+  const requiredSkills = declaredSkills(skill, template, built);
   const indefinite = answerKind === "antiderivative";
   return {
     answerKind,

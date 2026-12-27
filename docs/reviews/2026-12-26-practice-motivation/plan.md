@@ -124,7 +124,7 @@ Slices 3 and 4 are released together (version 1.10.0), after one more question t
 - [x] **T9** Counting, profile 6, `Keep practicing`. *Verify:* `tests/streak.test.ts`, `tests/compact-progress.test.ts`, `tests/legacy-fixtures.test.ts`. *Owner:* lead.
 - [x] **T10** Page: segments, days, check-in, trophy, board, switch, teacher column. *Verify:* `tests/accounts/motivation.spec.ts`, `tests/motivation.test.ts`, `tests/curve.test.ts`. *Owner:* lead.
 - [x] **T11** Review of permissions and data (Opus `high`), screen check and full design review (Sonnet `high`). *After* T8 to T10.
-- [ ] **T12** Pull requests, the question to the owner, the release (`learn` with migration `0006` first, then the practice site), the owner's trial with invented accounts, then delete those. *After* T11. Released 2026-12-27 08:47 (`learn` 08:39). Open: the trial, the CPU time, deleting the invented accounts.
+- [ ] **T12** Pull requests, the question to the owner, the release (`learn` with migration `0006` first, then the practice site), the owner's trial with invented accounts, then delete those. *After* T11. Released 2026-12-27 08:47 (`learn` 08:39). The invented classes and accounts were deleted on 2026-12-27 15:00, after the owner's 「现在删掉」. Open: the owner's word on the trial.
 
 Project obligations (ticked for slice 1; slice 2 repeats P3 to P6 in T7, slices 3 and 4 in T11):
 - [x] **P1** Standing Spec `docs/spec.md`: add the reminder
@@ -192,4 +192,4 @@ Not verified: a real iPhone and a real Android phone; WebKit and Firefox (not on
 | Check-in, days in a row, Keep practicing, leaderboard, teacher column | `tests/accounts/motivation.spec.ts` (14 tests), `tests/streak.test.ts`, the tests of `class-live` | passed in Chromium; the owner's trial with invented accounts: open |
 | No movement, scaling or confetti with reduced motion | `tests/flow.spec.ts`, `tests/motion.spec.ts` | passed in Chromium |
 
-Not known before the release: the CPU time of a live run. In `workerd` on this machine one message takes 0.18 ms (300 and 3,000 in a row, 2026-12-26), so 20 messages stay under the 10 ms of the free plan; the live number is read after the first runs.
+Not known before the release: the CPU time of a live run. In `workerd` on this machine one message takes 0.18 ms (300 and 3,000 in a row, 2026-12-26), so 20 messages stay under the 10 ms of the free plan. Live, after the release of 1.10.0 (2026-12-27 08:47 to 14:25, all requests of `learn`): mostly 3 to 6 ms, the highest about 15 ms, no errors. A whole class at the same time is not measured.

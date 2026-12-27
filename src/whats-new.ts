@@ -7,6 +7,30 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.12.0",
+    date: "2026-12-27",
+    title: "Tiles for long answers",
+    items: [
+      "Long answers now come as <strong>tiles</strong>: fill the blanks from the word bank.",
+      "sin, cos, ln and the other function keys add the brackets for you.",
+      "Hold the power key for a square. In integrals, one key adds <strong>+ C</strong>.",
+      "Tap a <strong>blue part of the question</strong> to copy it into your answer.",
+      "Fewer fractions, and shorter answers to type.",
+    ],
+  },
+  {
+    version: "1.11.0",
+    date: "2026-12-27",
+    title: "Limits",
+    items: [
+      "<strong>Limits</strong> is open for practice: 16 skills in 6 levels, from substituting to infinite limits, 0/0, squeeze, continuity, x → ±∞ and L’Hôpital’s rule. Your progress in the other topics stays as it is.",
+      "Answer a limit with an exact number, <strong>∞</strong>, <strong>−∞</strong> or <strong>DNE</strong>. The math keyboard has the keys ∞ and DNE.",
+      "When a limit is ∞ or −∞, DNE is not enough: say which one it is.",
+      "In Limits and Integrals, the second hint now also says in one sentence what to look at in your question. On a phone, each new hint now scrolls into view above the keyboard.",
+      "A tab that was open before this update can say that you signed out. You did not: reload it, and your progress is there.",
+    ],
+  },
+  {
     version: "1.10.0",
     date: "2026-12-27",
     title: "Days in a row, and a leaderboard",

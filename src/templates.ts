@@ -3,6 +3,7 @@ import type {
   Curve,
   Domain,
   Expr,
+  Question,
   QuestionMeta,
   Role,
 } from "./types";
@@ -19,6 +20,7 @@ import {
 } from "./math";
 import { dydx } from "./notation";
 import { INTEGRAL_TEMPLATES } from "./integral-templates";
+import { LIMIT_TEMPLATES } from "./limit-templates";
 export type { QuestionMeta, Role };
 export interface Ctx {
   r: () => number;
@@ -60,10 +62,13 @@ export interface Built {
   // `source`/`e` (e.g. root.sqrt shows a radical but derives from its
   // rewritten x^(1/2) form). Defaults to `source[0]`.
   derivationBasis?: Expr;
-  // Integrals questions only. With an answer kind, finalize() uses no
-  // derivative default: source[0] is the integrand, and answers, intervals,
-  // steps and `hint` are all required.
+  // Integrals and Limits questions only. With an answer kind, finalize() uses no
+  // derivative default: source[0] is the integrand (for Limits, `limit.form`
+  // says what `source` holds), and answers, intervals, steps and `hint` are all
+  // required.
   answerKind?: AnswerKind;
+  // Limits questions only, and required there, with its `form`.
+  limit?: Question["limit"];
   // The lower and upper limit; "Infinity" and ["Negate", "Infinity"] can stand
   // for an infinite one.
   limits?: [Expr, Expr];
@@ -352,6 +357,36 @@ const inverseTrigIntervals = (b: number): [number, number][] => [
   [0.2 / b, 0.8 / b],
 ];
 
+// b·e with the minus sign of a negative b in front.
+const signedMultiple = (b: number, e: Expr): Expr =>
+  b < 0 ? N(M(-b, e)) : M(b, e);
+// A number that does not look like one: its derivative is 0 all the same.
+const constantForm = (c: Ctx): Expr => {
+  const n = int(c, 2, 5);
+  return c.pick<Expr>([n, F("Ln", n), F("Sqrt", n), F("Exp", n)]);
+};
+// The derivative of a·x·h(x), with x·(1/x) worked out.
+function xTimes(a: number, h: Expr): Expr {
+  const slope = Array.isArray(h) && h[0] === "Ln" ? 1 : M("x", d(h));
+  const both = [h, slope].map((e) =>
+    Array.isArray(e) && e[0] === "Multiply" && Array.isArray(e[2]) && e[2][0] === "Negate"
+      ? N(M(a, "x", e[2][1]))
+      : M(a, e),
+  );
+  return A(...both);
+}
+// The derivative of h(x)/xⁿ over the lowest power: (x·h′ − n·h)/xⁿ⁺¹.
+function overPower(h: Expr, n: number): Expr {
+  const log = Array.isArray(h) && h[0] === "Ln",
+    slope = d(h);
+  const top: Expr = log
+    ? 1
+    : Array.isArray(slope) && slope[0] === "Negate"
+      ? N(M("x", slope[1]))
+      : M("x", slope);
+  return Q(A(top, N(M(n, h))), P("x", n + 1));
+}
+
 export const TEMPLATES: Record<string, readonly Template[]> = {
   constant: [
     {
@@ -443,33 +478,30 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
       },
     },
     {
-      key: "sum.mix.square_root",
+      key: "sum.mix.constant_term",
       role: "mix",
-      requires: ["root"],
+      requires: ["power", "constant"],
       build: (c) => {
         const a = int(c, 1, 9),
-          b = int(c, 1, 9),
+          b = c.pick([-9, -8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9]),
           n = int(c, 2, 6);
-        return { e: A(M(a, F("Sqrt", "x")), M(b, P("x", n))), intervals: POSITIVE_INTERVALS };
+        return {
+          e: A(M(a, P("x", n)), signedMultiple(b, "x"), constantForm(c)),
+          intervals: X_INTERVALS,
+        };
       },
     },
     {
-      key: "sum.mix.fractional_root",
+      key: "sum.mix.negative_power",
       role: "mix",
-      requires: ["root"],
-      meta: { oddRoot: true },
+      requires: ["power"],
       build: (c) => {
         const a = int(c, 1, 9),
-          b = int(c, 1, 9),
-          n = int(c, 1, 4),
-          [p, q] = c.pick([
-            [1, 3],
-            [2, 3],
-            [4, 3],
-            [5, 3],
-          ] as const);
+          b = c.pick([-9, -8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9]),
+          n = int(c, 2, 6),
+          m = int(c, 1, 4);
         return {
-          e: A(M(a, P("x", -n)), M(b, P("x", Q(p, q)))),
+          e: A(M(a, P("x", n)), signedMultiple(b, P("x", -m))),
           intervals: X_INTERVALS,
         };
       },
@@ -562,13 +594,17 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
       },
     },
     {
-      key: "exp.mix.square_root",
+      key: "exp.mix.two_bases",
       role: "mix",
-      requires: ["sum", "root"],
+      requires: ["sum"],
       build: (c) => {
-        const a = int(c, 1, 9),
-          b = int(c, 1, 9);
-        return { e: A(M(a, F("Exp", "x")), M(b, F("Sqrt", "x"))), intervals: POSITIVE_INTERVALS };
+        const base = c.pick([2, 3, 5] as const),
+          sizes = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n !== base),
+          b = c.pick(sizes) * (c.r() < 0.5 ? 1 : -1);
+        return {
+          e: A(M(int(c, 1, 9), F("Exp", "x")), signedMultiple(b, P(base, "x"))),
+          intervals: X_INTERVALS,
+        };
       },
     },
   ],
@@ -711,6 +747,21 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
         intervals: SAFE_TRIG_INTERVALS,
       }),
     },
+    {
+      key: "quotient.mix.function_power",
+      role: "mix",
+      requires: ["power"],
+      pools: { h: SMOOTH_POOL },
+      build: (c) => {
+        const h = pooled(c, "h"),
+          n = int(c, 2, 5);
+        return {
+          e: Q(h, P("x", n)),
+          answers: [overPower(h, n)],
+          intervals: POSITIVE_INTERVALS,
+        };
+      },
+    },
   ],
   combine: [
     {
@@ -754,6 +805,40 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
       },
     },
     {
+      key: "combine.basic.product_plus_fraction",
+      role: "basic",
+      requires: ["product", "quotient"],
+      pools: { h: ["sin", "cos", "exp", "log"] },
+      build: (c) => {
+        const h = pooled(c, "h"),
+          a = int(c, 1, 5),
+          b = int(c, 1, 5);
+        return {
+          e: A(M(a, "x", h), Q("x", A("x", b))),
+          answers: [A(xTimes(a, h), Q(b, P(A("x", b), 2)))],
+          intervals: POSITIVE_INTERVALS,
+        };
+      },
+    },
+    {
+      key: "combine.basic.product_plus_quotient",
+      role: "basic",
+      requires: ["product", "quotient"],
+      pools: { h: ["sin", "cos", "exp", "log"], g: ["sin", "cos", "exp", "log"] },
+      build: (c) => {
+        const h = c.pool("h"),
+          g = otherFromPool(c, "g", h) ?? h,
+          a = int(c, 1, 5);
+        return {
+          e: A(M(a, "x", F(SKILL_FN[h], "x")), Q(F(SKILL_FN[g], "x"), "x")),
+          answers: [
+            A(xTimes(a, F(SKILL_FN[h], "x")), overPower(F(SKILL_FN[g], "x"), 1)),
+          ],
+          intervals: POSITIVE_INTERVALS,
+        };
+      },
+    },
+    {
       key: "combine.mix.trig_product",
       role: "mix",
       requires: ["product", "quotient"],
@@ -784,6 +869,22 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
             c.r() < 0.5
               ? Q(h, A(P("x", n), b))
               : Q(M(P("x", n), F("Exp", "x")), h),
+          intervals: SAFE_TRIG_INTERVALS,
+        };
+      },
+    },
+    {
+      key: "combine.mix.trig_plus_fraction",
+      role: "mix",
+      requires: ["product", "quotient"],
+      pools: { h: ["tan", "sec", "cot", "csc"] },
+      build: (c) => {
+        const h = pooled(c, "h"),
+          a = int(c, 1, 5),
+          b = int(c, 1, 9);
+        return {
+          e: A(M(a, "x", h), Q("x", A("x", b))),
+          answers: [A(xTimes(a, h), Q(b, P(A("x", b), 2)))],
           intervals: SAFE_TRIG_INTERVALS,
         };
       },
@@ -1140,6 +1241,23 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
       meta: { derivativeOrder: 2 },
       build: (c) => higherBuilt(M(P("x", int(c, 2, 6)), pooled(c, "h")), 2, SAFE_TRIG_INTERVALS),
     },
+    {
+      key: "higher.mix.second_sum",
+      role: "mix",
+      requires: ["sum", "chain"],
+      pools: { h: SMOOTH_POOL },
+      meta: { derivativeOrder: 2 },
+      build: (c) => {
+        const n = int(c, 2, 6),
+          a = int(c, 1, 3),
+          b = int(c, 2, 5);
+        return higherBuilt(
+          A(M(a, P("x", n)), F(SKILL_FN[c.pool("h")], M(b, "x"))),
+          2,
+          X_INTERVALS,
+        );
+      },
+    },
   ],
   abstract: [
     {
@@ -1357,6 +1475,7 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
     },
   ],
   ...INTEGRAL_TEMPLATES,
+  ...LIMIT_TEMPLATES,
 };
 
 for (const id of ["sin", "cos", "tan", "cot", "sec", "csc"] as const) {
@@ -1371,10 +1490,11 @@ for (const id of ["sin", "cos", "tan", "cot", "sec", "csc"] as const) {
       }),
     },
     {
-      key: `${id}.basic.divided`,
+      key: `${id}.basic.with_constant`,
       role: "basic",
+      requires: ["sum"],
       build: (c) => ({
-        e: Q(M(c.pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]), F(op, "x")), int(c, 1, 5)),
+        e: A(int(c, 1, 5), signedMultiple(c.pick([-5, -4, -3, -2, 2, 3, 4, 5]), F(op, "x"))),
         intervals: trigIntervals(id),
       }),
     },
@@ -1411,10 +1531,11 @@ for (const id of ["asin", "acos", "atan"] as const) {
       }),
     },
     {
-      key: `${id}.basic.divided_value`,
+      key: `${id}.basic.with_constant`,
       role: "basic",
+      requires: ["sum"],
       build: (c) => ({
-        e: Q(M(c.pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]), F(op, "x")), int(c, 1, 5)),
+        e: A(int(c, 1, 5), signedMultiple(c.pick([-5, -4, -3, -2, 2, 3, 4, 5]), F(op, "x"))),
         intervals: SAFE_TRIG_INTERVALS,
       }),
     },
@@ -1428,11 +1549,15 @@ for (const id of ["asin", "acos", "atan"] as const) {
       }),
     },
     {
-      key: `${id}.mix.square_root`,
+      key: `${id}.mix.function_sum`,
       role: "mix",
-      requires: ["sum", "root"],
+      requires: ["sum"],
+      pools: { h: SMOOTH_POOL },
       build: (c) => ({
-        e: A(M(int(c, 1, 9), F(op, "x")), M(int(c, 1, 9), F("Sqrt", "x"))),
+        e: A(
+          M(int(c, 1, 9), F(op, "x")),
+          signedMultiple(c.pick([-9, -8, -7, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9]), pooled(c, "h")),
+        ),
         intervals: SAFE_TRIG_INTERVALS,
       }),
     },

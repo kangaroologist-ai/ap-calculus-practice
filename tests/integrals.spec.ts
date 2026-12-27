@@ -303,6 +303,30 @@ test('a rounded decimal shows that the exact value is needed', async ({ page }) 
   await expect(message(page)).toHaveText('The answer is a number: leave out x and C.');
 });
 
+test('the second hint shows its sentence above its formula, in Integrals only', async ({ page }) => {
+  await openApp(page);
+  await integralsStart(page).click();
+  const question = await questionOf(page, 'integrals');
+  const parts = page.locator('.hint-panel > *');
+  await page.locator('#hint').click();
+  await expect(parts).toHaveCount(2);
+  await page.locator('#hint').click();
+  await expect(parts).toHaveCount(4);
+  await expect(parts.nth(1)).toHaveText(question.hints[0]);
+  await expect(parts.nth(2)).toHaveText(question.hints[1]);
+  await expect(parts.nth(3)).toHaveClass('formula-wrap');
+
+  await openTopics(page);
+  await derivativesStart(page).click();
+  const derivative = await questionOf(page, 'derivatives');
+  for (const text of ['Show next hint', 'Show solution']) {
+    await page.locator('#hint').click();
+    await expect(page.locator('#hint')).toHaveText(text);
+  }
+  await expect(parts).toHaveCount(3);
+  await expect(page.locator('.hint-panel')).not.toContainText(derivative.hints[1]);
+});
+
 test('the Roadmap button of an Integrals question opens the Integrals roadmap', async ({ page }) => {
   await openApp(page);
   await integralsStart(page).click();
@@ -323,8 +347,8 @@ test('the Progress panel follows the session, and its switch changes only the pa
   await expect(levels).toHaveCount(6);
   await check(page, '7x^{99}');
   await expect(page.locator('.answer-verdict')).toHaveText('! Not quite');
-  // With practice in one strand there is nothing to switch.
-  await expect(topics).toHaveCount(0);
+  await expect(topics.getByRole('button')).toHaveText(['Limits', 'Derivatives', 'Integrals']);
+  await expect(topics.getByRole('button', { name: 'Derivatives' })).toHaveAttribute('aria-pressed', 'true');
 
   await openTopics(page);
   await integralsStart(page).click();
@@ -364,7 +388,7 @@ test('the Progress panel follows the session, and its switch changes only the pa
 
 test('each strand shows its own level, and the last one practised is in front', async ({ page }) => {
   const progress = freshProgress(config, FIXED_NOW);
-  progress.unlocked = { derivatives: 1, integrals: 3 };
+  progress.unlocked = { derivatives: 1, integrals: 3, limits: 1 };
   stateFor(progress, 'power', FIXED_NOW).lastSeen = 1;
   stateFor(progress, 'int.log', FIXED_NOW).lastSeen = 2;
   await openApp(page, undefined, progress);

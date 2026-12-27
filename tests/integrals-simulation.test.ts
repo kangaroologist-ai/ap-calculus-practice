@@ -43,7 +43,7 @@ function run(c: Config, isRight: (q: Question) => boolean) {
   });
   expect(problems).toEqual([]);
   expect(allEnabledReady(result.p, c, 'integrals')).toBe(true);
-  expect(result.p.unlocked).toEqual({ derivatives: 1, integrals: 7 });
+  expect(result.p.unlocked).toEqual({ derivatives: 1, integrals: 7, limits: 1 });
   return { ...result, seen };
 }
 

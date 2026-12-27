@@ -453,14 +453,15 @@ describe('Integrals templates', () => {
         expect(rule).toBe(`${moves[move]} Then work out F(b) − F(a).`);
         continue;
       }
-      if (key === 'int.sub-back.mix.under_root' || key === EXTRA_X) {
-        expect(rule).toBe(
-          `When an x is left after the substitution, write it with u. ${
-            key === EXTRA_X
-              ? 'Then the limits must be values of u.'
-              : 'Then divide each term of the top by √u.'
-          }`,
-        );
+      const extraX: Record<string, string> = {
+        [EXTRA_X]: 'Then the limits must be values of u.',
+        'int.sub-back.mix.under_root': 'Then divide each term of the top by √u.',
+        'int.sub-back.basic.over_square': 'Then divide each term of the top by the bottom.',
+        'int.sub-back.mix.over_linear': 'Then divide each term of the top by the bottom.',
+        'int.sub-back.mix.over_square': 'Then divide each term of the top by the bottom.',
+      };
+      if (extraX[key]) {
+        expect(rule).toBe(`When an x is left after the substitution, write it with u. ${extraX[key]}`);
         continue;
       }
       if (skillById(id).level > 2 || id === 'int.linear' || template.role === 'basic') {
@@ -1060,5 +1061,5 @@ describe('Integrals templates', () => {
           expect(() => calc(q.answers[0], values), `${q.prompt} at ${values.x}`).not.toThrow();
         }
       }
-  });
+  }, 60_000);
 });

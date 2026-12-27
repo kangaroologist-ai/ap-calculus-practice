@@ -11,6 +11,8 @@ import {
 } from "@playwright/test";
 import { skillsOf } from "../src/catalog";
 import { grade } from "../src/grading";
+import { generateQuestion } from "../src/questions";
+import { openSavedQuestion } from "../tests/helpers/saved-question";
 import { latex } from "../src/math";
 import type { AppState } from "../src/progress";
 import type { Config, Question } from "../src/types";
@@ -150,7 +152,7 @@ async function readCurrentQuestion(page: Page): Promise<Question> {
 async function startQuestion(page: Page, base: URL): Promise<Question> {
   await openCandidate(page, base, true);
   await page
-    .getByRole("button", { name: /Start practicing|Continue practicing/ })
+    .getByRole("button", { name: /Derivatives: (start|continue) practicing/ })
     .click();
   await page.locator("math-field").first().waitFor({ state: "visible" });
   return readCurrentQuestion(page);
@@ -226,7 +228,7 @@ async function submitForFeedback(
     return Boolean(feedback?.classList.contains(status) && !feedback.hidden);
   }, expected);
   const expectedLabel = {
-    correct: "✓ Correct",
+    correct: "Correct",
     incorrect: "! Not quite",
     invalid: "Check your input",
   }[expected];
@@ -581,6 +583,42 @@ async function captureRoadmapDialog(
   });
 }
 
+// A question with a long answer: empty, with a mistake, and right.
+async function captureTiles(
+  browser: Browser,
+  options: BrowserContextOptions,
+  out: string,
+  width: number,
+  scheme: Scheme,
+): Promise<void> {
+  const key = "combine.mix.trig_product";
+  const question = generateQuestion("combine", "design-capture", { key, ok: () => true, tiles: true });
+  const { key: right, slips } = question.tiles!;
+  await inFreshPage(browser, options, async (page) => {
+    await openSavedQuestion(page, "derivatives", question, width);
+    await page.locator("#tile-answer").waitFor({ state: "visible" });
+    await page.evaluate(() => document.fonts.ready);
+    await saveImage(page, out, width, scheme, 20, "tiles");
+    const put = async (what: number | string | null) => {
+      const place = typeof what === "number" ? `tile-${what}` : `sign${what}`;
+      await page.locator(`[data-tile="${place}"]`).click();
+    };
+    for (const what of slips[0].fill) await put(what);
+    await page.locator("#submit").click();
+    await page.locator("#answer-message:not([hidden])").waitFor({ state: "visible" });
+    await saveImage(page, out, width, scheme, 21, "tiles-incorrect");
+    for (const [at, what] of right.entries()) {
+      if (what === slips[0].fill[at]) continue;
+      await page.locator(`[data-tile="blank-${at}"]`).click();
+      await put(what);
+    }
+    await page.locator("#submit").click();
+    await page.locator(".tile-done").waitFor({ state: "visible" });
+    await page.waitForTimeout(500);
+    await saveImage(page, out, width, scheme, 22, "tiles-correct");
+  });
+}
+
 async function capturePhoneScheme(
   browser: Browser,
   base: URL,
@@ -686,6 +724,8 @@ async function capturePhoneScheme(
   await captureHelp(browser, options, base, out, scheme);
   await captureRoadmapPage(browser, options, base, out, 390, scheme);
   await captureRoadmapDialog(browser, options, base, out, 390, scheme);
+  await captureTiles(browser, { ...options, baseURL: base.href }, out, 390, scheme);
+  await captureTiles(browser, { ...options, baseURL: base.href }, out, 320, scheme);
   if (scheme === "light") {
     await captureQuestion(
       browser,
@@ -738,6 +778,7 @@ async function captureDesktopScheme(
   await captureWhatsNew(browser, options, base, out, 1280, scheme);
   await captureRoadmapPage(browser, options, base, out, 1280, scheme);
   await captureRoadmapDialog(browser, options, base, out, 1280, scheme);
+  await captureTiles(browser, { ...options, baseURL: base.href }, out, 1280, scheme);
 }
 
 async function main(): Promise<void> {
@@ -754,7 +795,11 @@ async function main(): Promise<void> {
     : path.join(repoRoot, "artifacts", "design", packageJson.version);
   mkdirSync(out, { recursive: true });
 
-  const webkitBrowser = await webkit.launch();
+  // A cloud machine has only Chromium; the layout is still the one of a phone.
+  const webkitBrowser = await webkit.launch().catch((error: Error) => {
+    console.warn(`[design:capture] No WebKit here, the phone shots come from Chromium. (${error.message.split("\n")[0]})`);
+    return chromium.launch();
+  });
   try {
     await capturePhoneScheme(webkitBrowser, base, out, "light");
     await capturePhoneScheme(webkitBrowser, base, out, "dark");

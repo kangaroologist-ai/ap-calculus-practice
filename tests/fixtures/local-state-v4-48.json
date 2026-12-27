@@ -1,0 +1,1611 @@
+{
+  "version": 1,
+  "progress": {
+    "formatVersion": 4,
+    "curriculumVersion": "ap-calculus-1",
+    "skillCount": 48,
+    "schedulerPackageVersion": "5.4.2",
+    "fsrsAlgorithmVersion": "v5.4.2 using FSRS-6.0",
+    "fsrsParameters": {
+      "request_retention": 0.9,
+      "maximum_interval": 180,
+      "w": [
+        0.212,
+        1.2931,
+        2.3065,
+        8.2956,
+        6.4133,
+        0.8334,
+        3.0194,
+        0.001,
+        1.8722,
+        0.1666,
+        0.796,
+        1.4835,
+        0.0614,
+        0.2629,
+        1.6483,
+        0.6014,
+        1.8729,
+        0.5425,
+        0.0912,
+        0.0658,
+        0.1542
+      ],
+      "enable_fuzz": false,
+      "enable_short_term": true,
+      "learning_steps": [
+        "1m",
+        "10m"
+      ],
+      "relearning_steps": [
+        "10m"
+      ]
+    },
+    "unlocked": {
+      "derivatives": 5,
+      "integrals": 6
+    },
+    "streak": 0,
+    "practiceDays": {
+      "2026-12-20": 37,
+      "2026-12-21": 77,
+      "2026-12-22": 38,
+      "2026-12-23": 74,
+      "2026-12-24": 20
+    },
+    "skills": {
+      "constant": {
+        "card": {
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "elapsed_days": 2,
+          "scheduled_days": 11,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798906467686,
+          "last_review": 1797956067686
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:c4e31dfb"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:2a59430e"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 312,
+        "mastery": 0.889,
+        "observations": 4,
+        "lastTemplate": "constant.mix.power_sum"
+      },
+      "int.power": {
+        "card": {
+          "stability": 8.07500024,
+          "difficulty": 6.36862734,
+          "elapsed_days": 3,
+          "scheduled_days": 8,
+          "reps": 5,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798761916118,
+          "last_review": 1798070716118
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:2c4db729"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:701a454c"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 484,
+        "mastery": 0.946,
+        "observations": 10,
+        "lastTemplate": "int.power.mix.negative_and_log"
+      },
+      "power": {
+        "card": {
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "elapsed_days": 2,
+          "scheduled_days": 11,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798852415857,
+          "last_review": 1797902015857
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:05aa0b04"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:0fda9da6"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 310,
+        "mastery": 0.971,
+        "observations": 2,
+        "lastTemplate": "power.mix.negative_sum"
+      },
+      "sum": {
+        "card": {
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "elapsed_days": 2,
+          "scheduled_days": 11,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798906467686,
+          "last_review": 1797956067686
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:74d23652"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 5,
+        "mastery": 0.975,
+        "observations": 1,
+        "lastTemplate": "sum.basic.polynomial_linear"
+      },
+      "root": {
+        "card": {
+          "stability": 0.30822785,
+          "difficulty": 9.9132118,
+          "elapsed_days": 1,
+          "scheduled_days": 2,
+          "reps": 13,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798129034234,
+          "last_review": 1797956234234
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:a04e6fd4"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:33fd72da"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 318,
+        "mastery": 0.866,
+        "observations": 21,
+        "lastTemplate": "root.mix.square_root_power"
+      },
+      "exp": {
+        "card": {
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "elapsed_days": 2,
+          "scheduled_days": 11,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798906518098,
+          "last_review": 1797956118098
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:9c08a158"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:ed9489a6"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 55,
+        "mastery": 0.924,
+        "observations": 2,
+        "lastTemplate": "exp.mix.polynomial"
+      },
+      "log": {
+        "card": {
+          "stability": 6.62432103,
+          "difficulty": 6.36862734,
+          "elapsed_days": 2,
+          "scheduled_days": 7,
+          "reps": 5,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798620562758,
+          "last_review": 1798015762758
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:cd8cdc3f"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:e7981fdc"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 458,
+        "mastery": 0.883,
+        "observations": 11,
+        "lastTemplate": "log.mix.exponential"
+      },
+      "int.exp": {
+        "card": {
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "elapsed_days": 2,
+          "scheduled_days": 11,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798909242270,
+          "last_review": 1797958842270
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:653ab81b"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:01069004"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 384,
+        "mastery": 0.926,
+        "observations": 3,
+        "lastTemplate": "int.exp.mix.base_and_log"
+      },
+      "int.log": {
+        "card": {
+          "stability": 1.52401218,
+          "difficulty": 9.08715948,
+          "elapsed_days": 2,
+          "scheduled_days": 2,
+          "reps": 6,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798072076735,
+          "last_review": 1797899276735
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:8d933975"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:09d0de6f"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 240,
+        "mastery": 0.921,
+        "observations": 9,
+        "lastTemplate": "int.log.mix.with_arctan"
+      },
+      "int.trig": {
+        "card": {
+          "stability": 10.97104786,
+          "difficulty": 2.1043314,
+          "elapsed_days": 2,
+          "scheduled_days": 11,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798909111095,
+          "last_review": 1797958711095
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:1134364d"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:4550b050"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 83,
+        "mastery": 0.899,
+        "observations": 2,
+        "lastTemplate": "int.trig.mix.with_power"
+      },
+      "int.arc": {
+        "card": {
+          "stability": 2.83275337,
+          "difficulty": 6.37977875,
+          "elapsed_days": 2,
+          "scheduled_days": 3,
+          "reps": 4,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798158476735,
+          "last_review": 1797899276735
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:fdbca600"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:4b771881"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 200,
+        "mastery": 0.884,
+        "observations": 23,
+        "lastTemplate": "int.arc.mix.with_power"
+      },
+      "sin": {
+        "card": {
+          "stability": 1.15350023,
+          "difficulty": 9.08715948,
+          "elapsed_days": 1,
+          "scheduled_days": 2,
+          "reps": 6,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798128978550,
+          "last_review": 1797956178550
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:a024275a"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:5b776d82"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 212,
+        "mastery": 0.911,
+        "observations": 7,
+        "lastTemplate": "sin.mix.power_sum"
+      },
+      "cos": {
+        "card": {
+          "stability": 1.82854379,
+          "difficulty": 8.76561138,
+          "elapsed_days": 1,
+          "scheduled_days": 2,
+          "reps": 5,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798128978550,
+          "last_review": 1797956178550
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:8b0c6bab"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:231525a9"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 316,
+        "mastery": 0.913,
+        "observations": 11,
+        "lastTemplate": "cos.mix.function_sum"
+      },
+      "product": {
+        "card": {
+          "stability": 0.60770166,
+          "difficulty": 7.39223814,
+          "elapsed_days": 2,
+          "scheduled_days": 0,
+          "reps": 3,
+          "lapses": 1,
+          "learning_steps": 0,
+          "state": 3,
+          "due": 1798070844601,
+          "last_review": 1798070244601
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:8a742934"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:17f67932"
+        },
+        "failureStreak": 1,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 470,
+        "mastery": 0.895,
+        "observations": 4,
+        "lastTemplate": "product.mix.tangent_secant"
+      },
+      "int.sum": {
+        "card": {
+          "stability": 2.64949777,
+          "difficulty": 7.37018264,
+          "elapsed_days": 0,
+          "scheduled_days": 3,
+          "reps": 4,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798160130175,
+          "last_review": 1797900930175
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:6688f1c0"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:21fd9d16"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 398,
+        "mastery": 0.834,
+        "observations": 17,
+        "lastTemplate": "int.sum.mix.expand_trig"
+      },
+      "int.linear": {
+        "card": {
+          "stability": 7.31530068,
+          "difficulty": 2.11121424,
+          "elapsed_days": 1,
+          "scheduled_days": 7,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798503881346,
+          "last_review": 1797899081346
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:0f733bf4"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:22e222f1"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 234,
+        "mastery": 0.907,
+        "observations": 2,
+        "lastTemplate": "int.linear.mix.reciprocal_power"
+      },
+      "int.sub": {
+        "card": {
+          "stability": 7.31530068,
+          "difficulty": 2.11121424,
+          "elapsed_days": 1,
+          "scheduled_days": 7,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798503932650,
+          "last_review": 1797899132650
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:c30b2e7a"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:c01d1355"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 236,
+        "mastery": 0.881,
+        "observations": 3,
+        "lastTemplate": "int.sub.mix.function"
+      },
+      "int.sub-fn": {
+        "card": {
+          "stability": 7.31530068,
+          "difficulty": 2.11121424,
+          "elapsed_days": 1,
+          "scheduled_days": 7,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798504210510,
+          "last_review": 1797899410510
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:5bdff71e"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:cb0ad7a7"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 452,
+        "mastery": 0.855,
+        "observations": 6,
+        "lastTemplate": "int.sub-fn.mix.log_reciprocal"
+      },
+      "quotient": {
+        "card": {
+          "stability": 0.44733003,
+          "difficulty": 9.54416516,
+          "elapsed_days": 1,
+          "scheduled_days": 2,
+          "reps": 8,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798242960348,
+          "last_review": 1798070160348
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:651b85be"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:1fb00333"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 358,
+        "mastery": 0.918,
+        "observations": 13,
+        "lastTemplate": "quotient.mix.product_linear"
+      },
+      "tan": {
+        "card": {
+          "stability": 7.31530068,
+          "difficulty": 2.11121424,
+          "elapsed_days": 1,
+          "scheduled_days": 7,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798504836407,
+          "last_review": 1797900036407
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:8847daaa"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:383056d2"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 260,
+        "mastery": 0.858,
+        "observations": 3,
+        "lastTemplate": "tan.mix.function_sum"
+      },
+      "int.sub-log": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "elapsed_days": 0,
+          "scheduled_days": 2,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798073676217,
+          "last_review": 1797900876217
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:d1f1e7d5"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:4a49d9ea"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 494,
+        "mastery": 0.856,
+        "observations": 7,
+        "lastTemplate": "int.sub-log.mix.trig"
+      },
+      "cot": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "elapsed_days": 0,
+          "scheduled_days": 2,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798073580770,
+          "last_review": 1797900780770
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:6efea1a6"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:9e8746f1"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 278,
+        "mastery": 0.866,
+        "observations": 3,
+        "lastTemplate": "cot.mix.function_sum"
+      },
+      "sec": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "elapsed_days": 0,
+          "scheduled_days": 2,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798074769698,
+          "last_review": 1797901969698
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:ee33037d"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:a4c7e558"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 308,
+        "mastery": 0.828,
+        "observations": 3,
+        "lastTemplate": "sec.mix.function_sum"
+      },
+      "int.sub-back": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "elapsed_days": 0,
+          "scheduled_days": 2,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798129518305,
+          "last_review": 1797956718305
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:c56e342f"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:41307bf6"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 331,
+        "mastery": 0.858,
+        "observations": 3,
+        "lastTemplate": "int.sub-back.mix.under_root"
+      },
+      "int.def": {
+        "card": {
+          "stability": 0.14109523,
+          "difficulty": 8.79895532,
+          "elapsed_days": 2,
+          "scheduled_days": 0,
+          "reps": 4,
+          "lapses": 1,
+          "learning_steps": 0,
+          "state": 3,
+          "due": 1798071421098,
+          "last_review": 1798070821098
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:85e42ede"
+        },
+        "mix": {
+          "streak": 0,
+          "passed": false,
+          "repair": false,
+          "lastQ": "q2:ba972887"
+        },
+        "failureStreak": 2,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 500,
+        "mastery": 0.629,
+        "observations": 10,
+        "lastTemplate": "int.def.mix.root"
+      },
+      "csc": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "elapsed_days": 0,
+          "scheduled_days": 2,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798130497421,
+          "last_review": 1797957697421
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:a98c87ae"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:2ea319f6"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 367,
+        "mastery": 0.866,
+        "observations": 8,
+        "lastTemplate": "csc.mix.power_sum"
+      },
+      "int.def-sub": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "elapsed_days": 0,
+          "scheduled_days": 2,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798131572796,
+          "last_review": 1797958772796
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:56974e51"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:ccf75a95"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 382,
+        "mastery": 0.852,
+        "observations": 3,
+        "lastTemplate": "int.def-sub.mix.root"
+      },
+      "int.parts": {
+        "card": {
+          "stability": 0.14848954,
+          "difficulty": 9.6699506,
+          "elapsed_days": 0,
+          "scheduled_days": 1,
+          "reps": 6,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798101113347,
+          "last_review": 1798014713347
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:8b714a9b"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": false,
+          "repair": false,
+          "lastQ": "q2:dbfe5193"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 435,
+        "mastery": 0.758,
+        "observations": 7,
+        "lastTemplate": "int.parts.mix.linear_factor"
+      },
+      "combine": {
+        "card": {
+          "stability": 2.02147724,
+          "difficulty": 6.39094132,
+          "elapsed_days": 1,
+          "scheduled_days": 2,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798186394485,
+          "last_review": 1798013594485
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:65b3975f"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:2e9bd341"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 415,
+        "mastery": 0.856,
+        "observations": 7,
+        "lastTemplate": "combine.mix.trig_product"
+      },
+      "chain": {
+        "card": {
+          "stability": 2.02147724,
+          "difficulty": 6.39094132,
+          "elapsed_days": 1,
+          "scheduled_days": 2,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798186443311,
+          "last_review": 1798013643311
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:8e3efee1"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:9546b5b2"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 421,
+        "mastery": 0.906,
+        "observations": 7,
+        "lastTemplate": "chain.mix.function_power_sum"
+      },
+      "int.parts-ln": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "elapsed_days": 0,
+          "scheduled_days": 2,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798187462879,
+          "last_review": 1798014662879
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:31c3f962"
+        },
+        "mix": {
+          "streak": 1,
+          "passed": false,
+          "repair": false,
+          "lastQ": "q2:67040ebb"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 433,
+        "mastery": 0.846,
+        "observations": 3,
+        "lastTemplate": "int.parts-ln.mix.alone"
+      },
+      "int.divide": {
+        "card": {
+          "stability": 0.88103231,
+          "difficulty": 7.37018264,
+          "elapsed_days": 0,
+          "scheduled_days": 1,
+          "reps": 4,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798101844716,
+          "last_review": 1798015444716
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:a100f3f8"
+        },
+        "mix": {
+          "streak": 0,
+          "passed": false,
+          "repair": false
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 450,
+        "mastery": 0.815,
+        "observations": 7,
+        "lastTemplate": "int.divide.basic.quadratic"
+      },
+      "mixed": {
+        "card": {
+          "stability": 0.28420636,
+          "difficulty": 6.39094132,
+          "elapsed_days": 0,
+          "scheduled_days": 1,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798102100746,
+          "last_review": 1798015700746
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:609a8bca"
+        },
+        "mix": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:355d195c"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 476,
+        "mastery": 0.867,
+        "observations": 8,
+        "lastTemplate": "mixed.mix.log_product"
+      },
+      "int.square": {
+        "card": {
+          "stability": 0.62280075,
+          "difficulty": 7.38233661,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 3,
+          "lapses": 0,
+          "learning_steps": 1,
+          "state": 1,
+          "due": 1798071555239,
+          "last_review": 1798070955239
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:0e13743b"
+        },
+        "mix": {
+          "streak": 0,
+          "passed": false,
+          "repair": false
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 502,
+        "mastery": 0.8,
+        "observations": 7,
+        "lastTemplate": "int.square.basic.arcsin"
+      },
+      "implicit": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11121424,
+          "elapsed_days": 0,
+          "scheduled_days": 2,
+          "reps": 2,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "due": 1798242960348,
+          "last_review": 1798070160348
+        },
+        "basic": {
+          "streak": 2,
+          "passed": true,
+          "repair": false,
+          "lastQ": "q2:4533f3e8"
+        },
+        "mix": {
+          "streak": 1,
+          "passed": false,
+          "repair": false,
+          "lastQ": "q2:14396441"
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 468,
+        "mastery": 0.846,
+        "observations": 3,
+        "lastTemplate": "implicit.mix.exponential_curve"
+      },
+      "inverse": {
+        "card": {
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 1,
+          "lapses": 0,
+          "learning_steps": 1,
+          "state": 1,
+          "due": 1798070703946,
+          "last_review": 1798070103946
+        },
+        "basic": {
+          "streak": 1,
+          "passed": false,
+          "repair": false,
+          "lastQ": "q2:4b5e9fac"
+        },
+        "mix": {
+          "streak": 0,
+          "passed": false,
+          "repair": false
+        },
+        "failureStreak": 0,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 480,
+        "mastery": 0.618,
+        "observations": 5,
+        "lastTemplate": "inverse.basic.cubic"
+      },
+      "int.partial": {
+        "card": {
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 1,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 1,
+          "due": 1798071541120,
+          "last_review": 1798071481120
+        },
+        "basic": {
+          "streak": 0,
+          "passed": false,
+          "repair": false,
+          "lastQ": "q2:d386654d"
+        },
+        "mix": {
+          "streak": 0,
+          "passed": false,
+          "repair": false
+        },
+        "failureStreak": 1,
+        "otherSinceFailure": 0,
+        "extraPracticeGiven": false,
+        "lastSeen": 504,
+        "mastery": 0.211,
+        "observations": 1,
+        "lastTemplate": "int.partial.basic.factor_first"
+      }
+    },
+    "pendingDiagnostics": [],
+    "recentQuestionSignatures": [
+      "q2:07adc96a",
+      "q2:71b4d471",
+      "q2:4a49d9ea",
+      "q2:d41036f0",
+      "q2:e3a87d71",
+      "q2:ba972887",
+      "q2:0e13743b",
+      "q2:d386654d",
+      "q2:5600ee7c",
+      "q2:88b03d92"
+    ],
+    "sequence": 506,
+    "updatedAt": 1798071535906
+  },
+  "session": {
+    "strand": "integrals",
+    "config": {
+      "schemaVersion": 1,
+      "revision": "2026-10-21-1",
+      "initialUnlockedLevel": 1,
+      "disabledFamilies": [
+        "parametric",
+        "vector",
+        "polar"
+      ],
+      "sessionLength": 12
+    },
+    "completed": 130,
+    "independent": 94,
+    "assisted": 29,
+    "skipped": 7,
+    "finished": false,
+    "current": {
+      "question": {
+        "answerKind": "value",
+        "limits": [
+          -1,
+          0
+        ],
+        "id": "int.def:7:506:1798071535906:0",
+        "seed": "506:1798071535906:0",
+        "generatorVersion": "3.0.0",
+        "template": 7,
+        "templateKey": "int.def.mix.arctan",
+        "role": "mix",
+        "family": "int.def",
+        "level": 4,
+        "primarySkill": "int.def",
+        "supportingSkills": [
+          "int.power",
+          "int.arc"
+        ],
+        "requiredSkills": [
+          "int.power",
+          "int.arc"
+        ],
+        "title": "Evaluate the integral",
+        "prompt": "\\int_{-1}^{0} \\left(\\frac{1}{1+x^{2}}-5x^{2}\\right)\\,\\mathrm{d}x",
+        "source": [
+          [
+            "Add",
+            [
+              "Divide",
+              1,
+              [
+                "Add",
+                1,
+                [
+                  "Power",
+                  "x",
+                  2
+                ]
+              ]
+            ],
+            [
+              "Negate",
+              [
+                "Multiply",
+                5,
+                [
+                  "Power",
+                  "x",
+                  2
+                ]
+              ]
+            ]
+          ]
+        ],
+        "answers": [
+          [
+            "Add",
+            [
+              "Divide",
+              "Pi",
+              4
+            ],
+            [
+              "Negate",
+              [
+                "Divide",
+                5,
+                3
+              ]
+            ]
+          ]
+        ],
+        "labels": [
+          "Value"
+        ],
+        "domain": {
+          "variable": "x",
+          "intervals": [
+            [
+              -1,
+              0
+            ]
+          ],
+          "guards": []
+        },
+        "domainText": "Use radians. Give the exact value.",
+        "hints": [
+          "Find an antiderivative F, then work out F(b) − F(a).",
+          "Find F first. Put in the limits at the end."
+        ],
+        "hintMath": "F(x)=\\int \\left(\\frac{1}{1+x^{2}}-5x^{2}\\right)\\,\\mathrm{d}x,\\quad a=-1,\\quad b=0",
+        "steps": [
+          {
+            "text": "Integrate term by term. For each term, find the function with this derivative and write it in d( ).",
+            "math": "\\int_{-1}^{0} \\left(\\frac{1}{1+x^{2}}-5x^{2}\\right)\\,\\mathrm{d}x=\\int_{-1}^{0} \\mathrm{d}\\left(\\arctan\\left(x\\right)\\right)-5\\int_{-1}^{0} \\mathrm{d}\\left(\\frac{x^{3}}{3}\\right)"
+          },
+          {
+            "text": "The integral of d( ) is the function inside. Call it F(x).",
+            "math": "\\int_{-1}^{0} \\left(\\frac{1}{1+x^{2}}-5x^{2}\\right)\\,\\mathrm{d}x=\\left[\\arctan\\left(x\\right)-\\frac{5x^{3}}{3}\\right]_{-1}^{0}"
+          },
+          {
+            "text": "Put in the top limit.",
+            "math": "F\\left(0\\right)=\\arctan\\left(0\\right)-\\frac{5\\cdot 0^{3}}{3}=0"
+          },
+          {
+            "text": "Put in the bottom limit.",
+            "math": "F\\left(-1\\right)=\\arctan\\left(-1\\right)-\\frac{5\\cdot \\left(-1\\right)^{3}}{3}=\\frac{5}{3}-\\frac{\\pi}{4}"
+          },
+          {
+            "text": "Subtract: F(b) − F(a).",
+            "math": "\\int_{-1}^{0} \\left(\\frac{1}{1+x^{2}}-5x^{2}\\right)\\,\\mathrm{d}x=0-\\left(\\frac{5}{3}-\\frac{\\pi}{4}\\right)=\\frac{\\pi}{4}-\\frac{5}{3}"
+          }
+        ],
+        "signature": "[\"int.def\",\"int.def.mix.arctan\",[[\"Add\",[\"Divide\",1,[\"Add\",1,[\"Power\",\"x\",2]]],[\"Negate\",[\"Multiply\",5,[\"Power\",\"x\",2]]]]],[-1,0]]"
+      },
+      "reason": "Spaced review",
+      "draft": [
+        "x^2"
+      ],
+      "hintsUsed": 0,
+      "recorded": false,
+      "closed": false
+    }
+  },
+  "parked": {
+    "derivatives": {
+      "strand": "derivatives",
+      "config": {
+        "schemaVersion": 1,
+        "revision": "2026-10-21-1",
+        "initialUnlockedLevel": 1,
+        "disabledFamilies": [
+          "parametric",
+          "vector",
+          "polar"
+        ],
+        "sessionLength": 12
+      },
+      "completed": 130,
+      "independent": 101,
+      "assisted": 22,
+      "skipped": 7,
+      "finished": false,
+      "current": {
+        "question": {
+          "id": "implicit:2:481:1798070591537:0",
+          "seed": "481:1798070591537:0",
+          "generatorVersion": "3.0.0",
+          "template": 2,
+          "templateKey": "implicit.mix.sine_curve",
+          "role": "mix",
+          "family": "implicit",
+          "level": 5,
+          "primarySkill": "implicit",
+          "supportingSkills": [
+            "power",
+            "sum",
+            "sin",
+            "quotient",
+            "chain"
+          ],
+          "requiredSkills": [
+            "power",
+            "sum",
+            "sin",
+            "quotient",
+            "chain"
+          ],
+          "title": "Differentiate implicitly",
+          "prompt": "x^{2}+3\\sin\\left(y\\right)-11=0",
+          "source": [
+            [
+              "Add",
+              [
+                "Power",
+                "x",
+                2
+              ],
+              [
+                "Multiply",
+                3,
+                [
+                  "Sin",
+                  "y"
+                ]
+              ],
+              -11
+            ]
+          ],
+          "answers": [
+            [
+              "Negate",
+              [
+                "Divide",
+                [
+                  "Multiply",
+                  2,
+                  "x"
+                ],
+                [
+                  "Multiply",
+                  3,
+                  [
+                    "Cos",
+                    "y"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "labels": [
+            "dy/dx"
+          ],
+          "domain": {
+            "variable": "x",
+            "intervals": [
+              [
+                -0.8,
+                -0.3
+              ],
+              [
+                0.3,
+                0.8
+              ]
+            ],
+            "curve": {
+              "type": "graph",
+              "free": "y",
+              "branches": [
+                [
+                  "Sqrt",
+                  [
+                    "Add",
+                    11,
+                    [
+                      "Negate",
+                      [
+                        "Multiply",
+                        3,
+                        [
+                          "Sin",
+                          "y"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "Negate",
+                  [
+                    "Sqrt",
+                    [
+                      "Add",
+                      11,
+                      [
+                        "Negate",
+                        [
+                          "Multiply",
+                          3,
+                          [
+                            "Sin",
+                            "y"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "guards": []
+          },
+          "domainText": "Compare on the given curve, where cos(y) ≠ 0.",
+          "hints": [
+            "Differentiate F(x,y)=0 with respect to x; every derivative of y introduces dy/dx.",
+            "Identify the parts below, then apply the rule to each part."
+          ],
+          "hintMath": "x\\text{ is the differentiation variable.}\\quad x^{2}+3\\sin\\left(y\\right)-11",
+          "steps": [
+            {
+              "text": "Differentiate both sides, remembering that y depends on x.",
+              "math": "2x+3\\cos\\left(y\\right)\\frac{\\mathrm{d}y}{\\mathrm{d}x}=0"
+            },
+            {
+              "text": "Isolate the requested derivative.",
+              "math": "\\frac{\\mathrm{d}y}{\\mathrm{d}x}=-\\frac{2x}{3\\cos\\left(y\\right)}"
+            }
+          ],
+          "signature": "[\"implicit\",\"implicit.mix.sine_curve\",[[\"Add\",[\"Power\",\"x\",2],[\"Multiply\",3,[\"Sin\",\"y\"]],-11]]]"
+        },
+        "reason": "Mix it up",
+        "draft": [
+          ""
+        ],
+        "hintsUsed": 0,
+        "recorded": false,
+        "closed": false
+      }
+    }
+  }
+}
