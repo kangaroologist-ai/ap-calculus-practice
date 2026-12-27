@@ -71,7 +71,8 @@ function generatePart(skills: Skill[], seedsPerTemplate: number): CorpusPart {
         if (question.templateKey !== template.key || question.role !== template.role) {
           throw new Error(`${skill.id} generated inconsistent template metadata for ${template.key}`);
         }
-        if (question.seed !== seed) {
+        // A question that takes too many taps is drawn again as seed:1, seed:2, …
+        if (question.seed !== seed && !/^:\d+$/.test(question.seed.replace(seed, ''))) {
           throw new Error(`${skill.id} changed the requested seed ${seed}`);
         }
         if (question.family !== skill.id || question.primarySkill !== skill.id) {

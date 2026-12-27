@@ -1,10 +1,10 @@
 ---
 task: tiles-keyboard
-phase: implement
+phase: trial
 scope: ap-calculus-practice (questions, choosing, answer card, math keyboard)
 branch: claude/project-thread-e04fqi
-version: the one after the Limits release
-commits: []
+version: 1.12.0
+commits: [be33edd, 48c2e80, bded43c, a4f8aed, dfa2ae3, 1abd401, 14af0dc]
 ---
 
 # Tiles for long answers, a shorter keyboard, fewer fractions
@@ -40,13 +40,34 @@ The refused options of the rules are in the Spec. Only for the build:
 
 ## To Do
 
-- [ ] **T1** `copy-pieces.ts`, `key-count.ts`, the limit of 20 taps, the new short templates, fewer fractions. *Verify:* 200 draws of each typed template at most 20 taps; two typed forms for each role; share of fractions with simulated students. *Owner:* lead.
-- [ ] **T2** `tiles.ts` for the 16 templates. *Verify:* 200 draws each: the right filling is correct, each decoy is wrong and gives its sentence, swapped factors are correct. *Owner:* lead.
-- [ ] **T3** Choosing and recording. *Verify:* estimate and review date stay; day, streak and week move; tiles alone never pass a skill. *After* T2 and the branch of Limits.
-- [ ] **T4** The tile card. *Verify:* browser tests at 393 and 320 px, physical keyboard, reload. *After* T3.
-- [ ] **T5** Keyboard, copying, the sentence about brackets. *Verify:* reference answers typed with the new keys are correct, three for each template; caret at both ends; lost focus. *After* the branch of Limits.
-- [ ] **T6** `docs/spec.md`, `docs/design/DESIGN.md`, `README.md`, `help.html`, version, What's new.
-- [ ] **T7** Code review (Opus), screen check and full design review (Sonnet), examples of the new questions for the owner.
+- [x] **T1** `copy-pieces.ts`, `key-count.ts`, the limit of 20 taps, the new short templates, fewer fractions. *Verify:* 200 draws of each typed template at most 20 taps; two typed forms for each role; share of fractions with simulated students. *Owner:* lead.
+- [x] **T2** `tiles.ts` for the 16 templates. *Verify:* 200 draws each: the right filling is correct, each decoy is wrong and gives its sentence, swapped factors are correct. *Owner:* lead.
+- [x] **T3** Choosing and recording. *Verify:* estimate and review date stay; day, streak and week move; tiles alone never pass a skill. *After* T2 and the branch of Limits.
+- [x] **T4** The tile card. *Verify:* browser tests at 393 and 320 px, physical keyboard, reload. *After* T3.
+- [x] **T5** Keyboard, copying, the sentence about brackets. *Verify:* reference answers typed with the new keys are correct, three for each template; caret at both ends; lost focus. *After* the branch of Limits.
+- [x] **T6** `docs/spec.md`, `docs/design/DESIGN.md`, `README.md`, `help.html`, version, What's new.
+- [x] **T7** Code review (Opus), screen check and full design review (Sonnet), examples of the new questions for the owner.
 - [ ] **T8** Preview with every level open, the owner's trial on an iPhone, the question about the release.
 
 ## Execution record
+
+**2026-12-27, T1 to T7 built and checked.** Built on the branch of Limits (1.11.0), merged up to 882ef40.
+
+| Check | Result |
+|---|---|
+| 200 draws of each of the 16 tile types | the right filling is correct, every decoy is wrong and names its mistake, swapped factors are correct |
+| 200 draws of each typed type, taps on the new keyboard | none over 20 |
+| 120 simulated students, share of typed questions with a fraction | Derivatives 41.5 % (Spec about 44 %), Integrals 22.5 % (about 20 %) |
+| Unit tests | 2,828 passed |
+| SymPy corpus | 11,700 + 2,300 + 1,660 questions, 0 failures |
+| Browser tests, Chromium | see the pull request, which also runs WebKit and Firefox |
+| Code review (Opus, high) | no P0, 3 P1, 4 P2, 6 P3; all fixed |
+| Design review (Sonnet, high) | no P0, 3 P1, fixed; `reviews/release-review.md` |
+
+Refinements of the Spec, sent to the thread that keeps it:
+
+- A copied part gets its brackets with the next key, when that key multiplies it or raises it to a power. Alone it stays bare.
+- Two numbers side by side get a dot (`2·3`), since `23` is another number. No other sign of multiplication appears.
+- Limits, parametric, vector and polar questions are outside the limit of 20 taps; so is the coefficient 12 in `int.sub-back.basic.square`.
+- Blanks have an edge and are at least 24 px wide.
+- Found on the way: a right polar answer with its terms in another order (`9 + 4 sin θ` for `4 sin θ + 9`) was not graded; fixed in `src/domains.ts`.
