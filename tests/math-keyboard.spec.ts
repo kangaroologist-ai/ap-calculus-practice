@@ -644,14 +644,14 @@ test('Shift leaves delete, cursor-left, and Check actions unchanged', async ({ p
   await expect(appKeyboardKey(page, 'shift')).toHaveAttribute('aria-pressed', 'false');
 });
 
-// Phones never print alts on keys (plan S3); MathLive hides its corner label only below 415 px,
+// A phone prints only the alt of the power key, and of ln in Integrals (F16.6); MathLive hides its corner label only below 415 px,
 // which a phone-only check missed (R18). From 700 px the owner wants a faint label (round 14),
 // never on arrows, delete or Check.
-test('alts are printed on keys only from 700 px, and never on action keys', async ({ page }) => {
+test('a phone prints only ▫² on the power key, 700 px and more every alt, and never on action keys', async ({ page }) => {
   await openPracticeKeyboard(page);
   const keysWithAlt = await page.locator('.ML__keyboard .MLK__layer.is-visible .practice-has-alt').count();
   expect(keysWithAlt).toBeGreaterThan(0);
-  for (const [width, expected] of [[390, 0], [600, 0], [700, keysWithAlt], [1280, keysWithAlt]] as const) {
+  for (const [width, expected] of [[390, 1], [600, 1], [700, keysWithAlt], [1280, keysWithAlt]] as const) {
     await page.setViewportSize({ width, height: 844 });
     const printed = await page.evaluate(() =>
       [...document.querySelectorAll('.ML__keyboard .MLK__layer.is-visible .MLK__shift')]
@@ -659,6 +659,7 @@ test('alts are printed on keys only from 700 px, and never on action keys', asyn
         .map((label) => label.parentElement!.className),
     );
     expect(printed, `alt labels printed on keys at ${width} px`).toHaveLength(expected);
+    expect(printed.some((name) => name.includes('practice-key-power'))).toBe(true);
     expect(printed.some((name) => /(^|\s)(hide-shift|action)(\s|$)/.test(name))).toBe(false);
   }
 });
