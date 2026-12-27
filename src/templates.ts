@@ -598,7 +598,7 @@ export const TEMPLATES: Record<string, readonly Template[]> = {
       role: "mix",
       requires: ["sum"],
       build: (c) => {
-        const base = c.pick([2, 3, 5, 10] as const),
+        const base = c.pick([2, 3, 5] as const),
           sizes = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n !== base),
           b = c.pick(sizes) * (c.r() < 0.5 ? 1 : -1);
         return {

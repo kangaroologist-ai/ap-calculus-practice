@@ -2471,7 +2471,7 @@ function insideBuilt(c: Ctx, shifted: boolean): Built {
   });
 }
 
-export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
+const ALL_TEMPLATES: Record<string, readonly Template[]> = {
   "int.power": [
     {
       key: "int.power.basic.positive",
@@ -3316,7 +3316,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
           b = plusMinus(c);
         return logSubstitution(
           polynomialInside(m, b),
-          notMultipleOf(c, m),
+          c.pick(SIZES.filter((n) => n !== m)),
           m === 3 || b < 0,
           besidePoles(m, b),
         ).build();
@@ -3796,7 +3796,7 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       key: "int.parts-ln.mix.root",
       role: "mix",
       requires: ["int.power"],
-      build: (c) => powerTimesLog(coefficient(c), either(c), 2).build(),
+      build: (c) => powerTimesLog(coefficient(c), c.pick([1, -1, -3] as const), 2).build(),
     },
     {
       key: "int.parts-ln.mix.definite",
@@ -3835,17 +3835,19 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
       role: "basic",
       requires: ["int.power", "int.log", "int.linear"],
       build: (c) => {
-        const m = either(c) * whole(c, 1, 4),
-          h = either(c) * whole(c, 1, 4);
+        // From 2x² the first term is x², without a fraction.
+        const a = c.pick([1, 2] as const),
+          m = either(c) * whole(c, 1, 4),
+          h = either(c) * whole(c, 1, a === 1 ? 4 : 2);
         const r = remainder(c, m * h);
         const inside = linear(1, h);
-        const top = A(P("x", 2), piece(m + h, 1, "x"), m * h + r),
-          first = M("x", inside.u);
+        const top = A(M(a, P("x", 2)), piece(m + a * h, 1, "x"), m * h + r),
+          first = M(a, "x", inside.u);
         return dividedBuilt(
           top,
           inside.u,
-          latex(A(M(A("x", m), inside.u), r)),
-          [term(power(1)), term(power(0), m)],
+          latex(A(M(A(M(a, "x"), m), inside.u), r)),
+          [term(power(1), a), term(power(0), m)],
           term(reciprocal(inside.u), r, 1, inside),
           [
             {
@@ -4351,3 +4353,40 @@ export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> = {
     },
   ],
 };
+
+// A number below a fraction bar: 7x³/3, or 3/(2x²). A fraction in an exponent is
+// another thing: it comes from a root.
+const hasNumberBelow = (e: Expr): boolean => {
+  if (!Array.isArray(e) || e[0] === "Power" || e[0] === "Exp") return false;
+  if (e[0] === "Divide") {
+    const below = e[2];
+    if (
+      typeof below === "number" ||
+      (Array.isArray(below) && below[0] === "Multiply" && typeof below[1] === "number")
+    )
+      return true;
+  }
+  return (e.slice(1) as Expr[]).some(hasNumberBelow);
+};
+// Most questions get numbers that cancel. The others keep their fraction, so a whole
+// number is no sign of a right answer.
+const WHOLE_SHARE = 0.8,
+  DRAWS = 12;
+const mostlyWhole = (template: Template): Template => ({
+  ...template,
+  build: (c) => {
+    const whole = c.r() < WHOLE_SHARE;
+    const first = template.build(c);
+    if (!whole || !first.answers?.some(hasNumberBelow)) return first;
+    for (let i = 1; i < DRAWS; i++) {
+      const next = template.build(c);
+      // "Diverges" has no fraction either, but it is another kind of question.
+      if (!next.answers?.includes("Diverges") && !next.answers?.some(hasNumberBelow)) return next;
+    }
+    return first;
+  },
+});
+export const INTEGRAL_TEMPLATES: Record<string, readonly Template[]> =
+  Object.fromEntries(
+    Object.entries(ALL_TEMPLATES).map(([id, list]) => [id, list.map(mostlyWhole)]),
+  );

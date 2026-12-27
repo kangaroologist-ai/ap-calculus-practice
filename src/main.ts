@@ -1,3 +1,6 @@
+import { tileBankHtml, tileBoard, tileBoardHtml, type TileBoard } from "./tile-ui";
+import { emptyTiles, fitsSheet, isFilled, tileAnswer, tileSlip, UNKNOWN_SLIP } from "./tiles";
+import { copyInto, isAnswerKey, noteTyping, pressKey } from "./answer-keys";
 import { altFor, keyboardVars, layoutsFor, WHOLE_ANSWER_WORDS } from "./math-keyboard";
 import { celebrateFullScreen, stopCelebration } from "./celebration";
 import { MathfieldElement, convertLatexToMarkup } from "mathlive";
@@ -5,7 +8,7 @@ import { esc, math, speakable, wrappingMath } from "./formula";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
 import { SKILLS, STRANDS, STRAND_NAMES, disabledSkills, validateConfig } from "./catalog";
-import type { Config, Question, Strand, Verdict } from "./types";
+import type { Config, Question, Strand, TileSheet, Verdict } from "./types";
 import { barsNote, incorrectFeedback } from "./feedback";
 import {
   freshProgress,
@@ -25,6 +28,7 @@ import {
   type AppState,
   type Progress,
   type Session,
+  type Current,
 } from "./progress";
 import {
   loadState,
@@ -259,6 +263,7 @@ function cancelAutoNext() {
 }
 function focusAnswer(keepKeyboard = false, retry = false) {
   if (cover) return document.getElementById("keep-going")?.focus({ preventScroll: true });
+  if (board && state.session?.current?.question.tiles && !state.session.finished) return board.focus();
   const field =
     retry && activeMathfield?.isConnected
       ? activeMathfield
@@ -912,17 +917,24 @@ function mountActivity() {
   });
   on("trophy", () => (busy || replacing ? undefined : openBoard()));
 }
-function questionView() {
-  const s = state.session!,
-    c = s.current!,
-    q = c.question;
-  const prompt = (q.answerKind ? wrappingMath : math)(q.prompt);
+const typedFields = (q: Question): string =>
+  `<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div>`;
+const tileFields = (q: Question): string =>
+  `<div id="answer-fields"><div class="answer-label"><span class="answer-equation">${answerLabel(q.labels[0], 0)}</span>${tileBoardHtml(esc(q.labels[0]))}</div></div>`;
+function inputCaption(q: Question): string {
   // A Limits question says under its formula what to give, where the phone keyboard never covers it (S11).
   const caption =
     q.answerKind === "value" || q.answerKind === "improper"
       ? "Exact value, not a decimal."
       : "Equivalent forms are welcome.";
-  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span class="status-tools"><button type="button" id="days" class="days" title="Days in a row" hidden></button><button type="button" id="trophy" class="icon-button trophy" hidden></button>${button("sound", "", "icon-button sound-button")}</span><span id="announce" class="unseen" role="status"></span></div>${segmentsHtml}<div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${q.given ? `<div class="with-given">${wrappingMath(q.given)}${prompt}</div>` : prompt}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}<div id="answer-fields">${q.labels.map((label, i) => `<label class="answer-label" for="answer-${i}"><span class="answer-equation">${answerLabel(label, i)}</span><span class="answer-box"><math-field id="answer-${i}" aria-label="${esc(label)}"></math-field>${i === 0 ? '<span class="answer-verdict" aria-hidden="true"></span><span class="answer-meter" aria-hidden="true"><i></i></span>' : ""}</span></label>`).join("")}</div><p id="answer-message" class="answer-message" aria-hidden="true" hidden></p><div class="input-caption"><span>${q.limit ? "" : caption}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div><div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
+  return `<div class="input-caption"><span>${q.limit ? "" : caption}</span>${button("keyboard", '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="vertical-align:-3px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M7 15h10"/></svg> Math keyboard', "text-button")}</div>`;
+}
+function questionView() {
+  const s = state.session!,
+    c = s.current!,
+    q = c.question;
+  const prompt = (q.answerKind ? wrappingMath : math)(q.prompt);
+  return `<div class="card-top practice-status" aria-label="Practice activity"><span class="streak" id="streak" aria-live="polite"><strong>${state.progress.streak ?? 0}</strong> in a row</span><span class="status-tools"><button type="button" id="days" class="days" title="Days in a row" hidden></button><button type="button" id="trophy" class="icon-button trophy" hidden></button>${button("sound", "", "icon-button sound-button")}</span><span id="announce" class="unseen" role="status"></span></div>${segmentsHtml}<div class="question-body"><div class="question-head"><h2>${esc(q.title)}</h2>${button("roadmap", `${ROADMAP_ICON}<span class="roadmap-word">Roadmap</span>`, "text-button roadmap-button")}</div>${q.given ? `<div class="with-given">${wrappingMath(q.given)}${prompt}</div>` : prompt}${q.domainText.startsWith("Use radians.") ? "" : `<p class="domain">${esc(q.domainText)}</p>`}${q.tiles ? tileFields(q) : typedFields(q)}<p id="answer-message" class="answer-message${q.tiles ? " for-tiles" : ""}" aria-hidden="true" hidden></p>${q.tiles ? tileBankHtml : inputCaption(q)}<div id="feedback" class="feedback${c.verdict ? ` ${c.verdict.status}` : ""}" aria-live="polite" ${c.verdict ? "" : "hidden"}>${c.verdict ? feedback(c.verdict, q) : ""}</div><div id="auto-next" class="auto-next" hidden><span>Next in 2s</span><div><i></i></div></div><div class="actions">${button("submit", "Check answer", "button primary")}${button("hint", c.hintsUsed >= 3 ? "Solution shown" : c.hintsUsed === 2 ? "Show solution" : c.hintsUsed === 1 ? "Show next hint" : "Need a hint?", "button subtle")}${button("next", c.verdict?.status === "correct" || c.hintsUsed >= 3 ? "Next question →" : "Skip", "text-button next")}</div><div id="hints">${hintContent()}</div>${state.progress.skills[q.primarySkill]?.failureStreak >= 3 ? '<p class="notice">Let’s rebuild the idea. Review the rule, then try the quick checks that come next.</p>' : ""}</div>`;
 }
 function noteHtml(argument: string) {
   return barsNote(argument)
@@ -934,12 +946,16 @@ function noteHtml(argument: string) {
     )
     .join("");
 }
+/** Why the filling is wrong, when it is a mistake that the question knows. */
+const tileMessage = (q: Question): string =>
+  tileSlip(q, state.session?.current?.tiles?.fill ?? []) ?? UNKNOWN_SLIP;
 /** The line under the answer box: what the words in the box do not say. */
 function answerMessage(v: Verdict, q: Question) {
   switch (v.status) {
     case "correct":
       return v.note ? noteHtml(v.note.argument) : "";
     case "incorrect": {
+      if (q.tiles) return esc(tileMessage(q));
       if (!q.answerKind || !["constant", "exact", "unbounded"].includes(v.feedbackCode)) return "";
       const { lead, text } = incorrectFeedback(q, v.feedbackCode);
       return esc(text || lead);
@@ -955,6 +971,7 @@ function feedback(v: Verdict, q: Question) {
       return v.note ? `${correct} ${noteHtml(v.note.argument)}` : correct;
     }
     case "incorrect": {
+      if (q.tiles) return esc(tileMessage(q));
       const { lead, text } = incorrectFeedback(q, v.feedbackCode);
       return `<strong>${esc(lead)}</strong>${text ? ` ${esc(text)}` : ""}`;
     }
@@ -980,8 +997,47 @@ function hintContent() {
   };
   return `<section class="hint-panel"><p class="eyebrow">${c.hintsUsed >= 3 ? "WORKED SOLUTION" : "HINT"}</p><p>${esc(q.hints[0])}</p>${c.hintsUsed >= 2 ? second + show(q.hintMath) : ""}${c.hintsUsed >= 3 ? q.steps.map((s) => solutionStep(s)).join("") : ""}</section>`;
 }
+let board: TileBoard | undefined;
+function mountTiles(c: Current, sheet: TileSheet) {
+  if (!fitsSheet(sheet, c.tiles)) c.tiles = emptyTiles(sheet);
+  window.mathVirtualKeyboard.hide();
+  const right = () => c.verdict?.status === "correct";
+  board = tileBoard({
+    sheet,
+    state: () => c.tiles!,
+    open: () => !busy && !replacing && !right(),
+    done: right,
+    change(next) {
+      const edited = next.fill !== c.tiles!.fill;
+      c.tiles = next;
+      if (edited) {
+        delete c.verdict;
+        renderAnswerVerdict(true);
+      }
+      updateControls();
+      scheduleSave();
+    },
+    check: () => void submit(),
+  });
+  board.draw();
+  // The size of the line comes from the width of its formulas.
+  void document.fonts.ready.then(() => board?.refit());
+  renderAnswerVerdict();
+  mountActivity();
+  updateControls();
+}
+// The keys work wherever the focus is on the page, but not under a dialog.
+document.addEventListener("keydown", (event) => {
+  const c = state?.session?.current;
+  if (!board || !c?.question.tiles || !document.getElementById("tile-answer") || cover || document.querySelector("dialog[open]")) return;
+  if ((event.target as Element | null)?.closest?.("input, textarea, select, math-field, summary")) return;
+  if (board.key(event)) event.preventDefault();
+});
+window.addEventListener("resize", () => board?.draw());
 function mountInputs() {
   const c = state.session!.current!;
+  board = undefined;
+  if (c.question.tiles) return mountTiles(c, c.question.tiles);
   document.querySelectorAll<MathfieldElement>("math-field").forEach((mf, i) => {
     mf.mathVirtualKeyboardPolicy = "manual";
     mf.setAttribute("inputmode", "none");
@@ -1009,9 +1065,13 @@ function mountInputs() {
       "keydown",
       (e) => {
         if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) replaceWord();
+        if (e.key === "^") mf.smartSuperscript = true;
+        noteTyping(e.key);
       },
       true,
     );
+    // An arrow at either end of the answer stays in the field.
+    mf.addEventListener("move-out", (e) => e.preventDefault());
     mf.addEventListener("beforeinput", (e) => {
       if (busy || replacing) {
         e.preventDefault();
@@ -1094,7 +1154,7 @@ function updateControls() {
   if (s) {
     s.hidden = correct;
     s.className = correct ? "button" : "button primary";
-    s.disabled = busy || replacing || correct;
+    s.disabled = busy || replacing || correct || (!!c?.question.tiles && !isFilled(c.tiles?.fill ?? [null]));
     s.textContent = busy ? "Checking…" : "Check answer";
   }
   const h = document.getElementById("hint");
@@ -1206,10 +1266,15 @@ async function submit() {
   if (!s || !c || busy || replacing || c.verdict?.status === "correct") return;
   // MathLive may deliver its input event after an immediate Enter key.
   // Grade the visible value, rather than a potentially one-event-old draft.
-  c.draft = Array.from(
-    document.querySelectorAll<MathfieldElement>("math-field"),
-    (field) => field.value,
-  );
+  const { tiles } = c.question;
+  if (tiles) {
+    if (!c.tiles || !isFilled(c.tiles.fill)) return;
+    c.draft = [tileAnswer(tiles, c.tiles.fill)];
+  } else
+    c.draft = Array.from(
+      document.querySelectorAll<MathfieldElement>("math-field"),
+      (field) => field.value,
+    );
   const keepKeyboard = window.mathVirtualKeyboard.visible;
   busy = true;
   updateControls();
@@ -1235,6 +1300,7 @@ async function submit() {
     f.className = `feedback ${v.status}`;
     f.innerHTML = feedback(v, c.question);
     renderAnswerVerdict();
+    board?.draw();
     document
       .querySelector(".answer-box")
       ?.classList.toggle("just-correct", v.status === "correct");
@@ -1381,6 +1447,14 @@ let altBubbleFadeTimer: number | undefined;
 function keyboardShiftAccess() {
   return window.mathVirtualKeyboard as KeyboardShiftAccess;
 }
+// MathLive sends the command of a key to the field that has the focus. When a tap has taken the
+// focus away, the key does nothing; so our keys go to the last field of the answer directly.
+const sendToMathLive = window.mathVirtualKeyboard.executeCommand.bind(window.mathVirtualKeyboard);
+window.mathVirtualKeyboard.executeCommand = (command) => {
+  if (!activeMathfield?.isConnected || !isAnswerKey(command)) return sendToMathLive(command);
+  pressKey(activeMathfield, command);
+  return true;
+};
 // MathLive 0.110.0's public setter re-renders keycaps (mathlive.mjs:28949), dropping
 // .is-pressed before pointerup can execute the alt command. Keep this write isolated.
 function writeShiftCountWithoutRender(count: 0 | 1) {
@@ -1481,7 +1555,7 @@ function onKeyboardPointerDown(event: PointerEvent) {
   const id = [...keycap.classList]
     .find((name) => name.startsWith("practice-key-"))
     ?.slice("practice-key-".length);
-  const alternate = id && altFor(id, currentKeyboardVars());
+  const alternate = id && altFor(id, currentKeyboardVars(), state.session?.current?.question.answerKind);
   if (!alternate) return;
 
   const press: AltPress = {

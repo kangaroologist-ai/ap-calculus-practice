@@ -23,6 +23,10 @@
   --success: #1f7a35;
   --warning: #a15c00;
   --danger: #c4001a;
+  /* Blanks and tiles; the blank that is chosen; the parts of a question that can be copied. */
+  --blank: #e2eaf5;
+  --blank-on: #cfe2fb;
+  --tile: #ffffff;
   --piece-u: #7a35c0;
   --piece-v: #a8480a;
   /* The days in a row, and the own place on the leaderboard. */
@@ -85,6 +89,9 @@
     --success: #30d158;
     --warning: #ffb340;
     --danger: #ff6961;
+    --blank: #26303d;
+    --blank-on: #1d3f66;
+    --tile: #3a3a3c;
     --piece-u: #c9a2ff;
     --piece-v: #ffab66;
     --streak: #ff8a3d;
@@ -1036,6 +1043,180 @@ math-field::part(menu-toggle) {
 .answer-message.is-note {
   color: var(--label);
 }
+/* One line stays free, so that no tile moves when a message comes. */
+.answer-message.for-tiles {
+  min-height: 1.6em;
+  line-height: 1.6;
+}
+.answer-message.for-tiles[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+/* A tile question: the answer line with its blanks, and the bank. */
+.tile-answer {
+  padding: var(--space-3) var(--space-2);
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: var(--box);
+  outline: none;
+}
+.tile-answer:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tile-line,
+.tile-row {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 0.14em;
+}
+.tile-line {
+  min-height: 48px;
+  padding: 2px 3px;
+  font-size: var(--t-body);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.tile-line::-webkit-scrollbar {
+  display: none;
+}
+.tile-line > *,
+.tile-row > * {
+  flex: none;
+}
+/* The bar stands between the two rows. */
+.tile-fraction {
+  display: inline-flex;
+  flex-direction: column;
+}
+.tile-fraction > .tile-row:first-child {
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--label);
+}
+.tile-fraction > .tile-row:last-child {
+  padding-top: 5px;
+}
+.tile-printed {
+  font-size: 1.15em;
+}
+.tile-blank,
+.tile {
+  color: var(--label);
+  font: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.tile-blank {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--blank);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.tile-blank.is-wide {
+  min-width: 3em;
+}
+.tile-blank.is-narrow {
+  min-width: 1.4em;
+}
+.tile-blank.is-full {
+  background: var(--tile);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.tile-blank.is-full.is-wide {
+  min-width: 0;
+  padding: 0 0.32em;
+}
+.tile-blank.is-full.is-narrow {
+  min-width: 1.25em;
+  background: none;
+  box-shadow: none;
+  font-size: 1.15em;
+}
+.tile-blank.is-on {
+  background: var(--blank-on);
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.tile-done {
+  flex: none;
+  font-size: 1.15em;
+}
+.tile-answer .answer-verdict {
+  position: static;
+  justify-content: center;
+  padding: var(--space-2) 0 var(--space-1);
+  background: none;
+}
+/* The sentence below says what is wrong. */
+.tile-answer[data-verdict="incorrect"] {
+  border-color: var(--warning);
+}
+.tile-answer[data-verdict="incorrect"] .answer-verdict {
+  display: none;
+}
+.tile-answer[data-verdict="correct"] {
+  border-color: var(--success);
+}
+.tile-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.tile {
+  position: relative;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--tile);
+  box-shadow: 0 0 0 1px var(--separator), 0 1px 0 1px var(--separator);
+  font-size: var(--t-body);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.tile:active {
+  transform: scale(0.96);
+}
+.tile-signs .tile {
+  min-width: 58px;
+  font-size: var(--t-title2);
+}
+.tile.is-used {
+  background: var(--fill);
+  box-shadow: none;
+  cursor: default;
+}
+.tile.is-used > * {
+  visibility: hidden;
+}
+.tile kbd {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tile kbd {
+    display: block;
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    color: var(--label-2);
+    font: 0.6875rem / 1 ui-sans-serif, sans-serif;
+  }
+  .tile-bank:not(.tile-signs) .tile {
+    padding: 0 var(--space-4);
+  }
+}
+/* After a right answer the bank has done its work. */
+.practice-card:has(.tile-answer[data-verdict="correct"]) .tile-bank {
+  opacity: 0.35;
+}
 .answer-message [role="math"] {
   display: inline-block;
   max-width: 100%;
@@ -1920,11 +2101,21 @@ body > .ML__keyboard {
 .ML__keyboard .MLK__rows > .MLK__row > div.practice-key-template {
   font-size: clamp(10px, 3.15cqw, 14px);
 }
-/* Phones never print alts on the keys (plan S3); MathLive hides its corner label only below
-   415 px, so hide it everywhere first (R18). From 700 px, where keys are about 60 px wide, the
+/* Phones print only two second functions, ▫² on the power key and ln|▫| on ln in Integrals
+   (owner, 2026-12-27); MathLive hides its corner label only below 415 px, so hide it
+   everywhere first (R18). From 700 px, where keys are about 60 px wide, the
    owner wants a small, faint label (round 14); arrows, delete and Check never get one. */
 .ML__keyboard .MLK__shift {
   display: none;
+}
+.ML__keyboard .practice-mark > .MLK__shift {
+  display: block;
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--tint);
 }
 @media (min-width: 700px) {
   .ML__keyboard :not(.hide-shift) > .MLK__shift {

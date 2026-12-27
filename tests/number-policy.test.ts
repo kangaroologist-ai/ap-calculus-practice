@@ -521,6 +521,7 @@ describe('number policy of Limits questions', () => {
 
 // Integrals (S3): coefficients 1 to 9; exponents 2 to 6, -1 to -4, or a fraction
 // with denominator 2 or 3; every whole number in the key below 100.
+// A coefficient of 12 is allowed in one place: ∫12x(x + b)² dx gives 3u⁴ − 4bu³ without fractions.
 describe('number policy of Integrals questions', () => {
   function sourceFailure(node: Expr): string | undefined {
     if (typeof node === 'number')
@@ -548,7 +549,9 @@ describe('number policy of Integrals questions', () => {
   )('%s keeps natural numbers in the integrand and the key', (key, id) => {
     for (let seed = 0; seed < 50; seed += 1) {
       const question = generateQuestion(id, `number-policy:${key}:${seed}`, { key, ok: () => true });
-      expect(sourceFailure(question.source[0]), question.prompt).toBeUndefined();
+      const failure = sourceFailure(question.source[0]);
+      if (!(key === 'int.sub-back.basic.square' && failure === 'number 12'))
+        expect(failure, question.prompt).toBeUndefined();
       const integers: number[] = [];
       collectIntegers(question.answers[0], integers);
       expect(Math.max(0, ...integers), question.steps.at(-1)!.math).toBeLessThan(100);

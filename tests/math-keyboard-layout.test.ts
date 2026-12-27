@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { skillsOf } from '../src/catalog';
 import { parseAnswer } from '../src/grading';
+import { PLUS_C } from '../src/answer-keys';
 import { altFor, KEYBOARD_COLUMNS, keyboardVars, layoutsFor, MATH_KEYS, WHOLE_ANSWER_WORDS } from '../src/math-keyboard';
 import { generateQuestion } from '../src/questions';
 import { TEMPLATES } from '../src/templates';
@@ -46,13 +47,13 @@ const EXPECTED_PRIMARY_TOOLTIPS: Record<string, string> = {
   power: 'power',
   sqrt: 'square root',
   exponential: 'e to the power',
-  sin: 'sine',
-  cos: 'cosine',
-  tan: 'tangent',
-  sec: 'secant',
-  csc: 'cosecant',
-  cot: 'cotangent',
-  ln: 'natural log',
+  sin: 'sine with brackets',
+  cos: 'cosine with brackets',
+  tan: 'tangent with brackets',
+  sec: 'secant with brackets',
+  csc: 'cosecant with brackets',
+  cot: 'cotangent with brackets',
+  ln: 'natural log with brackets',
 };
 
 const EXPECTED_ALT_TOOLTIPS: Record<string, string> = {
@@ -71,7 +72,7 @@ const EXPECTED_ALT_TOOLTIPS: Record<string, string> = {
   fraction: 'divide',
   ln: 'log base',
   open: 'absolute value',
-  power: 'to the power',
+  power: 'squared',
   sec: 'secant squared',
   csc: 'cosecant squared',
   cot: 'cotangent squared',
@@ -147,9 +148,9 @@ function expectedAltCommand(id: string, variable: string, latex: string) {
   if (id === 'sin') return MATH_KEYS.find(key => key.id === 'arcsin')?.command;
   if (id === 'cos') return MATH_KEYS.find(key => key.id === 'arccos')?.command;
   if (id === 'tan') return MATH_KEYS.find(key => key.id === 'arctan')?.command;
-  if (id === 'sec' || id === 'csc' || id === 'cot') return expectedInsert(latex, 'after');
+  if (id === 'sec' || id === 'csc' || id === 'cot') return expectedInsert(`${latex}\\left(#?\\right)`);
   if (id === 'fraction') return expectedInsert('\\div', 'after');
-  if (id === 'power') return expectedInsert(`${variableLatex(variable)}^{#?}`);
+  if (id === 'power') return expectedInsert('#@^{2}', 'after');
   if (id === 'sqrt') return expectedInsert(`\\sqrt{${variableLatex(variable)}}`, 'after');
   if (id === 'open') return expectedInsert('\\left|#?\\right|');
   if (id === 'exponential') return expectedInsert('e', 'after');
@@ -230,17 +231,13 @@ describe.each(LAYOUT_CASES)('math keyboard for $vars', ({ vars, variable, latex:
         latex: alternate.latex,
         command: expectedAltCommand(id, variable, alternate.latex),
         class: expect.stringContaining(`practice-key-${id}`),
-        tooltip: id === 'power'
-          ? `${variable} ${EXPECTED_ALT_TOOLTIPS[id]}`
-          : id === 'sqrt'
-            ? `${EXPECTED_ALT_TOOLTIPS[id]} ${variable}`
-            : EXPECTED_ALT_TOOLTIPS[id],
+        tooltip: id === 'sqrt' ? `${EXPECTED_ALT_TOOLTIPS[id]} ${variable}` : EXPECTED_ALT_TOOLTIPS[id],
       });
       expect(shift.class?.split(/\s+/)).toContain('practice-has-alt');
       expect(shift.class?.split(/\s+/)).toContain('practice-alt-on');
       expect(shift.label).toBeUndefined();
     });
-    expect(altFor('power', [...vars])?.latex).toBe(`${variableFace}^{\\placeholder{}}`);
+    expect(altFor('power', [...vars])?.latex).toBe('\\placeholder{}^{2}');
     expect(altFor('sqrt', [...vars])?.latex).toBe(`\\sqrt{${variableFace}}`);
     expect(altFor('unknown', [...vars])).toBeUndefined();
   });
@@ -382,28 +379,49 @@ describe('math keyboard for Integrals questions', () => {
     }
   }
 
-  it('gives value questions the layout of derivative questions', () => {
-    expect(layoutsFor([...vars], [], 'value')).toEqual([plain]);
+  it('gives value questions the layout of derivative questions, with ln|▫| as the second function of ln', () => {
+    const [layout] = layoutsFor([...vars], [], 'value');
+    const ln = keyAt(layout, 4, 3);
+    expect(ln.command).toEqual(keyAt(plain, 4, 3).command);
+    expect(shiftObject(ln)).toMatchObject({
+      latex: '\\ln\\left|\\placeholder{}\\right|',
+      command: expectedInsert('\\ln\\left|#?\\right|'),
+      tooltip: 'natural log of an absolute value',
+    });
+    expectOtherKeysUnchanged(layout, ['4,3']);
   });
 
-  it('puts C in the decimal position of antiderivative questions and keeps π as its alternate', () => {
+  it('prints the second function on two keys only', () => {
+    for (const [answerKind, printed] of [
+      [undefined, ['power']],
+      ['limit', ['power']],
+      ['antiderivative', ['power', 'ln']],
+      ['value', ['power', 'ln']],
+      ['improper', ['power', 'ln']],
+    ] as const) {
+      const [layout] = layoutsFor([...vars], [], answerKind);
+      expect(layout.rows.flat().filter(({ class: c }) => c?.split(' ').includes('practice-mark')).map(keyId)).toEqual(printed);
+    }
+  });
+
+  it('puts + C in the decimal position of antiderivative questions, with the point as its alternate', () => {
     const [layout] = layoutsFor([...vars], [], 'antiderivative');
     const keycap = keyAt(layout, 4, 6);
     expect(keyId(keyAt(plain, 4, 6))).toBe('decimal');
     expect(keyId(keycap)).toBe('constant');
     expect(keycap.width).toBe(1);
-    expect(keycap.latex).toBe('C');
-    expect(keycap.command).toEqual(expectedTyped('C'));
-    expect(keycap.tooltip).toBe('constant C');
+    expect(keycap.latex).toBe('+C');
+    expect(keycap.command).toEqual(PLUS_C);
+    expect(keycap.tooltip).toBe('plus C at the end');
     expect(keycap.class?.split(/\s+/)).toContain('practice-has-alt');
     expect(shiftObject(keycap)).toMatchObject({
-      latex: '\\pi',
-      command: shiftObject(keyAt(plain, 4, 6))?.command,
-      tooltip: 'pi',
+      latex: '.',
+      command: expectedTyped('.'),
+      tooltip: 'decimal point',
     });
     // The long press finds the alternate by the key's id.
-    expect(altFor('constant', [...vars])).toEqual(altFor('decimal', [...vars]));
-    expectOtherKeysUnchanged(layout, ['4,6']);
+    expect(altFor('constant', [...vars], 'antiderivative')).toEqual({ latex: '.', spoken: 'decimal point' });
+    expectOtherKeysUnchanged(layout, ['4,3', '4,6']);
   });
 
   it('puts one wide diverges key in the sec and csc positions of improper questions', () => {
@@ -422,7 +440,7 @@ describe('math keyboard for Integrals questions', () => {
     expect(keycap.shift).toBeUndefined();
     expect(altFor('diverges', [...vars])).toBeUndefined();
     expect(keycap.class?.split(/\s+/)).not.toContain('practice-has-alt');
-    expectOtherKeysUnchanged(layout, ['2,1', '2,2']);
+    expectOtherKeysUnchanged(layout, ['2,1', '2,2', '4,3']);
   });
 });
 

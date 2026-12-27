@@ -313,7 +313,10 @@ describe("full compact progress transfer fixture", () => {
     const { progress } = JSON.parse(text("local-state-v4-48.json"));
     expect(progress.skillCount).toBe(48);
     // The code leaves out only which template a skill had last.
-    for (const skill of Object.values<{ lastTemplate?: string }>(progress.skills)) delete skill.lastTemplate;
+    for (const skill of Object.values<{ lastTemplate?: string; tiles?: unknown }>(progress.skills)) {
+      delete skill.lastTemplate;
+      delete skill.tiles;
+    }
     expect(read).toEqual({
       ...progress,
       skillCount: 64,
