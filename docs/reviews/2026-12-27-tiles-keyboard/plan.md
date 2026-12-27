@@ -60,7 +60,7 @@ The refused options of the rules are in the Spec. Only for the build:
 | 120 simulated students, share of typed questions with a fraction | Derivatives 41.5 % (Spec about 44 %), Integrals 22.5 % (about 20 %) |
 | Unit tests | 2,828 passed |
 | SymPy corpus | 11,700 + 2,300 + 1,660 questions, 0 failures |
-| Browser tests, Chromium | see the pull request, which also runs WebKit and Firefox |
+| Browser tests, Chromium | all specs run, pass after four expectations moved to the new rules; WebKit and Firefox run on PR 10 |
 | Code review (Opus, high) | no P0, 3 P1, 4 P2, 6 P3; all fixed |
 | Design review (Sonnet, high) | no P0, 3 P1, fixed; `reviews/release-review.md` |
 
