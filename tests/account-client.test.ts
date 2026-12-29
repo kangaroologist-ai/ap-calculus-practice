@@ -217,6 +217,16 @@ describe('account API client', () => {
     await endSession('v-from-home');
     expect(sent(fetchMock).body).toEqual({ v: 'v-from-home' });
   });
+
+  it('gives the way over the second address of the home, and nothing else that a body says', async () => {
+    const url = 'https://second.test/api/out?at=practice.test&signout=x';
+    answering({ url });
+    await expect(endSession()).resolves.toBe(url);
+    for (const body of [undefined, {}, { url: 1 }, { url: 'javascript:alert(1)' }, { url: '//second.test' }]) {
+      answering(body, body ? 200 : 204);
+      await expect(endSession()).resolves.toBeUndefined();
+    }
+  });
 });
 
 function fakeTimer() {

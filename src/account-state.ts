@@ -79,7 +79,7 @@ export interface AccountServer {
     key: string,
     place: { touch: boolean; icon: boolean },
   ): Promise<Me>;
-  end(v?: string): Promise<void>;
+  end(v?: string): Promise<string | undefined>;
 }
 
 export type SignOutOutcome =
@@ -129,6 +129,8 @@ export function createAccountState({
   // account opens on the page until the choice is made: at a button, or at the next load.
   let postponed: { id: number; name: string } | undefined;
   let signingOut = false;
+  // The way over the second address of the home, from the last sign-out.
+  let wayOver: string | undefined;
   // The request of the form is under way. A look now would ask with the cookies from before it,
   // and its 401 would end the new session; `due` remembers that somebody wanted one.
   let signingIn = false,
@@ -462,6 +464,7 @@ export function createAccountState({
     v,
     quiet = false,
   }: { v?: string; quiet?: boolean } = {}): Promise<SignOutOutcome> {
+    wayOver = undefined;
     let record = sync.account,
       stuck = false;
     const id = page.cookie();
@@ -522,7 +525,7 @@ export function createAccountState({
         return "other";
       }
       try {
-        await api.end(v);
+        wayOver = await api.end(v);
       } catch (error) {
         resave = true;
         if (isKind(error, "confirm")) return "confirm";
@@ -544,6 +547,9 @@ export function createAccountState({
     /** The account whose two copies wait for a choice. */
     get postponed() {
       return postponed;
+    },
+    get wayOver() {
+      return wayOver;
     },
     choose,
     get arriving() {

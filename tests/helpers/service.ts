@@ -76,6 +76,8 @@ export class Service {
   tooMany = false;
   // 503, for every route or for one, such as "PUT /api/progress".
   failing: boolean | string = false;
+  /** The second address of the home; undefined: there is only one. */
+  second: string | undefined;
   now: () => number = () => Date.now();
   constructor(
     public homeOrigin = "http://home.test",
@@ -246,6 +248,8 @@ export class Service {
       }
       this.sessions.delete(jar.get("__Host-s")!);
       this.reminders.delete(session.family);
+      if (this.second && body.v === undefined && !session.form)
+        return reply({ url: `${this.second}/api/out?at=practice.test&signout=${token()}` }, 200, ENDED);
       return new Response(null, { status: 204, headers: lines(ENDED) });
     }
     if (route === "GET /api/board") return reply(this.boards(session.account));

@@ -84,6 +84,7 @@ import {
   restChoices,
   signInDialog,
 } from "./account-ui";
+import { answers, noteWayOver, notedWayOver } from "./second-address";
 import { NewerProgressError } from "./migrate";
 import { OtherTabError } from "./sync";
 import {
@@ -356,7 +357,10 @@ document.addEventListener("visibilitychange", () => {
 // Two windows can both be visible, and a page can come back from the browser's page cache.
 window.addEventListener("focus", () => comeToFront());
 window.addEventListener("pageshow", (event) => {
-  if (event.persisted) comeToFront();
+  if (!event.persisted) return;
+  // The way over the second address broke off, and this page still says "Signing out…".
+  if (notedWayOver()) location.reload();
+  else comeToFront();
 });
 window.addEventListener("online", () => checkAccount());
 for (const type of ["pointerup", "touchend", "keydown"])
@@ -2107,9 +2111,68 @@ function clearingFailed(toHome: boolean) {
         id: "uncleared-done",
         label: toHome ? "Continue" : "OK",
         style: "primary",
-        run: () => (toHome ? location.replace("/api/out") : closeAccountDialog("uncleared")),
+        run: async () => {
+          restChoices();
+          if (await goOver(toHome)) return;
+          closeAccountDialog("uncleared");
+          signedOutHere(toHome);
+        },
       },
     ],
+  });
+}
+/**
+ * The session has ended here. On to the second address of the home, which ends the one there and
+ * comes straight back; one that does not answer is left out. True: the page is leaving.
+ */
+async function goOver(toHome: boolean): Promise<boolean> {
+  const url = accounts?.wayOver;
+  if (!url) return false;
+  const there = await answers(new URL(url).origin);
+  // Without a network nobody can say, so the page reminds.
+  if (there || !(await answers(location.origin))) noteWayOver({ url, toHome });
+  if (there) location.assign(url);
+  return there;
+}
+/** The end of a sign-out, without the second address or after it. */
+function signedOutHere(toHome: boolean) {
+  if (notedWayOver()) signedInThere(false);
+  else if (toHome) location.replace("/api/out");
+}
+/** The second address has not said that it is done. `used`: its value is used up, so only the page there can do it. */
+function signedInThere(used: boolean, note = "") {
+  const way = notedWayOver();
+  if (!way) return;
+  const { origin, host } = new URL(way.url);
+  choiceDialog({
+    name: "second-address",
+    title: "Still signed in at another address",
+    closable: false,
+    text: `<p>You are signed out here, but not at ${esc(host)}.</p>`,
+    choices: [
+      {
+        id: "second-address-out",
+        label: "Sign out there too",
+        style: "primary",
+        run: async () => {
+          restChoices();
+          if (!(await answers(origin))) return signedInThere(used, "Connect to the internet, then try again.");
+          if (used) noteWayOver(undefined);
+          location.assign(used ? `${origin}/out` : way.url);
+        },
+      },
+      {
+        id: "second-address-skip",
+        label: "Not now",
+        style: "subtle",
+        run: () => {
+          noteWayOver(undefined);
+          closeAccountDialog("second-address");
+          signedOutHere(way.toHome);
+        },
+      },
+    ],
+    note,
   });
 }
 const STILL_SIGNED_IN = {
@@ -2153,7 +2216,10 @@ async function runSignOut(v: string | undefined, quiet: boolean) {
     if (signedInCookie() === undefined) return clearingFailed(true);
     return askSignOut("You are still signed in.", (error as Error).message, v, quiet);
   }
-  if (outcome === "out") return location.replace("/api/out");
+  if (outcome === "out") {
+    if (!(await goOver(true))) signedOutHere(true);
+    return;
+  }
   closeAccountDialog("signing-out");
   if (outcome === "uncleared") return clearingFailed(true);
   // "conflict": the sheet with the two copies is open, and the student signs out from the account
@@ -2242,9 +2308,12 @@ function openAccountSheet() {
     if (outcome === "changed" || outcome === "confirm" || outcome === "blocked" || outcome === "too-many" || outcome === "unavailable") {
       return still(Error(outcome === "changed" ? SIGN_OUT_UNSAVED_MESSAGE : STILL_SIGNED_IN[outcome === "confirm" ? "unavailable" : outcome]));
     }
+    // Until it is clear where the browser goes, "Signing out…" stays.
+    if (outcome === "out" && (await goOver(false))) return;
     document.getElementById("close-modal")?.click();
     render();
     if (outcome === "uncleared") clearingFailed(false);
+    else signedOutHere(false);
   });
 }
 /** The two copies side by side; which one is newer is not said (F37.3). */
@@ -2712,9 +2781,14 @@ async function boot() {
   const asked = new URLSearchParams(location.search),
     signOutValue = asked.get("signout"),
     quiet = asked.get("quiet") === "1",
-    signInFailed = asked.get("signin") === "again";
-  if (progressLink || signOutValue !== null || signInFailed)
+    signInFailed = asked.get("signin") === "again",
+    left = asked.get("left");
+  if (progressLink || signOutValue !== null || signInFailed || left !== null)
     history.replaceState(null, "", location.pathname);
+  // Back from the second address of the home. A new sign-in or sign-out makes the note old.
+  const wayOver = notedWayOver();
+  if (left === "1" || signOutValue !== null || signedInCookie() !== undefined) noteWayOver(undefined);
+  if (left === "1" && wayOver?.toHome) return location.replace("/api/out");
   try {
     const response = await fetch("/practice-config.json", {
       cache: "no-store",
@@ -2810,6 +2884,7 @@ async function boot() {
       if (sync.account && signedInCookie() !== undefined) void followClock(sync.account.id).catch(() => {});
       if (signInFailed && !sync.account)
         signInPanel("Sign-in did not finish.", "Sign in", { text: "<p>Nothing on this device has changed. Try again.</p>" });
+      else if (!sync.account) signedInThere(left === "0");
     }
   } catch (e) {
     app.innerHTML = `<main class="boot-error"><h1>We couldn’t open practice.</h1><p>${esc((e as Error).message)}</p><p>Your saved progress has not been changed.</p><button onclick="location.reload()">Try again</button></main>`;

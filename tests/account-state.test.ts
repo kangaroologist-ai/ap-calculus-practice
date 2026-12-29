@@ -1124,6 +1124,15 @@ describe('a second tab whose session has ended', () => {
     expect(second.seen.panels).toEqual([true]);
   });
 
+  it('knows the way over the second address only from the last sign-out here', async () => {
+    const { first } = await twoTabs();
+    service.second = 'https://second.test';
+    await first.accounts.signOut();
+    expect(first.accounts.wayOver).toMatch(/^https:\/\/second\.test\/api\/out\?/);
+    await first.accounts.signOut();
+    expect(first.accounts.wayOver).toBeUndefined();
+  });
+
   it('shows no panel after a sign-out', async () => {
     const { first, second } = await twoTabs();
     await first.accounts.signOut();

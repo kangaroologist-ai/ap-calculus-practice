@@ -283,10 +283,16 @@ export async function putBoard(body: { account: number; hidden: boolean }): Prom
   if (!response.ok) throw await failure(response);
 }
 
-/** `v` is the value that the home made for a sign-out that started there. */
-export async function endSession(v?: string): Promise<void> {
+/**
+ * `v` is the value that the home made for a sign-out that started there. Gives the way over the
+ * second address of the home, when there is one and this page has to go there.
+ */
+export async function endSession(v?: string): Promise<string | undefined> {
   const response = await send("/api/signout", "POST", v === undefined ? {} : { v });
   if (!response.ok) throw await failure(response);
+  // The session has ended, whatever the body says.
+  const data = response.status === 204 ? undefined : await jsonObject(response).catch(() => undefined);
+  return typeof data?.url === "string" && data.url.startsWith("https://") ? data.url : undefined;
 }
 
 export interface PushAddress {

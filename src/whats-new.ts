@@ -7,6 +7,15 @@ export type WhatsNewEntry = {
 // Newest first. Add an entry (and bump package.json) only for changes students can see.
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "1.12.1",
+    date: "2026-12-29",
+    title: "One sign-out",
+    items: [
+      "Your teacher’s website can now open at a second address. <strong>Sign out</strong> signs you out of this browser at both.",
+      "If the second address did not finish, the page says so and has a button to try again.",
+    ],
+  },
+  {
     version: "1.12.0",
     date: "2026-12-27",
     title: "Tiles for long answers",
